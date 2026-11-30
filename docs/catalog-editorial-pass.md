@@ -161,3 +161,7 @@ Rebuilt two seated folds with forward-facing uncrossed legs and a stable seated 
 ## Thirty-second batch (v49) — active-only catalog and frozen archive
 
 The 269 selectable definitions are now the entire canonical catalog; the 50 superseded definitions are frozen in exercises.archive.json for historical workout compatibility. All exercise definitions and IDs were preserved byte-for-value (JSON formatting changed). Migration projects favorites, disabled IDs and exclusions to canonical aliases, resets all pre-v49 built-in content edits once, and displays a persisted bilingual acknowledgement. Old signed backups are verified before migration. Old library imports cannot restore legacy content edits. Existing completions and started workout snapshots are retained; unstarted incoherent plans regenerate on Today. No new exercise model geometry authored in this batch. Device and build validation pending.
+
+## Thirty-third batch (v50) — asymmetric seated stretches
+
+Rebuilt Janu Sirsasana and Parivrtta Janu Sirsasana with 13 frames each, asymmetric legs, intermediate knee flexion and mirrored side changes. Both full looping preview and workout guide plans pass actual engine checks with zero endpoint collisions and clamped targets. Holds are illustrative within the loop, not explicit directional timers. Hand-to-thigh contact, exact floor support, clinical fidelity and device visual review remain unverified. Only two pose definitions changed; 269 active definitions and frozen archive preserved. Full Node/.NET suites and Android build not run locally.

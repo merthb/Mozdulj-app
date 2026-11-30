@@ -1328,3 +1328,16 @@ test('v48 seated folds preserve foot positions and four strap anchors',()=>{
   }
  });
 });
+
+test('v50 asymmetric seated stretches have collision-free bilateral paths',()=>{
+ const rig=loadRig();const catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ for(const id of ['janu-sirsasana','parivrtta-janu-sirsasana']){
+  const p=catalog.exercises.find(e=>e.id===id).pose.rig3D;
+  rig.checkPose(p);assert.equal(p.frames.length,13);
+  assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  assert.equal(rig.workoutGuidePlan(p.frames,'all',false).kind,'loop');
+  for(const f of p.frames){assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);}
+  assert.ok(p.frames[3].legAngles.right.kneeFlexion>1.5);
+  assert.ok(p.frames[9].legAngles.left.kneeFlexion>1.5);
+ }
+});
