@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "catalogVersion": 28,
+  "catalogVersion": 29,
   "locale": "hu-HU",
-  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben. v27: 20 további hát-, jóga- és vádligyakorlat kétnyelvű szöveges korrektúrája; az animációs ellenőrzés függőben. v28: 22 álló, támaszos és ülő jógagyakorlat kétnyelvű szöveges korrektúrája; széktámaszos piramispóz és ülő terpesznyújtás eszközfeltételének javítása; 3D ellenőrzés függőben.",
+  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben. v27: 20 további hát-, jóga- és vádligyakorlat kétnyelvű szöveges korrektúrája; az animációs ellenőrzés függőben. v28: 22 álló, támaszos és ülő jógagyakorlat kétnyelvű szöveges korrektúrája; széktámaszos piramispóz és ülő terpesznyújtás eszközfeltételének javítása; 3D ellenőrzés függőben. v29: 14 fekvő, légző és relaxációs jóga gyakorlat kétnyelvű korrektúrája; öt 3D fázissorrend közvetlen motorellenőrzéssel javítva.",
   "categories": [
     "mobilizálás",
     "erősítés",
@@ -69677,7 +69677,7 @@
     },
     {
       "id": "setu-bandha-karok",
-      "revision": 1,
+      "revision": 2,
       "name": "Hídpóz karokkal a test mellett – Setu Bandha Sarvangasana",
       "category": "erősítés",
       "regions": [
@@ -69694,20 +69694,23 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Feküdj hanyatt, hajlítsd a térdeket és tedd le a talpakat.",
-      "summary": "A karok nyugodtan maradnak oldalt, a medencét lassan emeld a csípőből.",
+      "startingPosition": "Feküdj hanyatt, hajlított térddel, talpak a matracon, karok a test mellett.",
+      "summary": "A farizmok segítségével emeld meg a medencét, és tartsd rövid ideig.",
       "steps": [
-        "A karok nyugodtan maradnak oldalt, a medencét lassan emeld a csípőből.",
-        "Rövid tartás után csigolyáról csigolyára engedd le a hátad.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Nyomd a talpakat a matracba, és kontrolláltan emeld meg a medencét.",
+        "A vállak és a fej maradjanak megtámasztva; lélegezz nyugodtan.",
+        "Néhány légzés után lassan engedd vissza a csípőt, szükség szerint ismételd."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "Térdek szétcsúszása vagy befelé dőlése.",
+        "A derék túlhomorítása.",
+        "A fej elfordítása emelt helyzetben."
       ],
-      "safetyNote": "Nyaki fájdalomnál ne fordítsd a fejed tartás közben.",
+      "safetyNote": "Ne terheld a nyakat, és ne fordítsd a fejed a híd tartása közben; fájdalomnál állj meg.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "bridge",
@@ -69726,7 +69729,7 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.29,
+                0.2,
                 0.2
               ],
               "euler": [
@@ -69739,28 +69742,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.23,
+                  -0.32,
                   0.09,
-                  -0.55
+                  0.18
                 ],
                 "right": [
-                  0.23,
+                  0.32,
                   0.09,
-                  -0.55
+                  0.18
                 ]
               },
               "feet": {
                 "left": [
-                  -0.16,
-                  0.055,
-                  0.83
+                  -0.17,
+                  0.075,
+                  0.67
                 ],
                 "right": [
-                  0.16,
-                  0.055,
-                  0.83
+                  0.17,
+                  0.075,
+                  0.67
                 ]
               },
               "poles": {
@@ -69787,20 +69797,22 @@
               },
               "equipment": [
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "start",
+              "transitionSeconds": 1.2,
+              "holdSeconds": 0
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.45,
+                0.39,
                 0.2
               ],
               "euler": [
-                -1.5707963267948966,
+                -2.05,
                 0,
                 0
               ],
@@ -69809,28 +69821,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.23,
+                  -0.32,
                   0.09,
-                  -0.55
+                  0.18
                 ],
                 "right": [
-                  0.23,
+                  0.32,
                   0.09,
-                  -0.55
+                  0.18
                 ]
               },
               "feet": {
                 "left": [
-                  -0.16,
-                  0.055,
-                  0.83
+                  -0.17,
+                  0.075,
+                  0.67
                 ],
                 "right": [
-                  0.16,
-                  0.055,
-                  0.83
+                  0.17,
+                  0.075,
+                  0.67
                 ]
               },
               "poles": {
@@ -69857,16 +69876,20 @@
               },
               "equipment": [
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "transitionSeconds": 1.2,
+              "holdSeconds": 3,
+              "thoracicBend": 0.3,
+              "cervicalPitch": 0.2
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.29,
+                0.2,
                 0.2
               ],
               "euler": [
@@ -69879,28 +69902,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.23,
+                  -0.32,
                   0.09,
-                  -0.55
+                  0.18
                 ],
                 "right": [
-                  0.23,
+                  0.32,
                   0.09,
-                  -0.55
+                  0.18
                 ]
               },
               "feet": {
                 "left": [
-                  -0.16,
-                  0.055,
-                  0.83
+                  -0.17,
+                  0.075,
+                  0.67
                 ],
                 "right": [
-                  0.16,
-                  0.055,
-                  0.83
+                  0.17,
+                  0.075,
+                  0.67
                 ]
               },
               "poles": {
@@ -69927,10 +69957,12 @@
               },
               "equipment": [
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "transitionSeconds": 1.2,
+              "holdSeconds": 0
             }
           ],
           "camera": {
@@ -69944,14 +69976,30 @@
             ]
           },
           "movementId": "bridge",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, készülékes és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Bridge pose with arms at sides – Setu Bandha Sarvangasana",
+        "summary": "Lift your pelvis using your glutes and hold briefly.",
+        "startingPosition": "Lie on your back with knees bent, feet on the mat and arms at your sides.",
+        "steps": [
+          "Press your feet into the mat and lift your pelvis with control.",
+          "Keep your shoulders and head supported and breathe calmly.",
+          "After a few breaths, lower your hips slowly and repeat as needed."
+        ],
+        "commonMistakes": [
+          "Knees drifting apart or collapsing inward.",
+          "Excessive lower-back arching.",
+          "Turning the head while elevated."
+        ],
+        "safetyNote": "Do not load your neck or turn your head during the bridge; stop if you feel pain."
       }
     },
     {
       "id": "supta-matsyendrasana-kimelo",
-      "revision": 1,
-      "name": "Hanyatt fekvő térdek oldalra – Supta Matsyendrasana könnyítve",
+      "revision": 2,
+      "name": "Hanyatt fekvő térdek oldalra – könnyített Supta Matsyendrasana",
       "category": "mobilizálás",
       "regions": [
         "derék",
@@ -69967,20 +70015,23 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Feküdj hanyatt, térdek hajlítva, talpak a földön.",
-      "summary": "Engedd mindkét térdet kis ívben oldalra, a vállak maradjanak lent.",
+      "startingPosition": "Feküdj hanyatt, térdek hajlítva, talpak a matracon, karok kényelmesen oldalt.",
+      "summary": "Lassan engedd a hajlított térdeket oldalra, kímélő csavarással.",
       "steps": [
-        "Engedd mindkét térdet kis ívben oldalra, a vállak maradjanak lent.",
-        "Vissza középre, majd a másik oldalra ismételd.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Engedd mindkét térdet együtt egyik oldalra, a vállak maradjanak lent.",
+        "Pihenj néhány légzésig, csak kényelmes tartományban.",
+        "Térj középre, az idő felénél válts oldalt."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A térdek talajhoz erőltetése.",
+        "A váll elemelése.",
+        "A csavarás lendületből végzése."
       ],
-      "safetyNote": "Csak fájdalommentes tartományban csavarj.",
+      "safetyNote": "Derék- vagy csípőfájdalomnál csökkentsd a mozgást vagy hagyd ki.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "supine",
@@ -70219,11 +70270,27 @@
           "movementId": "supine_twist",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Gentle supine knee drop – modified Supta Matsyendrasana",
+        "summary": "Slowly lower your bent knees sideways into a gentle twist.",
+        "startingPosition": "Lie on your back with bent knees, feet on the mat and arms comfortably at your sides.",
+        "steps": [
+          "Lower both knees together to one side while keeping your shoulders down.",
+          "Rest for a few breaths within a comfortable range.",
+          "Return to centre and switch sides halfway through."
+        ],
+        "commonMistakes": [
+          "Forcing the knees towards the floor.",
+          "Lifting a shoulder.",
+          "Using momentum to twist."
+        ],
+        "safetyNote": "Reduce the range or skip the exercise if your lower back or hips hurt."
       }
     },
     {
       "id": "jathara-parivartanasana-valtott",
-      "revision": 1,
+      "revision": 2,
       "name": "Hanyatt térddöntés váltva – Jathara Parivartanasana",
       "category": "mobilizálás",
       "regions": [
@@ -70240,20 +70307,23 @@
       "targetSeconds": 50,
       "repTargets": [],
       "estimatedSeconds": 50,
-      "startingPosition": "Feküdj hanyatt hajlított térdekkel, talpak támaszon.",
-      "summary": "Kilégzésre térdeidet lassan döntsd az egyik oldalra néhány centire.",
+      "startingPosition": "Feküdj hanyatt, a térdek hajlítva, a talpak kényelmesen a talajon.",
+      "summary": "Kis, ritmikus térddöntésekkel mozgasd át a törzset.",
       "steps": [
-        "Kilégzésre térdeidet lassan döntsd az egyik oldalra néhány centire.",
-        "Belégzésre középre, majd fordítsd őket a másik irányba.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Kilégzésre döntsd a térdeket együtt kis tartományban egyik oldalra.",
+        "Belégzésre térj középre, majd a következő kilégzésre válts irányt.",
+        "Folytasd lassan, a két váll maradjon a matracon."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "Túl nagy mozgástartomány.",
+        "Kapkodó irányváltás.",
+        "Légzésvisszatartás."
       ],
-      "safetyNote": "Kerüld az erőltetett derékcsavarást.",
+      "safetyNote": "Ne erőltesd a derékcsavarást; fájdalomnál állj meg.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "supine",
@@ -70492,11 +70562,27 @@
           "movementId": "supine_twist",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Alternating supine knee rolls – Jathara Parivartanasana",
+        "summary": "Mobilise your torso with small, rhythmic knee rolls.",
+        "startingPosition": "Lie on your back with bent knees and feet comfortably grounded.",
+        "steps": [
+          "Exhale as you roll both knees a short distance to one side.",
+          "Inhale to return to centre, then change direction on the next exhale.",
+          "Continue slowly with both shoulders supported on the mat."
+        ],
+        "commonMistakes": [
+          "Excessive range.",
+          "Abrupt direction changes.",
+          "Holding your breath."
+        ],
+        "safetyNote": "Do not force lower-back rotation; stop if you feel pain."
       }
     },
     {
       "id": "pavanamuktasana-fel",
-      "revision": 1,
+      "revision": 2,
       "name": "Fél szélkieresztő póz – Ardha Pavanamuktasana",
       "category": "nyújtás",
       "regions": [
@@ -70513,20 +70599,23 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Feküdj hanyatt, mindkét lábad kényelmesen kinyújtva vagy behajlítva.",
-      "summary": "Húzd az egyik térded a mellkas irányába a comb mögött összekulcsolt kézzel.",
+      "startingPosition": "Feküdj hanyatt, mindkét térd hajlítva, talpak lent.",
+      "summary": "Kímélően közelítsd az egyik térdedet a mellkasodhoz, és tartsd meg.",
       "steps": [
-        "Húzd az egyik térded a mellkas irányába a comb mögött összekulcsolt kézzel.",
-        "Tartsd néhány légzésig, majd lazán cserélj lábat.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Fogd meg az egyik comb hátsó részét, és közelítsd a törzshöz.",
+        "A másik talp és a fej maradjon a matracon; lélegezz nyugodtan.",
+        "Lassan engedd vissza a lábat, az idő felénél válts oldalt."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A térd erővel mellkashoz húzása.",
+        "A fej elemelése.",
+        "Légzésvisszatartás."
       ],
-      "safetyNote": "Térdpanasznál a térdhajlat mögött támaszd a lábat.",
+      "safetyNote": "Térd-, csípő- vagy derékfájdalomnál csökkentsd a húzást vagy hagyd ki.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "supine",
@@ -70765,11 +70854,27 @@
           "movementId": "knee_to_chest",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Half wind-relieving pose – Ardha Pavanamuktasana",
+        "summary": "Gently draw one knee towards your chest and hold.",
+        "startingPosition": "Lie on your back with both knees bent and feet grounded.",
+        "steps": [
+          "Hold the back of one thigh and guide it towards your torso.",
+          "Keep the other foot and your head supported; breathe calmly.",
+          "Lower the leg slowly and switch sides halfway through."
+        ],
+        "commonMistakes": [
+          "Forcing the knee towards the chest.",
+          "Lifting the head.",
+          "Holding your breath."
+        ],
+        "safetyNote": "Reduce the stretch or skip it if your knee, hip or lower back hurts."
       }
     },
     {
       "id": "supta-padangusthasana-pant",
-      "revision": 2,
+      "revision": 3,
       "name": "Hanyatt lábnyújtás pánttal – Supta Padangusthasana",
       "category": "nyújtás",
       "regions": [
@@ -70787,20 +70892,23 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Feküdj hanyatt, az egyik talpad maradjon lent, a másikhoz használj pántot.",
-      "summary": "Emeld a másik lábad annyira, hogy enyhe feszülést érezz a comb hátulján.",
+      "startingPosition": "Feküdj hanyatt, egyik talp lent, a másik láb talpának közepén vezess át jógapántot.",
+      "summary": "Pánt segítségével nyújtsd a megemelt láb combhajlítóit.",
       "steps": [
-        "Emeld a másik lábad annyira, hogy enyhe feszülést érezz a comb hátulján.",
-        "A térd maradhat hajlított; tartsd, majd válts oldalt.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Fogd a pánt két végét, emeld a lábat kényelmes magasságig.",
+        "A térd maradhat hajlítva, a vállak lazán a matracon; csak enyhe nyújtást keress.",
+        "Lassan engedd le a lábat, az idő felénél cserélj oldalt."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A pánt rángatása.",
+        "A térd túlfeszítése.",
+        "A medence elemelése."
       ],
-      "safetyNote": "Ne húzd rántással a pántot, és ne feszítsd hátra a térdet.",
+      "safetyNote": "Éles húzásnál vagy zsibbadásnál engedd le a lábat; ne erőltesd a magasságot.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "supine",
@@ -71051,11 +71159,27 @@
           "movementId": "hamstring_stretch",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Supine leg stretch with strap – Supta Padangusthasana",
+        "summary": "Stretch the raised leg's hamstrings using a strap.",
+        "startingPosition": "Lie on your back with one foot grounded and a yoga strap around the middle of the other foot.",
+        "steps": [
+          "Hold both strap ends and raise the leg to a comfortable height.",
+          "Keep the knee soft if needed and shoulders relaxed on the mat; aim for a gentle stretch.",
+          "Lower the leg slowly and switch sides halfway through."
+        ],
+        "commonMistakes": [
+          "Jerking the strap.",
+          "Locking the knee.",
+          "Lifting the pelvis."
+        ],
+        "safetyNote": "Lower your leg if you feel sharp pulling or numbness; do not force the height."
       }
     },
     {
       "id": "makarasana-krokodil",
-      "revision": 1,
+      "revision": 2,
       "name": "Krokodilpihenő hason – Makarasana",
       "category": "relaxáció",
       "regions": [
@@ -71072,20 +71196,23 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Feküdj hasra, a homlokodat tedd keresztbe tett alkarokra.",
-      "summary": "Engedd el a vállakat és a farizmokat, a lábak lazán kifelé fordulhatnak.",
+      "startingPosition": "Feküdj hasra, a homlokot kényelmesen támaszd a keresztezett alkarokra.",
+      "summary": "Pihentesd a vállat, a hátat és a csípőt természetes légzés mellett.",
       "steps": [
-        "Engedd el a vállakat és a farizmokat, a lábak lazán kifelé fordulhatnak.",
-        "Lélegezz a hasfal felé finoman, majd oldalra fordulva gyere ki.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hagyd a lábakat lazán, a lábfejek kényelmesen elfordulhatnak.",
+        "Engedd el a vállakat, és figyeld a hasfal természetes mozgását légzés közben.",
+        "A végén oldalra fordulva, kéztámasszal kelj fel."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A fej hátrafeszítése.",
+        "A farizmok felesleges megfeszítése.",
+        "A légzés erőltetése."
       ],
-      "safetyNote": "Ha hason fekvés kényelmetlen, inkább oldalfekvésben pihenj.",
+      "safetyNote": "Ha a hason fekvés vagy az alkaros fejtámasz kellemetlen, válassz oldalfekvést.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "prone",
@@ -71184,11 +71311,27 @@
           "movementId": "sphinx",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Prone crocodile rest – Makarasana",
+        "summary": "Rest your shoulders, back and hips while breathing naturally.",
+        "startingPosition": "Lie face down with your forehead comfortably resting on crossed forearms.",
+        "steps": [
+          "Let your legs relax and your feet turn comfortably.",
+          "Relax your shoulders and notice the natural movement of your abdomen as you breathe.",
+          "At the end, roll onto your side and use your hands to rise."
+        ],
+        "commonMistakes": [
+          "Extending the neck.",
+          "Unnecessary glute tension.",
+          "Forcing the breath."
+        ],
+        "safetyNote": "Choose a side-lying rest if lying face down or supporting your head on your arms is uncomfortable."
       }
     },
     {
       "id": "salabhasana-kar-hatra",
-      "revision": 1,
+      "revision": 2,
       "name": "Sáskapóz karok hátra nyújtva – Salabhasana változat",
       "category": "erősítés",
       "regions": [
@@ -71196,7 +71339,9 @@
         "farizom",
         "váll"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -71206,18 +71351,19 @@
       "targetSeconds": 35,
       "repTargets": [],
       "estimatedSeconds": 35,
-      "startingPosition": "Feküdj hasra, a karokat tedd a test mellé, a homlok nézzen lefelé.",
-      "summary": "Emeld meg csak kicsit a mellkast, a karok hátrafelé nyújtóznak.",
+      "startingPosition": "Feküdj hasra, karok a test mellett, lábak kényelmesen nyújtva.",
+      "summary": "Kis mellkasemeléssel nyújtózz hátrafelé a karokkal.",
       "steps": [
-        "Emeld meg csak kicsit a mellkast, a karok hátrafelé nyújtóznak.",
-        "Tartsd pár másodpercig, majd lassan engedd vissza.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Nyújtózz előre a fejtetővel, hátra a sarkakkal.",
+        "Emeld meg kissé a mellkast és a karokat, a medence és a lábak maradjanak lent.",
+        "Tartsd rövid ideig, majd lassan engedd vissza a törzset és a karokat; ismételd."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A fej hátraejtése.",
+        "Túl nagy derékhomorítás.",
+        "A vállak erőltetett hátrahúzása."
       ],
-      "safetyNote": "Derékpanasznál az emelés legyen minimális vagy maradjon el.",
+      "safetyNote": "Derék-, nyak- vagy vállfájdalomnál hagyd ki az emelést.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -71237,7 +71383,7 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.26,
+                0.21,
                 0.16
               ],
               "euler": [
@@ -71252,44 +71398,45 @@
               "spineBend": 0,
               "pelvicTilt": 0,
               "footPitch": {
-                "left": 0,
-                "right": 0
+                "left": 0.95,
+                "right": 0.95
               },
               "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.24,
-                  0.08,
-                  0.55
+                  -0.27,
+                  0.09,
+                  0.04
                 ],
                 "right": [
-                  0.24,
-                  0.08,
-                  0.55
+                  0.27,
+                  0.09,
+                  0.04
                 ]
               },
               "feet": {
                 "left": [
                   -0.16,
-                  0.07,
-                  -0.87
+                  0.15,
+                  -0.7
                 ],
                 "right": [
                   0.16,
-                  0.07,
-                  -0.87
+                  0.15,
+                  -0.7
                 ]
               },
               "poles": {
                 "elbowLeft": [
-                  -0.36,
-                  0.28,
-                  0.36
+                  -0.4,
+                  0.22,
+                  0.35
                 ],
                 "elbowRight": [
-                  0.36,
-                  0.28,
-                  0.36
+                  0.4,
+                  0.22,
+                  0.35
                 ],
                 "kneeLeft": [
                   -0.15,
@@ -71306,88 +71453,18 @@
                 {
                   "type": "mat"
                 }
-              ]
+              ],
+              "leftWristPitch": 0,
+              "rightWristPitch": 0,
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.26,
-                0.16
-              ],
-              "euler": [
-                1.5707963267948966,
-                0,
-                0
-              ],
-              "headYaw": 0,
-              "headPitch": -0.12,
-              "headRoll": 0,
-              "upperYaw": 0,
-              "spineBend": 0.1,
-              "pelvicTilt": 0,
-              "footPitch": {
-                "left": 0,
-                "right": 0
-              },
-              "legAngles": {},
-              "hands": {
-                "left": [
-                  -0.24,
-                  0.08,
-                  0.55
-                ],
-                "right": [
-                  0.24,
-                  0.08,
-                  0.55
-                ]
-              },
-              "feet": {
-                "left": [
-                  -0.16,
-                  0.07,
-                  -0.87
-                ],
-                "right": [
-                  0.16,
-                  0.07,
-                  -0.87
-                ]
-              },
-              "poles": {
-                "elbowLeft": [
-                  -0.36,
-                  0.28,
-                  0.36
-                ],
-                "elbowRight": [
-                  0.36,
-                  0.28,
-                  0.36
-                ],
-                "kneeLeft": [
-                  -0.15,
-                  0.2,
-                  -0.59
-                ],
-                "kneeRight": [
-                  0.15,
-                  0.2,
-                  -0.59
-                ]
-              },
-              "equipment": [
-                {
-                  "type": "mat"
-                }
-              ]
-            },
-            {
-              "name": "Visszatérés",
-              "root": [
-                0,
-                0.26,
+                0.21,
                 0.16
               ],
               "euler": [
@@ -71402,44 +71479,45 @@
               "spineBend": 0,
               "pelvicTilt": 0,
               "footPitch": {
-                "left": 0,
-                "right": 0
+                "left": 0.95,
+                "right": 0.95
               },
               "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.24,
-                  0.08,
-                  0.55
+                  -0.27,
+                  0.16,
+                  0.04
                 ],
                 "right": [
-                  0.24,
-                  0.08,
-                  0.55
+                  0.27,
+                  0.16,
+                  0.04
                 ]
               },
               "feet": {
                 "left": [
                   -0.16,
-                  0.07,
-                  -0.87
+                  0.15,
+                  -0.7
                 ],
                 "right": [
                   0.16,
-                  0.07,
-                  -0.87
+                  0.15,
+                  -0.7
                 ]
               },
               "poles": {
                 "elbowLeft": [
-                  -0.36,
-                  0.28,
-                  0.36
+                  -0.4,
+                  0.22,
+                  0.35
                 ],
                 "elbowRight": [
-                  0.36,
-                  0.28,
-                  0.36
+                  0.4,
+                  0.22,
+                  0.35
                 ],
                 "kneeLeft": [
                   -0.15,
@@ -71456,7 +71534,94 @@
                 {
                   "type": "mat"
                 }
-              ]
+              ],
+              "leftWristPitch": 0,
+              "rightWristPitch": 0,
+              "phaseType": "movement",
+              "holdSeconds": 2,
+              "transitionSeconds": 1.2,
+              "thoracicBend": -0.16
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.21,
+                0.16
+              ],
+              "euler": [
+                1.5707963267948966,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": -0.12,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0.95,
+                "right": 0.95
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.27,
+                  0.09,
+                  0.04
+                ],
+                "right": [
+                  0.27,
+                  0.09,
+                  0.04
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.16,
+                  0.15,
+                  -0.7
+                ],
+                "right": [
+                  0.16,
+                  0.15,
+                  -0.7
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.4,
+                  0.22,
+                  0.35
+                ],
+                "elbowRight": [
+                  0.4,
+                  0.22,
+                  0.35
+                ],
+                "kneeLeft": [
+                  -0.15,
+                  0.2,
+                  -0.59
+                ],
+                "kneeRight": [
+                  0.15,
+                  0.2,
+                  -0.59
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "mat"
+                }
+              ],
+              "leftWristPitch": 0,
+              "rightWristPitch": 0,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -71470,13 +71635,29 @@
             ]
           },
           "requiresFineJoints": false,
-          "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, készülékes és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Locust pose with rearward arm reach – Salabhasana variation",
+        "summary": "Lift your chest slightly and reach your arms backwards.",
+        "startingPosition": "Lie face down with arms beside your body and legs comfortably extended.",
+        "steps": [
+          "Reach forwards through your crown and backwards through your heels.",
+          "Lift your chest and arms slightly, keeping your pelvis and legs down.",
+          "Hold briefly, then lower your torso and arms slowly; repeat."
+        ],
+        "commonMistakes": [
+          "Dropping the head backwards.",
+          "Excessive lower-back arching.",
+          "Forcing the shoulders back."
+        ],
+        "safetyNote": "Skip the lift if you have lower-back, neck or shoulder pain."
       }
     },
     {
       "id": "ardha-dhanurasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Fél íjpóz előkészítése – Ardha Dhanurasana",
       "category": "mobilizálás",
       "regions": [
@@ -71484,7 +71665,9 @@
         "csípő",
         "has"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -71494,18 +71677,19 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Feküdj hasra, az egyik térded hajlítsd kényelmesen.",
-      "summary": "Ha elérhető, fogd meg az azonos oldali bokát; különben használj pántot.",
+      "startingPosition": "Feküdj hasra, egyik térded hajlítsd be kényelmesen.",
+      "summary": "Kímélően nyújtsd a comb elülső részét, a medencét megtartva.",
       "steps": [
-        "Ha elérhető, fogd meg az azonos oldali bokát; különben használj pántot.",
-        "A comb elején enyhe nyúlást keress, majd engedd vissza és cserélj.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Ha könnyen eléred, fogd meg az azonos oldali bokát; ha nem, maradj a kéz nélküli térdhajlításnál.",
+        "A medence maradjon lent, ne húzd erővel a lábat.",
+        "Lassan engedd vissza a lábat, az idő felénél válts oldalt."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A derék túlhomorítása.",
+        "A térd oldalra csavarása.",
+        "A boka erővel történő húzása."
       ],
-      "safetyNote": "Ne húzd a térdet hátra erőből; derékpanasznál hagyd ki.",
+      "safetyNote": "Térd- vagy derékfájdalomnál hagyd ki a pózt; ne erőltesd a bokafogást.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -71760,11 +71944,27 @@
           "requiresFineJoints": false,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Half bow preparation – Ardha Dhanurasana",
+        "summary": "Gently stretch the front of the thigh while keeping your pelvis supported.",
+        "startingPosition": "Lie face down and bend one knee comfortably.",
+        "steps": [
+          "If easily reachable, hold the ankle on the same side; otherwise bend the knee without using your hand.",
+          "Keep your pelvis down and do not pull the leg forcefully.",
+          "Lower the leg slowly and switch sides halfway through."
+        ],
+        "commonMistakes": [
+          "Excessive lower-back arching.",
+          "Twisting the knee sideways.",
+          "Pulling forcefully on the ankle."
+        ],
+        "safetyNote": "Skip the pose if your knee or lower back hurts; do not force the ankle grip."
       }
     },
     {
       "id": "bhramari-lelegzet",
-      "revision": 1,
+      "revision": 2,
       "name": "Zümmögő kilégzés – Bhramari",
       "category": "légzőgyakorlat",
       "regions": [
@@ -71780,20 +71980,23 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Ülj kényelmesen, lazítsd el az arcot és a vállakat.",
-      "summary": "Belégzés után csukott szájjal, erőlködés nélkül zümmögj halkan kilégzés közben.",
+      "startingPosition": "Ülj kényelmesen stabil székre, talpak a talajon, vállak lazán.",
+      "summary": "Természetes belégzést követően halkan zümmögj kilégzés közben.",
       "steps": [
-        "Belégzés után csukott szájjal, erőlködés nélkül zümmögj halkan kilégzés közben.",
-        "Néhány ismétlés után térj vissza a természetes légzéshez.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Lélegezz be kényelmesen az orron át.",
+        "Csukott szájjal, laza állkapoccsal zümmögj a kilégzés alatt; ne nyújtsd erőltetetten.",
+        "Ismételd néhányszor, majd térj vissza a természetes légzéshez."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "Túl hangos, erőltetett zümmögés.",
+        "Légzésvisszatartás.",
+        "Az állkapocs összeszorítása."
       ],
-      "safetyNote": "Szédüléskor vagy kellemetlenségnél hagyd abba, ne tartsd vissza a levegőt.",
+      "safetyNote": "Szédülés, légszomj vagy kellemetlenség esetén hagyd abba.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "chair",
@@ -71809,11 +72012,11 @@
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Kiindulás",
+              "name": "Tartás",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -71825,16 +72028,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -71875,7 +72096,10 @@
                 {
                   "type": "chair"
                 }
-              ]
+              ],
+              "phaseType": "hold",
+              "holdSeconds": 4,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -71889,13 +72113,29 @@
             ]
           },
           "movementId": "breath",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, készülékes és szakmai ellenőrzés szükséges. A légzés és zümmögés nem ábrázolható közvetlenül a csontvázzal; statikus testhelyzet."
         }
+      },
+      "englishText": {
+        "name": "Humming bee breath – Bhramari",
+        "summary": "After a natural inhale, hum softly as you exhale.",
+        "startingPosition": "Sit comfortably on a stable chair with feet grounded and shoulders relaxed.",
+        "steps": [
+          "Inhale comfortably through your nose.",
+          "With lips closed and jaw relaxed, hum during the exhale without forcing its length.",
+          "Repeat a few times, then return to natural breathing."
+        ],
+        "commonMistakes": [
+          "Forcing a loud hum.",
+          "Holding your breath.",
+          "Clenching the jaw."
+        ],
+        "safetyNote": "Stop if you feel dizzy, short of breath or uncomfortable."
       }
     },
     {
       "id": "nadi-sodhana-kenyelmes",
-      "revision": 1,
+      "revision": 2,
       "name": "Váltott orrlyukas légzés erőltetés nélkül – Nadi Shodhana",
       "category": "légzőgyakorlat",
       "regions": [
@@ -71911,20 +72151,23 @@
       "targetSeconds": 75,
       "repTargets": [],
       "estimatedSeconds": 75,
-      "startingPosition": "Ülj kényelmesen, hátad támasztható.",
-      "summary": "Finoman fogd be az egyik orrnyílást, a másikon lélegezz természetesen be és ki.",
+      "startingPosition": "Ülj stabil széken, vállak lazán, talpak a talajon.",
+      "summary": "Lélegezz váltott orrnyíláson, levegő-visszatartás nélkül.",
       "steps": [
-        "Finoman fogd be az egyik orrnyílást, a másikon lélegezz természetesen be és ki.",
-        "Válts oldalt; ne számold szigorúan és ne tartsd bent a levegőt.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Finoman zárd a jobb orrnyílást, lélegezz be a balon.",
+        "Válts: zárd a balt, lélegezz ki, majd be a jobbon.",
+        "Zárd a jobbat és lélegezz ki a balon; ismételd kényelmes ritmusban, végül engedd le a kezed."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "Az orr erőteljes összenyomása.",
+        "A levegő bent tartása.",
+        "Erőltetett, túl mély légzés."
       ],
-      "safetyNote": "Orrdugulás vagy szédülés esetén inkább lélegezz mindkét orrnyíláson.",
+      "safetyNote": "Orrdugulásnál, szédülésnél vagy légszomjnál térj vissza természetes légzéshez.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "chair",
@@ -72022,11 +72265,27 @@
           "movementId": "breath",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Gentle alternate-nostril breathing – Nadi Shodhana",
+        "summary": "Breathe through alternating nostrils without breath retention.",
+        "startingPosition": "Sit on a stable chair with relaxed shoulders and feet grounded.",
+        "steps": [
+          "Gently close the right nostril and inhale through the left.",
+          "Switch: close the left and exhale, then inhale through the right.",
+          "Close the right and exhale through the left; repeat comfortably, then lower your hand."
+        ],
+        "commonMistakes": [
+          "Pressing the nose too hard.",
+          "Holding your breath.",
+          "Forcing deep breaths."
+        ],
+        "safetyNote": "Return to natural breathing if congested, dizzy or short of breath."
       }
     },
     {
       "id": "dirga-pranayama",
-      "revision": 1,
+      "revision": 2,
       "name": "Háromrészes, nyugodt légzés – Dirga Pranayama",
       "category": "légzőgyakorlat",
       "regions": [
@@ -72042,20 +72301,23 @@
       "targetSeconds": 75,
       "repTargets": [],
       "estimatedSeconds": 75,
-      "startingPosition": "Feküdj kényelmesen hanyatt, térdek alá kerülhet párna.",
-      "summary": "Figyeld, ahogy a légzés először a hasfalat, majd a bordák oldalsó részét mozgatja.",
+      "startingPosition": "Feküdj hanyatt, a térdek kényelmesen hajlíthatók, talpak a matracon.",
+      "summary": "Figyeld a hasfal, az oldalsó bordák és a mellkas légzés közbeni mozgását.",
       "steps": [
-        "Figyeld, ahogy a légzés először a hasfalat, majd a bordák oldalsó részét mozgatja.",
-        "Kilégzéskor minden külön erőfeszítés nélkül engedd vissza a légzést.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Belégzéskor figyeld a hasfal és az alsó bordák enyhe tágulását.",
+        "Észleld a mellkas természetes emelkedését, ne próbálj több levegőt bepréselni.",
+        "Kilégzéskor engedd el a feszülést, és folytasd saját kényelmes ritmusodban."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "Erőltetett maximális belégzés.",
+        "Légzésvisszatartás.",
+        "A vállak felhúzása."
       ],
-      "safetyNote": "Ne erőltess mély belégzést; légszomjnál állj meg.",
+      "safetyNote": "Légszomj vagy szédülés esetén hagyd abba, és lélegezz természetesen.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "supine",
@@ -72071,10 +72333,10 @@
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Kiindulás",
+              "name": "Tartás",
               "root": [
                 0,
-                0.29,
+                0.2,
                 0.2
               ],
               "euler": [
@@ -72087,28 +72349,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.35,
-                  0.085,
-                  -0.015
+                  -0.32,
+                  0.09,
+                  0.18
                 ],
                 "right": [
-                  0.35,
-                  0.085,
-                  -0.015
+                  0.32,
+                  0.09,
+                  0.18
                 ]
               },
               "feet": {
                 "left": [
-                  -0.16,
-                  0.055,
-                  0.83
+                  -0.17,
+                  0.075,
+                  0.67
                 ],
                 "right": [
-                  0.16,
-                  0.055,
-                  0.83
+                  0.17,
+                  0.075,
+                  0.67
                 ]
               },
               "poles": {
@@ -72135,10 +72404,12 @@
               },
               "equipment": [
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "hold",
+              "transitionSeconds": 1.2,
+              "holdSeconds": 4
             }
           ],
           "camera": {
@@ -72152,14 +72423,30 @@
             ]
           },
           "movementId": "breath",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, készülékes és szakmai ellenőrzés szükséges. A légzés és zümmögés nem ábrázolható közvetlenül a csontvázzal; statikus testhelyzet."
         }
+      },
+      "englishText": {
+        "name": "Gentle three-part breath – Dirga Pranayama",
+        "summary": "Notice movement in your abdomen, side ribs and chest as you breathe.",
+        "startingPosition": "Lie on your back with knees comfortably bent if desired and feet on the mat.",
+        "steps": [
+          "Notice your abdomen and lower ribs gently expanding as you inhale.",
+          "Notice your chest rising naturally without trying to force in more air.",
+          "Release tension as you exhale and continue at your own comfortable rhythm."
+        ],
+        "commonMistakes": [
+          "Forcing a maximal inhale.",
+          "Holding your breath.",
+          "Shrugging."
+        ],
+        "safetyNote": "Stop if short of breath or dizzy and return to natural breathing."
       }
     },
     {
       "id": "sukhasana-lassu-legzes",
-      "revision": 1,
-      "name": "Kényelmes ülés lassú légzéssel – Sukhasana",
+      "revision": 2,
+      "name": "Kényelmes ülés lassú légzéssel – Sukhasana változat",
       "category": "légzőgyakorlat",
       "regions": [
         "törzs",
@@ -72174,20 +72461,23 @@
       "targetSeconds": 50,
       "repTargets": [],
       "estimatedSeconds": 50,
-      "startingPosition": "Ülj párnára vagy székre, a hátad hosszú és kényelmes.",
-      "summary": "Belégzés közben figyeld a mellkas enyhe tágulását, kilégzéskor engedd le a vállakat.",
+      "startingPosition": "Ülj stabil széken, talpak a talajon, a hátad kényelmesen hosszú.",
+      "summary": "Figyeld a légzés természetes ritmusát nyugodt ülésben.",
       "steps": [
-        "Belégzés közben figyeld a mellkas enyhe tágulását, kilégzéskor engedd le a vállakat.",
-        "A légzés legyen természetes, ritmusát ne kényszerítsd.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Pihentesd a kezeket a combokon, lazítsd a vállakat.",
+        "Figyeld a bordák és a hasfal mozgását belégzéskor.",
+        "Kilégzéskor engedd el a feszülést; ne erőltesd a lassítást."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "Mereven megfeszített törzs.",
+        "Erőltetett légzésritmus.",
+        "Vállfelhúzás."
       ],
-      "safetyNote": "Szédülés esetén a saját normál légzésedhez térj vissza.",
+      "safetyNote": "Szédülés vagy kellemetlenség esetén térj vissza a megszokott légzésedhez.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "chair",
@@ -72203,11 +72493,11 @@
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Kiindulás",
+              "name": "Tartás",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -72219,16 +72509,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -72269,7 +72577,10 @@
                 {
                   "type": "chair"
                 }
-              ]
+              ],
+              "phaseType": "hold",
+              "holdSeconds": 4,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -72283,13 +72594,29 @@
             ]
           },
           "movementId": "breath",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, készülékes és szakmai ellenőrzés szükséges. A légzés és zümmögés nem ábrázolható közvetlenül a csontvázzal; statikus testhelyzet."
         }
+      },
+      "englishText": {
+        "name": "Comfortable seated breathing – Sukhasana variation",
+        "summary": "Notice the natural rhythm of your breath while sitting calmly.",
+        "startingPosition": "Sit on a stable chair with feet grounded and your back comfortably upright.",
+        "steps": [
+          "Rest your hands on your thighs and relax your shoulders.",
+          "Notice the movement of your ribs and abdomen as you inhale.",
+          "Release tension as you exhale; do not force a slower pace."
+        ],
+        "commonMistakes": [
+          "Holding the torso rigidly.",
+          "Forcing the breathing rhythm.",
+          "Shrugging."
+        ],
+        "safetyNote": "Return to your usual breathing if you feel dizzy or uncomfortable."
       }
     },
     {
       "id": "supta-baddha-konasana-parnaval",
-      "revision": 1,
+      "revision": 2,
       "name": "Fekvő pillangó párnás térdtámasszal – Supta Baddha Konasana",
       "category": "relaxáció",
       "regions": [
@@ -72297,7 +72624,9 @@
         "comb",
         "derék"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -72307,18 +72636,19 @@
       "targetSeconds": 75,
       "repTargets": [],
       "estimatedSeconds": 75,
-      "startingPosition": "Feküdj hanyatt, a térdeket két párnával támasszd meg oldalról.",
-      "summary": "A talpakat közelítsd egymáshoz, a csípő kényelmesen nyitott helyzetben marad.",
+      "startingPosition": "Feküdj hanyatt a matracon, legyen kéznél két stabil párna a combok megtámasztására.",
+      "summary": "Alátámasztott csípőnyitásban pihenj, nyugodt légzéssel.",
       "steps": [
-        "A talpakat közelítsd egymáshoz, a csípő kényelmesen nyitott helyzetben marad.",
-        "Lassú légzéssel pihenj, végül kézzel segítsd vissza a térdeket.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Érintsd össze a talpakat, és engedd a térdeket oldalra kényelmes tartományban.",
+        "A párnákat helyezd a combok alá, hogy ne kelljen tartani a lábakat.",
+        "A végén kézzel segítsd középre a térdeket, és tedd le a talpakat."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A térdek lefelé nyomása.",
+        "Túl alacsony alátámasztás.",
+        "A sarkak erőltetett közelítése."
       ],
-      "safetyNote": "A térdeket soha ne nyomd lefelé.",
+      "safetyNote": "Ha nincs megfelelő párnás támasz, válassz másik pihenőpózt; fájdalomnál bontsd a tartást.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -72434,11 +72764,27 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Reclined bound angle with cushion support – Supta Baddha Konasana",
+        "summary": "Rest in a supported hip-opening position while breathing calmly.",
+        "startingPosition": "Lie on your back on the mat with two stable cushions ready to support your thighs.",
+        "steps": [
+          "Bring your soles together and allow the knees to open comfortably.",
+          "Place cushions beneath your thighs so the legs can rest without effort.",
+          "At the end, guide your knees together with your hands and lower the feet."
+        ],
+        "commonMistakes": [
+          "Pressing the knees down.",
+          "Support that is too low.",
+          "Forcing the heels close."
+        ],
+        "safetyNote": "Choose another resting pose if suitable cushion support is unavailable; release the position if painful."
       }
     },
     {
       "id": "savasana-oldalra-fordulva",
-      "revision": 1,
+      "revision": 2,
       "name": "Oldalfekvő pihenőpóz – Savasana alternatíva",
       "category": "relaxáció",
       "regions": [
@@ -72455,20 +72801,23 @@
       "targetSeconds": 90,
       "repTargets": [],
       "estimatedSeconds": 90,
-      "startingPosition": "Feküdj kényelmes oldalfekvésbe, a térdek közé tehetsz párnát.",
-      "summary": "A fejed támaszd alá, a váll és csípő maradjon egymás fölött.",
+      "startingPosition": "Feküdj kényelmesen az egyik oldaladra, a térdek enyhén hajlítva.",
+      "summary": "Pihentesd a testet oldalfekvésben, kényelmes fejtámasszal.",
       "steps": [
-        "A fejed támaszd alá, a váll és csípő maradjon egymás fölött.",
-        "Figyeld meg a légzést, majd nyugodtan emelkedj fel.",
-        "Lassan, kapkodás nélkül térj vissza a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Támaszd a fejed kényelmesen az alkarodra vagy párnára, ha van.",
+        "A váll és csípő maradjon egymás fölött, lélegezz nyugodtan.",
+        "A végén kézzel megtámaszkodva lassan ülj fel."
       ],
       "commonMistakes": [
-        "Erőltetett mozgástartomány vagy fájdalomba nyújtás.",
-        "Légzés visszatartása vagy hirtelen irányváltás."
+        "A nyak oldalra törése.",
+        "A váll összenyomása.",
+        "Hirtelen felkelés."
       ],
-      "safetyNote": "Csak kényelmes testhelyzetben maradj.",
+      "safetyNote": "Ha a vállad vagy csípőd nyomásra érzékeny, változtass testhelyzetet.",
       "reviewStatus": "draft",
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "pose": {
         "schemaVersion": 1,
         "templateId": "supine",
@@ -72567,6 +72916,22 @@
           "movementId": "breath",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Side-lying rest – Savasana alternative",
+        "summary": "Rest in a side-lying position with comfortable head support.",
+        "startingPosition": "Lie comfortably on one side with knees slightly bent.",
+        "steps": [
+          "Rest your head comfortably on your forearm or a cushion if available.",
+          "Keep shoulders and hips stacked and breathe calmly.",
+          "At the end, use your hands to slowly sit up."
+        ],
+        "commonMistakes": [
+          "Bending the neck sharply sideways.",
+          "Compressing the shoulder.",
+          "Getting up abruptly."
+        ],
+        "safetyNote": "Adjust your position if pressure on your shoulder or hip is uncomfortable."
       }
     },
     {
