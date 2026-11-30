@@ -1,6 +1,12 @@
 using Mozdulj.Core;
 using System.Text.Json;
 
+if (args.Contains("--consolidation-only", StringComparer.Ordinal))
+{
+    ExerciseConsolidationRegression.Run();
+    return;
+}
+
 // Always run catalog-search regressions, including in the targeted CI mode.
 CatalogSearchRegression.Run();
 LocalizationRegression.Run();
@@ -9,6 +15,7 @@ ExerciseLanguageRegression.Run();
 RepetitionDirectionsRegression.Run();
 TimedTargetsRegression.Run();
 AtomicExerciseRegression.Run();
+ExerciseConsolidationRegression.Run();
 RigDraftRegression.Run();
 RigPhaseTimingRegression.Run();
 

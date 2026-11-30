@@ -18,9 +18,10 @@ public sealed class WorkoutCustomization
         return catalog.Exercises
             .Where(x => x.Phase == phase && x.ReviewStatus != "withdrawn"
                 && x.Difficulty <= preferences.MaximumDifficulty
-                && !preferences.ExcludedExercises.Contains(x.Id)
+                && !ExerciseConsolidation.IsExcluded(x,preferences.ExcludedExercises)
                 && x.Equipment.All(preferences.AvailableEquipment.Contains)
                 && !inThisWorkout.Contains(x.Id)
+                && !(x.Supersedes?.Any(inThisWorkout.Contains) ?? false)
                 && Anatomy.Similar(original,x)
                 && CoherentAfterSwap(catalog,workout,item,x))
             .OrderByDescending(x => x.Category == item.Category)

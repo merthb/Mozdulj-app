@@ -23,7 +23,7 @@ public sealed class PlanGenerator
             throw new InvalidOperationException(AppLocalization.Text("Validation029"));
         var usedToday = new HashSet<string>(StringComparer.Ordinal);
         var usedGroups = new Dictionary<string,int>();
-        var recent = Recent(history,today);
+        var recent = Recent(history,today,catalog);
         var plan = new DailyPlan { Date=today.ToString("yyyy-MM-dd"),CatalogVersion=catalog.CatalogVersion };
         for (var slot=0;slot<3;slot++)
         {
@@ -74,7 +74,7 @@ public sealed class PlanGenerator
         // Required exercises from different body areas can be combined IF warmup/cooldown
         // support each of them; don't discard any mandatory target.
         var rebuilt=Compose(catalog,prefs,eligible,existing.Slot,existing.Theme,existing.Title,
-            existing.Description,t.Categories,requested,preferredGroup,favorites,Recent(history,today),
+            existing.Description,t.Categories,requested,preferredGroup,favorites,Recent(history,today,catalog),
             new HashSet<string>(),today);
         if (!requiredIds.All(id=>rebuilt.Items.Any(x=>x.ExerciseId==id && x.IsRequired)))
             throw new InvalidOperationException(AppLocalization.Text("Validation034"));
@@ -214,11 +214,11 @@ public sealed class PlanGenerator
 
     private static List<Exercise> Eligible(ExerciseCatalog catalog,UserPreferences prefs) =>
         catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn" && e.Difficulty<=prefs.MaximumDifficulty &&
-            !prefs.ExcludedExercises.Contains(e.Id) && e.Equipment.All(prefs.AvailableEquipment.Contains))
+            !ExerciseConsolidation.IsExcluded(e,prefs.ExcludedExercises) && e.Equipment.All(prefs.AvailableEquipment.Contains))
             .ToList();
-    private static HashSet<string> Recent(IReadOnlyCollection<CompletionRecord> history,DateOnly today) =>
-        history.Where(x=>DateOnly.TryParse(x.LocalDate,out var d) && d>=today.AddDays(-5))
-            .Select(x=>x.ExerciseId).ToHashSet(StringComparer.Ordinal);
+    private static HashSet<string> Recent(IReadOnlyCollection<CompletionRecord> history,DateOnly today,ExerciseCatalog catalog) =>
+        ExerciseConsolidation.ProjectIds(catalog,history.Where(x=>DateOnly.TryParse(x.LocalDate,out var d) && d>=today.AddDays(-5))
+            .Select(x=>x.ExerciseId));
     private static double GroupQuality(List<Exercise> eligible,string group,UserPreferences prefs,string[] cats)
     {
         var main=eligible.Where(m=>m.Phase=="main" && Anatomy.InGroup(m,group) &&

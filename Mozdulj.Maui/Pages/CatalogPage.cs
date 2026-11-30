@@ -204,7 +204,7 @@ public sealed class CatalogPage : ContentPage
         // A revision/favorite change only reconciles the affected visible rows.
         var libraryChanged = EnsureLibrarySnapshot();
         var queryChanged = !string.Equals(_lastAppliedQuery, _search.Text?.Trim() ?? "", StringComparison.Ordinal);
-        if (!_presented || libraryChanged || queryChanged || !_lastFavorites.SetEquals(_state.Data.FavoriteIds) ||
+        if (!_presented || libraryChanged || queryChanged || !_lastFavorites.SetEquals(_state.EffectiveFavoriteIds) ||
             (_availableOnly.IsToggled && !_lastEquipment.SetEquals(_state.Preferences.AvailableEquipment)))
         {
             RefreshMatches(resetScroll: !_presented || queryChanged, fromSearch: queryChanged);
@@ -298,7 +298,7 @@ public sealed class CatalogPage : ContentPage
             var region = _region.SelectedIndex > 0 ? RegionTaxonomy.Areas[_region.SelectedIndex-1].Id : null;
             var detail = _detailRegion.SelectedIndex > 0 ? RegionTaxonomy.Details[_detailRegion.SelectedIndex-1].Key : null;
             var source = Math.Max(0,_origin.SelectedIndex);
-            var favorites = _state.Data.FavoriteIds.ToHashSet(StringComparer.Ordinal);
+            var favorites = _state.EffectiveFavoriteIds.ToHashSet(StringComparer.Ordinal);
             var changedFavorites = new HashSet<string>(_lastFavorites, StringComparer.Ordinal);
             changedFavorites.SymmetricExceptWith(favorites);
             var equipment = _state.Preferences.AvailableEquipment.ToHashSet(StringComparer.Ordinal);

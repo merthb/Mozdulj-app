@@ -22,6 +22,8 @@ public sealed class Exercise
     public string Name { get; set; } = "";
     // Optional translation; null is omitted to preserve old signed backup payloads.
     public ExerciseTranslation? EnglishText { get; set; }
+    // Null is omitted for historical signed backups.
+    public List<string>? Supersedes { get; set; }
     [JsonIgnore] public string DisplayName => ExerciseLanguage.Name(this);
     [JsonIgnore] public ExerciseTranslation DisplayText => ExerciseLanguage.Content(this);
     /// <summary>Movement TYPE, e.g. mobilizálás / erősítés. Never a body region or "jóga".</summary>

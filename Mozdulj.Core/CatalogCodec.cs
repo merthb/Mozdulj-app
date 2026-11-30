@@ -59,6 +59,7 @@ public static class CatalogCodec
             else throw new InvalidDataException(AppLocalization.Format("Validation123", e.Id));
             PoseValidator.Validate(e.Pose,e.Id);
         }
+        ExerciseConsolidation.Validate(catalog);
         if(catalog.ResetContentOverridesOnUpgrade.Any(id=>!ids.Contains(id)))
             throw new InvalidDataException(AppLocalization.Text("Validation083"));
     }

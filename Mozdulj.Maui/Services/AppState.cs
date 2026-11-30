@@ -25,7 +25,8 @@ public sealed class AppState
             var patches = Data.BuiltInContentOverrides.GroupBy(x=>x.ExerciseId,StringComparer.Ordinal)
                 .ToDictionary(x=>x.Key,x=>x.First(),StringComparer.Ordinal);
             var disabled = Data.DisabledBuiltInIds.ToHashSet(StringComparer.Ordinal);
-            foreach(var exercise in _baseCatalog.Exercises)
+            var hidden = ExerciseConsolidation.HiddenIds(_baseCatalog,Data);
+            foreach(var exercise in _baseCatalog.Exercises.Where(e=>!hidden.Contains(e.Id)))
             {
                 patches.TryGetValue(exercise.Id,out var patch);
                 yield return (patch is null ? exercise : BuiltInContentRules.Apply(exercise,patch),true,
@@ -38,7 +39,8 @@ public sealed class AppState
     public LocalData Data { get; private set; } = new();
     public UserPreferences Preferences => Data.Preferences;
     public bool NeedsInitialSetup => !Data.OnboardingCompleted;
-    public IReadOnlyList<Exercise> Exercises => Catalog.Exercises;
+    public IReadOnlyList<Exercise> Exercises => Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn").ToList();
+    public IReadOnlyCollection<string> EffectiveFavoriteIds => ExerciseConsolidation.ProjectIds(Catalog,Data.FavoriteIds);
 
     public async Task InitializeAsync()
     {
@@ -249,7 +251,7 @@ public sealed class AppState
             {
                 var snapshot=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
                     ? Data.DeferredTodayPreferences : Preferences;
-                var safer=_generator.Generate(Catalog,snapshot,Data.FavoriteIds,Data.Completions,today);
+                var safer=_generator.Generate(Catalog,snapshot,EffectiveFavoriteIds,Data.Completions,today);
                 foreach(var old in invalid)
                 {
                     var index=existing.Workouts.IndexOf(old);
@@ -263,7 +265,7 @@ public sealed class AppState
         }
         var effective=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
             ? Data.DeferredTodayPreferences : Preferences;
-        var plan = _generator.Generate(Catalog, effective, Data.FavoriteIds, Data.Completions, today);
+        var plan = _generator.Generate(Catalog, effective, EffectiveFavoriteIds, Data.Completions, today);
         Data.Plans.Add(plan);
         await SaveAsync();
         return plan;
@@ -284,7 +286,7 @@ public sealed class AppState
                 plan.Workouts[i].Items.All(x=>x.Status=="pending")).ToList();
         if(indices.Count==0) return 0;
         // Generate first, mutate the persisted state only after a successful composition.
-        var fresh=_generator.Generate(Catalog,Preferences,Data.FavoriteIds,Data.Completions,date);
+        var fresh=_generator.Generate(Catalog,Preferences,EffectiveFavoriteIds,Data.Completions,date);
         foreach(var i in indices)
         {
             var old=plan.Workouts[i];
@@ -341,7 +343,7 @@ public sealed class AppState
                             plan.Workouts[i].Items.All(item=>item.Status=="pending")).ToList();
                     if(indices.Count>0)
                     {
-                        var fresh=_generator.Generate(Catalog,Data.Preferences,Data.FavoriteIds,Data.Completions,day);
+                        var fresh=_generator.Generate(Catalog,Data.Preferences,EffectiveFavoriteIds,Data.Completions,day);
                         foreach(var index in indices)
                             plan.Workouts[index]=fresh.Workouts.First(w=>w.Slot==plan.Workouts[index].Slot);
                         rebuilt=indices.Count;
@@ -392,7 +394,7 @@ public sealed class AppState
     {
         var p=PreferencesForWorkout(workout);
         return Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn" &&
-            e.Difficulty<=p.MaximumDifficulty && !p.ExcludedExercises.Contains(e.Id) &&
+            e.Difficulty<=p.MaximumDifficulty && !ExerciseConsolidation.IsExcluded(e,p.ExcludedExercises) &&
             e.Equipment.All(p.AvailableEquipment.Contains)).ToList();
     }
 
@@ -403,7 +405,7 @@ public sealed class AppState
         if(plan is null || !plan.Workouts.Contains(workout))
             throw new InvalidOperationException(AppLocalization.Text("Validation011"));
         var revised=_generator.RecomposeWithRequired(Catalog, PreferencesForWorkout(workout), workout, ids,
-            Data.FavoriteIds, Data.Completions,today);
+            EffectiveFavoriteIds, Data.Completions,today);
         // Keep reference identity, because the preview currently holds this Workout.
         workout.Items=revised.Items;
         workout.PlanningNote=revised.PlanningNote;
@@ -420,13 +422,13 @@ public sealed class AppState
     public Exercise? FindExercise(string id) => Catalog.Exercises.FirstOrDefault(e => e.Id == id);
 
     public IReadOnlyList<Exercise> GetReplacementCandidates(Workout workout, WorkoutItem item) =>
-        _customization.Alternatives(Catalog, PreferencesForWorkout(workout), workout, item, Data.FavoriteIds);
+        _customization.Alternatives(Catalog, PreferencesForWorkout(workout), workout, item, EffectiveFavoriteIds);
 
     public async Task ReplaceWorkoutItemAsync(Workout workout, WorkoutItem item, string newExerciseId)
     {
         var replacement = FindExercise(newExerciseId)
             ?? throw new InvalidOperationException(AppLocalization.Text("Validation012"));
-        _customization.Replace(Catalog, PreferencesForWorkout(workout), workout, item, replacement, Data.FavoriteIds);
+        _customization.Replace(Catalog, PreferencesForWorkout(workout), workout, item, replacement, EffectiveFavoriteIds);
         await SaveAsync();
     }
 
@@ -443,11 +445,11 @@ public sealed class AppState
         return removed;
     }
 
-    public bool IsFavorite(string id) => Data.FavoriteIds.Contains(id);
+    public bool IsFavorite(string id) => EffectiveFavoriteIds.Contains(id);
 
     public async Task ToggleFavoriteAsync(string id)
     {
-        if (!Data.FavoriteIds.Remove(id)) Data.FavoriteIds.Add(id);
+        ExerciseConsolidation.ToggleFavorite(Catalog,Data.FavoriteIds,id);
         await SaveAsync();
     }
 
@@ -569,7 +571,7 @@ public sealed class AppState
                 w.Items.Any(i=>affectedIds.Contains(i.ExerciseId))).ToList() ?? [];
             if (rebuildPlans && slots.Count>0)
             {
-                var fresh = _generator.Generate(Catalog, Preferences, Data.FavoriteIds, Data.Completions,
+                var fresh = _generator.Generate(Catalog, Preferences, EffectiveFavoriteIds, Data.Completions,
                     WorkoutDay.Today);
                 foreach(var old in slots)
                 {

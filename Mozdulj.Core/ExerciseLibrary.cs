@@ -49,6 +49,7 @@ public static class ExerciseLibraryRules
     {
         var errors = new List<string>();
         if (e is null) return new(["A gyakorlat nem létezik."]);
+        if (e.Supersedes is not null) errors.Add("Built-in consolidation metadata is not allowed in custom exercises.");
         if (!ExerciseLanguage.HasName(e)) errors.Add(AppLocalization.Text("Validation045"));
         if (!Categories.Contains(e.Category)) errors.Add(AppLocalization.Text("Validation046"));
         if (e.Regions is null || e.Regions.Count == 0 || e.Regions.Any(string.IsNullOrWhiteSpace))
@@ -123,6 +124,7 @@ public static class ExerciseLibraryRules
         }
         var overlays=local.BuiltInContentOverrides.ToDictionary(x=>x.ExerciseId,StringComparer.Ordinal);
         foreach(var edit in local.BuiltInContentOverrides) BuiltInContentRules.Validate(edit,baseCatalog);
+        var hidden = ExerciseConsolidation.HiddenIds(baseCatalog, local);
         return new ExerciseCatalog
         {
             SchemaVersion = baseCatalog.SchemaVersion,
@@ -130,7 +132,7 @@ public static class ExerciseLibraryRules
             Locale = baseCatalog.Locale, EditorialNote = baseCatalog.EditorialNote,
             Categories = baseCatalog.Categories.ToList(),
             Exercises = baseCatalog.Exercises.Where(e => !local.DisabledBuiltInIds.Contains(e.Id))
-                .Select(e => BuiltInContentRules.Apply(e,overlays.GetValueOrDefault(e.Id)))
+                .Select(e => ExerciseConsolidation.ForEffectiveCatalog(BuiltInContentRules.Apply(e,overlays.GetValueOrDefault(e.Id)), hidden))
                 .Concat(custom).ToList()
         };
     }
