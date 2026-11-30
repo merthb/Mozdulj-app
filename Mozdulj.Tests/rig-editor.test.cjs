@@ -1285,3 +1285,16 @@ test('v45 seated models use distinct leg geometry and stable endpoints',()=>{
   else{assert.ok(j[0].feet.right[0]-j[0].feet.left[0]<.2,id);assert.ok(p.frames[0].legAngles.left.kneeFlexion>1.5,id);}
  }
 });
+
+
+test('v46 prone rest and dynamic butterfly geometry',()=>{
+ const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
+ const ids=["makarasana-krokodil","user-yoga-krokodilpihenes-hason-fekve","user-yoga-ulo-pillango-finom-terdmozgassal"];
+ const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ for(const id of ids){const e=catalog.exercises.find(x=>x.id===id);assert.ok(e,id);const p=e.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  const butterfly=id===ids[2];assert.equal(rig.workoutGuidePlan(p.frames,'all',false).kind,butterfly?'loop':'static',id);
+  const j=p.frames.map(f=>{assert.equal(rig.Collision.report(f).count,0,id);const v=rig.joints(f);assert.equal(v.clamped.length,0,id);return v;});
+  if(butterfly){assert.equal(j.length,3);for(const s of ['left','right']){assert.ok(j[1].knee[s][1]-j[0].knee[s][1]>.05,id);assert.ok(near(j[1].feet[s],j[0].feet[s])<.01,id);assert.ok(near(j[2].knee[s],j[0].knee[s])<.001,id);}}
+  else {assert.equal(p.preset,'prone');assert.ok(j[0].head[2]>j[0].root[2]&&j[0].feet.left[2]<j[0].root[2],id);assert.ok(j[0].elbow.left[0]<-.35&&j[0].elbow.right[0]>.35,id);assert.ok(near(j[0].palms.left,j[0].palms.right)<.08,id);}
+ }
+});

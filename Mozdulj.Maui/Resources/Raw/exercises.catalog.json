@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "catalogVersion": 45,
+  "catalogVersion": 46,
   "locale": "hu-HU",
   "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben. v27: 20 további hát-, jóga- és vádligyakorlat kétnyelvű szöveges korrektúrája; az animációs ellenőrzés függőben. v28: 22 álló, támaszos és ülő jógagyakorlat kétnyelvű szöveges korrektúrája; széktámaszos piramispóz és ülő terpesznyújtás eszközfeltételének javítása; 3D ellenőrzés függőben. v29: 14 fekvő, légző és relaxációs jóga gyakorlat kétnyelvű korrektúrája; öt 3D fázissorrend közvetlen motorellenőrzéssel javítva. v30: 12 álló és négykézláb jógaeredetű gyakorlat kétnyelvű korrektúrája. Hét modell korábbi ellenőrzött mozgássorok alapján adaptálva; geometriai teszt sikeres. v31: 11 jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés. v32: 18 álló és térdelő jógaeredetű gyakorlat kétnyelvű korrektúrája; 0 további geometriai ellenőrzés. v33: 16 talajon végzett jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés.",
   "categories": [
@@ -71529,10 +71529,10 @@
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Kiindulás",
+              "name": "Krokodilpihenés – tartás",
               "root": [
                 0,
-                0.26,
+                0.21,
                 0.16
               ],
               "euler": [
@@ -71541,44 +71541,64 @@
                 0
               ],
               "headYaw": 0,
-              "headPitch": -0.12,
+              "headPitch": -0.1,
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0.95,
+                "right": 0.95
+              },
+              "legAngles": {},
+              "armAngles": {
+                "left": {
+                  "flexion": 0.4,
+                  "abduction": 2.4,
+                  "elbowFlexion": 2,
+                  "axialRotation": 1.4
+                },
+                "right": {
+                  "flexion": 0.4,
+                  "abduction": 2.4,
+                  "elbowFlexion": 2,
+                  "axialRotation": -1.4
+                }
+              },
               "hands": {
                 "left": [
-                  -0.24,
-                  0.08,
-                  0.55
+                  -0.27,
+                  0.11,
+                  0.14
                 ],
                 "right": [
-                  0.24,
-                  0.08,
-                  0.55
+                  0.27,
+                  0.11,
+                  0.14
                 ]
               },
               "feet": {
                 "left": [
                   -0.16,
-                  0.07,
-                  -0.87
+                  0.15,
+                  -0.7
                 ],
                 "right": [
                   0.16,
-                  0.07,
-                  -0.87
+                  0.15,
+                  -0.7
                 ]
               },
               "poles": {
                 "elbowLeft": [
-                  -0.36,
-                  0.28,
-                  0.36
+                  -0.4,
+                  0.22,
+                  0.35
                 ],
                 "elbowRight": [
-                  0.36,
-                  0.28,
-                  0.36
+                  0.4,
+                  0.22,
+                  0.35
                 ],
                 "kneeLeft": [
                   -0.15,
@@ -71593,10 +71613,14 @@
               },
               "equipment": [
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "mat"
                 }
-              ]
+              ],
+              "leftWristPitch": 0,
+              "rightWristPitch": 0,
+              "phaseType": "hold",
+              "holdSeconds": 4,
+              "transitionSeconds": 1.6
             }
           ],
           "camera": {
@@ -71609,8 +71633,7 @@
               0
             ]
           },
-          "movementId": "sphinx",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "V46: hason fekvő pihenő, hajlított karokkal, közelített tenyerekkel. A keresztezett/egymásra helyezett kéz és a homlok tényleges támasza nincs hitelesítve."
         }
       },
       "englishText": {
@@ -79115,7 +79138,7 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.43,
+                0.16,
                 0
               ],
               "euler": [
@@ -79133,18 +79156,31 @@
                 "left": 0,
                 "right": 0
               },
-              "legAngles": {},
+              "legAngles": {
+                "left": {
+                  "flexion": 1.85,
+                  "abduction": 0.7,
+                  "kneeFlexion": 1.9,
+                  "axialRotation": 1
+                },
+                "right": {
+                  "flexion": 1.85,
+                  "abduction": 0.7,
+                  "kneeFlexion": 1.9,
+                  "axialRotation": -1
+                }
+              },
               "armAngles": {},
               "hands": {
                 "left": [
-                  -0.3,
-                  0.52,
-                  0.24
+                  -0.15,
+                  0.28,
+                  0.35
                 ],
                 "right": [
-                  0.3,
-                  0.52,
-                  0.24
+                  0.15,
+                  0.28,
+                  0.35
                 ]
               },
               "feet": {
@@ -79185,13 +79221,16 @@
                 {
                   "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.6
             },
             {
-              "name": "Mozdulat",
+              "name": "Térdek finom megemelése",
               "root": [
                 0,
-                0.43,
+                0.16,
                 0
               ],
               "euler": [
@@ -79209,30 +79248,43 @@
                 "left": 0,
                 "right": 0
               },
-              "legAngles": {},
+              "legAngles": {
+                "left": {
+                  "flexion": 2,
+                  "abduction": 0.6,
+                  "kneeFlexion": 1.9,
+                  "axialRotation": 0.8
+                },
+                "right": {
+                  "flexion": 2,
+                  "abduction": 0.6,
+                  "kneeFlexion": 1.9,
+                  "axialRotation": -0.8
+                }
+              },
               "armAngles": {},
               "hands": {
                 "left": [
-                  -0.3,
-                  0.52,
-                  0.24
+                  -0.15,
+                  0.28,
+                  0.35
                 ],
                 "right": [
-                  0.3,
-                  0.52,
-                  0.24
+                  0.15,
+                  0.28,
+                  0.35
                 ]
               },
               "feet": {
                 "left": [
-                  0.13,
-                  0.1,
-                  0.38
+                  0.25,
+                  0.11,
+                  0.3
                 ],
                 "right": [
-                  -0.13,
-                  0.1,
-                  0.38
+                  -0.25,
+                  0.11,
+                  0.3
                 ]
               },
               "poles": {
@@ -79261,13 +79313,16 @@
                 {
                   "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.6
             },
             {
               "name": "Visszaengedés",
               "root": [
                 0,
-                0.43,
+                0.16,
                 0
               ],
               "euler": [
@@ -79285,18 +79340,31 @@
                 "left": 0,
                 "right": 0
               },
-              "legAngles": {},
+              "legAngles": {
+                "left": {
+                  "flexion": 1.85,
+                  "abduction": 0.7,
+                  "kneeFlexion": 1.9,
+                  "axialRotation": 1
+                },
+                "right": {
+                  "flexion": 1.85,
+                  "abduction": 0.7,
+                  "kneeFlexion": 1.9,
+                  "axialRotation": -1
+                }
+              },
               "armAngles": {},
               "hands": {
                 "left": [
-                  -0.3,
-                  0.52,
-                  0.24
+                  -0.15,
+                  0.28,
+                  0.35
                 ],
                 "right": [
-                  0.3,
-                  0.52,
-                  0.24
+                  0.15,
+                  0.28,
+                  0.35
                 ]
               },
               "feet": {
@@ -79337,7 +79405,10 @@
                 {
                   "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.6
             }
           ],
           "camera": {
@@ -79350,7 +79421,7 @@
               0
             ]
           },
-          "editorialNote": "Jógagyakorlat-jelölt: szemléltető 3D rig, manuális anatómiai és ütközési ellenőrzés szükséges."
+          "editorialNote": "V46: kis kétoldali térdemelés, közel helyben maradó bokákkal. A talpak és a boka kézi megtámasztása nincs hitelesítve."
         }
       },
       "techniqueCue": "Ne nyomd le kézzel a térdeket.",
@@ -97942,7 +98013,7 @@
       "editorialOrigin": "Önállóan megfogalmazott magyar instrukció, nem átvett fordítás.",
       "pose": {
         "schemaVersion": 1,
-        "templateId": "supine",
+        "templateId": "prone",
         "reviewStatus": "illustrative",
         "source": "joga-jeloltcsomag-v022",
         "frames": [],
@@ -97951,15 +98022,15 @@
         "view": "front",
         "rig3D": {
           "version": 1,
-          "preset": "supine",
+          "preset": "prone",
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Kiindulás",
+              "name": "Krokodilpihenés – tartás",
               "root": [
                 0,
-                0.15,
-                0.12
+                0.21,
+                0.16
               ],
               "euler": [
                 1.5707963267948966,
@@ -97967,220 +98038,86 @@
                 0
               ],
               "headYaw": 0,
-              "headPitch": 0,
+              "headPitch": -0.1,
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
               "pelvicTilt": 0,
               "footPitch": {
-                "left": 0,
-                "right": 0
+                "left": 0.95,
+                "right": 0.95
               },
               "legAngles": {},
-              "armAngles": {},
+              "armAngles": {
+                "left": {
+                  "flexion": 0.4,
+                  "abduction": 2.4,
+                  "elbowFlexion": 2,
+                  "axialRotation": 1.4
+                },
+                "right": {
+                  "flexion": 0.4,
+                  "abduction": 2.4,
+                  "elbowFlexion": 2,
+                  "axialRotation": -1.4
+                }
+              },
               "hands": {
                 "left": [
-                  -0.253375,
-                  0.109066,
-                  0.076692
+                  -0.27,
+                  0.11,
+                  0.14
                 ],
                 "right": [
-                  0.253375,
-                  0.109066,
-                  0.076692
+                  0.27,
+                  0.11,
+                  0.14
                 ]
               },
               "feet": {
                 "left": [
-                  -0.15,
-                  0.07,
-                  0.85
+                  -0.16,
+                  0.15,
+                  -0.7
                 ],
                 "right": [
+                  0.16,
                   0.15,
-                  0.07,
-                  0.85
+                  -0.7
                 ]
               },
               "poles": {
                 "elbowLeft": [
-                  -0.7,
-                  0.6,
-                  0.14
+                  -0.4,
+                  0.22,
+                  0.35
                 ],
                 "elbowRight": [
-                  0.7,
-                  0.6,
-                  0.14
+                  0.4,
+                  0.22,
+                  0.35
                 ],
                 "kneeLeft": [
                   -0.15,
-                  0.21,
-                  0.51
+                  0.2,
+                  -0.59
                 ],
                 "kneeRight": [
                   0.15,
-                  0.21,
-                  0.51
+                  0.2,
+                  -0.59
                 ]
               },
               "equipment": [
                 {
                   "type": "mat"
                 }
-              ]
-            },
-            {
-              "name": "Mozdulat",
-              "root": [
-                0,
-                0.15,
-                0.12
               ],
-              "euler": [
-                1.5707963267948966,
-                0,
-                0
-              ],
-              "headYaw": 0,
-              "headPitch": -0.12,
-              "headRoll": 0,
-              "upperYaw": 0,
-              "spineBend": 0,
-              "pelvicTilt": 0,
-              "footPitch": {
-                "left": 0,
-                "right": 0
-              },
-              "legAngles": {},
-              "armAngles": {},
-              "hands": {
-                "left": [
-                  -0.184388,
-                  0.112323,
-                  0.076014
-                ],
-                "right": [
-                  0.184388,
-                  0.112323,
-                  0.076014
-                ]
-              },
-              "feet": {
-                "left": [
-                  -0.15,
-                  0.07,
-                  0.85
-                ],
-                "right": [
-                  0.15,
-                  0.07,
-                  0.85
-                ]
-              },
-              "poles": {
-                "elbowLeft": [
-                  -0.7,
-                  0.6,
-                  0.14
-                ],
-                "elbowRight": [
-                  0.7,
-                  0.6,
-                  0.14
-                ],
-                "kneeLeft": [
-                  -0.15,
-                  0.21,
-                  0.51
-                ],
-                "kneeRight": [
-                  0.15,
-                  0.21,
-                  0.51
-                ]
-              },
-              "equipment": [
-                {
-                  "type": "mat"
-                }
-              ]
-            },
-            {
-              "name": "Visszatérés",
-              "root": [
-                0,
-                0.15,
-                0.12
-              ],
-              "euler": [
-                1.5707963267948966,
-                0,
-                0
-              ],
-              "headYaw": 0,
-              "headPitch": 0,
-              "headRoll": 0,
-              "upperYaw": 0,
-              "spineBend": 0,
-              "pelvicTilt": 0,
-              "footPitch": {
-                "left": 0,
-                "right": 0
-              },
-              "legAngles": {},
-              "armAngles": {},
-              "hands": {
-                "left": [
-                  -0.253375,
-                  0.109066,
-                  0.076692
-                ],
-                "right": [
-                  0.253375,
-                  0.109066,
-                  0.076692
-                ]
-              },
-              "feet": {
-                "left": [
-                  -0.15,
-                  0.07,
-                  0.85
-                ],
-                "right": [
-                  0.15,
-                  0.07,
-                  0.85
-                ]
-              },
-              "poles": {
-                "elbowLeft": [
-                  -0.7,
-                  0.6,
-                  0.14
-                ],
-                "elbowRight": [
-                  0.7,
-                  0.6,
-                  0.14
-                ],
-                "kneeLeft": [
-                  -0.15,
-                  0.21,
-                  0.51
-                ],
-                "kneeRight": [
-                  0.15,
-                  0.21,
-                  0.51
-                ]
-              },
-              "equipment": [
-                {
-                  "type": "mat"
-                }
-              ]
+              "leftWristPitch": 0,
+              "rightWristPitch": 0,
+              "phaseType": "hold",
+              "holdSeconds": 4,
+              "transitionSeconds": 1.6
             }
           ],
           "camera": {
@@ -98193,7 +98130,7 @@
               0
             ]
           },
-          "editorialNote": "Jógagyakorlat-jelölt: szemléltető 3D rig, manuális anatómiai és ütközési ellenőrzés szükséges."
+          "editorialNote": "V46: hason fekvő pihenő, hajlított karokkal, közelített tenyerekkel. A keresztezett/egymásra helyezett kéz és a homlok tényleges támasza nincs hitelesítve."
         }
       },
       "techniqueCue": "Hagyd a talaj irányába lágyulni a vállakat.",
