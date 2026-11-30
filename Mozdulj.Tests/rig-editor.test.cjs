@@ -1233,3 +1233,13 @@ test('v24 upper limb editorial poses articulate the intended joints',()=>{
  const push=get('tricepsznyujtas-gumiszalaggal').pose.rig3D.frames;assert.ok(push[1].armAngles.left.elbowFlexion<push[0].armAngles.left.elbowFlexion);assert.ok(push[0].equipment[0].positionC[1]>push[0].root[1]);
  const sun=get('fel-napudvozlet-modositva').pose.rig3D.frames;assert.ok(sun.some(f=>f.euler[0]>.4));assert.ok(sun.some(f=>f.armAngles.left.flexion>2.5));
 });
+
+
+test('v25 yoga editorial poses preserve targets and local spine movement',()=>{
+ const rig=loadRig();const catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const ids=["kobra-konnyitett","szfinxpoz","terdelo-oldalso-nyujtozas","ulo-jogacsavaras-szeken","oldalra-nyujtozo-holdsarlo","piheno-poz-hanyatt","konnyu-jaras-helyben","karok-es-labak-valtott-nyujtozasa","teljes-testes-nyujtozas-allva","legzogyakorlat-ulve","vall-es-csipo-atmozgato-sor","torzslazitas-fitballon"];const get=id=>catalog.exercises.find(e=>e.id===id);
+ const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<1e-6;
+ for(const id of ids){const x=get(id);assert.ok(x?.englishText?.steps?.length,id);const p=x.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);for(const d of x.measure==='reps'?x.repTargets.map(t=>t.code):['all'])assert.ok(['loop','hold','static'].includes(rig.workoutGuidePlan(p.frames,d,x.measure==='reps').kind),id+' '+d);}
+ for(const id of ['ulo-jogacsavaras-szeken','oldalra-nyujtozo-holdsarlo']){if(!ids.includes(id))continue;const fs=get(id).pose.rig3D.frames;const a=rig.joints(fs[0]);for(const f of fs){const b=rig.joints(f);assert.ok(near(a.root,b.root),id);for(const s of ['left','right'])assert.ok(near(a.feet[s],b.feet[s]),id+' foot');}assert.ok(fs.some(f=>f.direction==='left'));assert.ok(fs.some(f=>f.direction==='right'));}
+ if(ids.includes('szfinxpoz'))assert.ok(rig.workoutGuidePlan(get('szfinxpoz').pose.rig3D.frames,'all',false).kind==='hold');
+});
