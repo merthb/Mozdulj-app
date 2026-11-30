@@ -1298,3 +1298,18 @@ test('v46 prone rest and dynamic butterfly geometry',()=>{
   else {assert.equal(p.preset,'prone');assert.ok(j[0].head[2]>j[0].root[2]&&j[0].feet.left[2]<j[0].root[2],id);assert.ok(j[0].elbow.left[0]<-.35&&j[0].elbow.right[0]>.35,id);assert.ok(near(j[0].palms.left,j[0].palms.right)<.08,id);}
  }
 });
+
+
+test('v47 boat and reclined butterfly geometry',()=>{
+ const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
+ const ids=["ardha-navasana","user-yoga-csonaktartas-talpon-tamaszkodva","user-yoga-csonaktartas-egyik-lab-emelesevel","supta-baddha-konasana","supta-baddha-konasana-parnaval"];
+ const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const poses=ids.map((id,i)=>{const e=catalog.exercises.find(x=>x.id===id);assert.ok(e,id);const p=e.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  assert.equal(rig.workoutGuidePlan(p.frames,'all',false).kind,i<3?'loop':'static',id);
+  const j=p.frames.map(f=>{assert.equal(rig.Collision.report(f).count,0,id);const v=rig.joints(f);assert.equal(v.clamped.length,0,id);return v;});
+  if(i<3){assert.equal(p.preset,'boat');assert.ok(j[1].head[2]<j[0].head[2]-.15,id);for(const s of ['left','right']){assert.ok(dist(j[0].feet[s],j[1].feet[s])<.001,id);assert.ok(Math.abs(j[0].toes[s][1]-j[0].feet[s][1])<.02,id);assert.ok(dist(j[0].feet[s],j[j.length-1].feet[s])<.001,id);}
+   if(i===2){assert.equal(j.length,7);assert.ok(j[2].feet.left[1]-j[1].feet.left[1]>.12,id);assert.ok(j[4].feet.right[1]-j[3].feet.right[1]>.12,id);assert.ok(dist(j[2].feet.right,j[1].feet.right)<.001,id);assert.ok(dist(j[4].feet.left,j[3].feet.left)<.001,id);}}
+  else {assert.equal(j.length,1);const v=j[0];assert.ok(v.head[2]<v.root[2]&&v.feet.left[2]>v.root[2],id);assert.ok(v.knee.right[0]-v.knee.left[0]>.65,id);assert.ok(v.feet.right[0]-v.feet.left[0]<.15,id);assert.ok(v.footAxes.left.up[0]<-.3&&v.footAxes.right.up[0]>.3,id);}
+  return j;});
+ assert.ok(poses[4][0].knee.left[1]-poses[3][0].knee.left[1]>.05);
+});
