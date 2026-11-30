@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "catalogVersion": 31,
+  "catalogVersion": 32,
   "locale": "hu-HU",
-  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben. v27: 20 további hát-, jóga- és vádligyakorlat kétnyelvű szöveges korrektúrája; az animációs ellenőrzés függőben. v28: 22 álló, támaszos és ülő jógagyakorlat kétnyelvű szöveges korrektúrája; széktámaszos piramispóz és ülő terpesznyújtás eszközfeltételének javítása; 3D ellenőrzés függőben. v29: 14 fekvő, légző és relaxációs jóga gyakorlat kétnyelvű korrektúrája; öt 3D fázissorrend közvetlen motorellenőrzéssel javítva. v30: 12 álló és négykézláb jógaeredetű gyakorlat kétnyelvű korrektúrája. Hét modell korábbi ellenőrzött mozgássorok alapján adaptálva; geometriai teszt sikeres. v31: 11 jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés.",
+  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben. v27: 20 további hát-, jóga- és vádligyakorlat kétnyelvű szöveges korrektúrája; az animációs ellenőrzés függőben. v28: 22 álló, támaszos és ülő jógagyakorlat kétnyelvű szöveges korrektúrája; széktámaszos piramispóz és ülő terpesznyújtás eszközfeltételének javítása; 3D ellenőrzés függőben. v29: 14 fekvő, légző és relaxációs jóga gyakorlat kétnyelvű korrektúrája; öt 3D fázissorrend közvetlen motorellenőrzéssel javítva. v30: 12 álló és négykézláb jógaeredetű gyakorlat kétnyelvű korrektúrája. Hét modell korábbi ellenőrzött mozgássorok alapján adaptálva; geometriai teszt sikeres. v31: 11 jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés. v32: 18 álló és térdelő jógaeredetű gyakorlat kétnyelvű korrektúrája; 0 további geometriai ellenőrzés.",
   "categories": [
     "mobilizálás",
     "erősítés",
@@ -80613,7 +80613,7 @@
     {
       "id": "user-yoga-harcos-i-rovid-terpeszben-jobb-elol",
       "revision": 1,
-      "name": "Harcos I rövid terpeszben jobb elöl",
+      "name": "Harcos I. rövid terpeszben – jobb láb elöl",
       "category": "erősítés",
       "regions": [
         "comb",
@@ -80628,20 +80628,17 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Lépj jobb lábbal előre, fordítsd a törzset előre, és emeld fel a karokat kényelmesen.",
+      "startingPosition": "Állj, majd lépj a jobb lábaddal előre, a hátsó talpat fordítsd kissé kifelé.",
+      "summary": "Hajlítsd az elöl lévő térdet a lábfej irányába; a medence kényelmesen előre nézzen.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Lépj jobb lábbal előre, fordítsd a törzset előre, és emeld fel a karokat kényelmesen.",
-        "A jobb térd a lábfej irányát kövesse.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hajlítsd az elöl lévő térdet a lábfej irányába; a medence kényelmesen előre nézzen.",
+        "Emeld a karokat kényelmesen a magasba, tartsd a pózt nyugodt légzéssel.",
+        "Engedd le a karokat és lépj vissza."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A térd befelé dőlése vagy a medence erőltetett előrefordítása."
       ],
-      "safetyNote": "Térdfájdalomnál csökkentsd a hajlítást. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -80900,12 +80897,26 @@
       },
       "techniqueCue": "A jobb térd a lábfej irányát kövesse.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Warrior I with short stance – right foot forward",
+        "startingPosition": "Stand and step forward with your right foot, turning the rear foot slightly outward.",
+        "summary": "Bend the front knee in line with the toes; face the pelvis comfortably forward.",
+        "steps": [
+          "Bend the front knee in line with the toes; face the pelvis comfortably forward.",
+          "Raise your arms as far as comfortable and hold while breathing calmly.",
+          "Lower your arms and step back."
+        ],
+        "commonMistakes": [
+          "Collapsing the knee inward or forcing the pelvis forward."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-harcos-i-rovid-terpeszben-bal-elol",
       "revision": 1,
-      "name": "Harcos I rövid terpeszben bal elöl",
+      "name": "Harcos I. rövid terpeszben – bal láb elöl",
       "category": "erősítés",
       "regions": [
         "comb",
@@ -80920,20 +80931,17 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Lépj bal lábbal előre, fordítsd a törzset előre, és emeld fel a karokat kényelmesen.",
+      "startingPosition": "Állj, majd lépj a bal lábaddal előre, a hátsó talpat fordítsd kissé kifelé.",
+      "summary": "Hajlítsd az elöl lévő térdet a lábfej irányába; a medence kényelmesen előre nézzen.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Lépj bal lábbal előre, fordítsd a törzset előre, és emeld fel a karokat kényelmesen.",
-        "A bal térd a lábfej irányát kövesse.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hajlítsd az elöl lévő térdet a lábfej irányába; a medence kényelmesen előre nézzen.",
+        "Emeld a karokat kényelmesen a magasba, tartsd a pózt nyugodt légzéssel.",
+        "Engedd le a karokat és lépj vissza."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A térd befelé dőlése vagy a medence erőltetett előrefordítása."
       ],
-      "safetyNote": "Térdfájdalomnál csökkentsd a hajlítást. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -81192,12 +81200,26 @@
       },
       "techniqueCue": "A bal térd a lábfej irányát kövesse.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Warrior I with short stance – left foot forward",
+        "startingPosition": "Stand and step forward with your left foot, turning the rear foot slightly outward.",
+        "summary": "Bend the front knee in line with the toes; face the pelvis comfortably forward.",
+        "steps": [
+          "Bend the front knee in line with the toes; face the pelvis comfortably forward.",
+          "Raise your arms as far as comfortable and hold while breathing calmly.",
+          "Lower your arms and step back."
+        ],
+        "commonMistakes": [
+          "Collapsing the knee inward or forcing the pelvis forward."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-harcos-ii-jobb-elol",
       "revision": 1,
-      "name": "Harcos II jobb elöl",
+      "name": "Harcos II. – jobb láb elöl",
       "category": "erősítés",
       "regions": [
         "comb",
@@ -81212,20 +81234,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Jobb térdedet enyhén hajlítsd, karjaidat nyújtsd két oldalra, a tekinteted jobb kéz felé nézzen.",
+      "startingPosition": "Állj széles terpeszbe, a jobb lábfejet fordítsd a terpesz irányába, a másikat enyhén befelé.",
+      "summary": "Hajlítsd a jobb térded a lábfej irányába, a törzs maradjon a terpesz közepe felett.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Jobb térdedet enyhén hajlítsd, karjaidat nyújtsd két oldalra, a tekinteted jobb kéz felé nézzen.",
-        "A térd ne essen befelé.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hajlítsd a jobb térded a lábfej irányába, a törzs maradjon a terpesz közepe felett.",
+        "Nyújtsd a karokat két oldalra vállmagasságban, nézz a jobb kéz felé.",
+        "Lélegezz nyugodtan, majd egyenesítsd ki a térdet és engedd le a karokat."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "Az elöl lévő térd befelé dőlése vagy a törzs előredőlése."
       ],
-      "safetyNote": "Térdfájdalomnál csökkentsd a mélységet. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -81484,12 +81503,26 @@
       },
       "techniqueCue": "A térd ne essen befelé.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Warrior II – right foot forward",
+        "startingPosition": "Take a wide stance, turn your right foot toward that end of the mat and the other foot slightly inward.",
+        "summary": "Bend your right knee in line with the toes, keeping your torso centered.",
+        "steps": [
+          "Bend your right knee in line with the toes, keeping your torso centered.",
+          "Extend both arms at shoulder height and look toward your right hand.",
+          "Breathe calmly, then straighten the knee and lower the arms."
+        ],
+        "commonMistakes": [
+          "Collapsing the front knee inward or leaning the torso forward."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-harcos-ii-bal-elol",
       "revision": 1,
-      "name": "Harcos II bal elöl",
+      "name": "Harcos II. – bal láb elöl",
       "category": "erősítés",
       "regions": [
         "comb",
@@ -81504,20 +81537,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Bal térdedet enyhén hajlítsd, karjaidat nyújtsd két oldalra, a tekinteted bal kéz felé nézzen.",
+      "startingPosition": "Állj széles terpeszbe, a bal lábfejet fordítsd a terpesz irányába, a másikat enyhén befelé.",
+      "summary": "Hajlítsd a bal térded a lábfej irányába, a törzs maradjon a terpesz közepe felett.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Bal térdedet enyhén hajlítsd, karjaidat nyújtsd két oldalra, a tekinteted bal kéz felé nézzen.",
-        "A térd ne essen befelé.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hajlítsd a bal térded a lábfej irányába, a törzs maradjon a terpesz közepe felett.",
+        "Nyújtsd a karokat két oldalra vállmagasságban, nézz a bal kéz felé.",
+        "Lélegezz nyugodtan, majd egyenesítsd ki a térdet és engedd le a karokat."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "Az elöl lévő térd befelé dőlése vagy a törzs előredőlése."
       ],
-      "safetyNote": "Térdfájdalomnál csökkentsd a mélységet. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -81776,12 +81806,26 @@
       },
       "techniqueCue": "A térd ne essen befelé.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Warrior II – left foot forward",
+        "startingPosition": "Take a wide stance, turn your left foot toward that end of the mat and the other foot slightly inward.",
+        "summary": "Bend your left knee in line with the toes, keeping your torso centered.",
+        "steps": [
+          "Bend your left knee in line with the toes, keeping your torso centered.",
+          "Extend both arms at shoulder height and look toward your left hand.",
+          "Breathe calmly, then straighten the knee and lower the arms."
+        ],
+        "commonMistakes": [
+          "Collapsing the front knee inward or leaning the torso forward."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-haromszogpoz-jobb-oldal",
       "revision": 1,
-      "name": "Háromszögpóz jobb oldal",
+      "name": "Háromszögpóz – jobb oldal",
       "category": "nyújtás",
       "regions": [
         "csípő",
@@ -81796,20 +81840,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-      "summary": "Széles terpeszből jobbra fordított lábbal told hátra a csípőt, és a jobb kezet támaszd meg a lábszáron.",
+      "startingPosition": "Állj széles terpeszbe, a jobb lábfejet fordítsd oldalra, a másikat enyhén befelé.",
+      "summary": "Nyújtózz a jobb láb irányába, majd billentsd a törzsed oldalra a csípőből.",
       "steps": [
-        "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-        "Széles terpeszből jobbra fordított lábbal told hátra a csípőt, és a jobb kezet támaszd meg a lábszáron.",
-        "Ne rogyj a támasztó térdre; a mellkas maradjon nyitott.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Nyújtózz a jobb láb irányába, majd billentsd a törzsed oldalra a csípőből.",
+        "A jobb kezed tedd a combodra vagy lábszáradra, a másik kar nyújtózzon felfelé, ha kényelmes.",
+        "Lélegezz nyugodtan, majd lassan egyenesedj fel."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A térdre nehezedés, a törzs előrecsavarása vagy a mélység erőltetése."
       ],
-      "safetyNote": "Derékpanasz esetén ne fordíts mélyre. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -82068,12 +82109,26 @@
       },
       "techniqueCue": "Ne rogyj a támasztó térdre; a mellkas maradjon nyitott.",
       "noveltyAssessment": "unverified-against-v021",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Triangle pose – right side",
+        "startingPosition": "Take a wide stance, turn your right foot outward and the other slightly inward.",
+        "summary": "Reach toward your right leg, then tilt sideways from the hip.",
+        "steps": [
+          "Reach toward your right leg, then tilt sideways from the hip.",
+          "Rest your right hand on your thigh or shin, reaching the other arm upward if comfortable.",
+          "Breathe calmly, then slowly return upright."
+        ],
+        "commonMistakes": [
+          "Pressing on the knee, rotating the chest downward or forcing the depth."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-haromszogpoz-bal-oldal",
       "revision": 1,
-      "name": "Háromszögpóz bal oldal",
+      "name": "Háromszögpóz – bal oldal",
       "category": "nyújtás",
       "regions": [
         "csípő",
@@ -82088,20 +82143,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-      "summary": "Széles terpeszből balra fordított lábbal told hátra a csípőt, és a bal kezet támaszd meg a lábszáron.",
+      "startingPosition": "Állj széles terpeszbe, a bal lábfejet fordítsd oldalra, a másikat enyhén befelé.",
+      "summary": "Nyújtózz a bal láb irányába, majd billentsd a törzsed oldalra a csípőből.",
       "steps": [
-        "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-        "Széles terpeszből balra fordított lábbal told hátra a csípőt, és a bal kezet támaszd meg a lábszáron.",
-        "A törzs nyújtózzon hosszanti irányba.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Nyújtózz a bal láb irányába, majd billentsd a törzsed oldalra a csípőből.",
+        "A bal kezed tedd a combodra vagy lábszáradra, a másik kar nyújtózzon felfelé, ha kényelmes.",
+        "Lélegezz nyugodtan, majd lassan egyenesedj fel."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A térdre nehezedés, a törzs előrecsavarása vagy a mélység erőltetése."
       ],
-      "safetyNote": "Derékpanasz esetén ne fordíts mélyre. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -82360,12 +82412,26 @@
       },
       "techniqueCue": "A törzs nyújtózzon hosszanti irányba.",
       "noveltyAssessment": "unverified-against-v021",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Triangle pose – left side",
+        "startingPosition": "Take a wide stance, turn your left foot outward and the other slightly inward.",
+        "summary": "Reach toward your left leg, then tilt sideways from the hip.",
+        "steps": [
+          "Reach toward your left leg, then tilt sideways from the hip.",
+          "Rest your left hand on your thigh or shin, reaching the other arm upward if comfortable.",
+          "Breathe calmly, then slowly return upright."
+        ],
+        "commonMistakes": [
+          "Pressing on the knee, rotating the chest downward or forcing the depth."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-fapoz-jobb-labon-tamaszkodva",
       "revision": 1,
-      "name": "Fapóz jobb lábon támaszkodva",
+      "name": "Fapóz – jobb lábon",
       "category": "egyensúly",
       "regions": [
         "boka",
@@ -82380,20 +82446,17 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-      "summary": "Állj a jobb lábadra, a bal lábfejet tedd a jobb bokához vagy a vádli belső oldalához.",
+      "startingPosition": "Állj stabilan, szükség esetén fal közelében.",
+      "summary": "Helyezd a súlyod a jobb lábra, a bal talpat támaszd a boka vagy a vádli belső oldalához; a lábujjak maradhatnak lent.",
       "steps": [
-        "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-        "Állj a jobb lábadra, a bal lábfejet tedd a jobb bokához vagy a vádli belső oldalához.",
-        "A felemelt talpat ne nyomd a térdízület oldalára.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Helyezd a súlyod a jobb lábra, a bal talpat támaszd a boka vagy a vádli belső oldalához; a lábujjak maradhatnak lent.",
+        "Nézz egy fix pontra, a kezeket tarthatod a mellkas előtt.",
+        "Lélegezz nyugodtan, majd tedd le a felemelt lábat."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A talp térdízülethez nyomása vagy a támasz erőltetett elengedése."
       ],
-      "safetyNote": "Egyensúlyvesztésnél azonnal tedd le a lábad. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -82652,12 +82715,26 @@
       },
       "techniqueCue": "A felemelt talpat ne nyomd a térdízület oldalára.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Tree pose – right leg support",
+        "startingPosition": "Stand steadily, near a wall if needed.",
+        "summary": "Shift weight to your right leg and rest your left sole against the inner ankle or calf; the toes may remain on the floor.",
+        "steps": [
+          "Shift weight to your right leg and rest your left sole against the inner ankle or calf; the toes may remain on the floor.",
+          "Focus on a fixed point and optionally bring the hands in front of the chest.",
+          "Breathe calmly, then lower the raised foot."
+        ],
+        "commonMistakes": [
+          "Pressing the foot against the knee joint or giving up support too soon."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-fapoz-bal-labon-tamaszkodva",
       "revision": 1,
-      "name": "Fapóz bal lábon támaszkodva",
+      "name": "Fapóz – bal lábon",
       "category": "egyensúly",
       "regions": [
         "boka",
@@ -82672,20 +82749,17 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-      "summary": "Állj a bal lábadra, a jobb lábfejet tedd a bal bokához vagy a vádli belső oldalához.",
+      "startingPosition": "Állj stabilan, szükség esetén fal közelében.",
+      "summary": "Helyezd a súlyod a bal lábra, a jobb talpat támaszd a boka vagy a vádli belső oldalához; a lábujjak maradhatnak lent.",
       "steps": [
-        "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-        "Állj a bal lábadra, a jobb lábfejet tedd a bal bokához vagy a vádli belső oldalához.",
-        "Nézz egy fix pontra, a medence maradjon vízszintes.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Helyezd a súlyod a bal lábra, a jobb talpat támaszd a boka vagy a vádli belső oldalához; a lábujjak maradhatnak lent.",
+        "Nézz egy fix pontra, a kezeket tarthatod a mellkas előtt.",
+        "Lélegezz nyugodtan, majd tedd le a felemelt lábat."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A talp térdízülethez nyomása vagy a támasz erőltetett elengedése."
       ],
-      "safetyNote": "A felemelt láb ne nyomja a térd oldalát. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -82944,12 +83018,26 @@
       },
       "techniqueCue": "Nézz egy fix pontra, a medence maradjon vízszintes.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Tree pose – left leg support",
+        "startingPosition": "Stand steadily, near a wall if needed.",
+        "summary": "Shift weight to your left leg and rest your right sole against the inner ankle or calf; the toes may remain on the floor.",
+        "steps": [
+          "Shift weight to your left leg and rest your right sole against the inner ankle or calf; the toes may remain on the floor.",
+          "Focus on a fixed point and optionally bring the hands in front of the chest.",
+          "Breathe calmly, then lower the raised foot."
+        ],
+        "commonMistakes": [
+          "Pressing the foot against the knee joint or giving up support too soon."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-sastartas-karokkal-es-terdhajlitassal",
       "revision": 1,
-      "name": "Sastartás karokkal és térdhajlítással",
+      "name": "Módosított sastartás enyhe térdhajlítással",
       "category": "egyensúly",
       "regions": [
         "comb",
@@ -82964,20 +83052,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-      "summary": "Hajlítsd enyhén a térdet, fonjad keresztbe az alkarokat, és próbáld a könyököket előre emelni.",
+      "startingPosition": "Állj két talpon, hajlítsd kissé a térdeket.",
+      "summary": "Keresztezd a karokat a mellkas előtt, majd közelítsd az alkarokat, ameddig kényelmes; egyszerű ölelés is megfelelő.",
       "steps": [
-        "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-        "Hajlítsd enyhén a térdet, fonjad keresztbe az alkarokat, és próbáld a könyököket előre emelni.",
-        "Ne gömbölyítsd el teljesen a derekat.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Keresztezd a karokat a mellkas előtt, majd közelítsd az alkarokat, ameddig kényelmes; egyszerű ölelés is megfelelő.",
+        "Emeld a könyököket enyhén, lazítsd a vállakat.",
+        "Az idő felénél bontsd a tartást, és cseréld a felül lévő kart."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A váll erőltetett csavarása vagy a térdek befelé dőlése."
       ],
-      "safetyNote": "Térdpanasznál maradj magas állásban. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -83236,7 +83321,21 @@
       },
       "techniqueCue": "Ne gömbölyítsd el teljesen a derekat.",
       "noveltyAssessment": "unverified-against-v021",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Modified eagle arms with soft knees",
+        "startingPosition": "Stand on both feet with slightly bent knees.",
+        "summary": "Cross the arms in front of the chest and bring the forearms closer as far as comfortable; a simple self-hug is also fine.",
+        "steps": [
+          "Cross the arms in front of the chest and bring the forearms closer as far as comfortable; a simple self-hug is also fine.",
+          "Lift the elbows slightly and relax the shoulders.",
+          "Release halfway through and switch the arm crossing."
+        ],
+        "commonMistakes": [
+          "Forcing shoulder rotation or collapsing the knees inward."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-szektartas-fal-elott",
@@ -83258,20 +83357,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-      "summary": "Lépj csípőszéles terpeszbe, told hátra a csípőt, mintha leülnél, majd tartsd a pozíciót.",
+      "startingPosition": "Állj a fallal szemben csípőszéles terpeszben, elég helyet hagyva a karoknak.",
+      "summary": "Told a csípőd hátra, hajlítsd a térded, mintha leülnél.",
       "steps": [
-        "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-        "Lépj csípőszéles terpeszbe, told hátra a csípőt, mintha leülnél, majd tartsd a pozíciót.",
-        "A súly maradjon a teljes talpon, a térd kövesse a lábfejet.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Told a csípőd hátra, hajlítsd a térded, mintha leülnél.",
+        "Tartsd a súlyt a teljes talpon, karjaidat emeld kényelmesen előre, szükség esetén érintsd a falat.",
+        "Lélegezz nyugodtan, majd egyenesedj fel."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A sarkak elemelése vagy a térdek befelé dőlése."
       ],
-      "safetyNote": "Térdfájdalomnál csökkentsd a hajlítást. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -83530,12 +83626,26 @@
       },
       "techniqueCue": "A súly maradjon a teljes talpon, a térd kövesse a lábfejet.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Chair pose in front of a wall",
+        "startingPosition": "Stand facing a wall with feet hip-width apart and enough room for the arms.",
+        "summary": "Send your hips back and bend the knees as if sitting down.",
+        "steps": [
+          "Send your hips back and bend the knees as if sitting down.",
+          "Keep weight across the whole foot and reach your arms forward comfortably, touching the wall if needed.",
+          "Breathe calmly, then stand upright."
+        ],
+        "commonMistakes": [
+          "Lifting the heels or collapsing the knees inward."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-szektartas-enyhe-valtott-karemellessel",
       "revision": 1,
-      "name": "Széktartás enyhe váltott karemelléssel",
+      "name": "Széktartás váltott karemeléssel",
       "category": "erősítés",
       "regions": [
         "comb",
@@ -83550,20 +83660,17 @@
       "targetSeconds": 55,
       "repTargets": [],
       "estimatedSeconds": 55,
-      "startingPosition": "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-      "summary": "Félig guggolt helyzetből váltva emeld a karokat vállmagasság felé.",
+      "startingPosition": "Állj csípőszéles terpeszben, majd hajlítsd enyhén a térdeket, a csípőt told hátra.",
+      "summary": "Emeld az egyik karod előre legfeljebb vállmagasságig, a másik maradjon lent.",
       "steps": [
-        "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-        "Félig guggolt helyzetből váltva emeld a karokat vállmagasság felé.",
-        "A térd- és csípőszög közben maradjon egyenletes.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Emeld az egyik karod előre legfeljebb vállmagasságig, a másik maradjon lent.",
+        "Engedd vissza és válts kart egyenletesen, a törzs ne forduljon el.",
+        "A végén lassan egyenesedj fel."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A térdek befelé dőlése vagy a váll felhúzása."
       ],
-      "safetyNote": "Vállfájdalomnál rövidítsd a karemellést. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -83822,7 +83929,21 @@
       },
       "techniqueCue": "A térd- és csípőszög közben maradjon egyenletes.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Chair pose with alternating arm raises",
+        "startingPosition": "Stand with feet hip-width apart, soften the knees and send the hips back.",
+        "summary": "Raise one arm forward no higher than shoulder height while the other stays down.",
+        "steps": [
+          "Raise one arm forward no higher than shoulder height while the other stays down.",
+          "Lower it and alternate arms evenly without rotating the torso.",
+          "Slowly stand upright at the end."
+        ],
+        "commonMistakes": [
+          "Collapsing the knees inward or shrugging the shoulder."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-istennopoz-rovid-tartassal",
@@ -83842,20 +83963,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-      "summary": "Széles terpeszben fordítsd kissé kifelé a lábujjakat, hajlítsd a térdeket, majd nyújtózz fel.",
+      "startingPosition": "Állj széles terpeszben, a lábfejeket fordítsd kényelmesen kifelé.",
+      "summary": "Hajlítsd a térdeket a lábfejek irányába, a törzs maradjon magas.",
       "steps": [
-        "Állj stabilan, a talpak csípőszélességben, a térdek lazák, a gerinc hosszan megnyújtva.",
-        "Széles terpeszben fordítsd kissé kifelé a lábujjakat, hajlítsd a térdeket, majd nyújtózz fel.",
-        "A térdek azonos irányba nézzenek a lábujjakkal.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hajlítsd a térdeket a lábfejek irányába, a törzs maradjon magas.",
+        "A karokat tarthatod oldalt hajlított könyökkel; lélegezz nyugodtan a tartás alatt.",
+        "Lassan nyújtsd ki a térdeket és engedd le a karokat."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A térdek befelé dőlése vagy a terpesz erőltetése."
       ],
-      "safetyNote": "Csípő- vagy térdfájdalomnál kisebb hajlítás. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -84114,12 +84232,26 @@
       },
       "techniqueCue": "A térdek azonos irányba nézzenek a lábujjakkal.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Goddess pose with a short hold",
+        "startingPosition": "Take a wide stance with the feet turned comfortably outward.",
+        "summary": "Bend the knees in line with the toes, keeping your torso upright.",
+        "steps": [
+          "Bend the knees in line with the toes, keeping your torso upright.",
+          "You may hold the arms out to the sides with bent elbows; breathe calmly during the hold.",
+          "Slowly straighten the knees and lower the arms."
+        ],
+        "commonMistakes": [
+          "Collapsing the knees inward or forcing the stance width."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-magas-kitores-jobb-labbal",
       "revision": 1,
-      "name": "Magas kitörés jobb lábbal",
+      "name": "Magas kitörés – jobb láb elöl",
       "category": "erősítés",
       "regions": [
         "comb",
@@ -84134,20 +84266,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Jobb lábbal lépj előre, a hátsó sarok emelkedhet, törzsed legyen magas.",
+      "startingPosition": "Állásból lépj a jobb lábaddal előre, a hátsó sarok emelkedjen el.",
+      "summary": "Hajlítsd az első térdet a lábfej irányába, a hátsó láb maradjon aktív.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Jobb lábbal lépj előre, a hátsó sarok emelkedhet, törzsed legyen magas.",
-        "Ne told az első térdet befelé.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hajlítsd az első térdet a lábfej irányába, a hátsó láb maradjon aktív.",
+        "A törzs maradjon magas, a karok lazán oldalt; tartsd a helyzetet nyugodt légzéssel.",
+        "Lépj vissza kontrolláltan."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "Az első térd befelé dőlése vagy a derék túlhomorítása."
       ],
-      "safetyNote": "Térdpanasznál rövidebb kitörést válassz. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -84406,12 +84535,26 @@
       },
       "techniqueCue": "Ne told az első térdet befelé.",
       "noveltyAssessment": "unverified-against-v021",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "High lunge – right foot forward",
+        "startingPosition": "Step forward with your right foot and lift the rear heel.",
+        "summary": "Bend the front knee in line with the toes, keeping the rear leg active.",
+        "steps": [
+          "Bend the front knee in line with the toes, keeping the rear leg active.",
+          "Keep the torso upright and arms relaxed at your sides; hold while breathing calmly.",
+          "Step back with control."
+        ],
+        "commonMistakes": [
+          "Collapsing the front knee inward or overarching the lower back."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-magas-kitores-bal-labbal",
       "revision": 1,
-      "name": "Magas kitörés bal lábbal",
+      "name": "Magas kitörés – bal láb elöl",
       "category": "erősítés",
       "regions": [
         "comb",
@@ -84426,20 +84569,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Bal lábbal lépj előre, a hátsó sarok emelkedhet, törzsed legyen magas.",
+      "startingPosition": "Állásból lépj a bal lábaddal előre, a hátsó sarok emelkedjen el.",
+      "summary": "Hajlítsd az első térdet a lábfej irányába, a hátsó láb maradjon aktív.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Bal lábbal lépj előre, a hátsó sarok emelkedhet, törzsed legyen magas.",
-        "A medence lehetőleg előre nézzen.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Hajlítsd az első térdet a lábfej irányába, a hátsó láb maradjon aktív.",
+        "A törzs maradjon magas, a karok lazán oldalt; tartsd a helyzetet nyugodt légzéssel.",
+        "Lépj vissza kontrolláltan."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "Az első térd befelé dőlése vagy a derék túlhomorítása."
       ],
-      "safetyNote": "Térdpanasznál rövidebb kitörést válassz. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -84698,12 +84838,26 @@
       },
       "techniqueCue": "A medence lehetőleg előre nézzen.",
       "noveltyAssessment": "unverified-against-v021",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "High lunge – left foot forward",
+        "startingPosition": "Step forward with your left foot and lift the rear heel.",
+        "summary": "Bend the front knee in line with the toes, keeping the rear leg active.",
+        "steps": [
+          "Bend the front knee in line with the toes, keeping the rear leg active.",
+          "Keep the torso upright and arms relaxed at your sides; hold while breathing calmly.",
+          "Step back with control."
+        ],
+        "commonMistakes": [
+          "Collapsing the front knee inward or overarching the lower back."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-repulo-harcos-fal-mellett-jobb-tamaszon",
       "revision": 1,
-      "name": "Repülő harcos fal mellett jobb támaszon",
+      "name": "Repülő harcos falnál – jobb lábon",
       "category": "egyensúly",
       "regions": [
         "farizom",
@@ -84720,20 +84874,17 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-      "summary": "Jobb lábon állva a kezeiddel támaszkodj falhoz, és nyújtsd hátra a bal lábadat.",
+      "startingPosition": "Állj a fallal szemben, tenyereidet tedd a falra.",
+      "summary": "Helyezd a súlyod a jobb lábra, a törzset döntsd előre csípőből, a bal lábat nyújtsd hátra kényelmes magasságig.",
       "steps": [
-        "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-        "Jobb lábon állva a kezeiddel támaszkodj falhoz, és nyújtsd hátra a bal lábadat.",
-        "A medence forduljon inkább a talaj felé, ne oldalra.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Helyezd a súlyod a jobb lábra, a törzset döntsd előre csípőből, a bal lábat nyújtsd hátra kényelmes magasságig.",
+        "A medence maradjon vízszintes, a támaszkodó térd ne feszüljön túl.",
+        "Tedd vissza a lábat, majd lassan egyenesedj fel."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A medence kifordítása vagy a láb túl magasra emelése."
       ],
-      "safetyNote": "Elesésveszély esetén hagyd ki. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -84992,12 +85143,26 @@
       },
       "techniqueCue": "A medence forduljon inkább a talaj felé, ne oldalra.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Wall-supported warrior III – right leg support",
+        "startingPosition": "Face a wall and place your palms against it.",
+        "summary": "Shift weight onto your right leg, hinge forward at the hips and extend your left leg backward to a comfortable height.",
+        "steps": [
+          "Shift weight onto your right leg, hinge forward at the hips and extend your left leg backward to a comfortable height.",
+          "Keep your pelvis level and avoid locking the supporting knee.",
+          "Lower the leg and slowly stand upright."
+        ],
+        "commonMistakes": [
+          "Opening the pelvis or lifting the leg too high."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-repulo-harcos-fal-mellett-bal-tamaszon",
       "revision": 1,
-      "name": "Repülő harcos fal mellett bal támaszon",
+      "name": "Repülő harcos falnál – bal lábon",
       "category": "egyensúly",
       "regions": [
         "farizom",
@@ -85014,20 +85179,17 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-      "summary": "Bal lábon állva a kezeiddel támaszkodj falhoz, és nyújtsd hátra a jobb lábadat.",
+      "startingPosition": "Állj a fallal szemben, tenyereidet tedd a falra.",
+      "summary": "Helyezd a súlyod a bal lábra, a törzset döntsd előre csípőből, a jobb lábat nyújtsd hátra kényelmes magasságig.",
       "steps": [
-        "Állj egy stabil pont közelébe, szükség esetén támaszkodj a falra.",
-        "Bal lábon állva a kezeiddel támaszkodj falhoz, és nyújtsd hátra a jobb lábadat.",
-        "A hát és a nyak hosszan megnyúlik.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Térj vissza lassan a kiindulóhelyzetbe, és engedd fel a feszítést."
+        "Helyezd a súlyod a bal lábra, a törzset döntsd előre csípőből, a jobb lábat nyújtsd hátra kényelmes magasságig.",
+        "A medence maradjon vízszintes, a támaszkodó térd ne feszüljön túl.",
+        "Tedd vissza a lábat, majd lassan egyenesedj fel."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A medence kifordítása vagy a láb túl magasra emelése."
       ],
-      "safetyNote": "Elesésveszély esetén hagyd ki. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -85286,39 +85448,52 @@
       },
       "techniqueCue": "A hát és a nyak hosszan megnyúlik.",
       "noveltyAssessment": "possible-overlap-with-existing",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Wall-supported warrior III – left leg support",
+        "startingPosition": "Face a wall and place your palms against it.",
+        "summary": "Shift weight onto your left leg, hinge forward at the hips and extend your right leg backward to a comfortable height.",
+        "steps": [
+          "Shift weight onto your left leg, hinge forward at the hips and extend your right leg backward to a comfortable height.",
+          "Keep your pelvis level and avoid locking the supporting knee.",
+          "Lower the leg and slowly stand upright."
+        ],
+        "commonMistakes": [
+          "Opening the pelvis or lifting the leg too high."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-terdelo-sarkany-csiponyujtas-jobb-elol",
       "revision": 1,
-      "name": "Térdelő sárkány csípőnyújtás jobb elöl",
+      "name": "Térdelő sárkánypóz – jobb láb elöl",
       "category": "nyújtás",
       "regions": [
         "csípő",
         "comb",
         "ágyék"
       ],
-      "equipment": [],
+      "equipment": [
+        "jógamatrac"
+      ],
       "difficulty": 1,
       "phase": "cooldown",
       "measure": "time",
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Térdelésből lépj a jobb lábaddal előre, és finoman engedd a medencét előre.",
+      "startingPosition": "Térdelj puha, csúszásmentes alátámasztásra, és lépj a jobb lábaddal előre.",
+      "summary": "A bal térd maradjon lent; billentsd a medencéd finoman hátra, majd vidd kissé előre.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Térdelésből lépj a jobb lábaddal előre, és finoman engedd a medencét előre.",
-        "A derék maradjon hosszú, ne lógj bele a homorításba.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Lassan oldd fel a testhelyzetet, mielőtt továbbmozdulsz."
+        "A bal térd maradjon lent; billentsd a medencéd finoman hátra, majd vidd kissé előre.",
+        "A törzs maradjon magas; érezd a nyújtást a hátul lévő csípő elülső részén.",
+        "Lélegezz nyugodtan, majd engedd vissza a medencét és térj vissza."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A derék túlhomorítása vagy a hátsó térd fájdalmas terhelése."
       ],
-      "safetyNote": "Térd alá vastag alátét szükséges lehet. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -85577,39 +85752,52 @@
       },
       "techniqueCue": "A derék maradjon hosszú, ne lógj bele a homorításba.",
       "noveltyAssessment": "unverified-against-v021",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Kneeling dragon hip stretch – right foot forward",
+        "startingPosition": "Kneel on a soft, non-slip surface and step your right foot forward.",
+        "summary": "Keep the left knee down; gently tuck the pelvis and shift it slightly forward.",
+        "steps": [
+          "Keep the left knee down; gently tuck the pelvis and shift it slightly forward.",
+          "Stay upright and feel a stretch at the front of the rear hip.",
+          "Breathe calmly, then shift back and release."
+        ],
+        "commonMistakes": [
+          "Overarching the lower back or painful loading of the rear knee."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-terdelo-sarkany-csiponyujtas-bal-elol",
       "revision": 1,
-      "name": "Térdelő sárkány csípőnyújtás bal elöl",
+      "name": "Térdelő sárkánypóz – bal láb elöl",
       "category": "nyújtás",
       "regions": [
         "csípő",
         "comb",
         "ágyék"
       ],
-      "equipment": [],
+      "equipment": [
+        "jógamatrac"
+      ],
       "difficulty": 1,
       "phase": "cooldown",
       "measure": "time",
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-      "summary": "Térdelésből lépj a bal lábaddal előre, és finoman engedd a medencét előre.",
+      "startingPosition": "Térdelj puha, csúszásmentes alátámasztásra, és lépj a bal lábaddal előre.",
+      "summary": "A jobb térd maradjon lent; billentsd a medencéd finoman hátra, majd vidd kissé előre.",
       "steps": [
-        "Állj biztonságos terpeszbe, a térdek és a lábfejek előre-felé rendezve.",
-        "Térdelésből lépj a bal lábaddal előre, és finoman engedd a medencét előre.",
-        "A medencét tartsd előre fordítva.",
-        "Lélegezz folyamatosan és nyugodtan; csak kellemes, kontrollálható tartományban mozogj.",
-        "Lassan oldd fel a testhelyzetet, mielőtt továbbmozdulsz."
+        "A jobb térd maradjon lent; billentsd a medencéd finoman hátra, majd vidd kissé előre.",
+        "A törzs maradjon magas; érezd a nyújtást a hátul lévő csípő elülső részén.",
+        "Lélegezz nyugodtan, majd engedd vissza a medencét és térj vissza."
       ],
       "commonMistakes": [
-        "A mozdulat gyors, kontrollálatlan vagy fájdalmas kivitelezése.",
-        "A légzés visszatartása vagy a tartás túlzott megfeszítése."
+        "A derék túlhomorítása vagy a hátsó térd fájdalmas terhelése."
       ],
-      "safetyNote": "Térd alá vastag alátét szükséges lehet. Ha fájdalmat, szédülést, zsibbadást vagy rosszullétet tapasztalsz, azonnal hagyd abba.",
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
       "reviewStatus": "draft",
       "tags": [
         "jógaeredetű",
@@ -85868,7 +86056,21 @@
       },
       "techniqueCue": "A medencét tartsd előre fordítva.",
       "noveltyAssessment": "unverified-against-v021",
-      "eligibleForAutomaticBuiltInReplacement": false
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Kneeling dragon hip stretch – left foot forward",
+        "startingPosition": "Kneel on a soft, non-slip surface and step your left foot forward.",
+        "summary": "Keep the right knee down; gently tuck the pelvis and shift it slightly forward.",
+        "steps": [
+          "Keep the right knee down; gently tuck the pelvis and shift it slightly forward.",
+          "Stay upright and feel a stretch at the front of the rear hip.",
+          "Breathe calmly, then shift back and release."
+        ],
+        "commonMistakes": [
+          "Overarching the lower back or painful loading of the rear knee."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      }
     },
     {
       "id": "user-yoga-planktartas-terdtamasszal",
