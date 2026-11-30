@@ -1221,3 +1221,15 @@ test('v23 lower limb editorial poses and ankle articulation remain valid',()=>{
  const floor={origin:[0,0,0],normal:[0,1,0]};
  for(const id of ['sarokemeles-allva','labujjemeles-allva']){assert.ok(ids.includes(id));const [a,b]=get(id).pose.rig3D.frames.map(f=>rig.joints(f));for(const s of ['left','right']){assert.ok(Math.abs(rig.contactDistance(b,s+'Foot',floor))<.01);if(id==='sarokemeles-allva')assert.ok(b.feet[s][1]>a.feet[s][1]+.05);else {assert.ok(Math.abs(b.feet[s][1]-a.feet[s][1])<.001);assert.ok(b.toes[s][1]>a.toes[s][1]+.04);}}}
 });
+
+
+test('v24 upper limb editorial poses articulate the intended joints',()=>{
+ const rig=loadRig();const catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const ids=["csuklokorzes","ujjak-nyitasa-zarasa","konyokhajlitas-ulve","bicepsz-konnyu-sullyal","tricepsznyujtas-gumiszalaggal","torolkozo-enyhe-szoritasa","gumiszalag-szethuzas-mellmagassagban","hegytartas","fel-napudvozlet-modositva"];const get=id=>catalog.exercises.find(e=>e.id===id);
+ const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<1e-6;
+ for(const id of ids){const x=get(id);assert.ok(x?.englishText?.steps?.length,id);const p=x.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);for(const d of x.measure==='reps'?x.repTargets.map(t=>t.code):['all'])assert.ok(['loop','hold','static'].includes(rig.workoutGuidePlan(p.frames,d,x.measure==='reps').kind),id+' '+d);}
+ for(const id of ['csuklokorzes','ujjak-nyitasa-zarasa','torolkozo-enyhe-szoritasa','konyokhajlitas-ulve','bicepsz-konnyu-sullyal','tricepsznyujtas-gumiszalaggal']){assert.ok(ids.includes(id),id);const frames=get(id).pose.rig3D.frames;const a=rig.joints(frames[0]);for(const f of frames){const b=rig.joints(f);for(const s of ['left','right']){assert.ok(near(a.elbow[s],b.elbow[s]),id+' elbow');if(['csuklokorzes','ujjak-nyitasa-zarasa','torolkozo-enyhe-szoritasa'].includes(id))assert.ok(near(a.hands[s],b.hands[s]),id+' wrist');}}}
+ for(const id of ['ujjak-nyitasa-zarasa','torolkozo-enyhe-szoritasa']){const f=get(id).pose.rig3D.frames;assert.ok(f[1].leftHandCurl>f[0].leftHandCurl);assert.ok(f[1].rightHandCurl>f[0].rightHandCurl);}
+ const push=get('tricepsznyujtas-gumiszalaggal').pose.rig3D.frames;assert.ok(push[1].armAngles.left.elbowFlexion<push[0].armAngles.left.elbowFlexion);assert.ok(push[0].equipment[0].positionC[1]>push[0].root[1]);
+ const sun=get('fel-napudvozlet-modositva').pose.rig3D.frames;assert.ok(sun.some(f=>f.euler[0]>.4));assert.ok(sun.some(f=>f.armAngles.left.flexion>2.5));
+});
