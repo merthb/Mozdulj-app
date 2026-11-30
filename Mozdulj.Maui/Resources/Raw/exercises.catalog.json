@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "catalogVersion": 38,
+  "catalogVersion": 39,
   "locale": "hu-HU",
   "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben. v27: 20 további hát-, jóga- és vádligyakorlat kétnyelvű szöveges korrektúrája; az animációs ellenőrzés függőben. v28: 22 álló, támaszos és ülő jógagyakorlat kétnyelvű szöveges korrektúrája; széktámaszos piramispóz és ülő terpesznyújtás eszközfeltételének javítása; 3D ellenőrzés függőben. v29: 14 fekvő, légző és relaxációs jóga gyakorlat kétnyelvű korrektúrája; öt 3D fázissorrend közvetlen motorellenőrzéssel javítva. v30: 12 álló és négykézláb jógaeredetű gyakorlat kétnyelvű korrektúrája. Hét modell korábbi ellenőrzött mozgássorok alapján adaptálva; geometriai teszt sikeres. v31: 11 jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés. v32: 18 álló és térdelő jógaeredetű gyakorlat kétnyelvű korrektúrája; 0 további geometriai ellenőrzés. v33: 16 talajon végzett jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés.",
   "categories": [
@@ -111741,6 +111741,1770 @@
         {
           "code": "left",
           "seconds": 40
+        }
+      ]
+    },
+    {
+      "id": "user-yoga-harcos-ii-ketoldali",
+      "revision": 1,
+      "name": "Harcos II.",
+      "category": "erősítés",
+      "regions": [
+        "comb",
+        "farizom",
+        "csípő",
+        "váll"
+      ],
+      "equipment": [],
+      "difficulty": 2,
+      "phase": "main",
+      "measure": "time",
+      "targetSeconds": 90,
+      "repTargets": [],
+      "estimatedSeconds": 90,
+      "startingPosition": "Állj széles terpeszbe, az egyik lábfejet fordítsd a terpesz irányába, a másikat enyhén befelé.",
+      "summary": "Hajlítsd az elülső térdet a lábfej irányába, a törzs maradjon a terpesz közepe felett.",
+      "steps": [
+        "Fordítsd a jobb lábfejet kifelé, hajlítsd a jobb térded kényelmesen a lábfej irányába.",
+        "Nyújtsd a karokat két oldalra vállmagasságban, nézz a jobb kéz felé; lélegezz nyugodtan.",
+        "Irányváltáskor egyenesítsd ki a térdet, engedd le a karokat, majd ismételd bal oldalra."
+      ],
+      "commonMistakes": [
+        "Az elöl lévő térd befelé dőlése vagy a törzs előredőlése."
+      ],
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
+      "reviewStatus": "draft",
+      "tags": [
+        "jógaeredetű",
+        "mozgásminta-ellenőrzésre-vár"
+      ],
+      "sanskritName": "Virabhadrászana II",
+      "easierVariation": "Rövidebb terpeszben gyakorolj.",
+      "allowedPhases": [
+        "main"
+      ],
+      "sourceReference": "https://www.yogabasics.com/practice/yoga-postures/",
+      "editorialOrigin": "Önállóan megfogalmazott magyar instrukció, nem átvett fordítás.",
+      "pose": {
+        "schemaVersion": 1,
+        "templateId": "stand",
+        "reviewStatus": "illustrative",
+        "source": "joga-jeloltcsomag-v022",
+        "frames": [],
+        "arrows": [],
+        "props": [],
+        "view": "front",
+        "rig3D": {
+          "version": 1,
+          "preset": "stand",
+          "reviewStatus": "illustrative",
+          "frames": [
+            {
+              "name": "Kiindulás",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "start",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Felvétel",
+              "root": [
+                0.06,
+                0.82,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.3,
+                "right": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.28,
+                  0.87,
+                  0
+                ],
+                "right": [
+                  0.4,
+                  0.87,
+                  0
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.53,
+                  0.075,
+                  0
+                ],
+                "right": [
+                  0.53,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": 0.45,
+              "rightAnkleYaw": 0.52,
+              "leftAnkleYaw": 0.35,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Jobb oldal",
+              "root": [
+                0.06,
+                0.82,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0.6,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.3,
+                "right": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.66,
+                  1.36,
+                  0
+                ],
+                "right": [
+                  0.78,
+                  1.36,
+                  0
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.53,
+                  0.075,
+                  0
+                ],
+                "right": [
+                  0.53,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": 0.45,
+              "rightAnkleYaw": 0.52,
+              "leftAnkleYaw": 0.35,
+              "phaseType": "hold",
+              "transitionSeconds": 2,
+              "holdSeconds": 2,
+              "direction": "right"
+            },
+            {
+              "name": "Oldás",
+              "root": [
+                0.06,
+                0.82,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.3,
+                "right": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.28,
+                  0.87,
+                  0
+                ],
+                "right": [
+                  0.4,
+                  0.87,
+                  0
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.53,
+                  0.075,
+                  0
+                ],
+                "right": [
+                  0.53,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": 0.45,
+              "rightAnkleYaw": 0.52,
+              "leftAnkleYaw": 0.35,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Kiindulás",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "start",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            },
+            {
+              "name": "Felvétel",
+              "root": [
+                -0.06,
+                0.82,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.3,
+                "left": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.28,
+                  0.87,
+                  0
+                ],
+                "left": [
+                  -0.4,
+                  0.87,
+                  0
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.53,
+                  0.075,
+                  0
+                ],
+                "left": [
+                  -0.53,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": -0.45,
+              "rightAnkleYaw": 0.35,
+              "leftAnkleYaw": 0.52,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            },
+            {
+              "name": "Bal oldal",
+              "root": [
+                -0.06,
+                0.82,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": -0.6,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.3,
+                "left": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.66,
+                  1.36,
+                  0
+                ],
+                "left": [
+                  -0.78,
+                  1.36,
+                  0
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.53,
+                  0.075,
+                  0
+                ],
+                "left": [
+                  -0.53,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": -0.45,
+              "rightAnkleYaw": 0.35,
+              "leftAnkleYaw": 0.52,
+              "phaseType": "hold",
+              "transitionSeconds": 2,
+              "holdSeconds": 2,
+              "direction": "left"
+            },
+            {
+              "name": "Oldás",
+              "root": [
+                -0.06,
+                0.82,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.3,
+                "left": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.28,
+                  0.87,
+                  0
+                ],
+                "left": [
+                  -0.4,
+                  0.87,
+                  0
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.53,
+                  0.075,
+                  0
+                ],
+                "left": [
+                  -0.53,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": -0.45,
+              "rightAnkleYaw": 0.35,
+              "leftAnkleYaw": 0.52,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            }
+          ],
+          "camera": {
+            "azimuth": 0.58,
+            "elevation": 0.35,
+            "distance": 3.55,
+            "target": [
+              0,
+              0.72,
+              0
+            ]
+          },
+          "editorialNote": "Kétirányú, kis mozgástartományú álló szemléltetés; geometriai ellenőrzés sikeres, a lábfejforgatás, kéztámasz, anatómia és vizuális megjelenítés ellenőrizendő."
+        }
+      },
+      "techniqueCue": "A térd ne essen befelé.",
+      "noveltyAssessment": "possible-overlap-with-existing",
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Warrior II on both sides",
+        "startingPosition": "Take a wide stance, turning one foot toward that end of the mat and the other slightly inward.",
+        "summary": "Bend the leading knee in line with its toes, keeping your torso centered.",
+        "steps": [
+          "Turn the right foot outward and bend the right knee comfortably in line with the toes.",
+          "Extend both arms at shoulder height, look toward the right hand and breathe calmly.",
+          "When the direction changes, straighten the knee, lower your arms and repeat on the left."
+        ],
+        "commonMistakes": [
+          "Collapsing the front knee inward or leaning the torso forward."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      },
+      "supersedes": [
+        "user-yoga-harcos-ii-jobb-elol",
+        "user-yoga-harcos-ii-bal-elol"
+      ],
+      "timeTargets": [
+        {
+          "code": "right",
+          "seconds": 45
+        },
+        {
+          "code": "left",
+          "seconds": 45
+        }
+      ]
+    },
+    {
+      "id": "user-yoga-haromszogpoz-ketoldali",
+      "revision": 1,
+      "name": "Háromszögpóz",
+      "category": "nyújtás",
+      "regions": [
+        "csípő",
+        "comb",
+        "törzs",
+        "váll"
+      ],
+      "equipment": [],
+      "difficulty": 2,
+      "phase": "main",
+      "measure": "time",
+      "targetSeconds": 90,
+      "repTargets": [],
+      "estimatedSeconds": 90,
+      "startingPosition": "Állj széles terpeszbe, az egyik lábfejet fordítsd oldalra, a másikat enyhén befelé.",
+      "summary": "Nyújtózz a vezető láb irányába, majd billentsd a törzsed oldalra kényelmes tartományban.",
+      "steps": [
+        "Fordítsd a jobb lábfejed oldalra, nyújtózz a jobb láb felé, és billenj enyhén oldalra a csípőből.",
+        "A jobb kezed támaszd könnyedén a combodra vagy lábszáradra, a bal kar nyújtózzon felfelé, ha kényelmes.",
+        "Lélegezz nyugodtan, lassan egyenesedj fel, majd irányváltáskor ismételd a bal oldalra."
+      ],
+      "commonMistakes": [
+        "A térdre nehezedés, a törzs előrecsavarása vagy a mélység erőltetése."
+      ],
+      "safetyNote": "Csak kényelmes, stabil testhelyzetben dolgozz. Fájdalom, szédülés vagy zsibbadás esetén hagyd abba.",
+      "reviewStatus": "draft",
+      "tags": [
+        "jógaeredetű",
+        "mozgásminta-ellenőrzésre-vár"
+      ],
+      "sanskritName": "Utthita Trikónászana",
+      "easierVariation": "A felső kéz maradjon a csípőn.",
+      "allowedPhases": [
+        "main"
+      ],
+      "sourceReference": "https://www.yogabasics.com/practice/yoga-postures/",
+      "editorialOrigin": "Önállóan megfogalmazott magyar instrukció, nem átvett fordítás.",
+      "pose": {
+        "schemaVersion": 1,
+        "templateId": "stand",
+        "reviewStatus": "illustrative",
+        "source": "joga-jeloltcsomag-v022",
+        "frames": [],
+        "arrows": [],
+        "props": [],
+        "view": "front",
+        "rig3D": {
+          "version": 1,
+          "preset": "stand",
+          "reviewStatus": "illustrative",
+          "frames": [
+            {
+              "name": "Kiindulás",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "start",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Felvétel",
+              "root": [
+                0,
+                0.86,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.15,
+                "right": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.38,
+                  0.91,
+                  0
+                ],
+                "right": [
+                  0.38,
+                  0.91,
+                  0
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.46,
+                  0.075,
+                  0
+                ],
+                "right": [
+                  0.46,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": 0.35,
+              "rightAnkleYaw": 0.52,
+              "leftAnkleYaw": 0.35,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Jobb oldal",
+              "root": [
+                0,
+                0.86,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.15,
+                "right": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.349091157636277,
+                  0.7374984548996522,
+                  0.06
+                ],
+                "left": [
+                  0.04028211985378147,
+                  2.0057693804240975,
+                  0.03
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.46,
+                  0.075,
+                  0
+                ],
+                "right": [
+                  0.46,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": 0.35,
+              "rightAnkleYaw": 0.52,
+              "leftAnkleYaw": 0.35,
+              "pelvisRoll": -0.1,
+              "lumbarSideBend": -0.35,
+              "thoracicSideBend": -0.175,
+              "phaseType": "hold",
+              "transitionSeconds": 2,
+              "holdSeconds": 2,
+              "direction": "right"
+            },
+            {
+              "name": "Oldás",
+              "root": [
+                0,
+                0.86,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.15,
+                "right": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.38,
+                  0.91,
+                  0
+                ],
+                "right": [
+                  0.38,
+                  0.91,
+                  0
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.46,
+                  0.075,
+                  0
+                ],
+                "right": [
+                  0.46,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": 0.35,
+              "rightAnkleYaw": 0.52,
+              "leftAnkleYaw": 0.35,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "right"
+            },
+            {
+              "name": "Kiindulás",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "start",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            },
+            {
+              "name": "Felvétel",
+              "root": [
+                0,
+                0.86,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.15,
+                "left": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.38,
+                  0.91,
+                  0
+                ],
+                "left": [
+                  -0.38,
+                  0.91,
+                  0
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.46,
+                  0.075,
+                  0
+                ],
+                "left": [
+                  -0.46,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": -0.35,
+              "rightAnkleYaw": 0.35,
+              "leftAnkleYaw": 0.52,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            },
+            {
+              "name": "Bal oldal",
+              "root": [
+                0,
+                0.86,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.15,
+                "left": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.349091157636277,
+                  0.7374984548996522,
+                  0.06
+                ],
+                "right": [
+                  -0.04028211985378147,
+                  2.0057693804240975,
+                  0.03
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.46,
+                  0.075,
+                  0
+                ],
+                "left": [
+                  -0.46,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": -0.35,
+              "rightAnkleYaw": 0.35,
+              "leftAnkleYaw": 0.52,
+              "pelvisRoll": 0.1,
+              "lumbarSideBend": 0.35,
+              "thoracicSideBend": 0.175,
+              "phaseType": "hold",
+              "transitionSeconds": 2,
+              "holdSeconds": 2,
+              "direction": "left"
+            },
+            {
+              "name": "Oldás",
+              "root": [
+                0,
+                0.86,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.15,
+                "left": 0.1
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.38,
+                  0.91,
+                  0
+                ],
+                "left": [
+                  -0.38,
+                  0.91,
+                  0
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.46,
+                  0.075,
+                  0
+                ],
+                "left": [
+                  -0.46,
+                  0.075,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "pelvisYaw": -0.35,
+              "rightAnkleYaw": 0.35,
+              "leftAnkleYaw": 0.52,
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "transitionSeconds": 2,
+              "holdSeconds": 0,
+              "direction": "left"
+            }
+          ],
+          "camera": {
+            "azimuth": 0.58,
+            "elevation": 0.35,
+            "distance": 3.55,
+            "target": [
+              0,
+              0.72,
+              0
+            ]
+          },
+          "editorialNote": "Kétirányú, kis mozgástartományú álló szemléltetés; geometriai ellenőrzés sikeres, a lábfejforgatás, kéztámasz, anatómia és vizuális megjelenítés ellenőrizendő."
+        }
+      },
+      "techniqueCue": "Ne rogyj a támasztó térdre; a mellkas maradjon nyitott.",
+      "noveltyAssessment": "unverified-against-v021",
+      "eligibleForAutomaticBuiltInReplacement": false,
+      "englishText": {
+        "name": "Triangle pose on both sides",
+        "startingPosition": "Take a wide stance, turning one foot outward and the other slightly inward.",
+        "summary": "Reach toward the leading leg, then tilt sideways within a comfortable range.",
+        "steps": [
+          "Turn the right foot outward, reach toward the right leg and hinge gently sideways from the hip.",
+          "Rest the right hand lightly on your thigh or shin, reaching the left arm upward if comfortable.",
+          "Breathe calmly, slowly return upright and repeat on the left when the direction changes."
+        ],
+        "commonMistakes": [
+          "Pressing on the knee, rotating the chest downward or forcing the depth."
+        ],
+        "safetyNote": "Work only within a comfortable, stable position. Stop if you experience pain, dizziness or numbness."
+      },
+      "supersedes": [
+        "user-yoga-haromszogpoz-jobb-oldal",
+        "user-yoga-haromszogpoz-bal-oldal"
+      ],
+      "timeTargets": [
+        {
+          "code": "right",
+          "seconds": 45
+        },
+        {
+          "code": "left",
+          "seconds": 45
         }
       ]
     }
