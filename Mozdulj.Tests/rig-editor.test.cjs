@@ -1256,3 +1256,16 @@ test('v43 equivalent breathing and alternating seated twist rig',()=>{
   if(kind==='loop'){assert.ok(pose.frames.some(f=>f.thoracicYaw>0));assert.ok(pose.frames.some(f=>f.thoracicYaw<0));assert.ok(pose.frames.every(f=>!f.direction&&f.phaseType!=='hold'));}
  }
 });
+
+
+test('v44 prone models preserve support geometry and alternate both sides',()=>{
+ const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
+ const ids=["kobra-konnyitett","user-yoga-kiskobra-alacsony-mellkaskiemelessel","user-yoga-kobra-behajlitott-konyokkel","szfinxpoz","user-yoga-sphinx-poz-konyoktamasszal","user-yoga-saskapoz-valtott-karral","user-yoga-saskapoz-valtott-labbal","salabhasana-konnyitett"];
+ const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<.001;
+ for(const id of ids){const e=catalog.exercises.find(x=>x.id===id);assert.ok(e,id);const p=e.pose.rig3D;assert.equal(p.preset,'prone',id);rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  assert.equal(rig.workoutGuidePlan(p.frames,'all',e.measure==='reps').kind,id.includes('sphinx')||id==='szfinxpoz'?'hold':'loop',id);
+  const j=p.frames.map(f=>{assert.equal(rig.Collision.report(f).count,0,id);const x=rig.joints(f);assert.equal(x.clamped.length,0,id);assert.ok(x.head[2]>x.root[2]&&x.feet.left[2]<x.root[2]&&x.feet.right[2]<x.root[2],id);assert.ok(near(f.root,p.frames[0].root),id);return x;});
+  if(id.includes('valtott')){const part=id.includes('karral')?'hands':'feet';assert.equal(j.length,5,id);assert.ok(j[1][part].left[1]-j[0][part].left[1]>.07,id);assert.ok(j[3][part].right[1]-j[0][part].right[1]>.07,id);assert.ok(near(j[1][part].right,j[0][part].right)&&near(j[3][part].left,j[0][part].left),id);}
+  else {assert.ok(j[1].head[1]-j[0].head[1]>.04,id);for(const side of ['left','right'])assert.ok(near(j[0].feet[side],j[1].feet[side]),id);}
+ }
+});
