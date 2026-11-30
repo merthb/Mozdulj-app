@@ -1243,3 +1243,16 @@ test('v25 yoga editorial poses preserve targets and local spine movement',()=>{
  for(const id of ['ulo-jogacsavaras-szeken','oldalra-nyujtozo-holdsarlo']){if(!ids.includes(id))continue;const fs=get(id).pose.rig3D.frames;const a=rig.joints(fs[0]);for(const f of fs){const b=rig.joints(f);assert.ok(near(a.root,b.root),id);for(const s of ['left','right'])assert.ok(near(a.feet[s],b.feet[s]),id+' foot');}assert.ok(fs.some(f=>f.direction==='left'));assert.ok(fs.some(f=>f.direction==='right'));}
  if(ids.includes('szfinxpoz'))assert.ok(rig.workoutGuidePlan(get('szfinxpoz').pose.rig3D.frames,'all',false).kind==='hold');
 });
+
+
+test('v43 equivalent breathing and alternating seated twist rig',()=>{
+ const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
+ for(const [id,kind] of [['hanyatt-fekvo-rekeszlegzes-egyesitett','static'],['ulo-jogacsavaras-egyesitett','loop']]){
+  const exercise=catalog.exercises.find(e=>e.id===id);assert.ok(exercise,id);
+  const pose=exercise.pose.rig3D;rig.checkPose(pose);
+  assert.ok(rig.previewPlan(pose.frames,true).ok,id);
+  assert.equal(rig.workoutGuidePlan(pose.frames,'all',false).kind,kind,id);
+  for(const frame of pose.frames){assert.equal(rig.Collision.report(frame).count,0,id);assert.equal(rig.joints(frame).clamped.length,0,id);}
+  if(kind==='loop'){assert.ok(pose.frames.some(f=>f.thoracicYaw>0));assert.ok(pose.frames.some(f=>f.thoracicYaw<0));assert.ok(pose.frames.every(f=>!f.direction&&f.phaseType!=='hold'));}
+ }
+});

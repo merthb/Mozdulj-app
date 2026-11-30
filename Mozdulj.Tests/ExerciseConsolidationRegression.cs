@@ -75,6 +75,14 @@ internal static class ExerciseConsolidationRegression
         var combined=installed.Exercises.Where(e=>e.Supersedes is {Count:2}).ToList();
         Check(combined.Count>=7,"bundled consolidated pairs");
         Check(combined.Count(e=>e.TimeTargets is null)>=4,"bundled equivalent exercises");
+        foreach(var (id, firstId, secondId, seconds) in new[] {
+            ("hanyatt-fekvo-rekeszlegzes-egyesitett","hasi-legzes-hanyatt","user-yoga-haton-fekvo-rekeszlegzes",60),
+            ("ulo-jogacsavaras-egyesitett","ardha-matsyendrasana","bharadvajasana",50) })
+        {
+            var entry=combined.Single(e=>e.Id==id);
+            Check(entry.TimeTargets is null && entry.TargetSeconds==seconds &&
+                entry.Supersedes!.SequenceEqual(new[]{firstId,secondId}),"complete exercise dose and aliases: "+id);
+        }
         foreach(var exercise in combined)
         {
             Check(active.Exercises.Single(e=>e.Id==exercise.Id).ReviewStatus!="withdrawn","merged item active");
