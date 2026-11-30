@@ -1313,3 +1313,18 @@ test('v47 boat and reclined butterfly geometry',()=>{
   return j;});
  assert.ok(poses[4][0].knee.left[1]-poses[3][0].knee.left[1]>.05);
 });
+
+
+test('v48 seated folds preserve foot positions and four strap anchors',()=>{
+ const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
+ const ids=["ulo-elorehajlas-jogapanttal","user-yoga-ulo-elorehajlas-hajlitott-terddel"];
+ const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ ids.forEach((id,i)=>{const ex=catalog.exercises.find(x=>x.id===id);assert.ok(ex,id);const p=ex.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  assert.equal(rig.workoutGuidePlan(p.frames,'all',false).kind,'hold',id);
+  const j=p.frames.map(f=>{assert.equal(rig.Collision.report(f).count,0,id);const v=rig.joints(f);assert.equal(v.clamped.length,0,id);return v;});
+  assert.ok(j[1].head[2]>j[0].head[2]+.12,id);
+  for(let n=0;n<j.length;n++){const v=j[n],f=p.frames[n];for(const s of ['left','right']){assert.ok(dist(v.feet[s],j[0].feet[s])<.001,id);assert.ok(v.feet[s][2]>v.root[2]+.7,id);assert.ok(f.legAngles[s].kneeFlexion===(i===0?0:.25),id);}
+   if(i===0){const strap=f.equipment.find(e=>e.type==='strap');assert.ok(strap,id);const seg=rig.bandSegments(strap,f,v);assert.equal(seg.length,3,id);assert.ok(dist(seg[0][0],rig.gripPoint(v,'left'))<.001,id);assert.ok(dist(seg[0][1],v.toes.left)<.001,id);assert.ok(dist(seg[1][1],v.toes.right)<.001,id);assert.ok(dist(seg[2][1],rig.gripPoint(v,'right'))<.001,id);}
+  }
+ });
+});

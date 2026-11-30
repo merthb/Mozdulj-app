@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "catalogVersion": 47,
+  "catalogVersion": 48,
   "locale": "hu-HU",
   "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben. v27: 20 további hát-, jóga- és vádligyakorlat kétnyelvű szöveges korrektúrája; az animációs ellenőrzés függőben. v28: 22 álló, támaszos és ülő jógagyakorlat kétnyelvű szöveges korrektúrája; széktámaszos piramispóz és ülő terpesznyújtás eszközfeltételének javítása; 3D ellenőrzés függőben. v29: 14 fekvő, légző és relaxációs jóga gyakorlat kétnyelvű korrektúrája; öt 3D fázissorrend közvetlen motorellenőrzéssel javítva. v30: 12 álló és négykézláb jógaeredetű gyakorlat kétnyelvű korrektúrája. Hét modell korábbi ellenőrzött mozgássorok alapján adaptálva; geometriai teszt sikeres. v31: 11 jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés. v32: 18 álló és térdelő jógaeredetű gyakorlat kétnyelvű korrektúrája; 0 további geometriai ellenőrzés. v33: 16 talajon végzett jógaeredetű gyakorlat kétnyelvű korrektúrája; 2 további geometriai ellenőrzés.",
   "categories": [
@@ -47969,10 +47969,10 @@
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Kiindulás",
+              "name": "Kiindulás – nyújtott lábú ülés",
               "root": [
                 0,
-                0.43,
+                0.18,
                 0
               ],
               "euler": [
@@ -47985,16 +47985,36 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.45,
+                  "abduction": 0.35,
+                  "kneeFlexion": 0,
+                  "axialRotation": 0
+                },
+                "right": {
+                  "flexion": 1.45,
+                  "abduction": 0.35,
+                  "kneeFlexion": 0,
+                  "axialRotation": 0
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.3,
-                  0.52,
-                  0.24
+                  -0.27,
+                  0.43,
+                  0.45
                 ],
                 "right": [
-                  0.3,
-                  0.52,
-                  0.24
+                  0.27,
+                  0.43,
+                  0.45
                 ]
               },
               "feet": {
@@ -48033,24 +48053,29 @@
               },
               "equipment": [
                 {
-                  "type": "strap",
-                  "anchor": "world"
+                  "type": "mat"
                 },
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "strap",
+                  "anchorA": "leftHand",
+                  "anchorB": "rightHand",
+                  "anchorC": "leftToe",
+                  "anchorD": "rightToe"
                 }
-              ]
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.6
             },
             {
-              "name": "Mozdulat",
+              "name": "Kis előredöntés – tartás",
               "root": [
                 0,
-                0.43,
+                0.18,
                 0
               ],
               "euler": [
-                -0.37,
+                0,
                 0,
                 0
               ],
@@ -48059,16 +48084,36 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.45,
+                  "abduction": 0.35,
+                  "kneeFlexion": 0,
+                  "axialRotation": 0
+                },
+                "right": {
+                  "flexion": 1.45,
+                  "abduction": 0.35,
+                  "kneeFlexion": 0,
+                  "axialRotation": 0
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.21,
-                  0.45,
-                  0.59
+                  -0.27,
+                  0.38,
+                  0.63
                 ],
                 "right": [
-                  0.21,
-                  0.45,
-                  0.59
+                  0.27,
+                  0.38,
+                  0.63
                 ]
               },
               "feet": {
@@ -48107,20 +48152,27 @@
               },
               "equipment": [
                 {
-                  "type": "strap",
-                  "anchor": "world"
+                  "type": "mat"
                 },
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "strap",
+                  "anchorA": "leftHand",
+                  "anchorB": "rightHand",
+                  "anchorC": "leftToe",
+                  "anchorD": "rightToe"
                 }
-              ]
+              ],
+              "phaseType": "hold",
+              "holdSeconds": 4,
+              "transitionSeconds": 1.6,
+              "lumbarBend": 0.2,
+              "thoracicBend": 0.1
             },
             {
-              "name": "Visszatérés",
+              "name": "Vissza egyenes ülésbe",
               "root": [
                 0,
-                0.43,
+                0.18,
                 0
               ],
               "euler": [
@@ -48133,16 +48185,36 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.45,
+                  "abduction": 0.35,
+                  "kneeFlexion": 0,
+                  "axialRotation": 0
+                },
+                "right": {
+                  "flexion": 1.45,
+                  "abduction": 0.35,
+                  "kneeFlexion": 0,
+                  "axialRotation": 0
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.3,
-                  0.52,
-                  0.24
+                  -0.27,
+                  0.43,
+                  0.45
                 ],
                 "right": [
-                  0.3,
-                  0.52,
-                  0.24
+                  0.27,
+                  0.43,
+                  0.45
                 ]
               },
               "feet": {
@@ -48181,14 +48253,19 @@
               },
               "equipment": [
                 {
-                  "type": "strap",
-                  "anchor": "world"
+                  "type": "mat"
                 },
                 {
-                  "type": "mat",
-                  "anchor": "world"
+                  "type": "strap",
+                  "anchorA": "leftHand",
+                  "anchorB": "rightHand",
+                  "anchorC": "leftToe",
+                  "anchorD": "rightToe"
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.6
             }
           ],
           "camera": {
@@ -48202,7 +48279,7 @@
             ]
           },
           "movementId": "seated_forward",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "V48: nyújtott, nem keresztezett lábak, stabil bokák, négypontos jógapánt a két kéz és a két lábujj-végpont között; a pánt talpközépi felfekvése nem hitelesített. Kis helyi gerincmozgás, nem teljes csípőből előredöntés."
         }
       },
       "englishText": {
@@ -92807,10 +92884,10 @@
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Kiindulás",
+              "name": "Kiindulás – enyhén hajlított térdek",
               "root": [
                 0,
-                0.43,
+                0.2,
                 0
               ],
               "euler": [
@@ -92828,18 +92905,31 @@
                 "left": 0,
                 "right": 0
               },
-              "legAngles": {},
+              "legAngles": {
+                "left": {
+                  "flexion": 1.55,
+                  "abduction": 0.4,
+                  "kneeFlexion": 0.25,
+                  "axialRotation": 0
+                },
+                "right": {
+                  "flexion": 1.55,
+                  "abduction": 0.4,
+                  "kneeFlexion": 0.25,
+                  "axialRotation": 0
+                }
+              },
               "armAngles": {},
               "hands": {
                 "left": [
-                  -0.3,
-                  0.52,
-                  0.24
+                  -0.33,
+                  0.34,
+                  0.43
                 ],
                 "right": [
-                  0.3,
-                  0.52,
-                  0.24
+                  0.33,
+                  0.34,
+                  0.43
                 ]
               },
               "feet": {
@@ -92880,17 +92970,20 @@
                 {
                   "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.6
             },
             {
-              "name": "Mozdulat",
+              "name": "Kis előredöntés – tartás",
               "root": [
                 0,
-                0.43,
+                0.2,
                 0
               ],
               "euler": [
-                -0.35,
+                0,
                 0,
                 0
               ],
@@ -92904,94 +92997,31 @@
                 "left": 0,
                 "right": 0
               },
-              "legAngles": {},
-              "armAngles": {},
-              "hands": {
-                "left": [
-                  -0.22289,
-                  0.549482,
-                  0.254109
-                ],
-                "right": [
-                  0.22289,
-                  0.549482,
-                  0.254109
-                ]
-              },
-              "feet": {
-                "left": [
-                  -0.248864,
-                  0.128269,
-                  0.81376
-                ],
-                "right": [
-                  0.248864,
-                  0.128269,
-                  0.81376
-                ]
-              },
-              "poles": {
-                "elbowLeft": [
-                  -0.7,
-                  0.6,
-                  0.14
-                ],
-                "elbowRight": [
-                  0.7,
-                  0.6,
-                  0.14
-                ],
-                "kneeLeft": [
-                  -0.38,
-                  0.42,
-                  0.44
-                ],
-                "kneeRight": [
-                  0.38,
-                  0.42,
-                  0.44
-                ]
-              },
-              "equipment": [
-                {
-                  "type": "mat"
+              "legAngles": {
+                "left": {
+                  "flexion": 1.55,
+                  "abduction": 0.4,
+                  "kneeFlexion": 0.25,
+                  "axialRotation": 0
+                },
+                "right": {
+                  "flexion": 1.55,
+                  "abduction": 0.4,
+                  "kneeFlexion": 0.25,
+                  "axialRotation": 0
                 }
-              ]
-            },
-            {
-              "name": "Visszatérés",
-              "root": [
-                0,
-                0.43,
-                0
-              ],
-              "euler": [
-                0,
-                0,
-                0
-              ],
-              "headYaw": 0,
-              "headPitch": 0,
-              "headRoll": 0,
-              "upperYaw": 0,
-              "spineBend": 0,
-              "pelvicTilt": 0,
-              "footPitch": {
-                "left": 0,
-                "right": 0
               },
-              "legAngles": {},
               "armAngles": {},
               "hands": {
                 "left": [
-                  -0.3,
-                  0.52,
-                  0.24
+                  -0.33,
+                  0.31,
+                  0.52
                 ],
                 "right": [
-                  0.3,
-                  0.52,
-                  0.24
+                  0.33,
+                  0.31,
+                  0.52
                 ]
               },
               "feet": {
@@ -93032,7 +93062,104 @@
                 {
                   "type": "mat"
                 }
-              ]
+              ],
+              "phaseType": "hold",
+              "holdSeconds": 4,
+              "transitionSeconds": 1.6,
+              "lumbarBend": 0.25,
+              "thoracicBend": 0.1
+            },
+            {
+              "name": "Vissza egyenes ülésbe",
+              "root": [
+                0,
+                0.2,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.55,
+                  "abduction": 0.4,
+                  "kneeFlexion": 0.25,
+                  "axialRotation": 0
+                },
+                "right": {
+                  "flexion": 1.55,
+                  "abduction": 0.4,
+                  "kneeFlexion": 0.25,
+                  "axialRotation": 0
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.33,
+                  0.34,
+                  0.43
+                ],
+                "right": [
+                  0.33,
+                  0.34,
+                  0.43
+                ]
+              },
+              "feet": {
+                "left": [
+                  0.25,
+                  0.11,
+                  0.3
+                ],
+                "right": [
+                  -0.25,
+                  0.11,
+                  0.3
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.38,
+                  0.42,
+                  0.44
+                ],
+                "kneeRight": [
+                  0.38,
+                  0.42,
+                  0.44
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "mat"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.6
             }
           ],
           "camera": {
@@ -93045,7 +93172,7 @@
               0
             ]
           },
-          "editorialNote": "Jógagyakorlat-jelölt: szemléltető 3D rig, manuális anatómiai és ütközési ellenőrzés szükséges."
+          "editorialNote": "V48: enyhén hajlított, nem keresztezett térdek, helyben maradó bokák, kis helyi előredöntés. Kéz-lábszár érintkezés és teljes csípőből előredöntés nem hitelesített."
         }
       },
       "techniqueCue": "A hátad hosszan nyúlik, nem kell a lábujjig elérni.",
