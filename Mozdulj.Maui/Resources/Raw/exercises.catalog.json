@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "catalogVersion": 22,
+  "catalogVersion": 23,
   "locale": "hu-HU",
-  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok.",
+  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok.",
   "categories": [
     "mobilizálás",
     "erősítés",
@@ -29441,7 +29441,7 @@
     },
     {
       "id": "sarokemeles-allva",
-      "revision": 1,
+      "revision": 2,
       "name": "Sarokemelés állva",
       "category": "erősítés",
       "regions": [
@@ -29461,16 +29461,16 @@
         }
       ],
       "estimatedSeconds": 60,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Emelkedj lassan lábujjhegyre, majd engedd le a sarkakat.",
+      "startingPosition": "Állj csípőszéles terpeszben; szükség esetén kapaszkodj.",
+      "summary": "Emeld meg mindkét sarkad, majd lassan engedd vissza.",
       "steps": [
-        "Emelkedj lassan lábujjhegyre, majd engedd le a sarkakat.",
-        "A bokák ne dőljenek oldalra.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Emelkedj lábujjhegyre, a testsúlyt egyenletesen elosztva az előlábakon.",
+        "Tartsd röviden, ne billentsd kifelé a bokádat.",
+        "Lassan engedd vissza mindkét sarkad."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Boka kifelé billenése",
+        "lendületből emelkedés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -29502,6 +29502,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -29517,12 +29524,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -29548,13 +29555,16 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                1.01,
+                1.0345494154295338,
                 0
               ],
               "euler": [
@@ -29567,27 +29577,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0.42,
+                "right": 0.42
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
-                  0.96,
+                  1.0545494154295338,
                   0.02
                 ],
                 "right": [
                   0.34,
-                  0.96,
+                  1.0545494154295338,
                   0.02
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.14,
+                  0.16370438558195588,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.14,
+                  0.16370438558195588,
                   0
                 ]
               },
@@ -29613,7 +29630,10 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Visszatérés",
@@ -29632,6 +29652,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -29647,12 +29674,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -29678,7 +29705,10 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -29692,13 +29722,28 @@
             ]
           },
           "movementId": "heel_raise",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Standing calf raise",
+        "summary": "Lift both heels and lower them slowly.",
+        "startingPosition": "Stand with feet hip-width apart; use support if needed.",
+        "steps": [
+          "Rise onto the balls of both feet, distributing your weight evenly.",
+          "Hold briefly without rolling your ankles outwards.",
+          "Slowly lower both heels."
+        ],
+        "commonMistakes": [
+          "Rolling the ankles outwards",
+          "bouncing."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "labujjemeles-allva",
-      "revision": 1,
+      "revision": 2,
       "name": "Lábujjemelés állva",
       "category": "erősítés",
       "regions": [
@@ -29718,16 +29763,16 @@
         }
       ],
       "estimatedSeconds": 60,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "A sarkakat a talajon tartva emeld meg a lábujjakat.",
+      "startingPosition": "Állj stabilan, szükség esetén kapaszkodj.",
+      "summary": "Emeld meg az előlábakat, miközben a sarkak lent maradnak.",
       "steps": [
-        "A sarkakat a talajon tartva emeld meg a lábujjakat.",
-        "Ne dőlj hátra.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Húzd a lábfejek elejét a sípcsont felé.",
+        "A sarkad maradjon a talajon, a törzs ne dőljön hátra.",
+        "Lassan engedd vissza az előlábakat."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Sarok elemelése",
+        "hátradőlés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -29759,6 +29804,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -29774,12 +29826,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -29805,13 +29857,16 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.96,
+                0.94,
                 0
               ],
               "euler": [
@@ -29824,6 +29879,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.55,
+                "right": -0.55
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -29839,13 +29901,13 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.12,
-                  0.02
+                  0.06915497015242196,
+                  0
                 ],
                 "right": [
                   0.14,
-                  0.12,
-                  0.02
+                  0.06915497015242196,
+                  0
                 ]
               },
               "poles": {
@@ -29870,7 +29932,10 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Visszatérés",
@@ -29889,6 +29954,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -29904,12 +29976,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -29935,7 +30007,10 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -29949,13 +30024,28 @@
             ]
           },
           "movementId": "toe_raise",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Standing toe raise",
+        "summary": "Lift the forefeet while keeping your heels down.",
+        "startingPosition": "Stand steadily; use support if needed.",
+        "steps": [
+          "Pull the front of both feet towards your shins.",
+          "Keep your heels on the floor and avoid leaning backwards.",
+          "Lower the forefeet slowly."
+        ],
+        "commonMistakes": [
+          "Lifting the heels",
+          "leaning backwards."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "felguggolas-szekkel",
-      "revision": 1,
+      "revision": 2,
       "name": "Félguggolás székkel",
       "category": "erősítés",
       "regions": [
@@ -29977,16 +30067,17 @@
         }
       ],
       "estimatedSeconds": 52,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Indítsd hátra a csípőt, közelíts a székhez, majd állj fel.",
+      "startingPosition": "Állj egy stabil, nem guruló szék elé, talpak csípőszélességben.",
+      "summary": "Közelíts a székhez csípőből indított félguggolással.",
       "steps": [
-        "Indítsd hátra a csípőt, közelíts a székhez, majd állj fel.",
-        "A térdek kövessék a lábfej irányát.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Told hátra a csípőt, hajlítsd a térdeket, mintha leülnél.",
+        "A talpak maradjanak lent, a térdek kövessék a lábfejek irányát.",
+        "Mielőtt leülnél, állj vissza egyenes helyzetbe."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Térdek befelé esése",
+        "sarokemelés",
+        "kontroll nélküli leülés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -30018,6 +30109,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30032,14 +30130,14 @@
               },
               "feet": {
                 "left": [
-                  -0.14,
+                  -0.21,
                   0.075,
-                  0
+                  0.12
                 ],
                 "right": [
-                  0.14,
+                  0.21,
                   0.075,
-                  0
+                  0.12
                 ]
               },
               "poles": {
@@ -30067,19 +30165,26 @@
               "equipment": [
                 {
                   "type": "chair",
-                  "anchor": "world"
+                  "position": [
+                    0,
+                    0.3,
+                    -0.48
+                  ]
                 }
-              ]
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.76,
-                0
+                0.75,
+                -0.1
               ],
               "euler": [
-                0,
+                0.3,
                 0,
                 0
               ],
@@ -30088,28 +30193,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.26,
-                  1.31,
-                  0.37
+                  -0.28,
+                  1.08,
+                  0.38
                 ],
                 "right": [
-                  0.26,
-                  1.31,
-                  0.37
+                  0.28,
+                  1.08,
+                  0.38
                 ]
               },
               "feet": {
                 "left": [
-                  -0.14,
+                  -0.21,
                   0.075,
-                  0
+                  0.12
                 ],
                 "right": [
-                  0.14,
+                  0.21,
                   0.075,
-                  0
+                  0.12
                 ]
               },
               "poles": {
@@ -30137,9 +30249,16 @@
               "equipment": [
                 {
                   "type": "chair",
-                  "anchor": "world"
+                  "position": [
+                    0,
+                    0.3,
+                    -0.48
+                  ]
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Visszatérés",
@@ -30158,6 +30277,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30172,14 +30298,14 @@
               },
               "feet": {
                 "left": [
-                  -0.14,
+                  -0.21,
                   0.075,
-                  0
+                  0.12
                 ],
                 "right": [
-                  0.14,
+                  0.21,
                   0.075,
-                  0
+                  0.12
                 ]
               },
               "poles": {
@@ -30207,9 +30333,16 @@
               "equipment": [
                 {
                   "type": "chair",
-                  "anchor": "world"
+                  "position": [
+                    0,
+                    0.3,
+                    -0.48
+                  ]
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -30223,13 +30356,29 @@
             ]
           },
           "movementId": "squat",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Chair-assisted partial squat",
+        "summary": "Lower towards a chair by hinging at the hips and bending the knees.",
+        "startingPosition": "Stand in front of a stable, non-wheeled chair with feet hip-width apart.",
+        "steps": [
+          "Push the hips back and bend the knees as if sitting down.",
+          "Keep feet grounded and knees aligned with toes.",
+          "Return to standing before sitting on the chair."
+        ],
+        "commonMistakes": [
+          "Knees collapsing inward",
+          "lifting heels",
+          "dropping onto the seat."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "szekrol-felallas",
-      "revision": 1,
+      "revision": 2,
       "name": "Székről felállás",
       "category": "erősítés",
       "regions": [
@@ -30251,16 +30400,17 @@
         }
       ],
       "estimatedSeconds": 44,
-      "startingPosition": "Ülj stabilan, a talpak lehetőleg érjék a talajt, és nyújtózz meg a fejtetővel.",
-      "summary": "Lassan állj fel a stabil székről, majd kontrolláltan ülj vissza.",
+      "startingPosition": "Ülj stabil, nem guruló székre, talpak a térdek alatt vagy kissé mögött.",
+      "summary": "Állj fel a székről, majd lassan ülj vissza.",
       "steps": [
-        "Lassan állj fel a stabil székről, majd kontrolláltan ülj vissza.",
-        "Ha szükséges, használj kartámaszt.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Dőlj enyhén előre csípőből, nyomd a talpakat a talajba és állj fel.",
+        "Egyenesedj ki, majd told hátra a csípőt és hajlítsd a térdeket.",
+        "Lassan ülj vissza; szükség esetén használd a karodat segítségként."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Lendületből felállás",
+        "térdek befelé esése",
+        "lehuppanás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -30499,11 +30649,27 @@
           "movementId": "sit_stand",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Chair sit-to-stand",
+        "summary": "Stand up from a chair and sit down slowly.",
+        "startingPosition": "Sit on a stable, non-wheeled chair, feet under or slightly behind the knees.",
+        "steps": [
+          "Lean slightly forwards at the hips, press through your feet and stand up.",
+          "Straighten up, then push the hips back and bend the knees.",
+          "Sit down slowly; use your arms for assistance if needed."
+        ],
+        "commonMistakes": [
+          "Using momentum",
+          "knees collapsing inwards",
+          "dropping onto the chair."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "lepes-helyben",
-      "revision": 1,
+      "revision": 2,
       "name": "Lépés helyben",
       "category": "mobilizálás",
       "regions": [
@@ -30517,16 +30683,17 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Sétálj helyben kényelmes tempóban, váltakozó térdemeléssel.",
+      "startingPosition": "Állj egyenesen, szabad, csúszásmentes helyen.",
+      "summary": "Váltott térdemeléssel sétálj helyben kényelmes tempóban.",
       "steps": [
-        "Sétálj helyben kényelmes tempóban, váltakozó térdemeléssel.",
-        "A törzs maradjon egyenes.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Emeld meg az egyik lábad, majd tedd vissza a talpad.",
+        "Ismételd a másik lábbal; a karok lazán mozoghatnak.",
+        "Folytasd egyenletes ritmusban a kijelölt ideig."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Túl magas térdemelés",
+        "kapkodás",
+        "egyensúly elvesztése."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -30545,7 +30712,7 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -30558,6 +30725,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30573,12 +30747,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -30604,13 +30778,16 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
-                0,
-                0.94,
+                0.055,
+                0.9,
                 0
               ],
               "euler": [
@@ -30623,6 +30800,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30638,13 +30822,13 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
-                  0
+                  0.3,
+                  0.15
                 ],
                 "right": [
                   0.14,
-                  0.44,
-                  0.35
+                  0.06915497015242196,
+                  0
                 ]
               },
               "poles": {
@@ -30669,13 +30853,16 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -30688,6 +30875,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30703,12 +30897,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -30734,7 +30928,160 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                -0.055,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.14,
+                  0.3,
+                  0.15
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -30748,13 +31095,29 @@
             ]
           },
           "movementId": "marching",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Marching in place",
+        "summary": "March in place at a comfortable pace, alternating knees.",
+        "startingPosition": "Stand upright on a clear, non-slip surface.",
+        "steps": [
+          "Lift one foot, then place it back on the floor.",
+          "Repeat on the other side; let the arms move comfortably.",
+          "Continue at a steady rhythm for the allotted time."
+        ],
+        "commonMistakes": [
+          "Lifting the knees too high",
+          "rushing",
+          "losing balance."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "hatralepes-kicsiben",
-      "revision": 1,
+      "revision": 2,
       "name": "Hátralépés kicsiben",
       "category": "erősítés",
       "regions": [
@@ -30779,16 +31142,17 @@
         }
       ],
       "estimatedSeconds": 76,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Lépj rövidet hátra, majd térj vissza, és válts lábat.",
+      "startingPosition": "Állj csípőszéles terpeszben, enyhén hajlított térdekkel.",
+      "summary": "Lépj rövidet hátra, majd térj vissza és válts lábat.",
       "steps": [
-        "Lépj rövidet hátra, majd térj vissza, és válts lábat.",
-        "Csak akkora lépést tegyél, amiben stabil maradsz.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Emeld az egyik talpad, lépj kis távolságra hátra és érintsd le a lábujjakat.",
+        "Tartsd a súlyt főként az elöl lévő lábon, a törzset stabilan.",
+        "Lépj vissza, majd ismételd a másik lábbal."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Túl hosszú lépés",
+        "derék homorítása",
+        "bizonytalan támasz."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -30807,7 +31171,7 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -30820,6 +31184,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30835,12 +31206,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -30866,13 +31237,16 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -30885,6 +31259,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30899,14 +31280,14 @@
               },
               "feet": {
                 "left": [
-                  -0.14,
-                  0.075,
-                  0
+                  -0.15,
+                  0.18,
+                  -0.12
                 ],
                 "right": [
-                  0.2,
-                  0.07,
-                  -0.5
+                  0.14,
+                  0.06915497015242196,
+                  0
                 ]
               },
               "poles": {
@@ -30931,13 +31312,169 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.7,
+              "direction": "left"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.15,
+                  0.12,
+                  -0.25
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.7,
+              "direction": "left"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.15,
+                  0.18,
+                  -0.12
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.7,
+              "direction": "left"
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -30950,6 +31487,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -30965,12 +31509,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -30996,7 +31540,313 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.15,
+                  0.18,
+                  -0.12
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.7,
+              "direction": "right"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.15,
+                  0.12,
+                  -0.25
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.7,
+              "direction": "right"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.15,
+                  0.18,
+                  -0.12
+                ],
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.7,
+              "direction": "right"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -31010,13 +31860,29 @@
             ]
           },
           "movementId": "step_back",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Small backward step-out",
+        "summary": "Take a short backward step, return and switch legs.",
+        "startingPosition": "Stand with feet hip-width apart and knees slightly bent.",
+        "steps": [
+          "Lift one foot, step a short distance back and gently tap your toes down.",
+          "Keep most weight on the front foot and the trunk stable.",
+          "Step back to the start and repeat with the other leg."
+        ],
+        "commonMistakes": [
+          "Stepping too far",
+          "arching the back",
+          "unstable support."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "oldalra-lepes",
-      "revision": 1,
+      "revision": 2,
       "name": "Oldalra lépés",
       "category": "mobilizálás",
       "regions": [
@@ -31041,16 +31907,17 @@
         }
       ],
       "estimatedSeconds": 92,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Lépj oldalra, zárd a lábad, majd indulj a másik irányba.",
+      "startingPosition": "Állj egyenesen, enyhén hajlított térdekkel, szabad helyen.",
+      "summary": "Lépj oldalra, majd zárd a másik lábad.",
       "steps": [
-        "Lépj oldalra, zárd a lábad, majd indulj a másik irányba.",
-        "Térded maradjon enyhén hajlított.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Lépj kis távolságra az egyik oldalra.",
+        "Helyezd át a súlyt, majd lépj utána a másik lábbal.",
+        "Ismételd a másik irányba, a lábakat ne keresztezd."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Lábak keresztezése",
+        "térdek befelé esése",
+        "kapkodás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -31274,11 +32141,27 @@
           "movementId": "step_side",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Side stepping",
+        "summary": "Step sideways and bring the other foot alongside.",
+        "startingPosition": "Stand upright with soft knees and enough clear space.",
+        "steps": [
+          "Take a small step to one side.",
+          "Shift your weight and bring the other foot alongside.",
+          "Repeat in the opposite direction without crossing the feet."
+        ],
+        "commonMistakes": [
+          "Crossing the feet",
+          "knees collapsing inwards",
+          "rushing."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "combfeszites-ulve",
-      "revision": 1,
+      "revision": 2,
       "name": "Combfeszítés ülve",
       "category": "erősítés",
       "regions": [
@@ -31305,16 +32188,17 @@
         }
       ],
       "estimatedSeconds": 92,
-      "startingPosition": "Ülj stabil, nem guruló székre, mindkét talpad támaszkodjon a talajon.",
-      "summary": "Nyújtsd ki a térded, feszítsd a combot röviden, majd engedd vissza.",
+      "startingPosition": "Ülj stabil székre, combok az ülőlapon.",
+      "summary": "Nyújtsd ki a térdet, röviden tartsd meg a combfeszítést.",
       "steps": [
-        "Nyújtsd ki a térded, feszítsd a combot röviden, majd engedd vissza.",
-        "Ne lendítsd előre a lábad.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Lassan nyújtsd ki az egyik térded kényelmes tartományban.",
+        "Tartsd meg röviden a comb elülső részének feszítését, lélegezz tovább.",
+        "Lassan engedd le a lábszárad és válts oldalt."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Comb elemelése",
+        "térd erőltetett zárása",
+        "lendület."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -31333,8 +32217,8 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -31346,16 +32230,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -31394,17 +32296,19 @@
               },
               "equipment": [
                 {
-                  "type": "chair",
-                  "anchor": "world"
+                  "type": "chair"
                 }
-              ]
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -31416,16 +32320,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.18
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -31435,9 +32357,9 @@
                   0.45
                 ],
                 "right": [
-                  0.16,
-                  0.4,
-                  0.85
+                  0.14,
+                  0.07,
+                  0.45
                 ]
               },
               "poles": {
@@ -31464,17 +32386,20 @@
               },
               "equipment": [
                 {
-                  "type": "chair",
-                  "anchor": "world"
+                  "type": "chair"
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 2,
+              "transitionSeconds": 1.2,
+              "direction": "left"
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -31486,16 +32411,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -31534,10 +32477,193 @@
               },
               "equipment": [
                 {
-                  "type": "chair",
-                  "anchor": "world"
+                  "type": "chair"
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.03,
+                "left": -0.03
+              },
+              "legAngles": {
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.18
+                },
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ],
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ],
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 2,
+              "transitionSeconds": 1.2,
+              "direction": "right"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.57
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -31551,13 +32677,29 @@
             ]
           },
           "movementId": "seated_knee_extend",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Seated quadriceps contraction",
+        "summary": "Straighten the knee and briefly hold the quadriceps contraction.",
+        "startingPosition": "Sit on a stable chair with thighs supported.",
+        "steps": [
+          "Slowly straighten one knee within a comfortable range.",
+          "Briefly hold the contraction at the front of the thigh while breathing normally.",
+          "Lower the leg slowly and switch sides."
+        ],
+        "commonMistakes": [
+          "Lifting the thigh",
+          "forcing the knee straight",
+          "using momentum."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "mini-kitores-tamaszkodva",
-      "revision": 1,
+      "revision": 2,
       "name": "Mini kitörés támaszkodva",
       "category": "erősítés",
       "regions": [
@@ -31584,16 +32726,17 @@
         }
       ],
       "estimatedSeconds": 76,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Kapaszkodva hajlítsd finoman az elöl lévő térded, majd nyújtózz vissza.",
+      "startingPosition": "Állj stabil szék mellett, kapaszkodj, egyik láb legyen előrébb.",
+      "summary": "Kis tartományban hajlítsd mindkét térdet osztott állásból.",
       "steps": [
-        "Kapaszkodva hajlítsd finoman az elöl lévő térded, majd nyújtózz vissza.",
-        "A sarok maradjon stabil.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Hajlítsd finoman mindkét térdet, a medencét kissé lefelé engedve.",
+        "Az elöl lévő térd kövesse a lábfej irányát, a törzs maradjon stabil.",
+        "Nyújtsd vissza a lábakat, majd válts; az oldal az elöl lévő lábat jelöli."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Térd befelé esése",
+        "túl mély kitörés",
+        "bizonytalan támasz."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -31832,11 +32975,27 @@
           "movementId": "mini_lunge",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Supported mini lunge",
+        "summary": "Bend both knees a short distance from a split stance.",
+        "startingPosition": "Stand beside a stable chair, hold it and place one foot ahead of the other.",
+        "steps": [
+          "Gently bend both knees, lowering your pelvis slightly.",
+          "Keep the front knee aligned with its toes and your trunk steady.",
+          "Straighten the legs and switch; the side refers to the front leg."
+        ],
+        "commonMistakes": [
+          "Knee collapsing inward",
+          "lunging too deeply",
+          "unstable support."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "lepcsore-fellepes",
-      "revision": 1,
+      "revision": 2,
       "name": "Lépcsőre fellépés",
       "category": "erősítés",
       "regions": [
@@ -31863,16 +33022,17 @@
         }
       ],
       "estimatedSeconds": 76,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Lépj fel alacsony, stabil lépcsőre, majd lépj vissza és válts lábat.",
+      "startingPosition": "Állj egy alacsony, csúszásmentes fellépő előtt; szükség esetén használj korlátot.",
+      "summary": "Lépj fel alacsony lépcsőre, majd kontrolláltan vissza.",
       "steps": [
-        "Lépj fel alacsony, stabil lépcsőre, majd lépj vissza és válts lábat.",
-        "Ne használj instabil fellépőt.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Tedd az egyik teljes talpad a fellépőre és emelkedj fel.",
+        "Helyezd fel a másik talpat is, majd lépj vissza kontrolláltan.",
+        "Válts vezető lábat; az oldal az elsőként fellépő lábra vonatkozik."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Csak lábujjakkal fellépés",
+        "térd befelé esése",
+        "leugrás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -32111,11 +33271,27 @@
           "movementId": "step_up",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Forward step-up",
+        "summary": "Step onto a low step and return under control.",
+        "startingPosition": "Stand in front of a low, non-slip step; use a rail if needed.",
+        "steps": [
+          "Place one whole foot on the step and rise up.",
+          "Bring the other foot up, then step down under control.",
+          "Switch the leading leg; the side refers to the first foot up."
+        ],
+        "commonMistakes": [
+          "Stepping up on the toes only",
+          "knee collapsing inwards",
+          "jumping down."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "oldalso-fellepes",
-      "revision": 1,
+      "revision": 2,
       "name": "Oldalsó fellépés",
       "category": "erősítés",
       "regions": [
@@ -32142,16 +33318,17 @@
         }
       ],
       "estimatedSeconds": 60,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
+      "startingPosition": "Állj oldalasan egy alacsony, stabil fellépő mellé; legyen elérhető támasz.",
       "summary": "Oldalról lépj fel alacsony fellépőre, majd vissza.",
       "steps": [
-        "Oldalról lépj fel alacsony fellépőre, majd vissza.",
-        "Térd és lábfej azonos irányba nézzen.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Tedd a fellépőhöz közelebbi teljes talpad a lépcsőre és emelkedj fel.",
+        "Helyezd fel a másik lábad, majd kontrolláltan lépj vissza oldalra.",
+        "Fordulj a másik oldalra, és ismételd."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Térd befelé esése",
+        "lábfej lelógása",
+        "leugrás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -32390,11 +33567,27 @@
           "movementId": "step_up",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Lateral step-up",
+        "summary": "Step sideways onto a low step and back down.",
+        "startingPosition": "Stand sideways next to a low, stable step with support within reach.",
+        "steps": [
+          "Place the nearer whole foot on the step and rise up.",
+          "Bring the other foot up, then step back down sideways under control.",
+          "Turn to the other side and repeat."
+        ],
+        "commonMistakes": [
+          "Knee collapsing inwards",
+          "foot overhanging the step",
+          "jumping down."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "gumiszalagos-terdnyujtas",
-      "revision": 1,
+      "revision": 2,
       "name": "Gumiszalagos térdnyújtás",
       "category": "erősítés",
       "regions": [
@@ -32422,16 +33615,17 @@
         }
       ],
       "estimatedSeconds": 92,
-      "startingPosition": "Ülj stabilan, a talpak lehetőleg érjék a talajt, és nyújtózz meg a fejtetővel.",
-      "summary": "Ülve finoman nyújtsd a térdet a könnyű szalag ellenállásával.",
+      "startingPosition": "Ülj stabil székre; megfelelő bokarögzítővel csatlakoztasd a szalagot egy biztos ponthoz a lábad mögött.",
+      "summary": "Nyújtsd ki a térdet könnyű szalag ellenállásával szemben.",
       "steps": [
-        "Ülve finoman nyújtsd a térdet a könnyű szalag ellenállásával.",
-        "A szalag legyen megfelelően rögzítve.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Nyújtsd ki lassan a térdet, a combot az ülőlapon tartva.",
+        "Ne dőlj hátra és ne zárd erőltetetten a térdet.",
+        "Engedd vissza lassan, majd biztonságosan állítsd át a szalagot a másik lábra."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Bizonytalan rögzítés",
+        "szalag visszacsapódása",
+        "lendületből rúgás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -32682,11 +33876,27 @@
           "movementId": "band_knee",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Seated resisted knee extension",
+        "summary": "Straighten the knee against light band resistance.",
+        "startingPosition": "Sit on a stable chair; attach a band using a suitable ankle cuff and a secure anchor behind your leg.",
+        "steps": [
+          "Slowly straighten the knee, keeping the thigh on the seat.",
+          "Avoid leaning back or forcing the knee straight.",
+          "Lower slowly and safely reposition the band for the other leg."
+        ],
+        "commonMistakes": [
+          "Insecure anchoring",
+          "band snapping back",
+          "kicking with momentum."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "falnal-csusztatott-felguggolas",
-      "revision": 1,
+      "revision": 2,
       "name": "Falnál csúsztatott félguggolás",
       "category": "erősítés",
       "regions": [
@@ -32708,16 +33918,17 @@
         }
       ],
       "estimatedSeconds": 44,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Háttal a falnak támaszkodva csússz néhány centit lefelé, majd fel.",
+      "startingPosition": "Támaszkodj háttal egy stabil falhoz, talpak kissé előrébb.",
+      "summary": "Csússz le és vissza a fal mentén kis tartományban.",
       "steps": [
-        "Háttal a falnak támaszkodva csússz néhány centit lefelé, majd fel.",
-        "Ne guggolj mélyre.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Hajlítsd a térdeket, és csússz lefelé néhány centimétert.",
+        "Tartsd a talpakat lent, a térdeket a lábfejek irányában.",
+        "Nyomd a talpakat a talajba és csússz vissza."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Túl mély guggolás",
+        "sarok elemelése",
+        "térdek befelé esése."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -32956,11 +34167,27 @@
           "movementId": "squat",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Wall slide partial squat",
+        "summary": "Slide down and back up a wall through a small range.",
+        "startingPosition": "Rest your back against a stable wall with feet slightly forwards.",
+        "steps": [
+          "Bend the knees and slide down a short distance.",
+          "Keep feet grounded and knees aligned with toes.",
+          "Press through your feet and slide back up."
+        ],
+        "commonMistakes": [
+          "Squatting too deeply",
+          "lifting heels",
+          "knees collapsing inward."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "combhajlito-nyujtas-torolkozovel",
-      "revision": 2,
+      "revision": 3,
       "name": "Combhajlító nyújtás jógapánttal",
       "category": "nyújtás",
       "regions": [
@@ -32988,16 +34215,17 @@
         }
       ],
       "estimatedSeconds": 44,
-      "startingPosition": "Feküdj hanyatt, a fejet és a derekat kényelmesen megtámasztva.",
-      "summary": "Hanyatt fekve, jógapántvel támasztva emeld az egyik lábat kényelmes magasságba.",
+      "startingPosition": "Feküdj hanyatt, helyezd a pántot az egyik talpadra és fogd meg mindkét végét.",
+      "summary": "Hanyatt fekve, jógapánttal segítsd az egyik láb emelését.",
       "steps": [
-        "Hanyatt fekve, jógapántvel támasztva emeld az egyik lábat kényelmes magasságba.",
-        "A térd maradhat kissé hajlított.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Emeld a lábad kényelmes magasságba, a térd maradhat kissé hajlítva.",
+        "A medence és a vállak maradjanak a matracon; ne húzd erővel a pántot.",
+        "Engedd vissza lassan, majd válts lábat."
       ],
       "commonMistakes": [
-        "Térd befelé dőlése.",
-        "A feladat gyors, kontrollálatlan végzése."
+        "Térd erőltetett zárása",
+        "medence elemelése",
+        "zsibbadásig nyújtás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -33248,11 +34476,27 @@
           "movementId": "hamstring_stretch",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Supine hamstring stretch with yoga strap",
+        "summary": "Use a strap to assist raising one leg while lying on your back.",
+        "startingPosition": "Lie on your back, loop the strap around one foot and hold both ends.",
+        "steps": [
+          "Raise the leg to a comfortable height, allowing a slight knee bend.",
+          "Keep your pelvis and shoulders on the mat; do not pull forcefully.",
+          "Lower slowly and switch legs."
+        ],
+        "commonMistakes": [
+          "Forcing the knee straight",
+          "lifting the pelvis",
+          "stretching into numbness."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "bokakorzes-ulve",
-      "revision": 1,
+      "revision": 2,
       "name": "Bokakörzés ülve",
       "category": "mobilizálás",
       "regions": [
@@ -33276,16 +34520,16 @@
         }
       ],
       "estimatedSeconds": 60,
-      "startingPosition": "Ülj stabil, nem guruló székre, mindkét talpad támaszkodjon a talajon.",
-      "summary": "Emeld el az egyik lábfejed, és körözz mindkét irányba, majd válts lábat.",
+      "startingPosition": "Ülj stabilan, támaszd meg a combokat és emeld el kissé a lábfejeket.",
+      "summary": "Körözz a lábfejekkel mindkét irányba.",
       "steps": [
-        "Emeld el az egyik lábfejed, és körözz mindkét irányba, majd válts lábat.",
-        "A mozgás a bokából induljon.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Rajzolj kis köröket a lábfejekkel, a lábszárat lehetőleg mozdulatlanul tartva.",
+        "Végezd el mindkét irányban, akár egyszerre mindkét bokával.",
+        "Lazíts és tedd vissza a talpakat."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Egész láb körzése",
+        "túl nagy, fájdalmas mozgás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -33304,8 +34548,8 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -33317,16 +34561,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -33363,14 +34625,21 @@
                   0.5
                 ]
               },
-              "equipment": []
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -33382,16 +34651,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.35,
+                "right": -0.35
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -33401,8 +34688,8 @@
                   0.45
                 ],
                 "right": [
-                  0.22500000000000003,
-                  0.1,
+                  0.14,
+                  0.07,
                   0.45
                 ]
               },
@@ -33428,17 +34715,396 @@
                   0.5
                 ]
               },
-              "equipment": [],
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0,
+              "rightAnkleYaw": 0,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "forward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
               "footPitch": {
-                "right": -0.16
-              }
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0.25,
+              "rightAnkleYaw": 0.25,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "forward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0.35,
+                "right": 0.35
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0,
+              "rightAnkleYaw": 0,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "forward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": -0.25,
+              "rightAnkleYaw": -0.25,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "forward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.35,
+                "right": -0.35
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0,
+              "rightAnkleYaw": 0,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "forward"
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -33450,16 +35116,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -33496,7 +35180,569 @@
                   0.5
                 ]
               },
-              "equipment": []
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.35,
+                "right": -0.35
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0,
+              "rightAnkleYaw": 0,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "backward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": -0.25,
+              "rightAnkleYaw": -0.25,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "backward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0.35,
+                "right": 0.35
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0,
+              "rightAnkleYaw": 0,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "backward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0,
+                "right": 0
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0.25,
+              "rightAnkleYaw": 0.25,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "backward"
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.35,
+                "right": -0.35
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftAnkleYaw": 0,
+              "rightAnkleYaw": 0,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6,
+              "direction": "backward"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 0.6
             }
           ],
           "camera": {
@@ -33511,13 +35757,28 @@
           },
           "requiresFineJoints": true,
           "movementId": "ankle_circle",
-          "editorialNote": "A három fázis szemléltető; a finom ízületi/izommozgás részletes 3D-modellezése és anatómiai ellenőrzése még szükséges."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Seated ankle circles",
+        "summary": "Circle your feet in both directions.",
+        "startingPosition": "Sit securely with thighs supported and lift your feet slightly.",
+        "steps": [
+          "Trace small circles with your feet, keeping the lower legs as still as possible.",
+          "Repeat in both directions, using both ankles together if comfortable.",
+          "Relax and return your feet to the floor."
+        ],
+        "commonMistakes": [
+          "Circling the whole leg",
+          "forcing a large or painful range."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "bokapumpa-ulve",
-      "revision": 1,
+      "revision": 2,
       "name": "Bokapumpa ülve",
       "category": "mobilizálás",
       "regions": [
@@ -33537,16 +35798,17 @@
         }
       ],
       "estimatedSeconds": 60,
-      "startingPosition": "Ülj stabil, nem guruló székre, mindkét talpad támaszkodjon a talajon.",
-      "summary": "Váltakozva húzd magad felé és told előre a lábfejeket.",
+      "startingPosition": "Ülj stabilan, a combok megtámasztva, lábfejek kissé elemelve.",
+      "summary": "Váltakozva húzd magad felé és nyújtsd előre a lábfejeket.",
       "steps": [
-        "Váltakozva húzd magad felé és told előre a lábfejeket.",
-        "Ne erőltesd a véghelyzetet.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Húzd a lábujjakat a sípcsont felé.",
+        "Ezután finoman nyújtsd előre a lábfejeket, a térdeket mozdulatlanul tartva.",
+        "Folytasd lassan, kényelmes tartományban."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Lendület",
+        "térd mozgatása",
+        "görcsig feszítés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -33562,11 +35824,11 @@
           "reviewStatus": "illustrative",
           "frames": [
             {
-              "name": "Alaphelyzet",
+              "name": "Kiindulás",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -33578,16 +35840,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -33624,14 +35904,21 @@
                   0.5
                 ]
               },
-              "equipment": []
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -33643,16 +35930,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.5,
+                "right": -0.5
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -33689,18 +35994,21 @@
                   0.5
                 ]
               },
-              "equipment": [],
-              "footPitch": {
-                "left": -0.44,
-                "right": -0.44
-              }
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.57,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -33712,16 +36020,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.29,
-                  0.53,
-                  0.15
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.29,
-                  0.53,
-                  0.15
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
@@ -33758,7 +36084,194 @@
                   0.5
                 ]
               },
-              "equipment": []
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0.4,
+                "right": 0.4
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.512,
+                -0.03
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 0.95
+                }
+              },
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.35,
+                  0.67,
+                  0.17
+                ],
+                "right": [
+                  0.35,
+                  0.67,
+                  0.17
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.07,
+                  0.45
+                ],
+                "right": [
+                  0.14,
+                  0.07,
+                  0.45
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.14,
+                  0.56,
+                  0.5
+                ],
+                "kneeRight": [
+                  0.14,
+                  0.56,
+                  0.5
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -33773,13 +36286,29 @@
           },
           "requiresFineJoints": true,
           "movementId": "ankle_pump",
-          "editorialNote": "A mozdulat finom kéz-/lábujjízületeket igényel: csak kiinduló testhelyzet látható."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Seated ankle pumps",
+        "summary": "Alternate pulling the feet towards you and pointing them away.",
+        "startingPosition": "Sit securely with thighs supported and feet slightly lifted.",
+        "steps": [
+          "Draw your toes towards your shins.",
+          "Then gently point your feet away, keeping the knees still.",
+          "Continue slowly through a comfortable range."
+        ],
+        "commonMistakes": [
+          "Using momentum",
+          "moving the knees",
+          "contracting to the point of cramping."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "labujjak-szetterpesztese",
-      "revision": 1,
+      "revision": 2,
       "name": "Lábujjak szétterpesztése",
       "category": "erősítés",
       "regions": [
@@ -33798,16 +36327,16 @@
         }
       ],
       "estimatedSeconds": 52,
-      "startingPosition": "Ülj stabilan, a talpak lehetőleg érjék a talajt, és nyújtózz meg a fejtetővel.",
-      "summary": "Terpeszd szét finoman a lábujjakat, majd lazíts.",
+      "startingPosition": "Ülj kényelmesen, mezítláb, talpak a talajon.",
+      "summary": "Terpeszd szét a lábujjakat, majd lazíts.",
       "steps": [
-        "Terpeszd szét finoman a lábujjakat, majd lazíts.",
-        "Ne görcsöltesd a talpat.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Próbáld a lábujjakat egymástól finoman eltávolítani.",
+        "A bokát ne fordítsd el, a talpat ne emeld meg.",
+        "Lazíts, majd ismételd erőltetés nélkül."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "A teljes lábfej kifordítása",
+        "görcsig feszítés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -34036,11 +36565,26 @@
           "movementId": "toe_spread",
           "editorialNote": "A három fázis szemléltető; a finom ízületi/izommozgás részletes 3D-modellezése és anatómiai ellenőrzése még szükséges."
         }
+      },
+      "englishText": {
+        "name": "Toe spreading",
+        "summary": "Spread your toes and then relax.",
+        "startingPosition": "Sit comfortably barefoot with both feet on the floor.",
+        "steps": [
+          "Gently try to spread the toes apart.",
+          "Avoid rotating the ankle or lifting the foot.",
+          "Relax and repeat without forcing the movement."
+        ],
+        "commonMistakes": [
+          "Turning the whole foot outwards",
+          "contracting to the point of cramping."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "talpi-torolkozohuzas",
-      "revision": 2,
+      "revision": 3,
       "name": "Lábujjmarkolás eszköz nélkül",
       "category": "erősítés",
       "regions": [
@@ -34059,16 +36603,16 @@
         }
       ],
       "estimatedSeconds": 52,
-      "startingPosition": "Ülj stabilan, mindkét talp a talajon, mezítláb vagy zokniban.",
-      "summary": "Ülve, a lábujjakat finoman hajlítsd be, mintha egy puha tárgyat próbálnál megfogni, majd lazíts.",
+      "startingPosition": "Ülj kényelmesen, a combok legyenek megtámasztva, a lábfejeket kissé emeld el.",
+      "summary": "Hajlítsd be finoman a lábujjakat, majd nyújtsd ki őket.",
       "steps": [
-        "Ülj stabilan, a talpad legyen a talajon.",
-        "Hajlítsd be a lábujjaidat, mintha valamit megmarkolnál.",
-        "Lassan lazítsd el és nyújtsd ki a lábujjakat."
+        "Finoman görbítsd be a lábujjakat, mintha megfognál egy puha tárgyat.",
+        "A boka és a sarok maradjon nyugodt.",
+        "Nyújtsd vissza a lábujjakat és lazíts."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Boka erőltetett mozgatása",
+        "görcsig markolás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -34080,15 +36624,15 @@
         "source": "webgl-rig3d-v16",
         "rig3D": {
           "version": 1,
-          "preset": "stand",
+          "preset": "chair",
           "reviewStatus": "illustrative",
           "frames": [
             {
               "name": "Kiindulás",
               "root": [
                 0,
-                0.94,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -34100,28 +36644,46 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.15
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.15
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.34,
-                  0.96,
-                  0.02
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.34,
-                  0.96,
-                  0.02
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
-                  0
+                  0.07,
+                  0.45
                 ],
                 "right": [
                   0.14,
-                  0.075,
-                  0
+                  0.07,
+                  0.45
                 ]
               },
               "poles": {
@@ -34136,24 +36698,31 @@
                   0.14
                 ],
                 "kneeLeft": [
-                  -0.18,
-                  0.5,
-                  0.3
+                  -0.14,
+                  0.56,
+                  0.5
                 ],
                 "kneeRight": [
-                  0.18,
-                  0.5,
-                  0.3
+                  0.14,
+                  0.56,
+                  0.5
                 ]
               },
-              "equipment": []
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.94,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -34165,28 +36734,46 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.15
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.15
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.34,
-                  0.96,
-                  0.02
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.34,
-                  0.96,
-                  0.02
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
-                  0
+                  0.07,
+                  0.45
                 ],
                 "right": [
                   0.14,
-                  0.075,
-                  0
+                  0.07,
+                  0.45
                 ]
               },
               "poles": {
@@ -34201,28 +36788,33 @@
                   0.14
                 ],
                 "kneeLeft": [
-                  -0.18,
-                  0.5,
-                  0.3
+                  -0.14,
+                  0.56,
+                  0.5
                 ],
                 "kneeRight": [
-                  0.18,
-                  0.5,
-                  0.3
+                  0.14,
+                  0.56,
+                  0.5
                 ]
               },
-              "equipment": [],
-              "footPitch": {
-                "left": -0.075,
-                "right": -0.075
-              }
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "leftToeBend": -0.3,
+              "rightToeBend": -0.3,
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.94,
-                0
+                0.512,
+                -0.03
               ],
               "euler": [
                 0,
@@ -34234,28 +36826,46 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.03,
+                "right": -0.03
+              },
+              "legAngles": {
+                "left": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.15
+                },
+                "right": {
+                  "flexion": 1.51,
+                  "abduction": 0.29,
+                  "kneeFlexion": 1.15
+                }
+              },
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.34,
-                  0.96,
-                  0.02
+                  -0.35,
+                  0.67,
+                  0.17
                 ],
                 "right": [
-                  0.34,
-                  0.96,
-                  0.02
+                  0.35,
+                  0.67,
+                  0.17
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
-                  0
+                  0.07,
+                  0.45
                 ],
                 "right": [
                   0.14,
-                  0.075,
-                  0
+                  0.07,
+                  0.45
                 ]
               },
               "poles": {
@@ -34270,17 +36880,24 @@
                   0.14
                 ],
                 "kneeLeft": [
-                  -0.18,
-                  0.5,
-                  0.3
+                  -0.14,
+                  0.56,
+                  0.5
                 ],
                 "kneeRight": [
-                  0.18,
-                  0.5,
-                  0.3
+                  0.14,
+                  0.56,
+                  0.5
                 ]
               },
-              "equipment": []
+              "equipment": [
+                {
+                  "type": "chair"
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -34295,14 +36912,29 @@
           },
           "requiresFineJoints": true,
           "movementId": "towel_scrunch",
-          "editorialNote": "A három fázis szemléltető; a finom ízületi/izommozgás részletes 3D-modellezése és anatómiai ellenőrzése még szükséges."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Equipment-free toe curls",
+        "summary": "Gently curl the toes and then straighten them.",
+        "startingPosition": "Sit comfortably with thighs supported and feet slightly lifted.",
+        "steps": [
+          "Gently curl the toes as if grasping a soft object.",
+          "Keep the ankle and heel relaxed and still.",
+          "Straighten the toes and relax."
+        ],
+        "commonMistakes": [
+          "Forcing ankle movement",
+          "curling to the point of cramping."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "vadli-nyujtasa-falnal",
-      "revision": 1,
-      "name": "Vádli nyújtása falnál",
+      "revision": 2,
+      "name": "Vádlinyújtás falnál",
       "category": "nyújtás",
       "regions": [
         "vádli",
@@ -34328,16 +36960,17 @@
         }
       ],
       "estimatedSeconds": 44,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Egyik lábad tedd hátra, sarkát tartsd lent, majd finoman dőlj a fal felé.",
+      "startingPosition": "Állj a fal elé, tenyerek a falon, egyik láb hátrébb.",
+      "summary": "Nyújtsd finoman a hátul lévő láb vádliizmát.",
       "steps": [
-        "Egyik lábad tedd hátra, sarkát tartsd lent, majd finoman dőlj a fal felé.",
-        "A hátsó lábfej előre nézzen.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Az elöl lévő térdet hajlítva közelíts a falhoz, a hátsó térd maradjon nyújtva.",
+        "A hátsó sarok maradjon lent, lábujjak előre nézzenek.",
+        "Térj vissza és válts; az oldal a hátul lévő lábra vonatkozik."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Hátsó sarok elemelése",
+        "lábfej kifordítása",
+        "rugózás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -34576,11 +37209,27 @@
           "movementId": "calf_stretch",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Wall calf stretch",
+        "summary": "Gently stretch the calf of the rear leg.",
+        "startingPosition": "Face a wall with palms against it and one foot behind the other.",
+        "steps": [
+          "Bend the front knee and lean towards the wall, keeping the rear knee straight.",
+          "Keep the rear heel grounded and toes facing forwards.",
+          "Return and switch; the side refers to the rear leg."
+        ],
+        "commonMistakes": [
+          "Lifting the rear heel",
+          "turning the foot outwards",
+          "bouncing."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "tandem-allas",
-      "revision": 1,
+      "revision": 2,
       "name": "Tandem állás",
       "category": "egyensúly",
       "regions": [
@@ -34595,16 +37244,17 @@
       "targetSeconds": 30,
       "repTargets": [],
       "estimatedSeconds": 30,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Állj egyik lábbal a másik elé egy vonalra, szükség esetén támasz közelében.",
+      "startingPosition": "Állj stabil támasz közelében, csúszásmentes talajon.",
+      "summary": "Tartsd az egyensúlyt egymás elé helyezett lábakkal.",
       "steps": [
-        "Állj egyik lábbal a másik elé egy vonalra, szükség esetén támasz közelében.",
-        "Kapaszkodj meg, ha bizonytalan vagy.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Helyezd az egyik lábad közvetlenül a másik elé, vagy kissé szélesebbre, ha szükséges.",
+        "Nézz előre, lélegezz nyugodtan, kapaszkodj szükség szerint.",
+        "A kijelölt idő felénél, ha biztonságos, cseréld meg a lábak sorrendjét."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Támasz nélküli erőltetés",
+        "merev térd",
+        "kapkodás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Bizonytalan egyensúlynál legyen stabil kapaszkodó karnyújtásnyira.",
       "reviewStatus": "draft",
@@ -34623,7 +37273,7 @@
               "name": "Tartás",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -34636,28 +37286,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.45,
-                  1.02,
-                  0
+                  -0.34,
+                  0.96,
+                  0.02
                 ],
                 "right": [
-                  0.45,
-                  1.02,
-                  0
+                  0.34,
+                  0.96,
+                  0.02
                 ]
               },
               "feet": {
                 "left": [
-                  -0.14,
+                  -0.065,
                   0.075,
-                  0
+                  0.16
                 ],
                 "right": [
-                  0.17,
-                  0.59,
-                  0.25
+                  0.065,
+                  0.075,
+                  -0.16
                 ]
               },
               "poles": {
@@ -34677,12 +37334,15 @@
                   0.3
                 ],
                 "kneeRight": [
-                  0.19,
-                  0.68,
+                  0.18,
+                  0.5,
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "hold",
+              "holdSeconds": 4,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -34696,13 +37356,29 @@
             ]
           },
           "movementId": "tandem",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges. Az idő felénél az oldalváltást a szöveg vezérli."
         }
+      },
+      "englishText": {
+        "name": "Tandem stance",
+        "summary": "Balance with one foot in front of the other.",
+        "startingPosition": "Stand near stable support on a non-slip surface.",
+        "steps": [
+          "Place one foot directly in front of the other, or slightly wider if needed.",
+          "Look forwards, breathe normally and hold support as needed.",
+          "Halfway through the interval, switch the foot order if safe."
+        ],
+        "commonMistakes": [
+          "Forcing unsupported balance",
+          "locking the knees",
+          "rushing."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "egy-labon-allas-tamasz-mellett",
-      "revision": 1,
+      "revision": 2,
       "name": "Egy lábon állás támasz mellett",
       "category": "egyensúly",
       "regions": [
@@ -34730,16 +37406,17 @@
         }
       ],
       "estimatedSeconds": 44,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Kapaszkodás mellett emeld meg egyik lábad rövid időre, majd válts.",
+      "startingPosition": "Állj egy biztosan álló szék mögé, kapaszkodj meg.",
+      "summary": "Emeld el az egyik lábad rövid időre stabil támasz mellett.",
       "steps": [
-        "Kapaszkodás mellett emeld meg egyik lábad rövid időre, majd válts.",
-        "A stabilitás fontosabb a tartás hosszánál.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Helyezd a testsúlyt az egyik lábra és emeld el kissé a másikat.",
+        "A támaszkodó térd maradjon enyhén hajlított; nézz előre.",
+        "Tedd vissza a lábad és válts; az oldal a támaszkodó lábat jelöli."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Térd merev zárása",
+        "bizonytalan szék",
+        "túl magas lábemelés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd. Bizonytalan egyensúlynál legyen stabil kapaszkodó karnyújtásnyira.",
       "reviewStatus": "draft",
@@ -34758,7 +37435,7 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.94,
+                0.88,
                 0
               ],
               "euler": [
@@ -34771,27 +37448,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.45,
-                  1.02,
-                  0
+                  -0.2,
+                  1,
+                  0.39
                 ],
                 "right": [
-                  0.45,
-                  1.02,
-                  0
+                  0.2,
+                  1,
+                  0.39
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -34820,15 +37504,23 @@
               "equipment": [
                 {
                   "type": "chair",
-                  "anchor": "world"
+                  "position": [
+                    0,
+                    0.3,
+                    0.77
+                  ],
+                  "yaw": 0
                 }
-              ]
+              ],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
-                0,
-                0.94,
+                -0.07,
+                0.88,
                 0
               ],
               "euler": [
@@ -34841,28 +37533,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.45,
-                  1.02,
-                  0
+                  -0.2,
+                  1,
+                  0.39
                 ],
                 "right": [
-                  0.45,
-                  1.02,
-                  0
+                  0.2,
+                  1,
+                  0.39
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
-                  0.17,
-                  0.59,
-                  0.25
+                  0.14,
+                  0.2,
+                  0.08
                 ]
               },
               "poles": {
@@ -34882,23 +37581,32 @@
                   0.3
                 ],
                 "kneeRight": [
-                  0.19,
-                  0.68,
+                  0.18,
+                  0.5,
                   0.3
                 ]
               },
               "equipment": [
                 {
                   "type": "chair",
-                  "anchor": "world"
+                  "position": [
+                    0,
+                    0.3,
+                    0.77
+                  ],
+                  "yaw": 0
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 2,
+              "transitionSeconds": 1.2,
+              "direction": "left"
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.94,
+                0.88,
                 0
               ],
               "euler": [
@@ -34911,27 +37619,34 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
-                  -0.45,
-                  1.02,
-                  0
+                  -0.2,
+                  1,
+                  0.39
                 ],
                 "right": [
-                  0.45,
-                  1.02,
-                  0
+                  0.2,
+                  1,
+                  0.39
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -34960,9 +37675,188 @@
               "equipment": [
                 {
                   "type": "chair",
-                  "anchor": "world"
+                  "position": [
+                    0,
+                    0.3,
+                    0.77
+                  ],
+                  "yaw": 0
                 }
-              ]
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0.07,
+                0.88,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.2,
+                  1,
+                  0.39
+                ],
+                "left": [
+                  -0.2,
+                  1,
+                  0.39
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "left": [
+                  -0.14,
+                  0.2,
+                  0.08
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair",
+                  "position": [
+                    0,
+                    0.3,
+                    0.77
+                  ],
+                  "yaw": 0
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 2,
+              "transitionSeconds": 1.2,
+              "direction": "right"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.88,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.2,
+                  1,
+                  0.39
+                ],
+                "right": [
+                  0.2,
+                  1,
+                  0.39
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [
+                {
+                  "type": "chair",
+                  "position": [
+                    0,
+                    0.3,
+                    0.77
+                  ],
+                  "yaw": 0
+                }
+              ],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -34976,14 +37870,30 @@
             ]
           },
           "movementId": "balance",
-          "editorialNote": "A három fázis szemléltető; a finom ízületi/izommozgás részletes 3D-modellezése és anatómiai ellenőrzése még szükséges.",
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges.",
           "requiresFineJoints": true
         }
+      },
+      "englishText": {
+        "name": "Supported single-leg balance",
+        "summary": "Briefly lift one foot while using stable support.",
+        "startingPosition": "Stand behind a secure chair and hold it.",
+        "steps": [
+          "Shift your weight onto one leg and lift the other foot slightly.",
+          "Keep the supporting knee soft and look forwards.",
+          "Lower the foot and switch; the side refers to the supporting leg."
+        ],
+        "commonMistakes": [
+          "Locking the knee",
+          "using an unstable chair",
+          "lifting the foot too high."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "sulypontathelyezes-allva",
-      "revision": 1,
+      "revision": 2,
       "name": "Súlypontáthelyezés állva",
       "category": "egyensúly",
       "regions": [
@@ -35009,16 +37919,16 @@
         }
       ],
       "estimatedSeconds": 92,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Lassan helyezd a súlyt egyik lábról a másikra, majd vissza.",
+      "startingPosition": "Állj vállszéles terpeszben, stabil támasz közelében.",
+      "summary": "Helyezd át a testsúlyt egyik lábról a másikra.",
       "steps": [
-        "Lassan helyezd a súlyt egyik lábról a másikra, majd vissza.",
-        "Ne engedd a bokát bedőlni.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Mozgasd a medencét lassan az egyik láb fölé.",
+        "Mindkét talp maradjon a talajon, a térdek legyenek lazák.",
+        "Térj középre, majd helyezd át a súlyt a másik oldalra."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Talp elemelése",
+        "törzs hirtelen oldalra döntése."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Bizonytalan egyensúlynál legyen stabil kapaszkodó karnyújtásnyira.",
       "reviewStatus": "draft",
@@ -35037,7 +37947,7 @@
               "name": "Kiindulás",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -35050,6 +37960,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -35064,13 +37981,13 @@
               },
               "feet": {
                 "left": [
-                  -0.14,
-                  0.075,
+                  -0.24,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
-                  0.14,
-                  0.075,
+                  0.24,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -35096,25 +38013,35 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
-                0.09,
-                0.94,
+                -0.13,
+                0.9,
                 0
               ],
               "euler": [
                 0,
                 0,
-                -0.08
+                0
               ],
               "headYaw": 0,
               "headPitch": 0,
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -35129,13 +38056,13 @@
               },
               "feet": {
                 "left": [
-                  -0.14,
-                  0.075,
+                  -0.24,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
-                  0.14,
-                  0.075,
+                  0.24,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -35161,13 +38088,17 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2,
+              "direction": "left"
             },
             {
               "name": "Visszatérés",
               "root": [
                 0,
-                0.94,
+                0.9,
                 0
               ],
               "euler": [
@@ -35180,6 +38111,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -35194,13 +38132,13 @@
               },
               "feet": {
                 "left": [
-                  -0.14,
-                  0.075,
+                  -0.24,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
-                  0.14,
-                  0.075,
+                  0.24,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -35226,7 +38164,161 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0.13,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "right": -0.165,
+                "left": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ],
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "right": [
+                  0.24,
+                  0.06915497015242196,
+                  0
+                ],
+                "left": [
+                  -0.24,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2,
+              "direction": "right"
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.9,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.24,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.24,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -35240,13 +38332,28 @@
             ]
           },
           "movementId": "weight_shift",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Standing lateral weight shift",
+        "summary": "Shift your weight from one foot to the other.",
+        "startingPosition": "Stand with feet shoulder-width apart near stable support.",
+        "steps": [
+          "Slowly move your pelvis towards one leg.",
+          "Keep both feet down and knees soft.",
+          "Return to center, then shift towards the other side."
+        ],
+        "commonMistakes": [
+          "Lifting a foot",
+          "abruptly leaning the trunk sideways."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "sarok-labujj-gordules",
-      "revision": 1,
+      "revision": 2,
       "name": "Sarok-lábujj gördülés",
       "category": "mobilizálás",
       "regions": [
@@ -35267,16 +38374,17 @@
         }
       ],
       "estimatedSeconds": 60,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Gördülj finoman a talpon saroktól a lábujjakig és vissza.",
+      "startingPosition": "Állj stabilan, szükség esetén kapaszkodj.",
+      "summary": "Gördülj az előlábakra, majd a sarkakra kontrolláltan.",
       "steps": [
-        "Gördülj finoman a talpon saroktól a lábujjakig és vissza.",
-        "Ne kapkodj.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Emeld a sarkakat és terheld az előlábakat.",
+        "Engedd vissza a sarkakat, majd emeld meg a lábfejek elejét.",
+        "Térj vissza teljes talptámaszba és ismételd."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Lendületes billegés",
+        "boka kifordítása",
+        "egyensúly elvesztése."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
       "reviewStatus": "draft",
@@ -35308,6 +38416,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -35323,12 +38438,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -35354,13 +38469,16 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "start",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Mozdulat",
               "root": [
                 0,
-                0.94,
+                1.0345494154295338,
                 0
               ],
               "euler": [
@@ -35373,28 +38491,35 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": 0.42,
+                "right": 0.42
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
-                  0.96,
+                  1.0545494154295338,
                   0.02
                 ],
                 "right": [
                   0.34,
-                  0.96,
+                  1.0545494154295338,
                   0.02
                 ]
               },
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.16370438558195588,
                   0
                 ],
                 "right": [
-                  0.15,
-                  0.15,
-                  0.28
+                  0.14,
+                  0.16370438558195588,
+                  0
                 ]
               },
               "poles": {
@@ -35419,7 +38544,10 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             },
             {
               "name": "Visszatérés",
@@ -35438,6 +38566,13 @@
               "headRoll": 0,
               "upperYaw": 0,
               "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
               "hands": {
                 "left": [
                   -0.34,
@@ -35453,12 +38588,12 @@
               "feet": {
                 "left": [
                   -0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ],
                 "right": [
                   0.14,
-                  0.075,
+                  0.06915497015242196,
                   0
                 ]
               },
@@ -35484,7 +38619,160 @@
                   0.3
                 ]
               },
-              "equipment": []
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Mozdulat",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.55,
+                "right": -0.55
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
+            },
+            {
+              "name": "Visszatérés",
+              "root": [
+                0,
+                0.94,
+                0
+              ],
+              "euler": [
+                0,
+                0,
+                0
+              ],
+              "headYaw": 0,
+              "headPitch": 0,
+              "headRoll": 0,
+              "upperYaw": 0,
+              "spineBend": 0,
+              "pelvicTilt": 0,
+              "footPitch": {
+                "left": -0.165,
+                "right": -0.165
+              },
+              "legAngles": {},
+              "armAngles": {},
+              "hands": {
+                "left": [
+                  -0.34,
+                  0.96,
+                  0.02
+                ],
+                "right": [
+                  0.34,
+                  0.96,
+                  0.02
+                ]
+              },
+              "feet": {
+                "left": [
+                  -0.14,
+                  0.06915497015242196,
+                  0
+                ],
+                "right": [
+                  0.14,
+                  0.06915497015242196,
+                  0
+                ]
+              },
+              "poles": {
+                "elbowLeft": [
+                  -0.7,
+                  0.6,
+                  0.14
+                ],
+                "elbowRight": [
+                  0.7,
+                  0.6,
+                  0.14
+                ],
+                "kneeLeft": [
+                  -0.18,
+                  0.5,
+                  0.3
+                ],
+                "kneeRight": [
+                  0.18,
+                  0.5,
+                  0.3
+                ]
+              },
+              "equipment": [],
+              "phaseType": "movement",
+              "holdSeconds": 0,
+              "transitionSeconds": 1.2
             }
           ],
           "camera": {
@@ -35498,13 +38786,29 @@
             ]
           },
           "movementId": "heel_to_toe",
-          "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
+          "editorialNote": "Egyedileg ellenőrzött fázissorrend; szemléltető geometria, vizuális és szakmai ellenőrzés szükséges."
         }
+      },
+      "englishText": {
+        "name": "Heel-to-toe rocking",
+        "summary": "Rock onto the forefeet and then onto the heels under control.",
+        "startingPosition": "Stand steadily and use support if needed.",
+        "steps": [
+          "Lift your heels and load the balls of the feet.",
+          "Lower your heels and then lift the fronts of both feet.",
+          "Return to full-foot contact and repeat."
+        ],
+        "commonMistakes": [
+          "Rocking with momentum",
+          "rolling the ankles",
+          "losing balance."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice."
       }
     },
     {
       "id": "bokamunka-gumiszalaggal",
-      "revision": 1,
+      "revision": 2,
       "name": "Bokamunka gumiszalaggal",
       "category": "erősítés",
       "regions": [
@@ -35530,16 +38834,17 @@
         }
       ],
       "estimatedSeconds": 76,
-      "startingPosition": "Ülj stabilan, a talpak lehetőleg érjék a talajt, és nyújtózz meg a fejtetővel.",
-      "summary": "Ülve a könnyű szalag ellenállásával lassan húzd magad felé a lábfejet.",
+      "startingPosition": "Ülj stabilan, lábszár megtámasztva; a szalagot biztos ponton előtted rögzítsd, és megfelelő módon illeszd az előlábhoz.",
+      "summary": "Húzd a lábfejet a sípcsont felé könnyű szalagellenállással.",
       "steps": [
-        "Ülve a könnyű szalag ellenállásával lassan húzd magad felé a lábfejet.",
-        "A szalag ne csússzon le.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Húzd a lábfejet lassan magad felé.",
+        "A lábszár maradjon mozdulatlan; ne engedd a szalagot visszacsapódni.",
+        "Engedd vissza, majd biztonságosan állítsd át a szalagot a másik lábra."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Bizonytalan rögzítés",
+        "térd mozgatása",
+        "túl nagy ellenállás."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -35783,11 +39088,27 @@
           "movementId": "band_ankle",
           "editorialNote": "A mozdulat finom kéz-/lábujjízületeket igényel: csak kiinduló testhelyzet látható."
         }
+      },
+      "englishText": {
+        "name": "Resisted ankle dorsiflexion",
+        "summary": "Pull the foot towards the shin against light band resistance.",
+        "startingPosition": "Sit securely with the lower leg supported; anchor the band ahead of you and attach it appropriately to the forefoot.",
+        "steps": [
+          "Slowly draw the foot towards you.",
+          "Keep the lower leg still and prevent the band from snapping back.",
+          "Return slowly and safely reposition the band for the other foot."
+        ],
+        "commonMistakes": [
+          "Insecure anchoring",
+          "moving the knee",
+          "excessive resistance."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "oldaliranyu-bokaerosites-szalaggal",
-      "revision": 1,
+      "revision": 2,
       "name": "Oldalirányú bokaerősítés szalaggal",
       "category": "erősítés",
       "regions": [
@@ -35813,16 +39134,17 @@
         }
       ],
       "estimatedSeconds": 76,
-      "startingPosition": "Ülj stabilan, a talpak lehetőleg érjék a talajt, és nyújtózz meg a fejtetővel.",
-      "summary": "A szalag ellenállásával finoman fordítsd kifelé a lábfejet, majd vissza.",
+      "startingPosition": "Ülj stabilan, lábszár megtámasztva; rögzítsd a szalagot a láb belső oldala felől, az előlábhoz illesztve.",
+      "summary": "Fordítsd kifelé a talpat könnyű szalagellenállással.",
       "steps": [
-        "A szalag ellenállásával finoman fordítsd kifelé a lábfejet, majd vissza.",
-        "A térd maradjon mozdulatlan.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Fordítsd finoman kifelé a talpat, a lábszárat mozdulatlanul tartva.",
+        "A mozgás kis tartományú legyen, ne fordítsd el a teljes lábat.",
+        "Engedd vissza lassan, majd biztonságosan válts oldalt."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Térd vagy csípő elfordítása",
+        "túl nagy ellenállás",
+        "bizonytalan rögzítés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -36065,11 +39387,27 @@
           "movementId": "band_ankle",
           "editorialNote": "A három fázis szemléltető; a finom ízületi/izommozgás részletes 3D-modellezése és anatómiai ellenőrzése még szükséges."
         }
+      },
+      "englishText": {
+        "name": "Resisted ankle eversion",
+        "summary": "Turn the sole outwards against light band resistance.",
+        "startingPosition": "Sit securely with the lower leg supported; anchor the band on the inner side and attach it to the forefoot.",
+        "steps": [
+          "Gently turn the sole outwards while keeping the lower leg still.",
+          "Use a small range without rotating the entire leg.",
+          "Return slowly and safely switch sides."
+        ],
+        "commonMistakes": [
+          "Rotating the knee or hip",
+          "excessive resistance",
+          "insecure anchoring."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {
       "id": "puha-labda-gorditese-talp-alatt",
-      "revision": 1,
+      "revision": 2,
       "name": "Puha labda gördítése talp alatt",
       "category": "relaxáció",
       "regions": [
@@ -36084,16 +39422,17 @@
       "targetSeconds": 35,
       "repTargets": [],
       "estimatedSeconds": 35,
-      "startingPosition": "Ülj stabilan, a talpak lehetőleg érjék a talajt, és nyújtózz meg a fejtetővel.",
-      "summary": "Ülve egy kisméretű puha labdával masszírozd a talpat kis mozdulatokkal.",
+      "startingPosition": "Ülj stabil széken, tegyél egy kisméretű puha masszázslabdát az egyik talpad alá.",
+      "summary": "Gördíts egy kis masszázslabdát a talpad alatt.",
       "steps": [
-        "Ülve egy kisméretű puha labdával masszírozd a talpat kis mozdulatokkal.",
-        "Csak kényelmes nyomást használj.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Finoman gördítsd a labdát a saroktól az előláb felé és vissza.",
+        "Csak kényelmes nyomást használj, ne nehezedj rá teljes testsúllyal.",
+        "Az idő felénél válts lábat."
       ],
       "commonMistakes": [
-        "Boka kifordítása a kívánt irány helyett.",
-        "Túl erős nyújtás."
+        "Túl erős nyomás",
+        "fájdalmas pontok erőltetése",
+        "állva teljes testsúllyal terhelés."
       ],
       "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
       "reviewStatus": "draft",
@@ -36333,6 +39672,22 @@
           "movementId": "massage_ball",
           "editorialNote": "A mozdulat finom kéz-/lábujjízületeket igényel: csak kiinduló testhelyzet látható."
         }
+      },
+      "englishText": {
+        "name": "Seated foot massage ball roll",
+        "summary": "Roll a small massage ball under your foot.",
+        "startingPosition": "Sit on a stable chair and place a small, soft massage ball beneath one foot.",
+        "steps": [
+          "Gently roll the ball from the heel towards the forefoot and back.",
+          "Use comfortable pressure without putting your full body weight on the ball.",
+          "Switch feet halfway through the interval."
+        ],
+        "commonMistakes": [
+          "Excessive pressure",
+          "forcing painful spots",
+          "standing on the ball with full body weight."
+        ],
+        "safetyNote": "Stop if you experience pain, dizziness, numbness or feel unwell. This exercise is not a substitute for individual professional advice. Check that any equipment is stable and in good condition before starting."
       }
     },
     {

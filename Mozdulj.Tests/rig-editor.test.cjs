@@ -1212,3 +1212,12 @@ test('v22 editorial hip batch retains valid preview and every workout direction'
  for(const id of ids){const x=catalog.exercises.find(e=>e.id===id);assert.ok(x?.englishText?.steps?.length,id);const p=x.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);for(const d of x.measure==='reps'?x.repTargets.map(t=>t.code):['all'])assert.ok(['loop','hold','static'].includes(rig.workoutGuidePlan(p.frames,d,x.measure==='reps').kind),id+' '+d);}
  for(const id of ['csipokorzes-allva','labdas-medencekorzes']){if(!ids.includes(id))continue;const frames=catalog.exercises.find(e=>e.id===id).pose.rig3D.frames;const f=frames.filter(x=>x.direction==='forward').map(x=>x.root);const b=frames.filter(x=>x.direction==='backward').map(x=>x.root);assert.equal(new Set(f.map(JSON.stringify)).size,4);assert.deepEqual(f,b.reverse());}
 });
+
+
+test('v23 lower limb editorial poses and ankle articulation remain valid',()=>{
+ const rig=loadRig();const catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const ids=["sarokemeles-allva","labujjemeles-allva","felguggolas-szekkel","lepes-helyben","hatralepes-kicsiben","combfeszites-ulve","bokakorzes-ulve","bokapumpa-ulve","talpi-torolkozohuzas","tandem-allas","egy-labon-allas-tamasz-mellett","sulypontathelyezes-allva","sarok-labujj-gordules"];const get=id=>catalog.exercises.find(e=>e.id===id);
+ for(const id of ids){const x=get(id);assert.ok(x?.englishText?.steps?.length,id);const p=x.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);for(const d of x.measure==='reps'?x.repTargets.map(t=>t.code):['all'])assert.ok(['loop','hold','static'].includes(rig.workoutGuidePlan(p.frames,d,x.measure==='reps').kind),id+' '+d);}
+ const floor={origin:[0,0,0],normal:[0,1,0]};
+ for(const id of ['sarokemeles-allva','labujjemeles-allva']){assert.ok(ids.includes(id));const [a,b]=get(id).pose.rig3D.frames.map(f=>rig.joints(f));for(const s of ['left','right']){assert.ok(Math.abs(rig.contactDistance(b,s+'Foot',floor))<.01);if(id==='sarokemeles-allva')assert.ok(b.feet[s][1]>a.feet[s][1]+.05);else {assert.ok(Math.abs(b.feet[s][1]-a.feet[s][1])<.001);assert.ok(b.toes[s][1]>a.toes[s][1]+.04);}}}
+});
