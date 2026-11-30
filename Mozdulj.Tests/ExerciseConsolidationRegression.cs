@@ -45,16 +45,41 @@ internal static class ExerciseConsolidationRegression
         merged.TimeTargets[0].Seconds=20;
         try { ExerciseConsolidation.Validate(catalog); throw new Exception("TEST FAIL: mismatched timer accepted"); }
         catch(InvalidDataException) {}
+        // Equivalent complete entries keep one dose and union the focus areas.
+        var first=Side("dup-a","First full exercise");
+        var second=Side("dup-b","Second full exercise");
+        second.TargetSeconds=40; second.EstimatedSeconds=40; second.Regions=["kar"];
+        var equivalent=Side("dup-new","Equivalent exercise");
+        equivalent.Supersedes=[first.Id,second.Id];
+        equivalent.Regions=["váll","kar"];
+        equivalent.TargetSeconds=40; equivalent.EstimatedSeconds=40;
+        var duplicates=new ExerciseCatalog {Exercises=[first,second,equivalent]};
+        ExerciseConsolidation.Validate(duplicates);
+        var duplicateLocal=new LocalData{FavoriteIds=[first.Id]};
+        var duplicateEffective=ExerciseLibraryRules.BuildEffectiveCatalog(duplicates,duplicateLocal);
+        Check(duplicateEffective.Exercises.Count(e=>e.ReviewStatus!="withdrawn")==1,"one active equivalent exercise");
+        Check(ExerciseConsolidation.ProjectIds(duplicateEffective,duplicateLocal.FavoriteIds).Contains(equivalent.Id),"duplicate favorite projected");
+        Check(ExerciseConsolidation.IsExcluded(equivalent,[second.Id]),"duplicate exclusion honored");
+        equivalent.TargetSeconds=70; equivalent.EstimatedSeconds=70;
+        try { ExerciseConsolidation.Validate(duplicates); throw new Exception("TEST FAIL: summed duplicate dose accepted"); }
+        catch(InvalidDataException) {}
+        equivalent.TargetSeconds=40; equivalent.EstimatedSeconds=40;
+        equivalent.Regions=["kar"];
+        try { ExerciseConsolidation.Validate(duplicates); throw new Exception("TEST FAIL: lost duplicate focus area accepted"); }
+        catch(InvalidDataException) {}
+        equivalent.Regions=["váll","kar"];
         var installedPath=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
             "..","..","..","..","Mozdulj.Maui","Resources","Raw","exercises.catalog.json"));
         var installed=CatalogCodec.Parse(File.ReadAllText(installedPath));
         var active=ExerciseLibraryRules.BuildEffectiveCatalog(installed,new LocalData());
         var combined=installed.Exercises.Where(e=>e.Supersedes is {Count:2}).ToList();
         Check(combined.Count>=7,"bundled consolidated pairs");
+        Check(combined.Count(e=>e.TimeTargets is null)>=4,"bundled equivalent exercises");
         foreach(var exercise in combined)
         {
             Check(active.Exercises.Single(e=>e.Id==exercise.Id).ReviewStatus!="withdrawn","merged item active");
             Check(exercise.Supersedes!.All(id=>active.Exercises.Single(e=>e.Id==id).ReviewStatus=="withdrawn"),"originals retained but not selectable");
+            if(exercise.TimeTargets is null) continue;
             var item=new WorkoutItem{Measure="time",TargetSeconds=exercise.TargetSeconds,
                 TimeTargets=TimedTargets.Clone(exercise.TimeTargets)};
             var workout=new Workout{Items=[item]};
@@ -65,7 +90,7 @@ internal static class ExerciseConsolidationRegression
             workout.RemainingSeconds=0;
             Check(TimedTargets.CanComplete(workout,item),"credit after both sides");
         }
-        Console.WriteLine("PASS bilateral consolidation, historical IDs, favorites, overrides and directional timers");
+        Console.WriteLine("PASS bilateral and equivalent consolidation, historical IDs, favorites, overrides and directional timers");
     }
     private static void Check(bool ok,string message){if(!ok)throw new Exception("TEST FAIL: "+message);}
 }

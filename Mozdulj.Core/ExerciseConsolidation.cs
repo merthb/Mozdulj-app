@@ -12,25 +12,48 @@ public static class ExerciseConsolidation
         {
             var ids=combined.Supersedes!;
             var targets=combined.TimeTargets;
-            if(ids.Count!=2 || !TimedTargets.HasBothSides(combined) ||
-                targets is not {Count:2} || targets[0].Code!="right" || targets[1].Code!="left")
-                throw new InvalidDataException("Invalid bilateral consolidation: "+combined.Id);
-            for(int i=0;i<ids.Count;i++)
+            if(ids.Count!=2)
+                throw new InvalidDataException("Invalid consolidation: "+combined.Id);
+            var originals=new List<Exercise>();
+            foreach(var id in ids)
             {
-                if(!byId.TryGetValue(ids[i],out var old) || old.Id==combined.Id ||
+                if(!byId.TryGetValue(id,out var old) || old.Id==combined.Id ||
                     old.Supersedes is not null || !claimed.Add(old.Id) ||
-                    old.Measure!="time" || old.TimeTargets is not null ||
-                    old.TargetSeconds!=targets[i].Seconds || old.Phase!=combined.Phase ||
+                    old.TimeTargets is not null || old.Phase!=combined.Phase ||
                     old.Category!=combined.Category || old.Difficulty!=combined.Difficulty ||
-                    !old.Regions.ToHashSet(StringComparer.Ordinal).SetEquals(combined.Regions) ||
                     !old.Equipment.ToHashSet(StringComparer.Ordinal).SetEquals(combined.Equipment))
-                    throw new InvalidDataException("Invalid legacy side in consolidation: "+ids[i]);
+                    throw new InvalidDataException("Invalid legacy exercise in consolidation: "+id);
+                originals.Add(old);
+            }
+            if(targets is not null)
+            {
+                // Bilateral variants contribute one side each: their durations add.
+                if(!TimedTargets.HasBothSides(combined) ||
+                    targets is not {Count:2} || targets[0].Code!="right" || targets[1].Code!="left")
+                    throw new InvalidDataException("Invalid bilateral consolidation: "+combined.Id);
+                for(int i=0;i<originals.Count;i++)
+                    if(originals[i].Measure!="time" || originals[i].TargetSeconds!=targets[i].Seconds ||
+                        !originals[i].Regions.ToHashSet(StringComparer.Ordinal).SetEquals(combined.Regions))
+                        throw new InvalidDataException("Invalid legacy side in consolidation: "+ids[i]);
+            }
+            else
+            {
+                // Equivalent complete exercises contribute aliases, not extra
+                // workload. Keep one authored dose, never the sum of both.
+                var regions=originals.SelectMany(e=>e.Regions).ToHashSet(StringComparer.Ordinal);
+                if(!regions.SetEquals(combined.Regions) ||
+                    originals.Any(e=>e.Measure!=combined.Measure) ||
+                    !originals.Any(e=>e.TargetSeconds==combined.TargetSeconds &&
+                        e.EstimatedSeconds==combined.EstimatedSeconds) ||
+                    originals.Any(e=>!e.RepTargets.Select(r=>(r.Code,r.Label,r.Count))
+                        .SequenceEqual(combined.RepTargets.Select(r=>(r.Code,r.Label,r.Count)))))
+                    throw new InvalidDataException("Invalid equivalent exercise consolidation: "+combined.Id);
             }
         }
     }
 
     /// <summary>Keep the original rows if the user disabled or edited either
-    /// legacy side. Do not silently overwrite an individual-side customization.</summary>
+    /// legacy exercise. Do not silently overwrite an individual-exercise customization.</summary>
     public static HashSet<string> HiddenIds(ExerciseCatalog baseCatalog,LocalData local)
     {
         var customized=local.BuiltInContentOverrides.Select(p=>p.ExerciseId)
