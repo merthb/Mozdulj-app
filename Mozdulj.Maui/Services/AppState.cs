@@ -13,6 +13,7 @@ public sealed class AppState
     private string CatalogPath => Path.Combine(FileSystem.Current.AppDataDirectory, "exercises.catalog.json");
     private string UserPath => Path.Combine(FileSystem.Current.AppDataDirectory, "user-data.json");
     private ExerciseCatalog _baseCatalog = new();
+    private Dictionary<string,Exercise> _archivedExercises = new(StringComparer.Ordinal);
     public ExerciseCatalog BuiltInCatalog => _baseCatalog;
     public ExerciseCatalog Catalog { get; private set; } = new();
     public IReadOnlyList<UserExerciseEntry> CustomExercises => Data.UserExercises;
@@ -68,6 +69,15 @@ public sealed class AppState
             await AtomicWriteAsync(CatalogPath, bundledJson);
         }
         _baseCatalog = active;
+        if(active.CatalogVersion>=CatalogArchiveMigration.Version)
+        {
+            using var archiveStream=await FileSystem.Current.OpenAppPackageFileAsync("exercises.archive.json");
+            using var archiveReader=new StreamReader(archiveStream);
+            var archive=CatalogCodec.Parse(await archiveReader.ReadToEndAsync());
+            _archivedExercises=archive.Exercises.ToDictionary(e=>e.Id,StringComparer.Ordinal);
+            if(!CatalogArchiveMigration.Aliases(active).Keys.ToHashSet(StringComparer.Ordinal).SetEquals(_archivedExercises.Keys))
+                throw new InvalidDataException("Catalog archive does not match active aliases.");
+        }
         if (File.Exists(UserPath) || File.Exists(UserPath+".bak"))
         {
             try
@@ -108,6 +118,8 @@ public sealed class AppState
             !oldDeferredFocus.SequenceEqual(Data.DeferredTodayPreferences?.FocusRegions ?? [])) needsInitialSave = true;
         if (previousLanguage != Data.ApplicationLanguage) needsInitialSave = true;
         AppLocalization.Apply(Data.ApplicationLanguage);
+        if(CatalogArchiveMigration.Apply(_baseCatalog,Data,File.Exists(UserPath) || readFromBackup))
+            needsInitialSave=true;
         if (_baseCatalog.CatalogVersion == bundledVersion &&
             Data.AppliedBuiltInCatalogVersion < bundledVersion)
         {
@@ -421,6 +433,17 @@ public sealed class AppState
 
     public Exercise? FindExercise(string id) => Catalog.Exercises.FirstOrDefault(e => e.Id == id);
 
+    // Only saved workout playback/history may resolve frozen definitions. Never expose them to the library/editor.
+    public Exercise? FindWorkoutExercise(string id) => FindExercise(id) ?? _archivedExercises.GetValueOrDefault(id);
+
+    public async Task AcknowledgeCatalogUpgradeAsync()
+    {
+        if(Data.CatalogUpgradeNoticePending!=true) return;
+        Data.CatalogUpgradeNoticePending=null;
+        try { await SaveAsync(); }
+        catch { Data.CatalogUpgradeNoticePending=true; throw; }
+    }
+
     public IReadOnlyList<Exercise> GetReplacementCandidates(Workout workout, WorkoutItem item) =>
         _customization.Alternatives(Catalog, PreferencesForWorkout(workout), workout, item, EffectiveFavoriteIds);
 
@@ -474,7 +497,7 @@ public sealed class AppState
         // Napi XP plafon: a rendszer ne ösztönözzön végtelen ismétlésre.
         var already = Data.Completions.Where(x => x.LocalDate == date).Sum(x => x.Xp);
         var xp = Math.Min(10, Math.Max(0, 150 - already));
-        var definition = FindExercise(item.ExerciseId);
+        var definition = FindWorkoutExercise(item.ExerciseId);
         Data.Completions.Add(new CompletionRecord
         {
             ItemId = item.Id, WorkoutId = workout.Id, ExerciseId = item.ExerciseId,
@@ -725,6 +748,7 @@ public sealed class AppState
         var audioCheck = RelaxationAudioReferences.Reconcile(
             restored.Preferences, FileSystem.Current.AppDataDirectory);
         var previous=Data;
+        if(Data.CatalogUpgradeNoticePending==true) restored.CatalogUpgradeNoticePending=true;
         try
         {
             Data=restored;
@@ -845,13 +869,13 @@ public sealed class AppState
                 // Legacy v3 catalog: existing built-in IDs are ignored, imported new IDs
                 // are converted to user IDs. This never mutates a protected definition.
                 var legacy=CatalogCodec.Parse(json);
-                var known=_baseCatalog.Exercises.Select(x=>x.Id).ToHashSet(StringComparer.Ordinal);
+                var known=_baseCatalog.Exercises.Select(x=>x.Id).Concat(CatalogArchiveMigration.Aliases(_baseCatalog).Keys).ToHashSet(StringComparer.Ordinal);
                 package=new ExerciseLibraryPackage
                 {
                     BuiltInCatalogVersion=_baseCatalog.CatalogVersion,
                     BuiltInSnapshot=_baseCatalog.Exercises,
                     DisabledBuiltInIds=Data.DisabledBuiltInIds.ToList(),
-                    UserExercises=legacy.Exercises.Where(e=>!known.Contains(e.Id)).Select(e=>
+                    UserExercises=legacy.Exercises.Where(e=>!known.Contains(e.Id) && e.Supersedes is null).Select(e=>
                     {
                         var copy=ExerciseLibraryRules.Clone(e);
                         copy.Id=copy.Id.StartsWith("user-",StringComparison.Ordinal)?copy.Id:"user-"+copy.Id;
@@ -860,6 +884,7 @@ public sealed class AppState
                 };
             }
         }
+        var discardedLegacyOverrides=CatalogArchiveMigration.UpgradePackage(_baseCatalog,package);
         ExerciseLibraryRules.ValidateLibraryPackage(package,_baseCatalog);
         foreach(var entry in package.UserExercises)
         {
@@ -880,6 +905,7 @@ public sealed class AppState
             .Concat(Data.DisabledBuiltInIds).Concat(package.DisabledBuiltInIds).ToHashSet(StringComparer.Ordinal);
         await ChangeLibraryAsync(() =>
         {
+            if(discardedLegacyOverrides) Data.CatalogUpgradeNoticePending=true;
             if(mode=="replace")
             {
                 foreach(var existing in Data.UserExercises.Where(x=>x.Status!=LibraryStatuses.Archived))

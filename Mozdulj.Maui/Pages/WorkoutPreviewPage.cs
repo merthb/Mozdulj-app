@@ -108,7 +108,7 @@ public sealed class WorkoutPreviewPage : ContentPage
             var it = item;
             async Task ShowDetailsAsync()
             {
-                var exercise = _state.FindExercise(it.ExerciseId);
+                var exercise = _state.FindWorkoutExercise(it.ExerciseId);
                 if (exercise != null) await Navigation.PushAsync(new ExerciseDetailPage(_state, exercise));
                 else await DisplayAlertAsync(AppLocalization.Text("WorkoutUi138"), AppLocalization.Text("WorkoutUi139"), AppLocalization.Text("OK"));
             }
@@ -159,13 +159,13 @@ public sealed class WorkoutPreviewPage : ContentPage
             }
 
             var heading = new VerticalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center };
-            heading.Children.Add(UI.Label((_state.FindExercise(it.ExerciseId)?.DisplayName ?? it.Name) + (it.IsRequired ? AppLocalization.Text("WorkoutUi145") : ""), 16, true));
+            heading.Children.Add(UI.Label((_state.FindWorkoutExercise(it.ExerciseId)?.DisplayName ?? it.Name) + (it.IsRequired ? AppLocalization.Text("WorkoutUi145") : ""), 16, true));
             var phaseLabel = phase switch
             {
                 "warmup" => AppLocalization.Text("WorkoutUi064"), "main" => AppLocalization.Text("WorkoutUi065"), "cooldown" => AppLocalization.Text("WorkoutUi066"), "recovery" => AppLocalization.Text("WorkoutUi146"), _ => AppLocalization.Text("WorkoutUi147")
             };
             heading.Children.Add(UI.Label($"{phaseLabel} · {PresentationText.Known(it.Category)} · {it.TargetLabel} {(it.Status == "completed" ? "✓" : "")}", 13, color:UI.Muted));
-            var exerciseDefinition = _state.FindExercise(it.ExerciseId);
+            var exerciseDefinition = _state.FindWorkoutExercise(it.ExerciseId);
             if (exerciseDefinition?.Equipment.Count > 0)
                 heading.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi148") + exerciseDefinition.EquipmentLabel, 13, true, color:UI.Purple));
             var tap = new TapGestureRecognizer();

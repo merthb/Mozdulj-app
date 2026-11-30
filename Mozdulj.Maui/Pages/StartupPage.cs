@@ -29,6 +29,7 @@ public sealed class StartupPage : ContentPage
             // JSON validation and pose processing are CPU-heavy. Do not block
             // Android's UI thread while building the first catalog.
             await Task.Run(() => _state.InitializeAsync());
+            await CatalogUpgradeNotice.ShowAsync(this,_state);
             if (Window != null) Window.Page = _state.NeedsInitialSetup
                 ? (_state.Data.ApplicationLanguage is null ? new LanguageSelectionPage(_state) : new OnboardingPage(_state))
                 : new RootTabs(_state);

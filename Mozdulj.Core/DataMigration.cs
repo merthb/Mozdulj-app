@@ -156,6 +156,7 @@ public static class LocalBackupCodec
     private static LocalData ValidateData(LocalData data, ExerciseCatalog installedBase)
     {
         data = LocalDataMigrations.Upgrade(data);
+        CatalogArchiveMigration.Apply(installedBase,data,existingUser:true);
         if (data.Preferences is null || string.IsNullOrWhiteSpace(data.Preferences.UserId))
             throw new InvalidDataException(AppLocalization.Text("Validation098"));
         var builtIds = installedBase.Exercises.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);

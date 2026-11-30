@@ -8,6 +8,23 @@ public static class ExerciseConsolidation
     {
         var byId=catalog.Exercises.ToDictionary(e=>e.Id,StringComparer.Ordinal);
         var claimed=new HashSet<string>(StringComparer.Ordinal);
+        // From v49 onward original definitions live in a separate frozen archive.
+        if (catalog.CatalogVersion >= CatalogArchiveMigration.Version)
+        {
+            foreach (var combined in catalog.Exercises.Where(e=>e.Supersedes is not null))
+            {
+                if (combined.Supersedes is not {Count:2} ids ||
+                    ids.Any(id=>string.IsNullOrWhiteSpace(id) || byId.ContainsKey(id) || !claimed.Add(id)))
+                    throw new InvalidDataException("Invalid archived aliases: "+combined.Id);
+                if (combined.TimeTargets is not null &&
+                    (!TimedTargets.HasBothSides(combined) || combined.TimeTargets is not {Count:2} ||
+                    combined.TimeTargets[0].Code!="right" || combined.TimeTargets[1].Code!="left"))
+                    throw new InvalidDataException("Invalid bilateral consolidation: "+combined.Id);
+            }
+            if (catalog.Exercises.Any(e=>e.ReviewStatus=="withdrawn"))
+                throw new InvalidDataException("Withdrawn exercises must not be in the active catalog.");
+            return;
+        }
         foreach(var combined in catalog.Exercises.Where(e=>e.Supersedes is not null))
         {
             var ids=combined.Supersedes!;
@@ -52,23 +69,9 @@ public static class ExerciseConsolidation
         }
     }
 
-    /// <summary>Keep the original rows if the user disabled or edited either
-    /// legacy exercise. Do not silently overwrite an individual-exercise customization.</summary>
-    public static HashSet<string> HiddenIds(ExerciseCatalog baseCatalog,LocalData local)
-    {
-        var customized=local.BuiltInContentOverrides.Select(p=>p.ExerciseId)
-            .Concat(local.DisabledBuiltInIds).ToHashSet(StringComparer.Ordinal);
-        var hidden=new HashSet<string>(StringComparer.Ordinal);
-        foreach(var combined in baseCatalog.Exercises.Where(e=>e.Supersedes is {Count:2}))
-        {
-            if(combined.Supersedes!.Any(customized.Contains) &&
-                !local.DisabledBuiltInIds.Contains(combined.Id) &&
-                !local.BuiltInContentOverrides.Any(p=>p.ExerciseId==combined.Id))
-                hidden.Add(combined.Id);
-            else hidden.UnionWith(combined.Supersedes!);
-        }
-        return hidden;
-    }
+    /// <summary>Superseded definitions can never become selectable again.</summary>
+    public static HashSet<string> HiddenIds(ExerciseCatalog baseCatalog,LocalData local) =>
+        baseCatalog.Exercises.SelectMany(e=>e.Supersedes ?? []).ToHashSet(StringComparer.Ordinal);
 
     public static Exercise ForEffectiveCatalog(Exercise exercise,IReadOnlySet<string> hidden)
     {

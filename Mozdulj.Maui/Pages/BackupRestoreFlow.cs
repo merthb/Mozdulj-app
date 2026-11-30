@@ -105,6 +105,7 @@ internal static class BackupRestoreFlow
             details += AppLocalization.Text("SettingsUi124");
 #endif
         await page.DisplayAlertAsync(AppLocalization.Text("SettingsUi086"), details, AppLocalization.Text("OK"));
+        await CatalogUpgradeNotice.ShowAsync(page,state);
         return true;
     }
 }

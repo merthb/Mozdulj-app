@@ -154,6 +154,8 @@ public sealed class LocalData
     public List<BuiltInContentOverride> BuiltInContentOverrides { get; set; } = [];
     /// <summary>Last bundled catalog version whose release-level reset policy was applied.</summary>
     public int AppliedBuiltInCatalogVersion { get; set; }
+    // Nullable to preserve the serialized payload of pre-v49 signed backups.
+    public bool? CatalogUpgradeNoticePending { get; set; }
     public int LibraryRevision { get; set; }
     public List<UserExerciseEntry> UserExercises { get; set; } = [];
     public List<string> DisabledBuiltInIds { get; set; } = [];

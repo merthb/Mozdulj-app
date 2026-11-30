@@ -33,14 +33,13 @@ internal static class ExerciseConsolidationRegression
         Check(data.FavoriteIds.SequenceEqual(new[]{merged.Id}),"favorite new ID");
         data.DisabledBuiltInIds.Add(left.Id);
         effective=ExerciseLibraryRules.BuildEffectiveCatalog(catalog,data);
-        Check(effective.Exercises.Single(e=>e.Id==right.Id).ReviewStatus!="withdrawn" &&
-            effective.Exercises.Single(e=>e.Id==merged.Id).ReviewStatus=="withdrawn" &&
-            effective.Exercises.All(e=>e.Id!=left.Id),"old disable preserved");
-        Check(ExerciseConsolidation.ProjectIds(effective,data.FavoriteIds).Contains(right.Id),"favorite follows fallback");
+        Check(effective.Exercises.Single(e=>e.Id==right.Id).ReviewStatus=="withdrawn" &&
+            effective.Exercises.Single(e=>e.Id==merged.Id).ReviewStatus!="withdrawn" &&
+            effective.Exercises.All(e=>e.Id!=left.Id),"legacy originals never reactivated");
         data.DisabledBuiltInIds.Clear();
         var hidden=ExerciseConsolidation.HiddenIds(catalog,new LocalData{
             BuiltInContentOverrides=[new(){ExerciseId=right.Id}]});
-        Check(hidden.SetEquals(new[]{merged.Id}),"old editorial override preserves original pair");
+        Check(hidden.SetEquals(new[]{right.Id,left.Id}),"old editorial override cannot reactivate original pair");
         Check(!JsonSerializer.Serialize(right,CatalogCodec.JsonOptions).Contains("supersedes"),"legacy serialization unchanged");
         merged.TimeTargets[0].Seconds=20;
         try { ExerciseConsolidation.Validate(catalog); throw new Exception("TEST FAIL: mismatched timer accepted"); }
@@ -72,6 +71,22 @@ internal static class ExerciseConsolidationRegression
             "..","..","..","..","Mozdulj.Maui","Resources","Raw","exercises.catalog.json"));
         var installed=CatalogCodec.Parse(File.ReadAllText(installedPath));
         var active=ExerciseLibraryRules.BuildEffectiveCatalog(installed,new LocalData());
+        var archive=CatalogCodec.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(installedPath)!,"exercises.archive.json")));
+        Check(installed.Exercises.Count==269 && active.Exercises.Count==269 && archive.Exercises.Count==50,"active and archive partition");
+        Check(CatalogArchiveMigration.Aliases(installed).Keys.ToHashSet(StringComparer.Ordinal).SetEquals(archive.Exercises.Select(x=>x.Id)),"complete archive aliases");
+        var oldId=archive.Exercises[0].Id;
+        var newId=CatalogArchiveMigration.Aliases(installed)[oldId];
+        var migrating=new LocalData{AppliedBuiltInCatalogVersion=48,FavoriteIds=[oldId,newId],
+            DisabledBuiltInIds=[oldId],BuiltInContentOverrides=[new(){ExerciseId=oldId},new(){ExerciseId=newId}],
+            Completions=[new(){ExerciseId=oldId,Xp=20}]};
+        migrating.Preferences.ExcludedExercises=[oldId];
+        Check(CatalogArchiveMigration.Apply(installed,migrating,true),"v49 migration applies");
+        Check(migrating.BuiltInContentOverrides.Count==0 && migrating.CatalogUpgradeNoticePending==true &&
+            migrating.FavoriteIds.SequenceEqual(new[]{newId}) && migrating.DisabledBuiltInIds.SequenceEqual(new[]{newId}) &&
+            migrating.Preferences.ExcludedExercises.SequenceEqual(new[]{newId}) &&
+            migrating.Completions.Single().ExerciseId==oldId && migrating.Completions.Single().Xp==20,"migration preserves history and resets overrides");
+        migrating.BuiltInContentOverrides.Add(new(){ExerciseId=newId});
+        Check(!CatalogArchiveMigration.Apply(installed,migrating,true) && migrating.BuiltInContentOverrides.Count==1,"one-time reset");
         var combined=installed.Exercises.Where(e=>e.Supersedes is {Count:2}).ToList();
         Check(combined.Count>=7,"bundled consolidated pairs");
         Check(combined.Count(e=>e.TimeTargets is null)>=4,"bundled equivalent exercises");
@@ -86,7 +101,7 @@ internal static class ExerciseConsolidationRegression
         foreach(var exercise in combined)
         {
             Check(active.Exercises.Single(e=>e.Id==exercise.Id).ReviewStatus!="withdrawn","merged item active");
-            Check(exercise.Supersedes!.All(id=>active.Exercises.Single(e=>e.Id==id).ReviewStatus=="withdrawn"),"originals retained but not selectable");
+            Check(exercise.Supersedes!.All(id=>active.Exercises.All(e=>e.Id!=id)),"originals only in archive");
             if(exercise.TimeTargets is null) continue;
             var item=new WorkoutItem{Measure="time",TargetSeconds=exercise.TargetSeconds,
                 TimeTargets=TimedTargets.Clone(exercise.TimeTargets)};

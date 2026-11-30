@@ -458,7 +458,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     {
         var item=DisplayGuideItem();
         var timing=GuideTiming(item);
-        var hasRig=item is not null&&_state.FindExercise(item.ExerciseId)?.Pose.Rig3D is not null;
+        var hasRig=item is not null&&_state.FindWorkoutExercise(item.ExerciseId)?.Pose.Rig3D is not null;
         var available=!_finished&&timing is not null&&hasRig;
         _guideToggle.IsVisible=available;
         _guideToggle.Text=_guideOpen
@@ -484,7 +484,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _guidePending=false;
                 var item=DisplayGuideItem();
                 var timing=GuideTiming(item);
-                var rig=item is null?null:_state.FindExercise(item.ExerciseId)?.Pose.Rig3D;
+                var rig=item is null?null:_state.FindWorkoutExercise(item.ExerciseId)?.Pose.Rig3D;
                 if(!_pageActive||!_guideOpen||_finished||timing is null||rig is null)
                 {
                     await web.EvaluateJavaScriptAsync("window.clearWorkoutGuide()");
@@ -519,8 +519,8 @@ public sealed class WorkoutPlayerPage : ContentPage
             : transition ? AppLocalization.Format("WorkoutUi254", _index+2, _workout.Items.Count)
             : $"{_index+1}/{_workout.Items.Count} · {PresentationText.Known(item.Category)}";
         _headline.Text = _workout.Kind == "recovery" ? AppLocalization.Text("WorkoutUi177")
-            : preparing ? AppLocalization.Text("WorkoutUi178")+(_state.FindExercise(item.ExerciseId)?.DisplayName ?? item.Name)
-            : transition ? AppLocalization.Text("WorkoutUi179")+(_state.FindExercise(_workout.Items[_index+1].ExerciseId)?.DisplayName ?? _workout.Items[_index+1].Name) : (_state.FindExercise(item.ExerciseId)?.DisplayName ?? item.Name);
+            : preparing ? AppLocalization.Text("WorkoutUi178")+(_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name)
+            : transition ? AppLocalization.Text("WorkoutUi179")+(_state.FindWorkoutExercise(_workout.Items[_index+1].ExerciseId)?.DisplayName ?? _workout.Items[_index+1].Name) : (_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name);
         if(!transition && !preparing && item.Measure=="time" && item.TimeTargets is {Count:>0} segments)
         {
             int index=TimedTargets.Index(item);
@@ -536,7 +536,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guidance.IsVisible=_workout.Kind=="recovery" && !transition && !preparing;
         _guidance.Text=_workout.Kind=="recovery" ? PresentationText.Known(RecoveryRoutine.Guidance) : item.Instruction;
         var upcoming = transition && _index+1<_workout.Items.Count ? _workout.Items[_index+1] : item;
-        var requiredEquipment=_workout.Kind=="recovery" ? null : _state.FindExercise(upcoming.ExerciseId);
+        var requiredEquipment=_workout.Kind=="recovery" ? null : _state.FindWorkoutExercise(upcoming.ExerciseId);
         _equipmentCue.Text=requiredEquipment?.Equipment.Count>0
             ? AppLocalization.Text("WorkoutUi180") + requiredEquipment.EquipmentLabel : "";
         _equipmentCue.IsVisible=!string.IsNullOrWhiteSpace(_equipmentCue.Text) && (transition||preparing||!_paused);
@@ -551,7 +551,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(_descriptionItem!=displayed.Id)
             {
                 _descriptionItem=displayed.Id;
-                var definition=_state.FindExercise(displayed.ExerciseId);
+                var definition=_state.FindWorkoutExercise(displayed.ExerciseId);
                 if(definition is null) _nextGuideText.Text=displayed.Instruction;
                 else
                 {
