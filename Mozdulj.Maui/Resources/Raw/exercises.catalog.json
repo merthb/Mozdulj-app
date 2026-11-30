@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "catalogVersion": 25,
+  "catalogVersion": 26,
   "locale": "hu-HU",
-  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája.",
+  "editorialNote": "A kétfázisú 3D mozdulatok visszatérési fázissal bővítve. Az anatómiai felülvizsgálat folyamatos; a modellek szemléltető jellegűek. A négykézláb modellek törzstájolása és több hanyatt fekvő alapkéztartás javítva; további szakmai ellenőrzés szükséges. Négy további dinamikus gyakorlathoz egyedi köztes mozgásfázis készült. 15 további mozgáshoz kiinduló–mozdulat–visszatérési fázis készült; a finom mozgások csak szemléltetők. v21: core és törzsstabilizáló szövegek, irányonkénti és tartásos 3D fázisok; eszköztámaszok vizuális ellenőrzése folyamatban. v22: csípő- és farizomgyakorlatok kétnyelvű korrektúrája, körkörös, váltott oldali és tartásos fázisok. v23: térd-, boka-, lábfej- és egyensúlygyakorlatok kétnyelvű korrektúrája; bokaszög, talajérintkezés és irányok. v24: kéz-, csukló-, könyök- és vállövgyakorlatok kétnyelvű korrektúrája, első jógaelemek. v25: jóga, összetett testhelyzetek és teljes testes mozgások kétnyelvű korrektúrája. v26: 19 további levezető, oldalazó és jógagyakorlat kétnyelvű szöveges korrektúrája; a 3D modellek változatlanok, ellenőrzésük függőben.",
   "categories": [
     "mobilizálás",
     "erősítés",
@@ -53457,7 +53457,7 @@
     },
     {
       "id": "terdelo-piheno-jogablokkal",
-      "revision": 1,
+      "revision": 2,
       "name": "Térdelő pihenő jógablokkal",
       "category": "relaxáció",
       "regions": [
@@ -53474,18 +53474,19 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Térdelj puha alátámasztáson, és helyezkedj el stabilan.",
-      "summary": "Térdelésben helyezd a blokkot a mellkas alá, és nyújtózz előre kényelmesen.",
+      "startingPosition": "Térdelj matracra, a blokk legyen stabilan előtted.",
+      "summary": "Pihenj előrenyújtózva, kényelmes mellkastámasszal.",
       "steps": [
-        "Térdelésben helyezd a blokkot a mellkas alá, és nyújtózz előre kényelmesen.",
-        "A nyaknak és térdnek is biztosíts kényelmes helyzetet.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Engedd a csípőt a sarkak felé, ameddig kényelmes.",
+        "Dőlj előre, a mellkast óvatosan támaszd a blokkra, a nyak maradjon semleges.",
+        "Lélegezz nyugodtan, majd a tenyerekkel segítsd a feljövetelt."
       ],
       "commonMistakes": [
-        "Kapkodó mozgás és erőltetett mélység.",
-        "Légzés visszatartása."
+        "Billegő blokk.",
+        "Erőltetett térdhajlítás.",
+        "A nyak hátrafeszítése."
       ],
-      "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
+      "safetyNote": "Térd- vagy mellkasi kellemetlenségnél válassz másik pihenőpózt; ne akadályozd a légzést.",
       "reviewStatus": "draft",
       "tags": [],
       "pose": {
@@ -53746,12 +53747,28 @@
           "movementId": "child",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Supported kneeling rest",
+        "summary": "Rest in a gentle forward reach with comfortable chest support.",
+        "startingPosition": "Kneel on a mat with the block securely in front of you.",
+        "steps": [
+          "Let your hips move towards your heels as far as comfortable.",
+          "Lean forward and gently support your chest on the block; keep your neck neutral.",
+          "Breathe calmly, then use your hands to help you rise."
+        ],
+        "commonMistakes": [
+          "Unstable block.",
+          "Forcing knee flexion.",
+          "Excessive neck extension."
+        ],
+        "safetyNote": "Choose a different resting pose if your knees or chest are uncomfortable; do not restrict breathing."
       }
     },
     {
       "id": "hengeres-farizom-lazitas",
-      "revision": 1,
-      "name": "Hengeres farizom lazítás",
+      "revision": 2,
+      "name": "Farizomlazítás SMR-hengerrel",
       "category": "relaxáció",
       "regions": [
         "farizom",
@@ -53766,18 +53783,19 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Ülj stabilan, a talpak lehetőleg érjék a talajt, és nyújtózz meg a fejtetővel.",
-      "summary": "Ülve, kézzel támaszkodva a hengeren végezz rövid, finom gördüléseket.",
+      "startingPosition": "Ülj a talajon fekvő hengeren, hajlított térddel, talpakkal és tenyerekkel támaszkodva.",
+      "summary": "Finom előre-hátra gördüléssel lazítsd a farizmokat.",
       "steps": [
-        "Ülve, kézzel támaszkodva a hengeren végezz rövid, finom gördüléseket.",
-        "Ne alkalmazz erős nyomást érzékeny ponton.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "A kezekkel és lábakkal szabályozd a hengerre jutó súlyt.",
+        "Kis tartományban gördülj a farizom alatt; szükség szerint helyezz át súlyt a másik oldalra.",
+        "Lassíts, majd a kezek segítségével szállj le a hengerről."
       ],
       "commonMistakes": [
-        "Kapkodó mozgás és erőltetett mélység.",
-        "Légzés visszatartása."
+        "Közvetlen nyomás a farkcsonton.",
+        "Túl erős vagy gyors gördülés.",
+        "Instabil kéztámasz."
       ],
-      "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
+      "safetyNote": "Éles fájdalom, zsibbadás vagy kisugárzó panasz esetén állj meg.",
       "reviewStatus": "draft",
       "tags": [],
       "pose": {
@@ -54014,12 +54032,28 @@
           "movementId": "bent_rest",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Glute foam rolling",
+        "summary": "Use gentle forward and backward rolling to relax the glutes.",
+        "startingPosition": "Sit on the roller on the floor, with bent knees and your feet and hands supporting you.",
+        "steps": [
+          "Control pressure on the roller with your hands and feet.",
+          "Roll through a small range beneath the glutes; shift weight to the other side as needed.",
+          "Slow down and use your hands to move off the roller."
+        ],
+        "commonMistakes": [
+          "Rolling directly over the tailbone.",
+          "Excessive pressure or speed.",
+          "Unstable hand support."
+        ],
+        "safetyNote": "Stop if you feel sharp pain, numbness or radiating symptoms."
       }
     },
     {
       "id": "lassu-oldalra-setalas",
-      "revision": 1,
-      "name": "Lassú oldalra sétálás",
+      "revision": 2,
+      "name": "Lassú oldalazó lépések",
       "category": "átmozgatás",
       "regions": [
         "csípő",
@@ -54033,18 +54067,19 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "Tegyél kis lépéseket jobbra és balra, könnyed kartartással.",
+      "startingPosition": "Állj csípőszéles terpeszben, enyhén hajlított térddel, szabad helyen.",
+      "summary": "Kis, kontrollált oldalazó lépésekkel melegíts be.",
       "steps": [
-        "Tegyél kis lépéseket jobbra és balra, könnyed kartartással.",
-        "Figyelj a szabad, akadálymentes térre.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Lépj jobbra, majd közelítsd a bal lábat, anélkül hogy kereszteznéd a lábakat.",
+        "Tegyél néhány kis lépést, majd válts irányt.",
+        "A karok lazán mozogjanak, a tempó maradjon egyenletes."
       ],
       "commonMistakes": [
-        "Kapkodó mozgás és erőltetett mélység.",
-        "Légzés visszatartása."
+        "A lábak keresztezése.",
+        "A térdek befelé ejtése.",
+        "Kapkodó lépések."
       ],
-      "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást.",
+      "safetyNote": "Csúszásmentes talajon, akadálymentes területen végezd; egyensúlyvesztésnél állj meg.",
       "reviewStatus": "draft",
       "tags": [],
       "pose": {
@@ -54266,11 +54301,27 @@
           "movementId": "step_side",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Slow side steps",
+        "summary": "Warm up with small, controlled side steps.",
+        "startingPosition": "Stand with feet hip-width apart and soft knees in a clear space.",
+        "steps": [
+          "Step right, then bring your left foot closer without crossing your feet.",
+          "Take a few small steps, then change direction.",
+          "Let your arms move naturally and keep a steady pace."
+        ],
+        "commonMistakes": [
+          "Crossing the feet.",
+          "Letting the knees collapse inward.",
+          "Hurried steps."
+        ],
+        "safetyNote": "Use a non-slip floor and clear space; stop if you lose balance."
       }
     },
     {
       "id": "mellkasnyito-legzes-falnal",
-      "revision": 1,
+      "revision": 2,
       "name": "Mellkasnyitó légzés falnál",
       "category": "légzőgyakorlat",
       "regions": [
@@ -54287,18 +54338,19 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, a talpak kényelmes távolságban, a törzs hosszan megnyújtva.",
-      "summary": "A falhoz közel állva emeld lazán a karokat, és tágítsd a mellkast belégzéskor.",
+      "startingPosition": "Állj háttal a falhoz közel, stabil talajon, lazán tartott vállakkal.",
+      "summary": "Nyugodt légzéssel és kímélő karemeléssel nyisd a mellkast.",
       "steps": [
-        "A falhoz közel állva emeld lazán a karokat, és tágítsd a mellkast belégzéskor.",
-        "Ne homoríts túl.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Belégzéskor emeld a karokat kényelmes magasságig, könyököd enyhén hajlíthatod.",
+        "Kilégzéskor engedd vissza őket, és lazítsd a vállövet.",
+        "Ismételd a saját légzésritmusodban, a derekat ne homorítsd erővel."
       ],
       "commonMistakes": [
-        "Kapkodó mozgás és erőltetett mélység.",
-        "Légzés visszatartása."
+        "A bordák előretolása.",
+        "A vállak felhúzása.",
+        "A levegő visszatartása."
       ],
-      "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
+      "safetyNote": "Ne erőltesd a karok falhoz érintését; fájdalom vagy szédülés esetén állj meg.",
       "reviewStatus": "draft",
       "tags": [],
       "pose": {
@@ -54535,11 +54587,27 @@
           "movementId": "wall_breath",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Wall-assisted chest-opening breath",
+        "summary": "Open the chest with calm breathing and a gentle arm raise.",
+        "startingPosition": "Stand with your back near a wall, feet steady and shoulders relaxed.",
+        "steps": [
+          "Inhale and raise your arms comfortably, bending the elbows slightly if needed.",
+          "Exhale as you lower your arms and relax your shoulders.",
+          "Repeat at your own breathing rhythm without forcing a lower-back arch."
+        ],
+        "commonMistakes": [
+          "Flaring the ribs.",
+          "Shrugging the shoulders.",
+          "Holding your breath."
+        ],
+        "safetyNote": "Do not force your arms to touch the wall; stop if you feel pain or dizziness."
       }
     },
     {
       "id": "kimelo-elorehajlas-szeken",
-      "revision": 1,
+      "revision": 2,
       "name": "Kímélő előrehajlás széken",
       "category": "nyújtás",
       "regions": [
@@ -54555,18 +54623,19 @@
       "targetSeconds": 35,
       "repTargets": [],
       "estimatedSeconds": 35,
-      "startingPosition": "Ülj stabil, nem guruló székre, mindkét talpad támaszkodjon a talajon.",
-      "summary": "Széken ülve engedd előre a törzsed a combok felé, majd lassan egyenesedj fel.",
+      "startingPosition": "Ülj stabil, nem guruló székre, a talpak legyenek a talajon.",
+      "summary": "Engedd a törzset óvatosan a combok felé, majd lassan egyenesedj fel.",
       "steps": [
-        "Széken ülve engedd előre a törzsed a combok felé, majd lassan egyenesedj fel.",
-        "Szédülés esetén ne végezd.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Tedd a kezed a combodra, és kilégzéskor kis tartományban dőlj előre csípőből.",
+        "Maradj kényelmes helyzetben, a nyak ne feszüljön.",
+        "A combokon megtámaszkodva lassan emelkedj vissza."
       ],
       "commonMistakes": [
-        "Kapkodó mozgás és erőltetett mélység.",
-        "Légzés visszatartása."
+        "Hirtelen lehajlás vagy felülés.",
+        "Erőltetett mélység.",
+        "A talpak elemelése."
       ],
-      "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
+      "safetyNote": "Szédülésnél vagy fájdalomnál ne folytasd; a szék ne mozdulhasson el.",
       "reviewStatus": "draft",
       "tags": [],
       "pose": {
@@ -54803,11 +54872,27 @@
           "movementId": "seated_back_stretch",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Gentle seated forward fold",
+        "summary": "Gently fold your trunk towards your thighs, then rise slowly.",
+        "startingPosition": "Sit on a stable, non-rolling chair with your feet flat on the floor.",
+        "steps": [
+          "Rest your hands on your thighs and exhale as you hinge forward slightly from the hips.",
+          "Stay comfortable without straining your neck.",
+          "Support yourself on your thighs and slowly return upright."
+        ],
+        "commonMistakes": [
+          "Dropping forward or rising suddenly.",
+          "Forcing the depth.",
+          "Lifting the feet."
+        ],
+        "safetyNote": "Stop if dizzy or in pain; make sure the chair cannot slide."
       }
     },
     {
       "id": "haton-fekvo-teljes-lazitas",
-      "revision": 1,
+      "revision": 2,
       "name": "Háton fekvő teljes lazítás",
       "category": "relaxáció",
       "regions": [
@@ -54822,18 +54907,19 @@
       "targetSeconds": 90,
       "repTargets": [],
       "estimatedSeconds": 90,
-      "startingPosition": "Feküdj hanyatt, a fejet és a derekat kényelmesen megtámasztva.",
-      "summary": "Feküdj kényelmesen, engedd a kezeket oldalt pihenni, és lélegezz természetesen.",
+      "startingPosition": "Feküdj hanyatt a matracon; a térdek lehetnek hajlítva, ha úgy kényelmesebb.",
+      "summary": "Pihentesd az egész testet természetes légzés mellett.",
       "steps": [
-        "Feküdj kényelmesen, engedd a kezeket oldalt pihenni, és lélegezz természetesen.",
-        "A felállás lassan történjen.",
-        "Térj vissza lassan a kiinduló helyzetbe; állj meg, ha a mozgás kellemetlen."
+        "Hagyd a karokat lazán a test mellett, a vállakat és az állkapcsot engedd el.",
+        "Figyeld a légzésedet anélkül, hogy erőltetnéd a ritmusát.",
+        "A végén fordulj oldalra, és kézzel megtámaszkodva lassan ülj fel."
       ],
       "commonMistakes": [
-        "Kapkodó mozgás és erőltetett mélység.",
-        "Légzés visszatartása."
+        "A derék erőltetett leszorítása.",
+        "A légzés visszatartása.",
+        "Hirtelen felkelés."
       ],
-      "safetyNote": "Fájdalom, szédülés, zsibbadás vagy rosszullét esetén hagyd abba; a feladat nem helyettesíti a személyes szakmai tanácsadást. Az eszköz állapotát és stabilitását indulás előtt ellenőrizd.",
+      "safetyNote": "Ha a hanyatt fekvés kellemetlen, módosítsd a térdek helyzetét vagy válassz másik pihenőpózt.",
       "reviewStatus": "draft",
       "tags": [],
       "pose": {
@@ -54930,18 +55016,36 @@
           "movementId": "breath",
           "editorialNote": "Egyénileg ellenőrizendő, szemléltető 3D mozdulat."
         }
+      },
+      "englishText": {
+        "name": "Supine full-body relaxation",
+        "summary": "Rest your entire body while breathing naturally.",
+        "startingPosition": "Lie on your back on the mat; bend your knees if more comfortable.",
+        "steps": [
+          "Let your arms rest by your sides and relax your shoulders and jaw.",
+          "Notice your breathing without forcing its rhythm.",
+          "Roll onto your side and slowly sit up using your hands."
+        ],
+        "commonMistakes": [
+          "Forcing the lower back flat.",
+          "Holding your breath.",
+          "Getting up abruptly."
+        ],
+        "safetyNote": "If lying on your back is uncomfortable, adjust your knee position or choose another resting pose."
       }
     },
     {
       "id": "urdhva-hastasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Karok nyújtása magasba – Urdhva Hastasana",
       "category": "mobilizálás",
       "regions": [
         "váll",
         "törzs"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [],
       "difficulty": 1,
       "phase": "warmup",
@@ -54949,18 +55053,19 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj stabilan, lábaid csípőszélességben.",
-      "summary": "Belégzésre emeld mindkét karodat a fejed fölé, a válladat hagyd lazán.",
+      "startingPosition": "Állj stabilan, csípőszéles terpeszben, lazán tartott térdekkel.",
+      "summary": "Belégzésre nyújtózz a karokkal felfelé, kilégzésre engedd vissza őket.",
       "steps": [
-        "Belégzésre emeld mindkét karodat a fejed fölé, a válladat hagyd lazán.",
-        "Nyújtózz meg a fejtetővel, a bordákat ne told túlzottan előre.",
-        "Kilégzésre lassan engedd vissza a karokat."
+        "Emeld a karokat kényelmes magasságig.",
+        "Nyújtózz a fejtetővel, tartsd a bordákat a medence fölött.",
+        "Engedd vissza a karokat, és ismételd nyugodt tempóban."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "Túlzott derékhomorítás.",
+        "A vállak felhúzása.",
+        "A karok erőltetett összezárása."
       ],
-      "safetyNote": "Ne homoríts túl, és vállfájdalomnál csak kényelmes magasságig emelj.",
+      "safetyNote": "Vállpanasznál csökkentsd a karemelés magasságát; ne nyújtózz fájdalomba.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -55203,18 +55308,36 @@
           "requiresFineJoints": false,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Upward salute – Urdhva Hastasana",
+        "summary": "Inhale to reach upwards with your arms; exhale to lower them.",
+        "startingPosition": "Stand steadily with feet hip-width apart and soft knees.",
+        "steps": [
+          "Raise your arms to a comfortable height.",
+          "Lengthen through the crown of your head and keep your ribs over your pelvis.",
+          "Lower your arms and repeat at a calm pace."
+        ],
+        "commonMistakes": [
+          "Excessive lower-back arching.",
+          "Shrugging the shoulders.",
+          "Forcing the arms together."
+        ],
+        "safetyNote": "Reduce arm elevation if your shoulders are sensitive; do not reach into pain."
       }
     },
     {
       "id": "ardha-uttanasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Fél előrehajlás – Ardha Uttanasana",
       "category": "mobilizálás",
       "regions": [
         "hát",
         "comb"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [],
       "difficulty": 1,
       "phase": "warmup",
@@ -55222,18 +55345,19 @@
       "targetSeconds": 40,
       "repTargets": [],
       "estimatedSeconds": 40,
-      "startingPosition": "Állj kis terpeszben, térded maradjon enyhén hajlított.",
-      "summary": "Döntsd a törzsed a csípőből, és támaszd a kezeidet a combodra.",
+      "startingPosition": "Állj csípőszéles terpeszben, enyhén hajlított térddel.",
+      "summary": "Csípőből dönts előre, hosszú háttal és combtámasszal.",
       "steps": [
-        "Döntsd a törzsed a csípőből, és támaszd a kezeidet a combodra.",
-        "Nyújtóztasd a hátadat hosszan, a nyak a gerinc folytatása.",
-        "Nyomd a talpat a földbe, és lassan egyenesedj fel."
+        "Told a csípőt hátra, a tenyereket helyezd a combokra a térd fölé.",
+        "A nyak maradjon a gerinc folytatása; lélegezz folyamatosan.",
+        "A talpakon egyenletesen támaszkodva egyenesedj fel."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A térdek túlfeszítése.",
+        "A fej hátrabillentése.",
+        "A derék erőltetett homorítása."
       ],
-      "safetyNote": "Szédüléskor hagyd abba; ne erőltesd a derék domborítását.",
+      "safetyNote": "Szédülés vagy hátfájdalom esetén állj meg; csak kényelmes tartományban hajolj.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -55476,11 +55600,27 @@
           "requiresFineJoints": false,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Half forward lift – Ardha Uttanasana",
+        "summary": "Hinge forward from the hips with a long back and hands supported on the thighs.",
+        "startingPosition": "Stand with feet hip-width apart and knees slightly bent.",
+        "steps": [
+          "Move your hips back and place your hands on your thighs above the knees.",
+          "Keep your neck in line with your spine and breathe steadily.",
+          "Press evenly through your feet as you return upright."
+        ],
+        "commonMistakes": [
+          "Locking the knees.",
+          "Tilting the head back.",
+          "Forcing a lower-back arch."
+        ],
+        "safetyNote": "Stop if dizzy or in pain; hinge only within a comfortable range."
       }
     },
     {
       "id": "anjaneyasana-karokkal",
-      "revision": 1,
+      "revision": 2,
       "name": "Alacsony kitörés karfelnyújtással – Anjaneyasana",
       "category": "mobilizálás",
       "regions": [
@@ -55488,7 +55628,9 @@
         "comb",
         "váll"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -55498,18 +55640,19 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Lépj kitörésbe, a hátul lévő térdet tedd puha alátétre.",
-      "summary": "A medencét tartsd előrefelé, kilégzésre engedd mélyebbre a csípőt.",
+      "startingPosition": "Helyezkedj térdelő kitörésbe a matracon, az első talp teljesen támaszkodjon.",
+      "summary": "Nyújtsd a hátsó láb csípőhajlítóit kímélő karfelnyújtással.",
       "steps": [
-        "A medencét tartsd előrefelé, kilégzésre engedd mélyebbre a csípőt.",
-        "Belégzésre emeld a karokat a fejed fölé, csak kényelmesen.",
-        "Térj vissza, majd végezd el a másik oldalon is."
+        "Tartsd a medencét előrefelé, enyhén billentsd hátra, és kis mértékben helyezd előre a súlyt.",
+        "Emeld a karokat kényelmes magasságig; ne homoríts túl.",
+        "Lassan térj vissza, és az idő felénél cserélj oldalt."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A derék túlhomorítása.",
+        "Az első térd befelé esése.",
+        "A hátsó térd fájdalmas terhelése."
       ],
-      "safetyNote": "Érzékeny térdnél használj vastagabb alátétet; ne nyújts fájdalomba.",
+      "safetyNote": "Használj puha térdalátétet; térd- vagy csípőfájdalomnál hagyd ki a fájdalmas helyzetet.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -55764,11 +55907,27 @@
           "requiresFineJoints": false,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Low lunge with overhead reach – Anjaneyasana",
+        "summary": "Gently stretch the rear-leg hip flexors with an overhead reach.",
+        "startingPosition": "Set up in a kneeling lunge on the mat with your front foot fully grounded.",
+        "steps": [
+          "Keep your pelvis facing forward, gently tuck it and shift your weight slightly forward.",
+          "Raise your arms comfortably without excessive arching.",
+          "Return slowly and switch sides halfway through the allotted time."
+        ],
+        "commonMistakes": [
+          "Excessive lower-back arching.",
+          "Front knee collapsing inward.",
+          "Painful pressure on the rear knee."
+        ],
+        "safetyNote": "Use soft knee padding; avoid the painful position if your knee or hip hurts."
       }
     },
     {
       "id": "utkatasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Széktartás – Utkatasana",
       "category": "erősítés",
       "regions": [
@@ -55776,7 +55935,9 @@
         "farizom",
         "törzs"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [],
       "difficulty": 2,
       "phase": "main",
@@ -55784,18 +55945,19 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj stabilan, lábak csípőszélességben.",
-      "summary": "Hajlítsd a térded, és told hátra a csípőt, mintha székre ülnél.",
+      "startingPosition": "Állj stabilan, csípőszéles terpeszben.",
+      "summary": "Hajlítsd a térdeket, és tarts egy kényelmes, sekély guggolást.",
       "steps": [
-        "Hajlítsd a térded, és told hátra a csípőt, mintha székre ülnél.",
-        "A mellkast tartsd emelve, a térd a lábfej irányába nézzen.",
-        "Rövid tartás után lassan állj fel."
+        "Told a csípőt hátra, mintha székre ülnél; a talpak maradjanak a talajon.",
+        "Emeld a karokat előre vagy felfelé, tartsd a törzset hosszan.",
+        "Tartsd néhány légzésig, majd lassan állj fel; szükség szerint ismételd."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A térdek befelé esése.",
+        "A sarkak elemelése.",
+        "A derék túlhomorítása."
       ],
-      "safetyNote": "Térdfájdalomnál kisebb térdhajlítást válassz.",
+      "safetyNote": "Térdpanasznál válassz kisebb mélységet; fájdalomnál állj meg.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -56038,11 +56200,27 @@
           "requiresFineJoints": false,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Chair pose – Utkatasana",
+        "summary": "Bend your knees and hold a comfortable, shallow squat.",
+        "startingPosition": "Stand steadily with feet hip-width apart.",
+        "steps": [
+          "Send your hips back as if sitting into a chair; keep your feet grounded.",
+          "Reach your arms forward or upward and keep your torso long.",
+          "Hold for a few breaths, then stand slowly; repeat as needed."
+        ],
+        "commonMistakes": [
+          "Knees collapsing inward.",
+          "Lifting the heels.",
+          "Excessive lower-back arching."
+        ],
+        "safetyNote": "Choose a shallower squat if your knees are sensitive; stop if it hurts."
       }
     },
     {
       "id": "utkata-konasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Istennőpóz – Utkata Konasana",
       "category": "erősítés",
       "regions": [
@@ -56050,7 +56228,9 @@
         "comb",
         "törzs"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [],
       "difficulty": 2,
       "phase": "main",
@@ -56058,18 +56238,19 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Állj széles terpeszbe, a lábfejeket kissé fordítsd kifelé.",
-      "summary": "Hajlítsd a térdeket a lábfejek irányába, a törzsed maradjon függőleges.",
+      "startingPosition": "Állj széles terpeszben, a lábfejeket kényelmesen kifelé fordítva.",
+      "summary": "Tarts sekély, széles guggolást kaktusztartásba emelt karokkal.",
       "steps": [
-        "Hajlítsd a térdeket a lábfejek irányába, a törzsed maradjon függőleges.",
-        "Emeld a karokat kaktusztartásba, vállakat lazítsd el.",
-        "Tarts rövid ideig, majd fokozatosan nyújtsd a térded."
+        "Hajlítsd a térdeket a lábujjak irányába, a talpak maradjanak stabilak.",
+        "Emeld oldalra a felkarokat, hajlítsd a könyököket; a vállakat lazítsd.",
+        "Tarts rövid ideig, majd lassan nyújtsd a térdeket; szükség szerint ismételd."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "Befelé dőlő térdek.",
+        "Erőltetett kifelé fordítás.",
+        "Túl mély guggolás."
       ],
-      "safetyNote": "A térd ne essen befelé; csípőfájdalomnál kisebb terpesz és mélység.",
+      "safetyNote": "Csípő- vagy térdpanasznál szűkítsd a terpeszt és csökkentsd a mélységet; fájdalomnál állj meg.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -56312,11 +56493,27 @@
           "requiresFineJoints": false,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Goddess pose – Utkata Konasana",
+        "summary": "Hold a shallow wide squat with your arms in a cactus position.",
+        "startingPosition": "Stand with feet wide apart and comfortably turned out.",
+        "steps": [
+          "Bend your knees in the direction of your toes and keep both feet grounded.",
+          "Raise your upper arms sideways and bend your elbows; relax your shoulders.",
+          "Hold briefly, then slowly straighten your knees; repeat as needed."
+        ],
+        "commonMistakes": [
+          "Knees collapsing inward.",
+          "Forcing turnout.",
+          "Squatting too deeply."
+        ],
+        "safetyNote": "Narrow your stance and reduce depth if your hips or knees are sensitive; stop if you feel pain."
       }
     },
     {
       "id": "viparita-virabhadrasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Fordított harcos – Viparita Virabhadrasana",
       "category": "nyújtás",
       "regions": [
@@ -56324,7 +56521,9 @@
         "comb",
         "váll"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [],
       "difficulty": 2,
       "phase": "cooldown",
@@ -56332,18 +56531,19 @@
       "targetSeconds": 50,
       "repTargets": [],
       "estimatedSeconds": 50,
-      "startingPosition": "Vegyél fel kényelmes, széles harcosállást.",
-      "summary": "Az elöl hajlított térdet tartsd a lábfej fölött.",
+      "startingPosition": "Állj harcos II. helyzetben, az első térd enyhén hajlítva, a karok oldalt.",
+      "summary": "Nyújtsd az első láb felőli oldalt a kar magasba emelésével.",
       "steps": [
-        "Az elöl hajlított térdet tartsd a lábfej fölött.",
-        "Az elöl lévő kart nyújtsd fölfelé-hátra, a másik kéz könnyedén a hátsó lábon.",
-        "Térj középre, majd ismételd a másik oldalra."
+        "Tartsd az első térdet a lábfej irányában.",
+        "Emeld az első kart felfelé és kissé hátra, a másik kéz könnyedén a hátsó combon pihenjen.",
+        "Térj vissza középre, majd az idő felénél válts oldalt."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A hátsó lábra nehezedő kéz.",
+        "Az első térd befelé esése.",
+        "Erőltetett hátrahajlás."
       ],
-      "safetyNote": "Csak enyhe oldalnyújtást keress; nyaki panasz esetén előre nézz.",
+      "safetyNote": "Csak enyhe oldalnyújtást keress; nyaki panasz esetén nézz előre.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -56598,11 +56798,27 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Reverse warrior – Viparita Virabhadrasana",
+        "summary": "Lengthen the side of your torso above the front leg by reaching one arm overhead.",
+        "startingPosition": "Stand in Warrior II with the front knee slightly bent and arms extended sideways.",
+        "steps": [
+          "Keep your front knee aligned with your foot.",
+          "Reach the front arm up and slightly back; rest your other hand lightly on the rear thigh.",
+          "Return to the centre and switch sides halfway through the allotted time."
+        ],
+        "commonMistakes": [
+          "Pressing heavily on the rear leg.",
+          "Front knee collapsing inward.",
+          "Forcing a backbend."
+        ],
+        "safetyNote": "Aim for a gentle side stretch; look forward if your neck is sensitive."
       }
     },
     {
       "id": "utthita-parsvakonasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Oldalsó szögtartás könnyítve – Utthita Parsvakonasana",
       "category": "egyensúly",
       "regions": [
@@ -56611,7 +56827,9 @@
         "törzs",
         "váll"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [],
       "difficulty": 2,
       "phase": "main",
@@ -56619,18 +56837,19 @@
       "targetSeconds": 50,
       "repTargets": [],
       "estimatedSeconds": 50,
-      "startingPosition": "Állj széles terpeszbe, fordulj az egyik oldal felé.",
-      "summary": "Hajlítsd az elöl lévő térdet, alkarodat könnyedén támaszd a combra.",
+      "startingPosition": "Állj harcos II. helyzetben, az első térd kényelmesen hajlítva.",
+      "summary": "Könnyű combtámasszal nyújtsd a törzs oldalát.",
       "steps": [
-        "Hajlítsd az elöl lévő térdet, alkarodat könnyedén támaszd a combra.",
-        "A másik kart nyújtsd a fejed mellett, törzsedet oldalirányban hosszabbítsd.",
-        "Egyenesedj fel, válts oldalt."
+        "Dőlj az első láb felé, az elöl lévő alkart könnyedén helyezd a combra, a térd fölé.",
+        "A felső kart nyújtsd a fej mellett, ha a váll engedi; a mellkas maradjon nyitott.",
+        "Egyenesedj fel kontrolláltan, az idő felénél válts oldalt."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "Teljes testsúllyal a combra támaszkodás.",
+        "Az első térd befelé esése.",
+        "A mellkas lefelé fordítása."
       ],
-      "safetyNote": "Ne terheld teljes súlyoddal a hajlított térdedet; tartsd stabilan az alapot.",
+      "safetyNote": "Instabilitás vagy térd-, csípő-, vállfájdalom esetén hagyd ki a pózt.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -56885,11 +57104,27 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Modified extended side angle – Utthita Parsvakonasana",
+        "summary": "Lengthen the side of your torso using light thigh support.",
+        "startingPosition": "Stand in Warrior II with the front knee comfortably bent.",
+        "steps": [
+          "Lean towards your front leg and rest your front forearm lightly on the thigh above the knee.",
+          "Reach the top arm beside your head if your shoulder allows; keep your chest open.",
+          "Rise with control and switch sides halfway through the allotted time."
+        ],
+        "commonMistakes": [
+          "Putting your full weight on the thigh.",
+          "Front knee collapsing inward.",
+          "Turning the chest down."
+        ],
+        "safetyNote": "Skip the pose if unstable or experiencing knee, hip or shoulder pain."
       }
     },
     {
       "id": "parsvottanasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Piramispóz rövid terpeszben – Parsvottanasana",
       "category": "nyújtás",
       "regions": [
@@ -56897,7 +57132,9 @@
         "vádli",
         "hát"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [],
       "difficulty": 2,
       "phase": "cooldown",
@@ -56905,18 +57142,19 @@
       "targetSeconds": 50,
       "repTargets": [],
       "estimatedSeconds": 50,
-      "startingPosition": "Állj rövid, stabil, lépő állásba.",
-      "summary": "A két csípő irányát közelítsd előre, majd csípőből kissé hajolj a vezető láb felé.",
+      "startingPosition": "Állj rövid, csípőszélességű lépőállásba, mindkét talppal stabilan.",
+      "summary": "Csípőből hajolj előre a vezető láb felé, hosszú háttal.",
       "steps": [
-        "A két csípő irányát közelítsd előre, majd csípőből kissé hajolj a vezető láb felé.",
-        "Tartsd hosszúnak a hátat, szükség szerint hajlítsd a térdet.",
-        "Lassan emelkedj fel, majd cseréld a lábakat."
+        "A medencét fordítsd közel előre, az első térdet hagyd enyhén hajlítva.",
+        "A kezeket tedd a csípőre vagy a combra, és kis tartományban dőlj előre.",
+        "Lassan egyenesedj fel, az idő felénél cserélj lábat."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "Az első térd túlfeszítése.",
+        "A medence erőltetett forgatása.",
+        "A hát erővel domborítása."
       ],
-      "safetyNote": "Kerüld az erős húzást a térdhajlatban és az Achilles környékén.",
+      "safetyNote": "Kerüld az éles húzást a térdhajlatban vagy Achilles-ínnál; szédüléskor állj meg.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -57171,11 +57409,27 @@
           "requiresFineJoints": false,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Short-stance pyramid pose – Parsvottanasana",
+        "summary": "Hinge towards the leading leg while keeping your back long.",
+        "startingPosition": "Take a short, hip-width staggered stance with both feet grounded.",
+        "steps": [
+          "Turn your pelvis roughly forward and keep the front knee soft.",
+          "Place your hands on your hips or thigh and hinge forward slightly.",
+          "Rise slowly and switch legs halfway through the allotted time."
+        ],
+        "commonMistakes": [
+          "Locking the front knee.",
+          "Forcing pelvic rotation.",
+          "Forcing the back to round."
+        ],
+        "safetyNote": "Avoid sharp pulling behind the knee or at the Achilles tendon; stop if dizzy."
       }
     },
     {
       "id": "parighasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Kapupóz – Parighasana",
       "category": "nyújtás",
       "regions": [
@@ -57183,7 +57437,9 @@
         "csípő",
         "comb"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -57193,18 +57449,19 @@
       "targetSeconds": 50,
       "repTargets": [],
       "estimatedSeconds": 50,
-      "startingPosition": "Térdelj kényelmesen egy puha matracra.",
-      "summary": "Nyújtsd ki az egyik lábad oldalra, talpa maradjon kényelmes helyzetben.",
+      "startingPosition": "Térdelj matracra, majd az egyik lábad nyújtsd oldalra stabil támaszba.",
+      "summary": "Térdelő helyzetből nyújtsd a törzs oldalát.",
       "steps": [
-        "Nyújtsd ki az egyik lábad oldalra, talpa maradjon kényelmes helyzetben.",
-        "Az ellentétes karral nyújtózz a kinyújtott láb fölé.",
-        "Lassan térj vissza, és ismételd a másik oldalra."
+        "Tartsd a támaszkodó térdet a csípő alatt, a kinyújtott lábat kényelmes helyzetben.",
+        "Az azonos oldali kezet tedd könnyedén a nyújtott láb combjára, az ellenkező karral nyújtózz fölé.",
+        "Térj függőleges helyzetbe, az idő felénél cserélj oldalt."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A támaszkodó térd oldalirányú terhelése.",
+        "A mellkas előrefordítása.",
+        "A nyújtott lábra nehezedés."
       ],
-      "safetyNote": "Térdre nehezedő fájdalom esetén ne végezd; oldalirányba csak kényelmesen hajolj.",
+      "safetyNote": "Térdfájdalom vagy bizonytalan támasz esetén válassz álló oldalnyújtást.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -57459,18 +57716,36 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Gate pose – Parighasana",
+        "summary": "Stretch the side of your torso from a kneeling position.",
+        "startingPosition": "Kneel on a mat, then extend one leg sideways into a steady position.",
+        "steps": [
+          "Keep the supporting knee under the hip and the extended leg comfortable.",
+          "Rest the same-side hand lightly on the extended thigh and reach the opposite arm overhead.",
+          "Return upright and switch sides halfway through the allotted time."
+        ],
+        "commonMistakes": [
+          "Loading the supporting knee sideways.",
+          "Rotating the chest forward.",
+          "Pressing heavily on the extended leg."
+        ],
+        "safetyNote": "Choose a standing side stretch instead if you have knee pain or unstable support."
       }
     },
     {
       "id": "parsva-balasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Tű befűzése négykézláb – Parsva Balasana",
       "category": "mobilizálás",
       "regions": [
         "hát",
         "váll"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -57480,18 +57755,19 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Helyezkedj négykézláb, térd a csípő alatt.",
-      "summary": "Az egyik kart csúsztasd a mellkas alatt keresztbe, tenyér felfelé nézzen.",
+      "startingPosition": "Helyezkedj négykézláb, a tenyerek a vállak, a térdek a csípő alatt.",
+      "summary": "Finom mellkasi gerinccsavarással csúsztasd át az egyik kart a törzs alatt.",
       "steps": [
-        "Az egyik kart csúsztasd a mellkas alatt keresztbe, tenyér felfelé nézzen.",
-        "A vállat és a halántékot óvatosan közelítsd a matrac felé.",
-        "Térj vissza négykézláb, és cserélj oldalt."
+        "Csúsztasd át az egyik kart a másik alatt, tenyérrel felfelé.",
+        "A támaszkodó kézzel szabályozd a mélységet; a váll és a halánték csak kényelmesen közelítsen a matrac felé.",
+        "Térj vissza négykézláb, majd válts oldalt, egyenletesen elosztva az időt."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A fejre nehezedő testsúly.",
+        "A medence nagy oldalirányú eltolása.",
+        "Erőltetett csavarás."
       ],
-      "safetyNote": "Nyak- vagy vállfájdalom esetén ne terheld a fejedet, csak kicsit fordulj.",
+      "safetyNote": "Nyak- vagy vállpanasznál csak kis elfordulást végezz, a fej terhelése nélkül.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -57746,18 +58022,36 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Thread the needle – Parsva Balasana",
+        "summary": "Gently rotate your upper back as you slide one arm beneath your torso.",
+        "startingPosition": "Start on all fours with hands beneath shoulders and knees beneath hips.",
+        "steps": [
+          "Slide one arm underneath the other with the palm facing up.",
+          "Use the supporting hand to control the depth; bring your shoulder and temple towards the mat only as comfortable.",
+          "Return to all fours and switch sides, sharing the time evenly."
+        ],
+        "commonMistakes": [
+          "Putting body weight onto the head.",
+          "Shifting the pelvis far sideways.",
+          "Forcing the rotation."
+        ],
+        "safetyNote": "If your neck or shoulder is sensitive, use only a small rotation without loading the head."
       }
     },
     {
       "id": "anahatasana",
-      "revision": 1,
-      "name": "Kiskutya póz – Anahatasana",
+      "revision": 2,
+      "name": "Kiskutyapóz – Anahatasana",
       "category": "nyújtás",
       "regions": [
         "váll",
         "hát"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -57767,18 +58061,19 @@
       "targetSeconds": 45,
       "repTargets": [],
       "estimatedSeconds": 45,
-      "startingPosition": "Helyezkedj négykézláb, a csípőd maradjon a térdek felett.",
-      "summary": "Sétáltasd előre a tenyereidet, a mellkast lassan engedd a talajhoz.",
+      "startingPosition": "Helyezkedj négykézláb, a térdek a csípő alatt.",
+      "summary": "A csípő helyzetét megtartva nyújtsd előre a karokat és óvatosan engedd le a mellkast.",
       "steps": [
-        "Sétáltasd előre a tenyereidet, a mellkast lassan engedd a talajhoz.",
-        "A nyak legyen kényelmes, a bordákat ne nyomd le erővel.",
-        "A tenyér segítségével lassan gyere vissza."
+        "Sétáltasd a tenyereket előre, a térdek helye maradjon változatlan.",
+        "Engedd a mellkast a talaj felé, ameddig a váll és a hát kényelmes; a nyak legyen laza.",
+        "Nyugodt légzés után a tenyereken támaszkodva térj vissza négykézláb."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A csípő hátracsúsztatása a sarkakra.",
+        "A derék túlhomorítása.",
+        "A fej vagy váll erőltetett lenyomása."
       ],
-      "safetyNote": "Vállfájdalom vagy zsibbadás esetén azonnal csökkentsd a nyújtást.",
+      "safetyNote": "Vállfájdalom vagy zsibbadás esetén szakítsd meg a gyakorlatot.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -57883,11 +58178,27 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Extended puppy pose – Anahatasana",
+        "summary": "Keep your hips in place as you reach your arms forward and gently lower your chest.",
+        "startingPosition": "Start on all fours with your knees beneath your hips.",
+        "steps": [
+          "Walk your hands forward while keeping the knees in place.",
+          "Lower your chest towards the floor as far as your shoulders and back comfortably allow; relax your neck.",
+          "After a few calm breaths, press through your hands to return to all fours."
+        ],
+        "commonMistakes": [
+          "Sliding the hips back onto the heels.",
+          "Excessive lower-back arching.",
+          "Forcing the head or shoulders down."
+        ],
+        "safetyNote": "Stop if you experience shoulder pain or numbness."
       }
     },
     {
       "id": "supta-baddha-konasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Fekvő pillangó – Supta Baddha Konasana",
       "category": "relaxáció",
       "regions": [
@@ -57895,7 +58206,9 @@
         "comb",
         "törzs"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -57905,18 +58218,19 @@
       "targetSeconds": 60,
       "repTargets": [],
       "estimatedSeconds": 60,
-      "startingPosition": "Feküdj hanyatt kényelmesen, talpaidat érintsd össze.",
-      "summary": "Engedd a térdeket oldalra csak addig, amíg kényelmes.",
+      "startingPosition": "Feküdj hanyatt a matracon, hajlított térddel.",
+      "summary": "Lazítsd a csípőt a talpak összeérintésével és a térdek kímélő nyitásával.",
       "steps": [
-        "Engedd a térdeket oldalra csak addig, amíg kényelmes.",
-        "Helyezz alátámasztást a combok alá, ha feszül a csípő.",
-        "Maradj néhány nyugodt légzésig, majd kézzel segítsd vissza a térdeket."
+        "Érintsd össze a talpakat, és hagyd a térdeket oldalra nyílni kényelmes tartományban.",
+        "Szükség esetén támasszd alá a combokat; lélegezz nyugodtan.",
+        "A végén a kezeiddel segítsd vissza a térdeket középre, majd helyezd a talpakat a talajra."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A térdek kézzel történő lenyomása.",
+        "Túl közel húzott sarkak.",
+        "A derék erőltetett homorítása."
       ],
-      "safetyNote": "Ne nyomd le a térdeket; csípőpanasz esetén használj alátámasztást.",
+      "safetyNote": "Csípő- vagy térdpanasznál csökkentsd a nyitást, használj kényelmes alátámasztást.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -58032,11 +58346,27 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Reclined bound angle pose – Supta Baddha Konasana",
+        "summary": "Relax the hips by bringing your soles together and gently opening your knees.",
+        "startingPosition": "Lie on your back on the mat with your knees bent.",
+        "steps": [
+          "Bring the soles of your feet together and let your knees open within a comfortable range.",
+          "Support your thighs if needed and breathe calmly.",
+          "Use your hands to guide your knees back together, then place your feet on the floor."
+        ],
+        "commonMistakes": [
+          "Pressing the knees down with your hands.",
+          "Pulling the heels too close.",
+          "Forcing a lower-back arch."
+        ],
+        "safetyNote": "Reduce the opening and use comfortable support if your hips or knees are sensitive."
       }
     },
     {
       "id": "ananda-balasana",
-      "revision": 1,
+      "revision": 2,
       "name": "Boldog baba – Ananda Balasana",
       "category": "nyújtás",
       "regions": [
@@ -58044,7 +58374,9 @@
         "derék",
         "comb"
       ],
-      "tags": [],
+      "tags": [
+        "jógaeredetű"
+      ],
       "equipment": [
         "jógamatrac"
       ],
@@ -58054,18 +58386,19 @@
       "targetSeconds": 50,
       "repTargets": [],
       "estimatedSeconds": 50,
-      "startingPosition": "Feküdj hanyatt, a térdeidet húzd a mellkasod felé.",
-      "summary": "Fogd meg a combjaidat vagy a lábszáradat, ne feltétlenül a talpadat.",
+      "startingPosition": "Feküdj hanyatt, hajlítsd be a térdeket, és emeld őket a törzs felé.",
+      "summary": "Kímélően nyisd a térdeket a törzs két oldala felé.",
       "steps": [
-        "Fogd meg a combjaidat vagy a lábszáradat, ne feltétlenül a talpadat.",
-        "Engedd a térdeket kényelmesen a hónaljak irányába.",
-        "Lassan engedd vissza a lábakat a talajra."
+        "Fogd meg a combok hátsó részét vagy a lábszárakat; ne erőltesd a talpfogást.",
+        "Engedd a térdeket a hónaljak irányába, a keresztcsont maradjon kényelmesen a matracon.",
+        "Lélegezz nyugodtan, majd egyenként tedd vissza a talpakat a talajra."
       ],
       "commonMistakes": [
-        "A helyzet erőltetése a kényelmes mozgástartományon túl.",
-        "Légzés visszatartása vagy hirtelen mozdulat."
+        "A fej vagy keresztcsont elemelése.",
+        "A térdek erővel lehúzása.",
+        "A nyak megfeszítése."
       ],
-      "safetyNote": "A derék maradjon kényelmes; csípőfájdalom esetén ne húzd erőből a lábat.",
+      "safetyNote": "Csípő- vagy derékfájdalomnál csökkentsd a nyitást vagy hagyd ki a pózt.",
       "reviewStatus": "draft",
       "pose": {
         "schemaVersion": 1,
@@ -58326,6 +58659,22 @@
           "requiresFineJoints": true,
           "editorialNote": "Szemléltető 3D közelítés. A mozgáspálya nem szakmailag hitelesített."
         }
+      },
+      "englishText": {
+        "name": "Happy baby pose – Ananda Balasana",
+        "summary": "Gently open your knees towards either side of your torso.",
+        "startingPosition": "Lie on your back, bend your knees and lift them towards your torso.",
+        "steps": [
+          "Hold the backs of your thighs or your shins; do not force a grip on the feet.",
+          "Let your knees move towards your armpits while keeping your sacrum comfortably on the mat.",
+          "Breathe calmly, then return your feet to the floor one at a time."
+        ],
+        "commonMistakes": [
+          "Lifting the head or sacrum off the mat.",
+          "Pulling the knees down forcefully.",
+          "Tensing the neck."
+        ],
+        "safetyNote": "Reduce the opening or skip the pose if you have hip or lower-back pain."
       }
     },
     {
