@@ -165,3 +165,7 @@ The 269 selectable definitions are now the entire canonical catalog; the 50 supe
 ## Thirty-third batch (v50) — asymmetric seated stretches
 
 Rebuilt Janu Sirsasana and Parivrtta Janu Sirsasana with 13 frames each, asymmetric legs, intermediate knee flexion and mirrored side changes. Both full looping preview and workout guide plans pass actual engine checks with zero endpoint collisions and clamped targets. Holds are illustrative within the loop, not explicit directional timers. Hand-to-thigh contact, exact floor support, clinical fidelity and device visual review remain unverified. Only two pose definitions changed; 269 active definitions and frozen archive preserved. Full Node/.NET suites and Android build not run locally.
+
+## v51 — supine strap paths
+
+Two supine strap models rebuilt with bilateral leg lifts and explicit three-point strap release and reattachment. Preview normalization allows only stationary, coincident fixed-to-toe strap transitions; direct body-anchor changes remain blocked. Full looping previews and endpoint collision/clamp checks passed. Exact sole contact, strap-body intersection, physical support and device visuals remain unverified. Full Node/.NET suite and Android build not run locally. Archive unchanged.

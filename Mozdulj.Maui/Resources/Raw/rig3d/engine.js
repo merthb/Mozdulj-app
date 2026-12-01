@@ -1276,7 +1276,32 @@ const Collision3D=(()=>{
    }
  }
  function checkedPreview(a,b,curved){
-   const normalized=previewCompatible(a,b)?[a,b]:normalizePreview(a,b);
+   // A released strap point may change between a body anchor and a fixed
+   // point only at an identical world position, with the body stationary.
+   // Normalize that one attachment on temporary frames, never interpolate
+   // different body anchors or weaken the ordinary collision checks.
+   const release=(x,y)=>{
+     const u=cloneFrame(x),v=cloneFrame(y);
+     if((u.equipment||[]).length!==(v.equipment||[]).length)return null;
+     const body=q=>{const z=cloneFrame(q);delete z.equipment;delete z.name;delete z.phaseType;delete z.holdSeconds;delete z.transitionSeconds;delete z.direction;return JSON.stringify(z);};
+     if(body(u)!==body(v)||Object.keys(u.equipmentPointLocks||{}).length)return null;
+     let changed=0;
+     for(let i=0;i<u.equipment.length;i++){
+       const p=u.equipment[i],q=v.equipment[i];
+       if(JSON.stringify(p)===JSON.stringify(q))continue;
+       if(p.type!=='strap'||q.type!=='strap')return null;
+       const pa=p.anchorC,qa=q.anchorC;
+       if(!((pa==='fixed'&&['leftToe','rightToe'].includes(qa))||(qa==='fixed'&&['leftToe','rightToe'].includes(pa))))return null;
+       const fixed=pa==='fixed'?p:q,attached=pa==='fixed'?q:p;
+       const position=bandAnchorPoint(attached.anchorC,x,joints(x),attached,'C');
+       if(!Array.isArray(fixed.positionC)||len(sub(fixed.positionC,position))>1e-6)return null;
+       for(const prop of [p,q]){prop.anchorC='fixed';prop.positionC=[...position];}
+       if(JSON.stringify(p)!==JSON.stringify(q))return null;
+       changed++;
+     }
+     return changed===1&&previewCompatible(u,v)?[u,v]:null;
+   };
+   const normalized=previewCompatible(a,b)?[a,b]:normalizePreview(a,b)||release(a,b);
    if(!normalized)return {ok:false,issue:'representation'};
    const [from,to]=normalized,ja=joints(a),jb=joints(b);
    const baseline=overlaps(a);

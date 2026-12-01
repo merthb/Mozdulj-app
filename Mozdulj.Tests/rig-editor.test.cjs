@@ -1341,3 +1341,16 @@ test('v50 asymmetric seated stretches have collision-free bilateral paths',()=>{
   assert.ok(p.frames[9].legAngles.left.kneeFlexion>1.5);
  }
 });
+
+test('v51 supine strap paths reattach only at stationary coincident anchors',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ for(const id of ['combhajlito-nyujtas-torolkozovel','supta-padangusthasana-pant']){
+  const p=catalog.exercises.find(e=>e.id===id).pose.rig3D;
+  rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  for(const f of p.frames){assert.equal(rig.Collision.report(f).count,0);assert.equal(rig.joints(f).clamped.length,0);}
+  const a=JSON.parse(JSON.stringify(p.frames[0])),b=JSON.parse(JSON.stringify(p.frames[1]));
+  a.equipment[1].positionC[0]+=.05;
+  assert.equal(rig.Collision.previewTransition(a,b).ok,false);
+  assert.equal(rig.Collision.previewTransition(p.frames[1],p.frames[7]).ok,false);
+ }
+});
