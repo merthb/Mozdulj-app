@@ -1382,3 +1382,28 @@ test('v54 standing step paths retain collision-free endpoints and direction guid
   for(const d of e.measure==='reps'?e.repTargets.map(x=>x.code):['all'])assert.equal(rig.workoutGuidePlan(p.frames,d,e.measure==='reps').kind,'loop',id);
  }
 });
+
+
+test('v55 lateral step and supported balance isolate both directions',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const ids=["oldalra-lepes","allo-csipooldalemeles","egy-labon-allas-tamasz-mellett"];
+ for(const id of ids){
+  const ex=catalog.exercises.find(e=>e.id===id),p=ex.pose.rig3D;
+  rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  for(const f of p.frames){assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);}
+  for(const d of ['left','right']){
+   const guide=rig.workoutGuidePlan(p.frames,d,true);assert.equal(guide.kind,'loop',id);
+   const other=d==='left'?'right':'left',sign=d==='left'?-1:1;
+   const frames=p.frames.filter(f=>f.direction===d),j=frames.map(f=>rig.joints(f));
+   if(id===ids[0]){
+    assert.ok(j.some(v=>sign*v.root[0]>.19),id);
+    assert.ok(j.some(v=>v.feet[d][1]>.15),id);
+    assert.ok(j.some(v=>v.feet[other][1]>.15),id);
+   }else{
+    const moving=id===ids[1]?d:other,support=moving==='left'?'right':'left';
+    assert.ok(j.every(v=>v.feet[moving][1]>.17&&Math.abs(v.feet[support][1]-.1)<.001),id);
+    assert.ok(j.every(v=>v.root[0]*(support==='left'?-1:1)>.03),id);
+   }
+  }
+ }
+});

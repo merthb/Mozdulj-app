@@ -181,3 +181,8 @@ Split two-step Hungarian and English instructions into three meaningful steps fo
 ## v54 — standing step geometry
 
 Corrected ankle height, stance and movement targets in five standing step/weight-shift models. All endpoint collision and clamp checks, looping previews and workout direction guides passed the actual engine. Exact sole contact, dynamic balance, rear toe contact and marching arm coordination remain to be checked visually. No archive or dose changes. Full CI pending.
+
+
+## v55 — lateral step and supported balance
+
+Rebuilt lateral step with a mirrored 13-frame path including the trailing foot and weight transfer; the preview returns to its starting position for a continuous loop. Corrected ankle targets, small support-side pelvic shift and chair/hand clearance in standing hip abduction and supported single-leg stance. The side label remains the moving leg for hip abduction and the supporting leg for balance. All 23 endpoints passed actual engine collision/clamp checks; full looping previews and both direction guides passed. The chair remains present, but exact palm-to-chair contact, sole contact, dynamic balance and clinical fidelity are not verified. Miniband side steps and externally anchored band abduction unchanged. All 269 active IDs and non-frame fields retained, frozen archive untouched. Full Node/.NET and Android CI pending.
