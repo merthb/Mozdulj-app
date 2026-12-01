@@ -1208,7 +1208,7 @@ test('model-first editor keeps advanced controls and has a collapsible inspector
 test('v22 editorial hip batch retains valid preview and every workout direction',()=>{
  const rig=loadRig();
  const catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
- const ids=["csipokorzes-allva","csiponyitas-negykezlab","farizomfeszites-allva","oldalazo-lepesek-minibanddel","hatralepes-minibanddel","allo-csipohatrafeszites","allo-csipooldalemeles","labdas-medencekorzes","hid-tartasa","csipoemeles-labbal-szeken","terdnyujtas-ulve"];
+ const ids=["csipokorzes-allva","csiponyitas-negykezlab","farizomfeszites-allva","oldalazo-lepesek-minibanddel","hatralepes-minibanddel","allo-csipohatrafeszites","allo-csipooldalemeles","labdas-medencekorzes","hidtartas-egyesitett","csipoemeles-labbal-szeken","terdnyujtas-ulve"];
  for(const id of ids){const x=catalog.exercises.find(e=>e.id===id);assert.ok(x?.englishText?.steps?.length,id);const p=x.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);for(const d of x.measure==='reps'?x.repTargets.map(t=>t.code):['all'])assert.ok(['loop','hold','static'].includes(rig.workoutGuidePlan(p.frames,d,x.measure==='reps').kind),id+' '+d);}
  for(const id of ['csipokorzes-allva','labdas-medencekorzes']){if(!ids.includes(id))continue;const frames=catalog.exercises.find(e=>e.id===id).pose.rig3D.frames;const f=frames.filter(x=>x.direction==='forward').map(x=>x.root);const b=frames.filter(x=>x.direction==='backward').map(x=>x.root);assert.equal(new Set(f.map(JSON.stringify)).size,4);assert.deepEqual(f,b.reverse());}
 });
@@ -1237,7 +1237,7 @@ test('v24 upper limb editorial poses articulate the intended joints',()=>{
 
 test('v25 yoga editorial poses preserve targets and local spine movement',()=>{
  const rig=loadRig();const catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
- const ids=["kobra-konnyitett","szfinxpoz","terdelo-oldalso-nyujtozas","ulo-jogacsavaras-szeken","oldalra-nyujtozo-holdsarlo","piheno-poz-hanyatt","konnyu-jaras-helyben","karok-es-labak-valtott-nyujtozasa","teljes-testes-nyujtozas-allva","legzogyakorlat-ulve","vall-es-csipo-atmozgato-sor","torzslazitas-fitballon"];const get=id=>catalog.exercises.find(e=>e.id===id);
+ const ids=["kobra-konnyitett","szfinxpoz","terdelo-oldalso-nyujtozas","ulo-jogacsavaras-szeken","oldalra-nyujtozo-holdsarlo","hanyatt-fekvo-lazitas-egyesitett","konnyu-jaras-helyben","karok-es-labak-valtott-nyujtozasa","teljes-testes-nyujtozas-allva","legzogyakorlat-ulve","vall-es-csipo-atmozgato-sor","torzslazitas-fitballon"];const get=id=>catalog.exercises.find(e=>e.id===id);
  const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<1e-6;
  for(const id of ids){const x=get(id);assert.ok(x?.englishText?.steps?.length,id);const p=x.pose.rig3D;rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);for(const d of x.measure==='reps'?x.repTargets.map(t=>t.code):['all'])assert.ok(['loop','hold','static'].includes(rig.workoutGuidePlan(p.frames,d,x.measure==='reps').kind),id+' '+d);}
  for(const id of ['ulo-jogacsavaras-szeken','oldalra-nyujtozo-holdsarlo']){if(!ids.includes(id))continue;const fs=get(id).pose.rig3D.frames;const a=rig.joints(fs[0]);for(const f of fs){const b=rig.joints(f);assert.ok(near(a.root,b.root),id);for(const s of ['left','right'])assert.ok(near(a.feet[s],b.feet[s]),id+' foot');}assert.ok(fs.some(f=>f.direction==='left'));assert.ok(fs.some(f=>f.direction==='right'));}
@@ -1246,6 +1246,7 @@ test('v25 yoga editorial poses preserve targets and local spine movement',()=>{
 
 
 test('v43 equivalent breathing and alternating seated twist rig',()=>{
+ const rig=loadRig();
  const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
  for(const [id,kind] of [['hanyatt-fekvo-rekeszlegzes-egyesitett','static'],['ulo-jogacsavaras-egyesitett','loop']]){
   const exercise=catalog.exercises.find(e=>e.id===id);assert.ok(exercise,id);
@@ -1259,6 +1260,7 @@ test('v43 equivalent breathing and alternating seated twist rig',()=>{
 
 
 test('v44 prone models preserve support geometry and alternate both sides',()=>{
+ const rig=loadRig();
  const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
  const ids=["kobra-konnyitett","user-yoga-kiskobra-alacsony-mellkaskiemelessel","user-yoga-kobra-behajlitott-konyokkel","szfinxpoz","user-yoga-sphinx-poz-konyoktamasszal","user-yoga-saskapoz-valtott-karral","user-yoga-saskapoz-valtott-labbal","salabhasana-konnyitett"];
  const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<.001;
@@ -1272,6 +1274,7 @@ test('v44 prone models preserve support geometry and alternate both sides',()=>{
 
 
 test('v45 seated models use distinct leg geometry and stable endpoints',()=>{
+ const rig=loadRig();
  const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
  const ids=["pillangoules","user-yoga-tamasztott-pillango-ulve","baddha-konasana-allo","upavistha-konasana-szek","user-yoga-ulo-szeles-terpesz-hatmegnyujtassal","user-yoga-botpoz-eloretolt-sarokkal","parvatasana-ules"];
  const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<.001;
@@ -1288,6 +1291,7 @@ test('v45 seated models use distinct leg geometry and stable endpoints',()=>{
 
 
 test('v46 prone rest and dynamic butterfly geometry',()=>{
+ const rig=loadRig();
  const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
  const ids=["makarasana-krokodil","user-yoga-krokodilpihenes-hason-fekve","user-yoga-ulo-pillango-finom-terdmozgassal"];
  const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
@@ -1301,6 +1305,7 @@ test('v46 prone rest and dynamic butterfly geometry',()=>{
 
 
 test('v47 boat and reclined butterfly geometry',()=>{
+ const rig=loadRig();
  const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
  const ids=["ardha-navasana","user-yoga-csonaktartas-talpon-tamaszkodva","user-yoga-csonaktartas-egyik-lab-emelesevel","supta-baddha-konasana","supta-baddha-konasana-parnaval"];
  const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
@@ -1316,6 +1321,7 @@ test('v47 boat and reclined butterfly geometry',()=>{
 
 
 test('v48 seated folds preserve foot positions and four strap anchors',()=>{
+ const rig=loadRig();
  const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Mozdulj.Maui','Resources','Raw','exercises.catalog.json'),'utf8'));
  const ids=["ulo-elorehajlas-jogapanttal","user-yoga-ulo-elorehajlas-hajlitott-terddel"];
  const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
