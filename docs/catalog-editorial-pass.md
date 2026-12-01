@@ -177,3 +177,7 @@ Tagged the repetition-based supine strap model's left/right sequences. Actual en
 ## v53 — catalog validation repair
 
 Split two-step Hungarian and English instructions into three meaningful steps for the two alternating locust variants and the heel-reaching staff pose. No geometry, identifiers or dose changes. All active entries now have at least three nonempty steps; full Core and Android CI pending.
+
+## v54 — standing step geometry
+
+Corrected ankle height, stance and movement targets in five standing step/weight-shift models. All endpoint collision and clamp checks, looping previews and workout direction guides passed the actual engine. Exact sole contact, dynamic balance, rear toe contact and marching arm coordination remain to be checked visually. No archive or dose changes. Full CI pending.

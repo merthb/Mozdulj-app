@@ -1372,3 +1372,13 @@ test('v52 repetition strap guide isolates the requested leg',()=>{
   assert.ok(samples.some(f=>f.legAngles[d].flexion>.9));
  }
 });
+
+test('v54 standing step paths retain collision-free endpoints and direction guides',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ for(const id of ["hatralepes-minibanddel","hatralepes-kicsiben","lepes-helyben","konnyu-jaras-helyben","sulypontathelyezes-allva"]){
+  const e=catalog.exercises.find(x=>x.id===id),p=e.pose.rig3D;
+  rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  for(const f of p.frames){assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);}
+  for(const d of e.measure==='reps'?e.repTargets.map(x=>x.code):['all'])assert.equal(rig.workoutGuidePlan(p.frames,d,e.measure==='reps').kind,'loop',id);
+ }
+});
