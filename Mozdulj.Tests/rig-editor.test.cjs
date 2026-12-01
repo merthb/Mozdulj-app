@@ -1354,3 +1354,15 @@ test('v51 supine strap paths reattach only at stationary coincident anchors',()=
   assert.equal(rig.Collision.previewTransition(p.frames[1],p.frames[7]).ok,false);
  }
 });
+
+test('v52 repetition strap guide isolates the requested leg',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const frames=catalog.exercises.find(e=>e.id==='combhajlito-nyujtas-torolkozovel').pose.rig3D.frames;
+ for(const d of ['left','right']){
+  const guide=rig.workoutGuidePlan(frames,d,true);assert.equal(guide.kind,'loop');
+  const other=d==='left'?'right':'left';
+  const samples=guide.plan.segments.flatMap(s=>s.samples);
+  assert.ok(samples.every(f=>f.legAngles[other].flexion<=.01));
+  assert.ok(samples.some(f=>f.legAngles[d].flexion>.9));
+ }
+});

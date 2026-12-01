@@ -169,3 +169,7 @@ Rebuilt Janu Sirsasana and Parivrtta Janu Sirsasana with 13 frames each, asymmet
 ## v51 — supine strap paths
 
 Two supine strap models rebuilt with bilateral leg lifts and explicit three-point strap release and reattachment. Preview normalization allows only stationary, coincident fixed-to-toe strap transitions; direct body-anchor changes remain blocked. Full looping previews and endpoint collision/clamp checks passed. Exact sole contact, strap-body intersection, physical support and device visuals remain unverified. Full Node/.NET suite and Android build not run locally. Archive unchanged.
+
+## v52 — repetition direction correction
+
+Tagged the repetition-based supine strap model's left/right sequences. Actual engine full preview and both direction-specific guide loops pass; sampled frames never lift the opposite leg. Timed Supta variant unchanged. All 269 active definitions and archive preserved.
