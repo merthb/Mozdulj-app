@@ -173,3 +173,7 @@ Two supine strap models rebuilt with bilateral leg lifts and explicit three-poin
 ## v52 — repetition direction correction
 
 Tagged the repetition-based supine strap model's left/right sequences. Actual engine full preview and both direction-specific guide loops pass; sampled frames never lift the opposite leg. Timed Supta variant unchanged. All 269 active definitions and archive preserved.
+
+## v53 — catalog validation repair
+
+Split two-step Hungarian and English instructions into three meaningful steps for the two alternating locust variants and the heel-reaching staff pose. No geometry, identifiers or dose changes. All active entries now have at least three nonempty steps; full Core and Android CI pending.
