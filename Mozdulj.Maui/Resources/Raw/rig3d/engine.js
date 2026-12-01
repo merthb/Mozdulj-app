@@ -1276,7 +1276,7 @@ const Collision3D=(()=>{
    }
  }
  function checkedPreview(a,b,curved){
-   // A released strap point may change between a body anchor and a fixed
+   // A released strap toe or single band ankle endpoint may change between a body anchor and a fixed
    // point only at an identical world position, with the body stationary.
    // Normalize that one attachment on temporary frames, never interpolate
    // different body anchors or weaken the ordinary collision checks.
@@ -1289,13 +1289,16 @@ const Collision3D=(()=>{
      for(let i=0;i<u.equipment.length;i++){
        const p=u.equipment[i],q=v.equipment[i];
        if(JSON.stringify(p)===JSON.stringify(q))continue;
-       if(p.type!=='strap'||q.type!=='strap')return null;
-       const pa=p.anchorC,qa=q.anchorC;
-       if(!((pa==='fixed'&&['leftToe','rightToe'].includes(qa))||(qa==='fixed'&&['leftToe','rightToe'].includes(pa))))return null;
+       const strap=p.type==='strap'&&q.type==='strap';
+       const band=p.type==='band'&&q.type==='band'&&p.anchorA==='fixed'&&q.anchorA==='fixed'&&!p.anchorC&&!q.anchorC&&!p.anchorD&&!q.anchorD;
+       if(!strap&&!band)return null;
+       const which=strap?'C':'B',key='anchor'+which,posKey='position'+which,anchors=strap?['leftToe','rightToe']:['leftAnkle','rightAnkle'];
+       const pa=p[key],qa=q[key];
+       if(!((pa==='fixed'&&anchors.includes(qa))||(qa==='fixed'&&anchors.includes(pa))))return null;
        const fixed=pa==='fixed'?p:q,attached=pa==='fixed'?q:p;
-       const position=bandAnchorPoint(attached.anchorC,x,joints(x),attached,'C');
-       if(!Array.isArray(fixed.positionC)||len(sub(fixed.positionC,position))>1e-6)return null;
-       for(const prop of [p,q]){prop.anchorC='fixed';prop.positionC=[...position];}
+       const position=bandAnchorPoint(attached[key],x,joints(x),attached,which);
+       if(!Array.isArray(fixed[posKey])||len(sub(fixed[posKey],position))>1e-6)return null;
+       for(const prop of [p,q]){prop[key]='fixed';prop[posKey]=[...position];}
        if(JSON.stringify(p)!==JSON.stringify(q))return null;
        changed++;
      }

@@ -1407,3 +1407,32 @@ test('v55 lateral step and supported balance isolate both directions',()=>{
   }
  }
 });
+
+
+test('v56 band attachment, lateral bend and wrist extension preserve bilateral guides',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const ids=["gumiszalagos-csipooldalemeles","oldalra-nyujtozo-holdsarlo","csuklofeszites-konnyu-sullyal"],get=id=>catalog.exercises.find(e=>e.id===id).pose.rig3D;
+ for(const id of ids){
+  const p=get(id);rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  for(const f of p.frames){assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);}
+  for(const d of ['left','right'])assert.equal(rig.workoutGuidePlan(p.frames,d,true).kind,'loop',id);
+ }
+ const frames=get(ids[0]).frames,copy=f=>JSON.parse(JSON.stringify(f));
+ assert.ok(rig.Collision.previewTransition(frames[1],frames[2]).ok);
+ const bad=copy(frames[1]);bad.equipment[0].positionB[0]+=.02;
+ assert.equal(rig.Collision.previewTransition(bad,frames[2]).ok,false);
+ const moved=copy(frames[2]);moved.root[1]+=.01;
+ assert.equal(rig.Collision.previewTransition(frames[1],moved).ok,false);
+ assert.equal(rig.Collision.previewTransition(frames[2],frames[8]).ok,false);
+ for(const d of ['left','right']){
+  const guide=rig.workoutGuidePlan(frames,d,true),samples=guide.plan.segments.flatMap(s=>s.samples);
+  assert.ok(samples.every(f=>['fixed',d+'Ankle'].includes(f.equipment[0].anchorB)));
+  const lift=frames.find(f=>f.direction===d&&f.feet[d][1]>.19),j=rig.joints(lift);
+  const seg=rig.bandSegments(lift.equipment[0],lift,j)[0];
+  assert.ok(Math.hypot(...seg[1].map((v,i)=>v-j.feet[d][i]))<1e-6);
+  const p=get(ids[2]).frames,rest=rig.joints(p[0]),end=rig.joints(p.find(f=>f.direction===d));
+  for(const side of ['left','right'])for(const part of ['hands','elbow'])assert.ok(Math.hypot(...end[part][side].map((v,i)=>v-rest[part][side][i]))<1e-6);
+  assert.ok(end.palms[d][1]-rest.palms[d][1]>.04);
+  const other=d==='left'?'right':'left';assert.ok(Math.hypot(...end.palms[other].map((v,i)=>v-rest.palms[other][i]))<1e-6);
+ }
+});
