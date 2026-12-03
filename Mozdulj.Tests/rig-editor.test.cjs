@@ -1436,3 +1436,32 @@ test('v56 band attachment, lateral bend and wrist extension preserve bilateral g
   const other=d==='left'?'right':'left';assert.ok(Math.hypot(...end.palms[other].map((v,i)=>v-rest.palms[other][i]))<1e-6);
  }
 });
+
+
+test('v57 assisted wrist stretch and wall calf stretch isolate both sides',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const ids=["csuklofeszito-nyujtas","csuklohajlito-nyujtas","vadli-nyujtasa-falnal"],get=id=>catalog.exercises.find(e=>e.id===id).pose.rig3D;
+ const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const angle=(a,b,c)=>{const u=a.map((v,i)=>v-b[i]),v=c.map((v,i)=>v-b[i]);return Math.acos(Math.max(-1,Math.min(1,u.reduce((n,x,i)=>n+x*v[i],0)/Math.hypot(...u)/Math.hypot(...v))))};
+ for(const id of ids){
+  const p=get(id);rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  for(const f of p.frames){assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);}
+  for(const d of ['left','right']){
+   const other=d==='left'?'right':'left',guide=rig.workoutGuidePlan(p.frames,d,true);
+   assert.equal(guide.kind,'loop',id);
+   const frames=p.frames.filter(f=>f.direction===d);
+   if(id!==ids[2]){
+    const f=frames.find(f=>Math.abs(f[d+'WristPitch']||0)>.5),j=rig.joints(f);
+    assert.ok((id===ids[0]?-1:1)*f[d+'WristPitch']>.5,id);
+    assert.ok(dist(j.palms[d],j.palms[other])<.08,id);
+    assert.ok(dist(j.hands[d],rig.joints(frames[0]).hands[d])<1e-6,id);
+   }else{
+    const f=frames.find(f=>f.name==='Vádlinyújtás'),j=rig.joints(f);
+    const rear=angle(j.hip[d],j.knee[d],j.feet[d]),front=angle(j.hip[other],j.knee[other],j.feet[other]);
+    assert.ok(rear>2.9&&rear-front>.3,id);
+    assert.ok(j.feet[d][2]<j.feet[other][2]-.3,id);
+    assert.ok(Math.abs(j.toes[d][1]-j.feet[d][1])<.02,id);
+   }
+  }
+ }
+});
