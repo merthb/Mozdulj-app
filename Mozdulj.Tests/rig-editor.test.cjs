@@ -1465,3 +1465,22 @@ test('v57 assisted wrist stretch and wall calf stretch isolate both sides',()=>{
   }
  }
 });
+
+
+test('v58 tree poses preserve the supporting ankle and separate side guides',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ for(const id of ['fapoz-tamasz-mellett','user-yoga-fapoz-ketoldali']){
+  const e=catalog.exercises.find(x=>x.id===id),p=e.pose.rig3D,reps=e.measure==='reps';
+  rig.checkPose(p);assert.ok(rig.previewPlan(p.frames,true).ok,id);
+  for(const f of p.frames){assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);}
+  for(const d of ['left','right']){
+   assert.equal(rig.workoutGuidePlan(p.frames,d,reps).kind,reps?'loop':'hold',id);
+   const other=d==='left'?'right':'left',frames=p.frames.filter(f=>f.direction===d),base=rig.joints(frames[0]),end=rig.joints(frames[1]);
+   assert.ok(dist(end.feet[d],base.feet[d])<.005,id);
+   assert.ok(end.feet[other][1]-base.feet[other][1]>.1,id);
+   assert.ok(Math.hypot(end.feet[other][0]-end.feet[d][0],end.feet[other][2]-end.feet[d][2])<.12,id);
+   assert.ok((d==='left'?-1:1)*end.root[0]>.04,id);
+  }
+ }
+});
