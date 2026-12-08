@@ -1,8 +1,23 @@
 using Mozdulj.Core;
 using System.Text.Json;
 
+if (args.Contains("--consolidation-only", StringComparer.Ordinal))
+{
+    ExerciseConsolidationRegression.Run();
+    return;
+}
+
 // Always run catalog-search regressions, including in the targeted CI mode.
 CatalogSearchRegression.Run();
+LocalizationRegression.Run();
+RegionTaxonomyRegression.Run();
+ExerciseLanguageRegression.Run();
+RepetitionDirectionsRegression.Run();
+TimedTargetsRegression.Run();
+AtomicExerciseRegression.Run();
+ExerciseConsolidationRegression.Run();
+RigDraftRegression.Run();
+RigPhaseTimingRegression.Run();
 
 // Targeted recovery check. The historical full suite contains catalog-version
 // assertions that are independent from the backup-import path.
@@ -65,15 +80,15 @@ var catalogPath=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
     "..","..","..","..","Mozdulj.Maui","Resources","Raw","exercises.catalog.json"));
 if(!File.Exists(catalogPath)) throw new FileNotFoundException(catalogPath);
 var catalog=CatalogCodec.Parse(File.ReadAllText(catalogPath));
-Assert(catalog.Exercises.Count==294,"A 294 gyakorlat elérhető");
-Assert(catalog.SchemaVersion==3 && catalog.CatalogVersion==14,"v3 katalógusséma, v14 tartalom");
+Assert(catalog.Exercises.Count==269,"A 269 aktív alapgyakorlat elérhető");
+Assert(catalog.SchemaVersion==3 && catalog.CatalogVersion>=49,"v3 katalógusséma, v49+ tartalom");
 Assert(catalog.Exercises.All(x=>x.Pose.Rig3D is {Frames.Count: >= 1}),"294 önálló WebGL Rig3D póz");
 Assert(catalog.Exercises.All(x=>x.Pose.Frames.Count==0),"A régi 2D testpontok kikerültek a beépített katalógusból");
 var catalogJson=File.ReadAllText(catalogPath);
 Assert(!catalogJson.Contains("imageBase64",StringComparison.OrdinalIgnoreCase),"Nincs beágyazott képfájl");
 Assert(catalogJson.Length < 2_500_000,"Képek nélküli offline katalógus");
 var roundtrip=CatalogCodec.Parse(JsonSerializer.Serialize(catalog,CatalogCodec.JsonOptions));
-Assert(roundtrip.Exercises.Count==294,"Katalógus export/import JSON-körút");
+Assert(roundtrip.Exercises.Count==269,"Katalógus export/import JSON-körút");
 var broken=JsonSerializer.Deserialize<ExerciseCatalog>(JsonSerializer.Serialize(catalog,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
 broken.Exercises[0].Pose.Rig3D!.Frames[0].Hands.Remove("left");
 try { CatalogCodec.Validate(broken);throw new Exception("TEST FAIL: hiányzó 3D csontcélpont elfogadva"); }
