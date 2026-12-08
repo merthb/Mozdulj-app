@@ -1502,3 +1502,21 @@ test('v59 rebuilt movement paths are collision and clamp free at every preview s
   }
  }
 });
+
+
+test('v60 rebuilt squats and mobility paths pass every preview sample',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ const ids=["utkatasana","user-yoga-szektartas-fal-elott","user-yoga-szektartas-enyhe-valtott-karemellessel","utkata-konasana","user-yoga-istennopoz-rovid-tartassal","utkata-konasana-karok","user-yoga-allo-oldalso-nyujtozas","user-yoga-fekvo-terdhajlitas-valtakozva"];
+ for(const id of ids){
+  const e=catalog.exercises.find(x=>x.id===id),p=e.pose.rig3D,reps=e.measure==='reps';
+  rig.checkPose(p);const plan=rig.previewPlan(p.frames,true);assert.ok(plan.ok,id);
+  for(const f of [...p.frames,...plan.segments.flatMap(s=>s.samples)]){
+   assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);
+  }
+  const targets=reps?e.repTargets:e.timeTargets;
+  for(const d of targets?.length?targets.map(t=>t.code):['all']){
+   const guide=rig.workoutGuidePlan(p.frames,d,reps);assert.ok(['static','loop','hold'].includes(guide.kind),id);
+   if(d==='all'&&p.frames.length>1)assert.equal(guide.kind,'loop',id);
+  }
+ }
+});
