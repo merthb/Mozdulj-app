@@ -1537,3 +1537,14 @@ test('v61 rebuilt paths and directional guides pass every sampled pose',()=>{
   }
  }
 });
+
+
+test('v62 rebuilt seated and supine paths pass every sampled pose',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ for(const id of ["oldalso-torzsnyujtas-ulve","user-yoga-ulo-oldalso-torzsnyujtas-ketoldali","sukhasana-oldalhajlas","csipokorzes-allva","user-yoga-magas-kitores-ketoldali","user-yoga-fekvo-karterpesztes-mellkasnyitassal","user-yoga-fekvo-teljestest-nyujtozas"]){
+ const e=catalog.exercises.find(x=>x.id===id),p=e.pose.rig3D,reps=e.measure==='reps';
+ const check=f=>{assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);};
+ rig.checkPose(p);const plan=rig.previewPlan(p.frames,true);assert.ok(plan.ok,id);[...p.frames,...plan.segments.flatMap(s=>s.samples)].forEach(check);
+ const targets=reps?e.repTargets:e.timeTargets;for(const d of targets?.length?targets.map(t=>t.code):['all']){const g=rig.workoutGuidePlan(p.frames,d,reps);assert.ok(['static','loop','hold'].includes(g.kind),id);if(d==='all'&&p.frames.length>1)assert.equal(g.kind,'loop',id);g.plan?.segments.flatMap(s=>s.samples).forEach(check);}
+ }
+});

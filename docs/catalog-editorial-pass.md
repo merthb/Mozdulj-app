@@ -221,3 +221,8 @@ Rebuilt 13 active models: lassu-oldalra-setalas (bilateral lateral steps); salab
 ### v61 follow-up
 
 Restored full overhead arm elevation (2.8 rad) in both half sun salutations after v24 regression caught an incorrectly selected intermediate keyframe. Moved the squat chair behind the model to match the instruction. All changed preview samples and endpoints pass actual engine checks. Same strict audit baseline: v60 151/269, v61 164/269; 118 to 105 outstanding. CI reruns pending.
+
+
+## v62 — seated and supine paths
+
+Rebuilt 7 active models: oldalso-torzsnyujtas-ulve, user-yoga-ulo-oldalso-torzsnyujtas-ketoldali, sukhasana-oldalhajlas, csipokorzes-allva, user-yoga-magas-kitores-ketoldali, user-yoga-fekvo-karterpesztes-mellkasnyitassal, user-yoga-fekvo-teljestest-nyujtozas. 44 endpoints and 2164 preview sample occurrences pass actual engine checks, plus workout guide samples. Incremental audit 184/269 pass, 85 outstanding; corrected 13 intended timed holds in audit only. Seated bend range reduced, standing foot clearance increased 1–1.5 cm, exact hand and floor contact, anatomy and visual review unverified. All non-pose fields and active IDs retained; archive untouched. Rejected candidates not committed; CI pending.
