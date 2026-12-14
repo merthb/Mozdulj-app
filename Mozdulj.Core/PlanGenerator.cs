@@ -22,34 +22,84 @@ public sealed class PlanGenerator
             eligible.Count(x=>x.Phase=="warmup")<1 || eligible.Count(x=>x.Phase=="cooldown")<1)
             throw new InvalidOperationException(AppLocalization.Text("Validation029"));
         var usedToday = new HashSet<string>(StringComparer.Ordinal);
-        var usedGroups = new Dictionary<string,int>();
-        var recent = Recent(history,today,catalog);
-        var plan = new DailyPlan { Date=today.ToString("yyyy-MM-dd"),CatalogVersion=catalog.CatalogVersion };
-        for (var slot=0;slot<3;slot++)
+        var usedAreas = new HashSet<string>(StringComparer.Ordinal);
+        var recent=Recent(history,today,catalog);
+        var plan=new DailyPlan { Date=today.ToString("yyyy-MM-dd"),CatalogVersion=catalog.CatalogVersion };
+        for(var slot=1;slot<=3;slot++)
         {
-            var t=Templates[slot];
-            var choices=Anatomy.Groups.OrderByDescending(g=>
-                GroupQuality(eligible,g,prefs,t.Categories) - (usedGroups.GetValueOrDefault(g)*3.5))
-                .ToList();
-            Workout? found=null;
-            foreach(var group in choices)
+            var options=WorkoutFocus.Areas
+                .OrderBy(x=>usedAreas.Contains(x))
+                .ThenByDescending(x=>prefs.FocusRegions.Contains(x))
+                .ThenByDescending(x=>eligible.Count(e=>e.Phase=="main" && WorkoutFocus.Matches(e,x)))
+                .ThenBy(x=>HashString($"{today.DayNumber}/{prefs.UserId}/{slot}/{x}")).ToArray();
+            Workout? best=null;
+            foreach(var primary in options)
             {
-                try
+                var related=WorkoutFocus.Related(primary).OrderBy(x=>usedAreas.Contains(x))
+                    .ThenByDescending(x=>prefs.FocusRegions.Contains(x)).ToArray();
+                var sets=new List<string[]> { new[]{primary} };
+                sets.AddRange(related.Select(x=>new[]{primary,x}));
+                for(var i=0;i<related.Length;i++)
+                    for(var j=i+1;j<related.Length;j++) sets.Add([primary,related[i],related[j]]);
+                foreach(var focus in sets)
                 {
-                    found=Compose(catalog,prefs,eligible,slot+1,t.Theme,t.Title,t.Description,t.Categories,
-                        [],group,favorites,recent,usedToday,today);
-                    break;
+                    try
+                    {
+                        var candidate=ComposeFocus(catalog,prefs,eligible,slot,focus,[],favorites,recent,usedToday,today);
+                        // Prefer distinct primary focus, with a coherent near-target plan.
+                        if(best is null || candidate.EstimatedSeconds>best.EstimatedSeconds) best=candidate;
+                        if(candidate.EstimatedSeconds>=candidate.TargetMinutes*60*.83)
+                        {
+                            best=candidate;
+                            break;
+                        }
+                    }
+                    catch(InvalidOperationException) { }
                 }
-                catch(InvalidOperationException) { /* Another anatomical focus may be feasible. */ }
+                if(best is not null && best.EstimatedSeconds>=best.TargetMinutes*60*.83) break;
             }
-            if(found is null)
-                throw new InvalidOperationException(AppLocalization.Text("Validation030"));
-            plan.Workouts.Add(found);
-            var usedGroup=choices.First(g=>found.Items.Any(i=>eligible.Any(e=>e.Id==i.ExerciseId && e.Phase=="main" && Anatomy.InGroup(e,g))));
-            usedGroups[usedGroup]=usedGroups.GetValueOrDefault(usedGroup)+1;
-            foreach(var it in found.Items) usedToday.Add(it.ExerciseId);
+            if(best is null) throw new InvalidOperationException(AppLocalization.Text("Validation030"));
+            plan.Workouts.Add(best);
+            foreach(var area in best.FocusAreaIds??[]) usedAreas.Add(area);
+            foreach(var item in best.Items) usedToday.Add(item.ExerciseId);
         }
         return plan;
+    }
+
+    private static UserPreferences SlotPreferences(UserPreferences prefs,int slot) => new()
+    {
+        UserId=prefs.UserId,WorkoutMinutes=WorkoutFocus.MinutesForSlot(slot),
+        MaximumDifficulty=3,TransitionSeconds=7,WeeklyTargetDays=prefs.WeeklyTargetDays,
+        AvailableEquipment=prefs.AvailableEquipment,ExcludedExercises=prefs.ExcludedExercises,
+        PreferredCategories=prefs.PreferredCategories,FocusRegions=prefs.FocusRegions
+    };
+
+    private static Workout ComposeFocus(ExerciseCatalog catalog,UserPreferences prefs,List<Exercise> eligible,
+        int slot,IReadOnlyList<string> focus,IReadOnlyCollection<Exercise> required,
+        IReadOnlyCollection<string> favorites,HashSet<string> recent,HashSet<string> used,DateOnly today)
+    {
+        if(!WorkoutFocus.Valid(focus)) throw new InvalidOperationException(AppLocalization.Text("FocusInvalid"));
+        var scoped=WorkoutFocus.Filter(eligible,focus);
+        if(required.Any(e=>!scoped.Contains(e))) throw new InvalidOperationException(AppLocalization.Text("FocusUnavailable"));
+        var slotPrefs=SlotPreferences(prefs,slot);
+        var group=Anatomy.Groups.OrderByDescending(g=>scoped.Count(e=>e.Phase=="main" && Anatomy.InGroup(e,g))).First();
+        var result=Compose(catalog,slotPrefs,scoped,slot,"focused","Fókuszált edzés","",
+            prefs.PreferredCategories.ToArray(),required,group,favorites,recent,used,today,focus);
+        result.FocusAreaIds=focus.ToList();
+        return result;
+    }
+
+    public Workout RecomposeWithFocus(ExerciseCatalog catalog,UserPreferences prefs,Workout existing,
+        IReadOnlyList<string> focus,IReadOnlyCollection<string> favorites,
+        IReadOnlyCollection<CompletionRecord> history,DateOnly today)
+    {
+        if(existing.Kind!="standard" || existing.Status!="planned" || existing.Items.Any(x=>x.Status!="pending"))
+            throw new InvalidOperationException(AppLocalization.Text("Validation031"));
+        var eligible=Eligible(catalog,prefs);
+        var required=existing.Items.Where(x=>x.IsRequired)
+            .Select(x=>eligible.FirstOrDefault(e=>e.Id==x.ExerciseId) ??
+                throw new InvalidOperationException(AppLocalization.Text("FocusUnavailable"))).ToList();
+        return ComposeFocus(catalog,prefs,eligible,existing.Slot,focus,required,favorites,Recent(history,today,catalog),[],today);
     }
 
     /// <summary>Recompose an UNSTARTED workout around explicitly requested catalog entries.
@@ -67,6 +117,8 @@ public sealed class PlanGenerator
         var eligible=Eligible(catalog,prefs);
         var requested=requiredIds.Select(id=>eligible.FirstOrDefault(x=>x.Id==id) ??
             throw new InvalidOperationException(AppLocalization.Format("Validation116", id))).ToList();
+        if(existing.FocusAreaIds is { Count: > 0 } focus)
+            return ComposeFocus(catalog,prefs,eligible,existing.Slot,focus,requested,favorites,Recent(history,today,catalog),[],today);
         var t=Templates[Math.Clamp(existing.Slot-1,0,2)];
         var requiredMain=requested.Where(x=>x.Phase=="main").ToList();
         var preferredGroup=Anatomy.Groups.OrderByDescending(g=>requested.Count(e=>Anatomy.InGroup(e,g)) +
@@ -92,7 +144,7 @@ public sealed class PlanGenerator
     private static Workout Compose(ExerciseCatalog catalog,UserPreferences prefs,List<Exercise> available,
         int slot,string theme,string title,string description,string[] categories,
         IReadOnlyCollection<Exercise> required,string preferredGroup,IReadOnlyCollection<string> favorites,
-        HashSet<string> recent,HashSet<string> usedToday,DateOnly today)
+        HashSet<string> recent,HashSet<string> usedToday,DateOnly today,IReadOnlyList<string>? focus=null)
     {
         var target=Math.Max(5,prefs.WorkoutMinutes)*60;
         var gap=Math.Clamp(prefs.TransitionSeconds,5,10);
@@ -108,9 +160,20 @@ public sealed class PlanGenerator
         var candidates=available.Where(x=>x.Phase=="main" && !required.Any(r=>r.Id==x.Id) &&
             (pinnedMain.Count>0 ? pinnedMain.Any(m=>Anatomy.Supports(m,x)) :
                 (pinnedWarm.Count+pinnedCool.Count>0 ? required.Any(r=>Anatomy.Supports(r,x)) :
-                    Anatomy.InGroup(x,preferredGroup))) &&
+                    (focus is not null ? WorkoutFocus.Includes(x,focus) : Anatomy.InGroup(x,preferredGroup)))) &&
             available.Any(w=>w.Phase=="warmup" && Anatomy.Supports(w,x)) &&
             available.Any(c=>c.Phase=="cooldown" && Anatomy.Supports(c,x))).ToList();
+        // Ensure every selected focus is represented in the main section before filling the budget.
+        if(focus is not null)
+        {
+            foreach(var area in focus)
+            {
+                if(mains.Any(e=>WorkoutFocus.Matches(e,area))) continue;
+                var matching=candidates.Where(e=>WorkoutFocus.Matches(e,area) && mains.All(m=>m.Id!=e.Id)).ToList();
+                if(matching.Count==0) throw new InvalidOperationException(AppLocalization.Text("FocusUnavailable"));
+                mains.Add(Pick(matching,categories,prefs,favorites,recent,usedToday,rng,mains));
+            }
+        }
         while(mains.Count<12 && (mains.Count==0 || mains.Sum(x=>x.EstimatedSeconds)+gap*Math.Max(0,mains.Count-1)<mainBudget))
         {
             var pool=candidates.Where(x=>mains.All(m=>m.Id!=x.Id)).ToList();
@@ -136,7 +199,7 @@ public sealed class PlanGenerator
                 var all=warm.Concat(mains).Concat(cool).ToList();
                 var estimated=all.Sum(e=>e.EstimatedSeconds)+gap*Math.Max(0,all.Count-1);
                 var tolerance=Math.Max(40,(int)(target*.10));
-                if(estimated<=target+tolerance)
+                if(estimated<=target+tolerance && (focus is null || focus.All(area=>mains.Any(e=>WorkoutFocus.Matches(e,area)))))
                 {
                     var workout=new Workout {Slot=slot,Theme=theme,Title=title,Description=description,TargetMinutes=prefs.WorkoutMinutes,
                         MaximumDifficulty=prefs.MaximumDifficulty, TransitionSeconds=gap,
@@ -161,7 +224,9 @@ public sealed class PlanGenerator
             }
             // Never remove explicitly requested tasks. Shorten the optional main section;
             // if that's not enough, report incompatible or overlong pins to the user.
-            var removable=mains.FindLastIndex(e=>!required.Any(r=>r.Id==e.Id));
+            var removable=mains.FindLastIndex(e=>!required.Any(r=>r.Id==e.Id) &&
+                (focus is null || focus.All(area=>!WorkoutFocus.Matches(e,area) ||
+                    mains.Any(other=>other.Id!=e.Id && WorkoutFocus.Matches(other,area)))));
             if(removable<0)
                 throw new InvalidOperationException(AppLocalization.Text("Validation036"));
             mains.RemoveAt(removable);
@@ -213,7 +278,7 @@ public sealed class PlanGenerator
     }
 
     private static List<Exercise> Eligible(ExerciseCatalog catalog,UserPreferences prefs) =>
-        catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn" && e.Difficulty<=prefs.MaximumDifficulty &&
+        catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn" &&
             !ExerciseConsolidation.IsExcluded(e,prefs.ExcludedExercises) && e.Equipment.All(prefs.AvailableEquipment.Contains))
             .ToList();
     private static HashSet<string> Recent(IReadOnlyCollection<CompletionRecord> history,DateOnly today,ExerciseCatalog catalog) =>

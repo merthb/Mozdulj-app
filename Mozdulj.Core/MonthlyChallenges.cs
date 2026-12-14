@@ -62,7 +62,6 @@ public static class MonthlyChallengePlanner
             Math.Min(21, DateTime.DaysInMonth(day.Year, day.Month) - 3), previous, data, catalog));
 
         var selectable = catalog.Exercises.Where(x => x.ReviewStatus != "withdrawn" &&
-            x.Difficulty <= data.Preferences.MaximumDifficulty &&
             x.Equipment.All(data.Preferences.AvailableEquipment.Contains)).ToArray();
         var focus = RegionTaxonomy.NormalizeFocus(data.Preferences.FocusRegions)
             .Where(x => selectable.Any(e => RegionTaxonomy.Matches(e,x))).ToArray();

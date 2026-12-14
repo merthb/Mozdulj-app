@@ -113,10 +113,13 @@ foreach(var minutes in new[]{5,10,15,20,30})
 {
     var prefs=new UserPreferences{WorkoutMinutes=minutes, MaximumDifficulty=1};
     var plan=generator.Generate(catalog,prefs,[],[],today);
-    Assert(plan.Workouts.Count==3,$"{minutes} perc: három önálló ajánlat");
+    Assert(plan.Workouts.Select(w=>w.TargetMinutes).SequenceEqual(new[]{10,15,20}),"Három fix célidő, a preferencia nem szűri a kínálatot");
     foreach(var w in plan.Workouts)
     {
-        var min=minutes>=10?2:1;
+        var min=w.TargetMinutes>=10?2:1;
+        Assert(w.FocusAreaIds is { Count: > 0 } && WorkoutFocus.Valid(w.FocusAreaIds),"Érvényes szomszédos testtájfókusz");
+        Assert(w.FocusAreaIds!.All(a=>w.Items.Where(i=>i.Phase=="main").Any(i=>WorkoutFocus.Matches(catalog.Exercises.First(e=>e.Id==i.ExerciseId),a))),"A fő blokk minden választott testtájat érint");
+        Assert(w.Items.All(i=>WorkoutFocus.Includes(catalog.Exercises.First(e=>e.Id==i.ExerciseId),w.FocusAreaIds!)),"Csak a kiválasztott fókuszhoz illő gyakorlatok");
         Assert(w.Items.Count(x=>x.Phase=="warmup")>=min,$"{minutes} perc: legalább {min} bemelegítés");
         Assert(w.Items.Count(x=>x.Phase=="cooldown")>=min,$"{minutes} perc: legalább {min} levezetés");
         Assert(w.Items.Any(x=>x.Phase=="main"),"Van fő blokk");
@@ -125,7 +128,7 @@ foreach(var minutes in new[]{5,10,15,20,30})
         Assert(w.Items.All(i=>catalog.Exercises.First(e=>e.Id==i.ExerciseId).Equipment.Count==0),"Nincs nem elérhető eszköz");
         Assert(w.Items.Last().TransitionAfterSeconds==0,"Utolsó feladat után nincs átvezetés");
         Assert(w.Items.SkipLast(1).All(i=>i.TransitionAfterSeconds is >=5 and <=10),"Átvezetés 5–10 mp");
-        Assert(w.EstimatedSeconds<=minutes*60+Math.Max(40,minutes*6),"Időkeret (+10% tolerancia)");
+        Assert(w.EstimatedSeconds<=w.TargetMinutes*60+Math.Max(40,w.TargetMinutes*6),"Időkeret (+10% tolerancia)");
     }
 }
 var prefs15=new UserPreferences{WorkoutMinutes=15,MaximumDifficulty=2,

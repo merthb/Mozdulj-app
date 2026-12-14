@@ -770,4 +770,19 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ProfileDiscardTitle" xml:space="preserve"><value>Nem mentett módosítások</value></data>
   <data name="ProfileDiscardMessage" xml:space="preserve"><value>Elveted a módosításokat?</value></data>
   <data name="ProfileDiscard" xml:space="preserve"><value>Elvetés</value></data>
+  <data name="PreferredDuration" xml:space="preserve"><value>Preferált edzésidő</value></data>
+  <data name="PreferredDurationHint" xml:space="preserve"><value>Ez az edzéssor jelenik meg elsőként. A napi három időtartam mindig elérhető.</value></data>
+  <data name="FocusInvalid" xml:space="preserve"><value>Válassz egy fő testtájat és legfeljebb két hozzá kapcsolódó testtájat.</value></data>
+  <data name="FocusUnavailable" xml:space="preserve"><value>A kiválasztott testtájakhoz nem állítható össze megfelelő edzéssor a jelenlegi gyakorlattárból.</value></data>
+  <data name="PreviousWorkout" xml:space="preserve"><value>Előző edzéssor</value></data>
+  <data name="NextWorkout" xml:space="preserve"><value>Következő edzéssor</value></data>
+  <data name="WorkoutPosition" xml:space="preserve"><value>{0}. edzéssor, összesen {1}</value></data>
+  <data name="EstimatedMinutes" xml:space="preserve"><value>Kb. {0} perc</value></data>
+  <data name="RelaxSeparateTitle" xml:space="preserve"><value>Ideje feltöltődni</value></data>
+  <data name="RelaxSeparatePrompt" xml:space="preserve"><value>Nem érzed ma az energiát egy kis edzéshez? Akkor itt az ideje feltöltődni!</value></data>
+  <data name="ChangeWorkoutFocus" xml:space="preserve"><value>Testtáj módosítása</value></data>
+  <data name="ApplyWorkoutFocus" xml:space="preserve"><value>Gyakorlatsor újragenerálása</value></data>
+  <data name="ChoosePrimaryFocus" xml:space="preserve"><value>Melyik testtájra fókuszáljunk?</value></data>
+  <data name="RelatedFocus" xml:space="preserve"><value>Kapcsolódó testtájak</value></data>
+  <data name="RelatedFocusHint" xml:space="preserve"><value>Opcionálisan válassz még legfeljebb két kapcsolódó testtájat.</value></data>
 </root>

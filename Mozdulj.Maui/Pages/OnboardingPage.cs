@@ -22,7 +22,7 @@ public sealed class OnboardingPage : ContentPage
     private readonly UserPreferences _draft;
     private bool _saving;
 
-    private static readonly int[] Durations = [5, 10, 15, 20, 30];
+    private static readonly int[] Durations = WorkoutFocus.Durations;
 
     public OnboardingPage(AppState state)
     {
@@ -79,7 +79,7 @@ public sealed class OnboardingPage : ContentPage
             restore));
 
         foreach (var value in Durations) _minutes.Items.Add(AppLocalization.Format("Minutes", value));
-        _minutes.SelectedIndex = Math.Max(0, Array.IndexOf(Durations, pref.WorkoutMinutes));
+        _minutes.SelectedIndex = Math.Max(0, Array.IndexOf(Durations, WorkoutFocus.PreferredMinutes(pref.WorkoutMinutes)));
         foreach (var label in new[] { AppLocalization.Text("Beginner"), AppLocalization.Text("Intermediate"), AppLocalization.Text("Advanced") }) _difficulty.Items.Add(label);
         _difficulty.SelectedIndex = Math.Clamp(pref.MaximumDifficulty - 1, 0, 2);
         for (var n = 5; n <= 10; n++) _transition.Items.Add(AppLocalization.Format("Seconds", n));
@@ -89,9 +89,8 @@ public sealed class OnboardingPage : ContentPage
 
         content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("DailyMovement"), 19, true),
-            Labeled(AppLocalization.Text("WorkoutLength"), _minutes),
-            Labeled(AppLocalization.Text("Difficulty"), _difficulty),
-            Labeled(AppLocalization.Text("ExerciseTransition"), _transition),
+            Labeled(AppLocalization.Text("PreferredDuration"), _minutes),
+            UI.Label(AppLocalization.Text("PreferredDurationHint"),13,color:UI.Muted),
             Labeled(AppLocalization.Text("WeeklyMovement"), _weeklyDays)));
 
         content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("FocusAreas"), 19, true),
@@ -149,8 +148,7 @@ public sealed class OnboardingPage : ContentPage
         try
         {
             _draft.WorkoutMinutes = Durations[Math.Max(0, _minutes.SelectedIndex)];
-            _draft.MaximumDifficulty = Math.Clamp(_difficulty.SelectedIndex + 1, 1, 3);
-            _draft.TransitionSeconds = Math.Clamp(_transition.SelectedIndex + 5, 5, 10);
+
             _draft.WeeklyTargetDays = Math.Clamp(_weeklyDays.SelectedIndex + 1, 1, 7);
             await _state.CompleteInitialSetupAsync(_draft);
             if (Window != null) Window.Page = new RootTabs(_state);

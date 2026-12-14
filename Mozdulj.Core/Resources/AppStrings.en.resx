@@ -770,4 +770,19 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ProfileDiscardTitle" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="ProfileDiscardMessage" xml:space="preserve"><value>Discard your changes?</value></data>
   <data name="ProfileDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="PreferredDuration" xml:space="preserve"><value>Preferred workout length</value></data>
+  <data name="PreferredDurationHint" xml:space="preserve"><value>This workout opens first. All three daily lengths remain available.</value></data>
+  <data name="FocusInvalid" xml:space="preserve"><value>Choose a primary area and up to two related areas.</value></data>
+  <data name="FocusUnavailable" xml:space="preserve"><value>A suitable workout cannot be built for the selected areas with the current exercise library.</value></data>
+  <data name="PreviousWorkout" xml:space="preserve"><value>Previous workout</value></data>
+  <data name="NextWorkout" xml:space="preserve"><value>Next workout</value></data>
+  <data name="WorkoutPosition" xml:space="preserve"><value>Workout {0} of {1}</value></data>
+  <data name="EstimatedMinutes" xml:space="preserve"><value>About {0} min</value></data>
+  <data name="RelaxSeparateTitle" xml:space="preserve"><value>Time to recharge</value></data>
+  <data name="RelaxSeparatePrompt" xml:space="preserve"><value>Not feeling up for a workout today? Take some time to recharge!</value></data>
+  <data name="ChangeWorkoutFocus" xml:space="preserve"><value>Change focus areas</value></data>
+  <data name="ApplyWorkoutFocus" xml:space="preserve"><value>Regenerate workout</value></data>
+  <data name="ChoosePrimaryFocus" xml:space="preserve"><value>Which area should we focus on?</value></data>
+  <data name="RelatedFocus" xml:space="preserve"><value>Related areas</value></data>
+  <data name="RelatedFocusHint" xml:space="preserve"><value>Optionally select up to two related areas.</value></data>
 </root>

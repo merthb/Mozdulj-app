@@ -17,12 +17,14 @@ public sealed class WorkoutCustomization
         var inThisWorkout = workout.Items.Select(x => x.ExerciseId).ToHashSet(StringComparer.Ordinal);
         return catalog.Exercises
             .Where(x => x.Phase == phase && x.ReviewStatus != "withdrawn"
-                && x.Difficulty <= preferences.MaximumDifficulty
                 && !ExerciseConsolidation.IsExcluded(x,preferences.ExcludedExercises)
                 && x.Equipment.All(preferences.AvailableEquipment.Contains)
                 && !inThisWorkout.Contains(x.Id)
                 && !(x.Supersedes?.Any(inThisWorkout.Contains) ?? false)
                 && Anatomy.Similar(original,x)
+                && RegionTaxonomy.AreaIds(original.Regions).ToHashSet().SetEquals(RegionTaxonomy.AreaIds(x.Regions))
+                && (workout.FocusAreaIds is not { Count: > 0 } focus ||
+                    (WorkoutFocus.Includes(x,focus) && focus.Where(a=>WorkoutFocus.Matches(original,a)).All(a=>WorkoutFocus.Matches(x,a))))
                 && CoherentAfterSwap(catalog,workout,item,x))
             .OrderByDescending(x => x.Category == item.Category)
             .ThenByDescending(x =>

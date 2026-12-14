@@ -36,7 +36,8 @@ public sealed class WorkoutPreviewPage : ContentPage
         _musicPanel?.Stop();
         _musicPanel = null;
         _content.Children.Clear();
-        _content.Children.Add(UI.Label(PresentationText.Known(_workout.Title), 25, true));
+        var focusTitle=WorkoutFocus.Display(_workout);
+        _content.Children.Add(UI.Label(string.IsNullOrEmpty(focusTitle)?PresentationText.Known(_workout.Title):focusTitle,25,true));
         _content.Children.Add(UI.Label(_workout.Kind == "recovery" ? AppLocalization.Text("WorkoutUi126") : AppLocalization.Format("WorkoutUi250", _workout.Items.Count, _workout.TargetMinutes>0?_workout.TargetMinutes:_state.Preferences.WorkoutMinutes, Math.Ceiling(_workout.EstimatedSeconds/60.0)), 14, color:UI.Muted));
         if (_workout.Kind == "recovery")
         {
@@ -95,6 +96,9 @@ public sealed class WorkoutPreviewPage : ContentPage
                 _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi135"),12,color:UI.Muted));
             if(_workout.Status=="planned")
             {
+                var focus=UI.Button(AppLocalization.Text("ChangeWorkoutFocus"),false);
+                focus.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutFocusPage(_state,_workout));
+                _content.Children.Add(focus);
                 _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi136"),12,color:UI.Muted));
                 var must=UI.SubtleAction(AppLocalization.Text("WorkoutUi137"));
                 must.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutMandatoryPage(_state,_workout));

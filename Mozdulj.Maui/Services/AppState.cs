@@ -265,8 +265,9 @@ public sealed class AppState
         {
             // One-time safety migration of old, never-started v0.4 plans only.
             // A legacy mismatched warmup must not remain playable after an update.
-            var invalid=existing.Workouts.Where(w=>w.Status=="planned" &&
-                !WorkoutCoherence.IsReadyToStart(Catalog,w)).ToList();
+            var invalid=existing.Workouts.Where(w=>w.Status=="planned" && w.Items.All(i=>i.Status=="pending") &&
+                (!WorkoutCoherence.IsReadyToStart(Catalog,w) || w.FocusAreaIds is not { Count: > 0 } ||
+                 w.TargetMinutes!=WorkoutFocus.MinutesForSlot(w.Slot))).ToList();
             if(invalid.Count>0)
             {
                 var snapshot=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
@@ -276,7 +277,8 @@ public sealed class AppState
                 {
                     var index=existing.Workouts.IndexOf(old);
                     var replacement=safer.Workouts.First(x=>x.Slot==old.Slot);
-                    replacement.PlanningNote=(replacement.PlanningNote+" Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").Trim();
+                    if(!WorkoutCoherence.IsReadyToStart(Catalog,old))
+                        replacement.PlanningNote=(replacement.PlanningNote+" Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").Trim();
                     existing.Workouts[index]=replacement;
                 }
                 await SaveAsync();
@@ -393,7 +395,7 @@ public sealed class AppState
         {
             UserId=p.UserId,
             WorkoutMinutes=workout.TargetMinutes>0?workout.TargetMinutes:p.WorkoutMinutes,
-            MaximumDifficulty=workout.MaximumDifficulty>0?workout.MaximumDifficulty:p.MaximumDifficulty,
+            MaximumDifficulty=3,
             TransitionSeconds=workout.TransitionSeconds>0?workout.TransitionSeconds:p.TransitionSeconds,
             AvailableEquipment=workout.TargetMinutes>0?workout.AvailableEquipmentAtGeneration.ToList():p.AvailableEquipment.ToList(),
             FocusRegions=p.FocusRegions.ToList(),PreferredCategories=p.PreferredCategories.ToList(),
@@ -414,8 +416,39 @@ public sealed class AppState
     {
         var p=PreferencesForWorkout(workout);
         return Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn" &&
-            e.Difficulty<=p.MaximumDifficulty && !ExerciseConsolidation.IsExcluded(e,p.ExcludedExercises) &&
+            !ExerciseConsolidation.IsExcluded(e,p.ExcludedExercises) &&
+            (workout.FocusAreaIds is not { Count: > 0 } focus || WorkoutFocus.Includes(e,focus)) &&
             e.Equipment.All(p.AvailableEquipment.Contains)).ToList();
+    }
+
+    public async Task RecomposeWorkoutWithFocusAsync(Workout workout,IReadOnlyList<string> focus)
+    {
+        var day=WorkoutDay.Today;
+        var plan=Data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
+        if(plan is null || !plan.Workouts.Contains(workout))
+            throw new InvalidOperationException(AppLocalization.Text("Validation011"));
+        var revised=_generator.RecomposeWithFocus(Catalog,PreferencesForWorkout(workout),workout,focus,
+            EffectiveFavoriteIds,Data.Completions,day);
+        var index=plan.Workouts.IndexOf(workout);
+        // Keep identity for preview and history; roll back the saved list on a failed write.
+        revised.Id=workout.Id;
+        plan.Workouts[index]=revised;
+        try { await SaveAsync(); }
+        catch { plan.Workouts[index]=workout; throw; }
+        workout.Items=revised.Items;
+        workout.FocusAreaIds=revised.FocusAreaIds;
+        workout.Title=revised.Title;
+        workout.Description=revised.Description;
+        workout.Theme=revised.Theme;
+        workout.PlanningNote=revised.PlanningNote;
+        workout.TargetMinutes=revised.TargetMinutes;
+        workout.TransitionSeconds=revised.TransitionSeconds;
+        workout.MaximumDifficulty=revised.MaximumDifficulty;
+        workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
+        workout.ManuallyRemovedCount=0;
+        workout.CurrentIndex=0;
+        workout.RemainingSeconds=0;
+        plan.Workouts[index]=workout;
     }
 
     public async Task RecomposeWorkoutWithRequiredAsync(Workout workout, IReadOnlyCollection<string> ids)

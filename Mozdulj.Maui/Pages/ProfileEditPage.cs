@@ -34,7 +34,7 @@ public sealed class ProfileEditPage : ContentPage
     private bool _saving;
     private bool _leaving;
     private readonly string _initialSignature;
-    private static readonly int[] DurationOptions=[5,10,15,20,30];
+    private static readonly int[] DurationOptions=WorkoutFocus.Durations;
 
     public ProfileEditPage(AppState state, bool workoutSection = true)
     {
@@ -66,7 +66,7 @@ public sealed class ProfileEditPage : ContentPage
         var body=UI.Stack();
         body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi007"),13,color:UI.Muted));
         foreach(var n in DurationOptions) _minutes.Items.Add(AppLocalization.Format("Minutes", n));
-        _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,p.WorkoutMinutes));
+        _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,WorkoutFocus.PreferredMinutes(p.WorkoutMinutes)));
         foreach(var difficulty in new[]{AppLocalization.Text("Beginner"),AppLocalization.Text("Intermediate"),AppLocalization.Text("Advanced")})_difficulty.Items.Add(difficulty);
         _difficulty.SelectedIndex=Math.Clamp(p.MaximumDifficulty-1,0,2);
         foreach(var n in Enumerable.Range(5,6))_transition.Items.Add(AppLocalization.Format("Seconds", n));
@@ -75,9 +75,8 @@ public sealed class ProfileEditPage : ContentPage
         _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays-1,0,6);
         if (workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileWorkoutSettings"),19,true),
-            SettingRow(AppLocalization.Text("TargetDuration"),_minutes),
-            SettingRow(AppLocalization.Text("MaxDifficulty"),_difficulty),
-            SettingRow(AppLocalization.Text("SettingsUi008"),_transition),
+            SettingRow(AppLocalization.Text("PreferredDuration"),_minutes),
+            UI.Label(AppLocalization.Text("PreferredDurationHint"),12,color:UI.Muted),
             SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays)
         ));
         if (!workoutSection)
@@ -377,8 +376,7 @@ public sealed class ProfileEditPage : ContentPage
             if (_workoutSection)
             {
             _draft.WorkoutMinutes=DurationOptions[Math.Max(0,_minutes.SelectedIndex)];
-            _draft.MaximumDifficulty=Math.Max(1,_difficulty.SelectedIndex+1);
-            _draft.TransitionSeconds=Math.Clamp(_transition.SelectedIndex+5,5,10);
+            // Difficulty and transition length no longer filter or determine the daily offers.
             _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex+1,1,7);
             }
             else
@@ -413,15 +411,11 @@ public sealed class ProfileEditPage : ContentPage
             }
             }
             var previous=_state.Preferences;
-            bool planningChanged = previous.WorkoutMinutes!=_draft.WorkoutMinutes ||
-                previous.MaximumDifficulty!=_draft.MaximumDifficulty ||
-                previous.TransitionSeconds!=_draft.TransitionSeconds ||
-                previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
+            bool planningChanged = previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
                 !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
                 !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
                 !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);
             bool monthlyRelevant=previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
-                previous.MaximumDifficulty!=_draft.MaximumDifficulty ||
                 !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
                 !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
                 !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);

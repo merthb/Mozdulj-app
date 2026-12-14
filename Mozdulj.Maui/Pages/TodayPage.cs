@@ -6,6 +6,10 @@ public sealed class TodayPage : ContentPage
 {
     private readonly AppState _state;
     private readonly VerticalStackLayout _content = UI.Stack();
+    private string? _shownDate;
+    private int _selectedSlot;
+    private int _lastPreference;
+    private readonly VerticalStackLayout _dailyCard = new() { Spacing=8 };
     public TodayPage(AppState state)
     {
         _state = state;
@@ -46,25 +50,18 @@ public sealed class TodayPage : ContentPage
             new ProgressBar{Progress=Math.Clamp(weekly.ActiveDays/(double)weekly.TargetDays,0,1),ProgressColor=UI.Teal},
             UI.Label(weekly.Message,13,color:UI.Muted)));
         _content.Children.Add(UI.Label(AppLocalization.Text("ThreeWorkouts"), 20, true));
-        string[] signs = ["☀", "✦", "❀"];
-        foreach (var workout in plan.Workouts.OrderBy(x => x.Slot))
+        var preferred=WorkoutFocus.PreferredMinutes(_state.Preferences.WorkoutMinutes);
+        if(_shownDate!=plan.Date || _lastPreference!=preferred)
         {
-            var w = workout;
-            var status = w.Status switch
-            {
-                "completed" => AppLocalization.Text("Completed"),
-                "in_progress" => AppLocalization.Text("Resume"),
-                "partial" => AppLocalization.Text("Partial"),
-                _ => AppLocalization.Text("Available")
-            };
-            var btn = UI.SubtleAction(w.Status == "completed" ? AppLocalization.Text("View") : AppLocalization.Text("TaskList"));
-            btn.Clicked += async (_,_) => await Navigation.PushAsync(new WorkoutPreviewPage(_state,w));
-            _content.Children.Add(UI.Card(
-                UI.Label(signs[(w.Slot - 1) % signs.Length] + "  " + PresentationText.Known(w.Title), 19, true),
-                UI.Label(PresentationText.Known(w.Description), 14, color:UI.Muted),
-                UI.Label(AppLocalization.Format("WorkoutCount", w.Items.Count, Math.Ceiling(w.EstimatedSeconds / 60.0)) + (status.Length > 0 ? $" · {status}" : ""), 13, color:UI.Muted),
-                btn));
+            _shownDate=plan.Date;
+            _lastPreference=preferred;
+            _selectedSlot=Array.IndexOf(WorkoutFocus.Durations,preferred);
         }
+        _content.Children.Add(_dailyCard);
+        ShowWorkout(plan);
+
+        _content.Children.Add(UI.Label(AppLocalization.Text("RelaxSeparateTitle"),20,true));
+        _content.Children.Add(UI.Label(AppLocalization.Text("RelaxSeparatePrompt"),14,color:UI.Muted));
         var recovery = plan.RecoveryWorkout;
         var recoveryStatus = recovery?.Status switch
         {
@@ -91,5 +88,55 @@ public sealed class TodayPage : ContentPage
                         FontSize=13, FontAttributes=FontAttributes.Bold, TextColor=UI.Purple,
                         IsVisible=recovery?.Status=="completed" },
             recover));
+    }
+
+    private void ShowWorkout(DailyPlan plan)
+    {
+        var workouts=plan.Workouts.OrderBy(w=>w.Slot).ToArray();
+        _dailyCard.Children.Clear();
+        if(workouts.Length==0)return;
+        _selectedSlot=Math.Clamp(_selectedSlot,0,workouts.Length-1);
+        var w=workouts[_selectedSlot];
+        void Move(int step)
+        {
+            _selectedSlot=Math.Clamp(_selectedSlot+step,0,workouts.Length-1);
+            ShowWorkout(plan);
+        }
+        var previous=UI.Button("‹",false);previous.MinimumWidthRequest=48;previous.IsEnabled=_selectedSlot>0;
+        var next=UI.Button("›",false);next.MinimumWidthRequest=48;next.IsEnabled=_selectedSlot<workouts.Length-1;
+        SemanticProperties.SetDescription(previous,AppLocalization.Text("PreviousWorkout"));
+        SemanticProperties.SetDescription(next,AppLocalization.Text("NextWorkout"));
+        previous.Clicked+=(_,_)=>Move(-1);next.Clicked+=(_,_)=>Move(1);
+        var index=UI.Label(string.Join("   ",workouts.Select((_,i)=>i==_selectedSlot?"●":"○")),16,true);
+        index.HorizontalTextAlignment=TextAlignment.Center;index.VerticalOptions=LayoutOptions.Center;
+        SemanticProperties.SetDescription(index,AppLocalization.Format("WorkoutPosition",_selectedSlot+1,workouts.Length));
+        var nav=new Grid {ColumnSpacing=8,ColumnDefinitions={new ColumnDefinition{Width=GridLength.Auto},
+            new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
+        nav.Add(previous,0,0);nav.Add(index,1,0);nav.Add(next,2,0);
+        var colors=UI.HighContrast ? new[]{"#F1E8FF","#6B3FA0","#281445"}
+            : UI.IsDark ? new[]{"#453261","#58357B","#30184D"}
+            : new[]{"#EEE5FA","#D5BDEB","#67409B"};
+        var paletteIndex=Math.Clamp(w.Slot-1,0,2);
+        var foreground=UI.HighContrast ? (paletteIndex==0?Color.FromArgb("#1B102A"):Colors.White)
+            : UI.IsDark || paletteIndex==2 ? Colors.White : Color.FromArgb("#281843");
+        var status=w.Status switch
+        {
+            "completed"=>AppLocalization.Text("Completed"),"in_progress"=>AppLocalization.Text("Resume"),
+            "partial"=>AppLocalization.Text("Partial"),_=>AppLocalization.Text("Available")
+        };
+        var focus=WorkoutFocus.Display(w);
+        var action=UI.Button(w.Status=="completed"?AppLocalization.Text("View"):AppLocalization.Text("TaskList"),false);
+        action.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutPreviewPage(_state,w));
+        var card=UI.Card(UI.Label(AppLocalization.Format("Minutes",w.TargetMinutes),17,true,foreground),
+            UI.Label(AppLocalization.Format("EstimatedMinutes",Math.Ceiling(w.EstimatedSeconds/60.0)),30,true,foreground),
+            UI.Label(string.IsNullOrEmpty(focus)?PresentationText.Known(w.Title):focus,20,true,foreground),
+            UI.Label(AppLocalization.Format("WorkoutCount",w.Items.Count,Math.Ceiling(w.EstimatedSeconds/60.0))+" · "+status,13,color:foreground),
+            action);
+        card.BackgroundColor=Color.FromArgb(colors[paletteIndex]);
+        var left=new SwipeGestureRecognizer{Direction=SwipeDirection.Left};
+        var right=new SwipeGestureRecognizer{Direction=SwipeDirection.Right};
+        left.Swiped+=(_,_)=>Move(1);right.Swiped+=(_,_)=>Move(-1);
+        card.GestureRecognizers.Add(left);card.GestureRecognizers.Add(right);
+        _dailyCard.Children.Add(card);_dailyCard.Children.Add(nav);
     }
 }
