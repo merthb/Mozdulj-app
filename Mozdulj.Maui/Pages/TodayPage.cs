@@ -20,6 +20,23 @@ public sealed class TodayPage : ContentPage
     {
         base.OnAppearing();
         try { await _state.GetTodayAsync(); Draw(); }
+        catch (WorkoutUnavailableException ex)
+        {
+            _content.Children.Clear();
+            _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname),25,true));
+            _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("TodayError"),20,true),
+                UI.Label(ex.Message),UI.Label(AppLocalization.Text("TodayErrorHelp"),13,color:UI.Muted)));
+            var existing=_state.Data.Plans.FirstOrDefault(p=>p.Date==WorkoutDay.Today.ToString("yyyy-MM-dd"));
+            // An unavailable new offer must not hide sessions that are already started or completed.
+            var retained=existing?.Workouts.Where(w=>w.Status!="planned" ||
+                WorkoutCoherence.IsReadyToStart(_state.Catalog,w)).ToList() ?? [];
+            if(retained.Count>0)
+            {
+                _content.Children.Add(_dailyCard);
+                ShowWorkout(new DailyPlan{Date=existing!.Date,Workouts=retained});
+            }
+            DrawRecovery(existing?.RecoveryWorkout);
+        }
         catch (Exception ex)
         {
             _content.Children.Clear();
@@ -60,9 +77,13 @@ public sealed class TodayPage : ContentPage
         _content.Children.Add(_dailyCard);
         ShowWorkout(plan);
 
+        DrawRecovery(plan.RecoveryWorkout);
+    }
+
+    private void DrawRecovery(Workout? recovery)
+    {
         _content.Children.Add(UI.Label(AppLocalization.Text("RelaxSeparateTitle"),20,true));
         _content.Children.Add(UI.Label(AppLocalization.Text("RelaxSeparatePrompt"),14,color:UI.Muted));
-        var recovery = plan.RecoveryWorkout;
         var recoveryStatus = recovery?.Status switch
         {
             "completed" => AppLocalization.Text("RecoveryDone"),
@@ -76,8 +97,15 @@ public sealed class TodayPage : ContentPage
                 : AppLocalization.Text("OpenRelaxation"));
         recover.Clicked += async (_,_) =>
         {
-            var workout = await _state.GetRecoveryWorkoutAsync();
-            await Navigation.PushAsync(new WorkoutPreviewPage(_state, workout));
+            if(!recover.IsEnabled)return;
+            recover.IsEnabled=false;
+            try
+            {
+                var workout = await _state.GetRecoveryWorkoutAsync();
+                await Navigation.PushAsync(new WorkoutPreviewPage(_state, workout));
+            }
+            catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
+            finally {recover.IsEnabled=true;}
         };
         _content.Children.Add(UI.Card(
             UI.Label(RecoveryRoutine.DisplayTitle(recovery,_state.Preferences,_state.Data.ApplicationLanguage),19,true),

@@ -20,7 +20,7 @@ public sealed class PlanGenerator
         var eligible = Eligible(catalog, prefs);
         if (eligible.Count(x=>x.Phase=="main")<1 ||
             eligible.Count(x=>x.Phase=="warmup")<1 || eligible.Count(x=>x.Phase=="cooldown")<1)
-            throw new InvalidOperationException(AppLocalization.Text("Validation029"));
+            throw new WorkoutUnavailableException(AppLocalization.Text("Validation029"));
         var usedToday = new HashSet<string>(StringComparer.Ordinal);
         var usedAreas = new HashSet<string>(StringComparer.Ordinal);
         var recent=Recent(history,today,catalog);
@@ -67,7 +67,7 @@ public sealed class PlanGenerator
                 }
                 if(best is not null && best.EstimatedSeconds>=best.TargetMinutes*60*.83) break;
             }
-            if(best is null) throw new InvalidOperationException(AppLocalization.Text("Validation030"));
+            if(best is null) throw new WorkoutUnavailableException(AppLocalization.Text("Validation030"));
             plan.Workouts.Add(best);
             foreach(var area in best.FocusAreaIds??[]) usedAreas.Add(area);
             foreach(var item in best.Items) usedToday.Add(item.ExerciseId);

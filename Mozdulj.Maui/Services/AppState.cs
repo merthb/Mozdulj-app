@@ -263,6 +263,18 @@ public sealed class AppState
         var existing = Data.Plans.FirstOrDefault(x => x.Date == key);
         if (existing != null)
         {
+            // Recovery may have been used on a day without any eligible standard workouts.
+            // Generate offers when the library permits them, without replacing recovery.
+            if(existing.Workouts.Count==0)
+            {
+                var prefs=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
+                    ? Data.DeferredTodayPreferences : Preferences;
+                var fresh=_generator.Generate(Catalog,prefs,EffectiveFavoriteIds,Data.Completions,today);
+                existing.Workouts=fresh.Workouts;
+                try { await SaveAsync(); }
+                catch { existing.Workouts=[]; throw; }
+                return existing;
+            }
             // One-time safety migration of old, never-started v0.4 plans only.
             // A legacy mismatched warmup must not remain playable after an update.
             var invalid=existing.Workouts.Where(w=>w.Status=="planned" && w.Items.All(i=>i.Status=="pending") &&
@@ -598,13 +610,25 @@ public sealed class AppState
     /// progress and timer in the same persisted daily plan as the regular sessions.</summary>
     public async Task<Workout> GetRecoveryWorkoutAsync()
     {
-        var plan = await GetTodayAsync();
+        RequireSetup();
         var day = WorkoutDay.Today;
+        var key=day.ToString("yyyy-MM-dd");
+        var plan=Data.Plans.FirstOrDefault(p=>p.Date==key);
+        // Recovery is independent of the ability to compose standard sessions.
         var guided=RecoveryRoutine.DurationFor(Preferences,Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
-        if (plan.RecoveryWorkout is null)
+        if(plan is null)
+        {
+            plan=new DailyPlan {Date=key,CatalogVersion=Catalog.CatalogVersion,
+                RecoveryWorkout=RecoveryRoutine.Create(day,guided)};
+            Data.Plans.Add(plan);
+            try { await SaveAsync(); }
+            catch { Data.Plans.Remove(plan); throw; }
+        }
+        else if (plan.RecoveryWorkout is null)
         {
             plan.RecoveryWorkout = RecoveryRoutine.Create(day,guided);
-            await SaveAsync();
+            try { await SaveAsync(); }
+            catch { plan.RecoveryWorkout=null; throw; }
         }
         else if (!RecoveryRoutine.IsValid(plan.RecoveryWorkout))
         {

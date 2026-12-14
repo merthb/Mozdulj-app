@@ -12,6 +12,20 @@ internal static class DailyWorkoutRegression
         var rng=new Random(28122026);
         var completed=new List<CompletionRecord>();
         var compared=0;
+        var noEligible=new UserPreferences{ExcludedExercises=catalog.Exercises.Select(e=>e.Id).ToList(),
+            AvailableEquipment=allEquipment.ToList()};
+        bool unavailable=false;
+        try { generator.Generate(catalog,noEligible,[],[],today); }
+        catch(WorkoutUnavailableException){unavailable=true;}
+        Require(unavailable,"Fully disabled library reports expected unavailability instead of invalid sessions.");
+        var limited=new ExerciseCatalog{CatalogVersion=catalog.CatalogVersion,
+            Exercises=catalog.Exercises.Where(e=>e.Phase!="cooldown").ToList()};
+        unavailable=false;
+        try { generator.Generate(limited,new UserPreferences{AvailableEquipment=allEquipment.ToList()},[],[],today); }
+        catch(WorkoutUnavailableException){unavailable=true;}
+        Require(unavailable,"No cooldown candidates: generation fails explicitly.");
+        Require(RecoveryRoutine.IsValid(RecoveryRoutine.Create(today,true)),
+            "Recovery remains valid independently of catalog availability.");
         var stand=new Exercise{Id="stand",Phase="warmup",StartingPosition="Állj egyenesen."};
         var floor=new Exercise{Id="floor",Phase="warmup",StartingPosition="Feküdj hanyatt."};
         var stand2=new Exercise{Id="stand2",Phase="warmup",StartingPosition="Állj terpeszben."};

@@ -94,7 +94,7 @@
   <data name="SetupChangeInfo" xml:space="preserve"><value>You can change your settings later in Profile. All data stays locally on your phone.</value></data>
   <data name="SetupSaveError" xml:space="preserve"><value>Could not save settings</value></data>
   <data name="TodayError" xml:space="preserve"><value>Could not create today's workout plan.</value></data>
-  <data name="TodayErrorHelp" xml:space="preserve"><value>You can change the filters in Profile.</value></data>
+  <data name="TodayErrorHelp" xml:space="preserve"><value>Enable more exercises in the library or update your available equipment in Profile.</value></data>
   <data name="TodayGreeting" xml:space="preserve"><value>Hi! Let's move today! ☀</value></data>
   <data name="ActiveDayInfo" xml:space="preserve"><value>A day becomes active when you finish at least one workout, even partially.</value></data>
   <data name="ThreeWorkouts" xml:space="preserve"><value>Today's three workouts</value></data>
@@ -190,7 +190,7 @@
   <data name="WorkoutUi062" xml:space="preserve"><value>New exercise</value></data>
   <data name="WorkoutUi063" xml:space="preserve"><value>Edit custom exercise</value></data>
   <data name="WorkoutUi064" xml:space="preserve"><value>Warm-up</value></data>
-  <data name="WorkoutUi065" xml:space="preserve"><value>Main section</value></data>
+  <data name="WorkoutUi065" xml:space="preserve"><value>Workout</value></data>
   <data name="WorkoutUi066" xml:space="preserve"><value>Cool-down</value></data>
   <data name="WorkoutUi067" xml:space="preserve"><value>Repetitions</value></data>
   <data name="WorkoutUi068" xml:space="preserve"><value>Time</value></data>
@@ -237,7 +237,7 @@
   <data name="WorkoutUi109" xml:space="preserve"><value>Required exercises</value></data>
   <data name="WorkoutUi110" xml:space="preserve"><value>Plan your own workout</value></data>
   <data name="WorkoutUi111" xml:space="preserve"><value>Choose exercises that must be included!</value></data>
-  <data name="WorkoutUi112" xml:space="preserve"><value>Starred exercises are guaranteed to be included in the unstarted workout. Other exercises are arranged around them while preserving the warm-up, main section and cool-down order.</value></data>
+  <data name="WorkoutUi112" xml:space="preserve"><value>Starred exercises are guaranteed to be included in the unstarted workout. Other exercises are arranged around them while preserving the warm-up, workout and cool-down order.</value></data>
   <data name="WorkoutUi113" xml:space="preserve"><value>Search exercises</value></data>
   <data name="WorkoutUi114" xml:space="preserve"><value>Filter by workout phase</value></data>
   <data name="WorkoutUi115" xml:space="preserve"><value>All phases</value></data>
@@ -266,7 +266,7 @@
   <data name="WorkoutUi138" xml:space="preserve"><value>Previous exercise</value></data>
   <data name="WorkoutUi139" xml:space="preserve"><value>This exercise is not in the current library.</value></data>
   <data name="WorkoutUi140" xml:space="preserve"><value>1. Warm-up</value></data>
-  <data name="WorkoutUi141" xml:space="preserve"><value>2. Main section</value></data>
+  <data name="WorkoutUi141" xml:space="preserve"><value>2. Workout</value></data>
   <data name="WorkoutUi142" xml:space="preserve"><value>3. Cool-down</value></data>
   <data name="WorkoutUi143" xml:space="preserve"><value>Relaxation phases</value></data>
   <data name="WorkoutUi144" xml:space="preserve"><value>Exercises</value></data>
@@ -376,7 +376,7 @@
   <data name="WorkoutUi248" xml:space="preserve"><value>For the selected {0} minutes, you can require up to {1} exercises.</value></data>
   <data name="WorkoutUi249" xml:space="preserve"><value>{0} · {1} · approx. {2} sec</value></data>
   <data name="WorkoutUi250" xml:space="preserve"><value>{0} exercises · {1} min target · approx. {2} min including transitions</value></data>
-  <data name="WorkoutUi251" xml:space="preserve"><value>Warm-up: {0} · Main: {1} · Cool-down: {2}</value></data>
+  <data name="WorkoutUi251" xml:space="preserve"><value>Warm-up: {0} · Workout: {1} · Cool-down: {2}</value></data>
   <data name="WorkoutUi252" xml:space="preserve"><value>Omissions available: {0} / {1}</value></data>
   <data name="WorkoutUi253" xml:space="preserve"><value>Finished workout · {0} / {1} exercises</value></data>
   <data name="WorkoutUi254" xml:space="preserve"><value>Transition · {0}/{1}</value></data>
@@ -584,15 +584,15 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation026" xml:space="preserve"><value>Unknown import mode.</value></data>
   <data name="Validation027" xml:space="preserve"><value>The file exceeds the 8 MB limit.</value></data>
   <data name="Validation028" xml:space="preserve"><value>Empty exercise library.</value></data>
-  <data name="Validation029" xml:space="preserve"><value>Warm-up, main exercises and cool-down are not available for this profile.</value></data>
-  <data name="Validation030" xml:space="preserve"><value>A coherent, safe workout cannot be created with the requested difficulty and equipment. Select more available equipment or a shorter workout.</value></data>
+  <data name="Validation029" xml:space="preserve"><value>There are not enough enabled exercises for the warm-up, workout and cool-down.</value></data>
+  <data name="Validation030" xml:space="preserve"><value>A coherent workout cannot be built from the available exercises. Enable more exercises or check your available equipment.</value></data>
   <data name="Validation031" xml:space="preserve"><value>A started workout cannot be rebuilt.</value></data>
   <data name="Validation032" xml:space="preserve"><value>Select at least one required exercise.</value></data>
   <data name="Validation033" xml:space="preserve"><value>The same exercise cannot be selected twice.</value></data>
   <data name="Validation034" xml:space="preserve"><value>Could not retain all required exercises.</value></data>
   <data name="Validation035" xml:space="preserve"><value>No suitable main exercise for this body area.</value></data>
   <data name="Validation036" xml:space="preserve"><value>Suitable warm-up, cool-down and duration cannot be ensured for the selected exercises. Choose fewer required exercises or exercises targeting similar body areas.</value></data>
-  <data name="Validation037" xml:space="preserve"><value>The required warm-up, main section and cool-down do not fit in the time limit.</value></data>
+  <data name="Validation037" xml:space="preserve"><value>The required warm-up, workout and cool-down do not fit in the time limit.</value></data>
   <data name="Validation038" xml:space="preserve"><value>The original exercise is no longer in the library.</value></data>
   <data name="Validation039" xml:space="preserve"><value>This exercise is not a suitable replacement: check the workout phase, difficulty and equipment.</value></data>
   <data name="Validation040" xml:space="preserve"><value>The replacement would make the workout unbalanced.</value></data>
@@ -603,7 +603,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation045" xml:space="preserve"><value>A name is required.</value></data>
   <data name="Validation046" xml:space="preserve"><value>Select a valid movement type.</value></data>
   <data name="Validation047" xml:space="preserve"><value>At least one affected body area is required.</value></data>
-  <data name="Validation048" xml:space="preserve"><value>Select a workout phase (warm-up/main section/cool-down).</value></data>
+  <data name="Validation048" xml:space="preserve"><value>Select a workout phase (warm-up/workout/cool-down).</value></data>
   <data name="Validation049" xml:space="preserve"><value>Difficulty must be between 1 and 3.</value></data>
   <data name="Validation050" xml:space="preserve"><value>Estimated time must be 5–3600 seconds.</value></data>
   <data name="Validation051" xml:space="preserve"><value>Invalid equipment list. Leave it empty if no equipment is needed.</value></data>
@@ -632,7 +632,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation074" xml:space="preserve"><value>The change would disrupt workout phase coherence.</value></data>
   <data name="Validation075" xml:space="preserve"><value>This exercise cannot be removed.</value></data>
   <data name="Validation076" xml:space="preserve"><value>A required exercise cannot be omitted.</value></data>
-  <data name="Validation077" xml:space="preserve"><value>This exercise cannot be removed because suitable warm-up, main section or cool-down would not remain.</value></data>
+  <data name="Validation077" xml:space="preserve"><value>This exercise cannot be removed because suitable warm-up, workout or cool-down would not remain.</value></data>
   <data name="Validation078" xml:space="preserve"><value>Only an unstarted standard workout can be reordered.</value></data>
   <data name="Validation079" xml:space="preserve"><value>Empty or unreadable library.</value></data>
   <data name="Validation080" xml:space="preserve"><value>Unsupported library schema (v3 with pose data required).</value></data>

@@ -40,6 +40,7 @@ internal static class LocalizationRegression
             AppLocalization.Apply("en");
             Check(AppLocalization.Text("Language") == "Language", "English resource");
             Check(AppLocalization.Text("WorkoutSwapAction") == "Swap", "workout swap action");
+            Check(AppLocalization.Text("WorkoutUi065")=="Workout" && AppLocalization.Text("WorkoutUi141")=="2. Workout","English workout block label");
             Check(PresentationText.Known("lépcső") == "Stairs", "stairs equipment");
             Check(PresentationText.Known("masszázslabda") == "Massage ball", "massage ball equipment");
             Check(PresentationText.EquipmentStorageValue("Massage ball")=="masszázslabda", "English equipment input retains stable storage");
@@ -51,6 +52,7 @@ internal static class LocalizationRegression
             AppLocalization.Apply("hu");
             Check(AppLocalization.Text("Language") == "Nyelv", "Hungarian resource");
             Check(AppLocalization.Text("WorkoutSwapAction") == "Csere", "Hungarian workout swap action");
+            Check(AppLocalization.Text("WorkoutUi065")=="Edzés" && AppLocalization.Text("WorkoutUi141")=="2. Edzés","Hungarian workout block label");
             Check(PresentationText.Known("lépcső") == "Lépcső", "Hungarian equipment sentence case");
             Check(PresentationText.Known("gumiszalag") == "Gumiszalag", "Hungarian equipment capitalized");
             Check(PresentationText.Known("nyújtás") == "Nyújtás", "Hungarian category capitalized");
