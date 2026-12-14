@@ -941,4 +941,10 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="DemandCueNone" xml:space="preserve"><value>Nincs külön jelölés</value></data>
   <data name="DemandCueHint" xml:space="preserve"><value>Csak akkor jelöld, ha a mozdulat nagyobb erőnlétet vagy mozgáskontrollt igényel. Ez tájékoztatás, nem nehézségi fokozat.</value></data>
   <data name="InvalidDemandCue" xml:space="preserve"><value>Ismeretlen terhelésjelölés.</value></data>
+  <data name="DayBoundary" xml:space="preserve"><value>Edzésnap váltása</value></data>
+  <data name="DayBoundaryHint" xml:space="preserve"><value>Éjfél az alapértelmezés. 00:00 és 03:00 között választhatsz; a korábbi napló nem változik. A már megnyitott új edzésnap nem fordul vissza.</value></data>
+  <data name="DayBoundaryInvalid" xml:space="preserve"><value>00:00 és 03:00 közötti időpontot adj meg.</value></data>
+  <data name="WorkoutDayEnded" xml:space="preserve"><value>Véget ért az edzésnap</value></data>
+  <data name="WorkoutDayEndedHint" xml:space="preserve"><value>A korábbi nap edzése már nem folytatható. Az eddig jóváírt XP-d és jutalmaid megmaradnak.</value></data>
+  <data name="ClearRequestedExercises" xml:space="preserve"><value>Kijelölések törlése</value></data>
 </root>

@@ -73,7 +73,7 @@ public static class StreakReminderScheduler
     }
     internal static void NotifyIfNeeded(Context ctx,LocalData data)
     {
-        if(!ReminderRules.ShouldNotify(data,WorkoutDay.Today))return;
+        if(!ReminderRules.ShouldNotify(data,WorkoutDay.For(data)))return;
         if(OperatingSystem.IsAndroidVersionAtLeast(33) &&
             ctx.CheckSelfPermission(Manifest.Permission.PostNotifications)!=Permission.Granted)return;
         var manager=ctx.GetSystemService(Context.NotificationService) as NotificationManager;

@@ -8,9 +8,13 @@ internal static class WorkoutStartFlow
 {
     public static async Task StartAsync(Page page,AppState state,Workout workout)
     {
-        if(workout.Status is not ("planned" or "in_progress"))return;
+        if(!WorkoutDay.CanPlay(state.Data,workout,state.Today))
+        {
+            await page.DisplayAlertAsync(AppLocalization.Text("WorkoutDayEnded"),AppLocalization.Text("WorkoutDayEndedHint"),AppLocalization.Text("OK"));
+            return;
+        }
         if(workout.Kind=="recovery" ? !RecoveryRoutine.IsValid(workout) :
-            !WorkoutCoherence.IsReadyToStart(state.Catalog,workout))
+            workout.Status=="planned" && !WorkoutCoherence.IsReadyToStart(state.Catalog,workout))
         {
             await page.DisplayAlertAsync(AppLocalization.Text("WorkoutUi152"),
                 AppLocalization.Text("WorkoutUi153"),AppLocalization.Text("OK"));
@@ -21,6 +25,7 @@ internal static class WorkoutStartFlow
 
     public static async Task OpenPlayerAsync(Page page,AppState state,Workout workout,bool replay=false)
     {
+        if(!replay && !WorkoutDay.CanPlay(state.Data,workout,state.Today))return;
         var origin=page.Navigation;
         if(origin.ModalStack.Count>0)return;
         var player=new WorkoutPlayerPage(state,workout,replay,origin);

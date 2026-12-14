@@ -121,6 +121,8 @@ public sealed class UserPreferences
     public int MaximumDifficulty { get; set; } = 1;
     /// <summary>Optional motivational goal: zero is disabled, 1–7 active days is enabled.</summary>
     public int WeeklyTargetDays { get; set; } = 0;
+    /// <summary>Minutes after local midnight, 0–180. Null means midnight and preserves old backup signatures.</summary>
+    public int? DayBoundaryMinutes { get; set; }
     /// <summary>Optional daily local notification, user opt-in.</summary>
     public bool DailyReminderEnabled { get; set; }
     public int DailyReminderHour { get; set; } = 19;

@@ -24,6 +24,10 @@ public static class LocalDataMigrations
         data.DisabledBuiltInIds ??= [];
         data.BuiltInContentOverrides ??= [];
         data.Preferences ??= new UserPreferences();
+        if(!WorkoutDay.ValidBoundary(data.Preferences.DayBoundaryMinutes))
+            data.Preferences.DayBoundaryMinutes=null;
+        if(data.DeferredTodayPreferences is not null && !WorkoutDay.ValidBoundary(data.DeferredTodayPreferences.DayBoundaryMinutes))
+            data.DeferredTodayPreferences.DayBoundaryMinutes=null;
         data.FavoriteIds ??= [];
         data.Plans ??= [];
         data.Completions ??= [];

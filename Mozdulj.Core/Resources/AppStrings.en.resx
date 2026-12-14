@@ -941,4 +941,10 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="DemandCueNone" xml:space="preserve"><value>No special cue</value></data>
   <data name="DemandCueHint" xml:space="preserve"><value>Mark only movements requiring greater strength or movement control. This is a cue, not a difficulty level.</value></data>
   <data name="InvalidDemandCue" xml:space="preserve"><value>Unknown demand cue.</value></data>
+  <data name="DayBoundary" xml:space="preserve"><value>Workout day starts</value></data>
+  <data name="DayBoundaryHint" xml:space="preserve"><value>Midnight by default. Choose between 00:00 and 03:00; saved history stays unchanged. A new workout day that has already started will not rewind.</value></data>
+  <data name="DayBoundaryInvalid" xml:space="preserve"><value>Choose a time between 00:00 and 03:00.</value></data>
+  <data name="WorkoutDayEnded" xml:space="preserve"><value>Workout day ended</value></data>
+  <data name="WorkoutDayEndedHint" xml:space="preserve"><value>A previous day's workout cannot be resumed. Your earned XP and rewards are kept.</value></data>
+  <data name="ClearRequestedExercises" xml:space="preserve"><value>Clear selections</value></data>
 </root>

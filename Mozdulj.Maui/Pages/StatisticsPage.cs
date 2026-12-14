@@ -7,12 +7,14 @@ public sealed class StatisticsPage : ContentPage
 {
     private readonly AppState _state;
     private readonly VerticalStackLayout _content = UI.Stack();
-    private DateOnly _month = new(WorkoutDay.Today.Year, WorkoutDay.Today.Month, 1);
-    private DateOnly _selected=WorkoutDay.Today;
+    private DateOnly _month;
+    private DateOnly _selected;
 
     public StatisticsPage(AppState state)
     {
         _state = state;
+        _selected=state.Today;
+        _month=new DateOnly(_selected.Year,_selected.Month,1);
         UI.Setup(this, AppLocalization.Text("SettingsUi059"));
         Content = new ScrollView { Content = _content };
     }
@@ -42,12 +44,12 @@ public sealed class StatisticsPage : ContentPage
         monthName.VerticalTextAlignment = TextAlignment.Center;
         Grid.SetColumn(monthName,1); header.Children.Add(monthName);
         var next = UI.Button("›",false);
-        next.IsEnabled = first.AddMonths(1) <= new DateOnly(WorkoutDay.Today.Year, WorkoutDay.Today.Month, 1);
+        next.IsEnabled = first.AddMonths(1) <= new DateOnly(_state.Today.Year, _state.Today.Month, 1);
         SemanticProperties.SetDescription(next,AppLocalization.Text("NextMonth"));
         next.Clicked += (_,_) => { _month = _month.AddMonths(1); _selected=_month; Draw(); };
         Grid.SetColumn(next,2); header.Children.Add(next);
         _content.Children.Add(header);
-        var tracked = values.Where(x => x.Date <= WorkoutDay.Today).ToArray();
+        var tracked = values.Where(x => x.Date <= _state.Today).ToArray();
         var activeDates=ActiveDayRules.Dates(_state.Data);
         var protectedDates=(_state.Data.RewardProgress?.ProtectedDates??[]).ToHashSet();
         var activeDays=tracked.Count(x=>activeDates.Contains(x.Date.ToString("yyyy-MM-dd")));
@@ -82,7 +84,7 @@ public sealed class StatisticsPage : ContentPage
             var active=activeDates.Contains(day.Date.ToString("yyyy-MM-dd"));
             var recovery=day.RecoveryCompleted;
             var protection=protectedDates.Contains(day.Date.ToString("yyyy-MM-dd"));
-            var future=day.Date>WorkoutDay.Today;
+            var future=day.Date>_state.Today;
             var selected=day.Date==_selected;
             var button=UI.Button(day.Date.Day.ToString(),active);
             button.FontSize=13;button.Padding=new Thickness(0,5);

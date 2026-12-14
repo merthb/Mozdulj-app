@@ -31,7 +31,7 @@ public sealed class ChallengesPage : ContentPage
     private void Draw(MonthlyChallengeSet current)
     {
         _content.Children.Clear();
-        var today=WorkoutDay.Today;
+        var today=_state.Today;
         var data=_state.Data;
         var xp=Rewards.TotalXp(data);
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi047"),25,true));

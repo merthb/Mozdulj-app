@@ -17,6 +17,7 @@ public sealed class ProfileEditPage : ContentPage
     private readonly UserPreferences _draft;
     private readonly Picker _minutes=new(){Title=AppLocalization.Text("SettingsUi001")};
     private readonly Picker _weeklyDays=new(){Title=AppLocalization.Text("WeeklyMovement")};
+    private readonly TimePicker _dayBoundary=new(){Format="HH:mm"};
     private readonly Switch _reminderEnabled = new() { OnColor=UI.Teal };
     private readonly TimePicker _reminderTime = new();
     private readonly Switch _countdownSounds = new() { OnColor=UI.Teal };
@@ -39,7 +40,7 @@ public sealed class ProfileEditPage : ContentPage
         {
             UserId=p.UserId,Nickname=p.Nickname,WorkoutMinutes=p.WorkoutMinutes,
             TransitionSeconds=p.TransitionSeconds,MaximumDifficulty=p.MaximumDifficulty,
-            WeeklyTargetDays=p.WeeklyTargetDays,
+            WeeklyTargetDays=p.WeeklyTargetDays,DayBoundaryMinutes=p.DayBoundaryMinutes,
             DailyReminderEnabled=p.DailyReminderEnabled,
             DailyReminderHour=p.DailyReminderHour,DailyReminderMinute=p.DailyReminderMinute,
             CountdownSoundsEnabled=p.CountdownSoundsEnabled,
@@ -60,12 +61,15 @@ public sealed class ProfileEditPage : ContentPage
         _weeklyDays.Items.Add(AppLocalization.Text("NoWeeklyGoal"));
         for(var n=1;n<=7;n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
         _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays,0,7);
+        _dayBoundary.Time=TimeSpan.FromMinutes(Math.Clamp(p.DayBoundaryMinutes??0,0,180));
         if (workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("DailyMovement"),19,true),
             SettingRow(AppLocalization.Text("PreferredDuration"),_minutes),
             UI.Label(AppLocalization.Text("PreferredDurationHint"),12,color:UI.Muted),
             SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays),
-            UI.Label(AppLocalization.Text("OptionalWeeklyGoalHint"),12,color:UI.Muted)
+            UI.Label(AppLocalization.Text("OptionalWeeklyGoalHint"),12,color:UI.Muted),
+            SettingRow(AppLocalization.Text("DayBoundary"),_dayBoundary),
+            UI.Label(AppLocalization.Text("DayBoundaryHint"),12,color:UI.Muted)
         ));
         if (!workoutSection)
         {
@@ -291,7 +295,7 @@ public sealed class ProfileEditPage : ContentPage
     {
         if (_workoutSection) return JsonSerializer.Serialize(new
         {
-            Minutes=_minutes.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,
+            Minutes=_minutes.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,DayBoundary=_dayBoundary.Time,
             _draft.FocusRegions,_draft.PreferredCategories,_draft.AvailableEquipment
         });
         return JsonSerializer.Serialize(new
@@ -333,6 +337,13 @@ public sealed class ProfileEditPage : ContentPage
             _draft.WorkoutMinutes=DurationOptions[Math.Max(0,_minutes.SelectedIndex)];
             // Difficulty and transition length no longer filter or determine the daily offers.
             _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex,0,7);
+            var boundary=(int)(_dayBoundary.Time??TimeSpan.Zero).TotalMinutes;
+            if(!WorkoutDay.ValidBoundary(boundary))
+            {
+                await DisplayAlertAsync(AppLocalization.Text("DayBoundary"),AppLocalization.Text("DayBoundaryInvalid"),AppLocalization.Text("OK"));
+                return;
+            }
+            _draft.DayBoundaryMinutes=boundary==0?null:boundary;
             }
             else
             {

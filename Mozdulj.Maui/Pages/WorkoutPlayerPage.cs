@@ -15,6 +15,9 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Workout _workout;
     private readonly SessionRewardSnapshot _rewardStart;
     private readonly bool _replay;
+    private readonly DateOnly _sessionDay;
+    private bool _expired;
+    private bool DayExpired=>_state.Today!=_sessionDay;
     private readonly INavigation _originNavigation;
     private Task SaveSessionAsync()=>_replay?Task.CompletedTask:_state.SaveAsync();
     private readonly IDispatcherTimer _timer;
@@ -73,6 +76,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     public WorkoutPlayerPage(AppState state,Workout workout,bool replay=false,INavigation? originNavigation=null)
     {
         _state=state;_workout=workout;
+        _sessionDay=state.Today;
         if(replay && (workout.Kind!="recovery" || !RecoveryRoutine.IsValid(workout) ||
             workout.Status!="planned" || state.Data.Plans.Any(x=>x.RecoveryWorkout?.Id==workout.Id)))
             throw new InvalidOperationException(AppLocalization.Text("Validation014"));
@@ -92,7 +96,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(workout.Status=="planned")
         {
             workout.Status="in_progress";
-            workout.StartedLocalDate = WorkoutDay.Today.ToString("yyyy-MM-dd");
+            workout.StartedLocalDate = _state.Today.ToString("yyyy-MM-dd");
             // One preparation countdown, only for a newly-started standard session.
             // The single ten-minute recovery block continues uninterrupted.
             workout.PlaybackPhase=workout.Kind=="recovery"?"exercise":"preparation";
@@ -159,6 +163,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         var controls=new VerticalStackLayout{Spacing=6,Padding=new Thickness(16,6,16,12)};
         _action.Clicked+=async (_,_)=>await FinishCurrentAsync(false);
         _pause.Clicked+=async (_,_)=>{
+            if(DayExpired){await ExpireAsync();return;}
             if(!RecoveryRoutine.CanPause(_workout) || _busy || _leaving || _finished || !_pageActive)return;
             _paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
             if(!_paused)_timer.Start();
@@ -212,8 +217,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         if (!_finished)
         {
+            if(DayExpired){await ExpireAsync();return;}
             if (string.IsNullOrWhiteSpace(_workout.StartedLocalDate))
-                _workout.StartedLocalDate = WorkoutDay.Today.ToString("yyyy-MM-dd");
+                _workout.StartedLocalDate = _state.Today.ToString("yyyy-MM-dd");
             try { await SaveSessionAsync(); }
             catch (Exception ex)
             {
@@ -319,6 +325,7 @@ public sealed class WorkoutPlayerPage : ContentPage
 
     private async void OnWindowResumed(object? sender, EventArgs e)
     {
+        if(DayExpired && !_finished){await ExpireAsync();return;}
         if(_standardBackgrounded)
         {
             _standardBackgrounded=false;
@@ -353,6 +360,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private async Task LeaveAsync()
     {
         if(_leaving || _finished || _busy)return;
+        if(DayExpired){await ExpireAsync();return;}
         var recovery=_workout.Kind=="recovery";
         var wasPaused=_paused;
         _leaving=true;
@@ -386,7 +394,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 await SaveSessionAsync();
                 await _originNavigation.PopModalAsync();
             }
-            else if(choice==close)
+            else if(choice==close && !DayExpired)
             {
                 // Pending items remain pending; no Pass and no invented exercise credit.
                 await CompleteSessionAsync();
@@ -415,7 +423,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(_workout.RemainingSeconds!=0 || _workout.Items[0].Status!="completed")
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
             _workout.Status="completed";
-            _workout.FinishedLocalDate=WorkoutDay.Today.ToString("yyyy-MM-dd");
+            _workout.FinishedLocalDate=_state.Today.ToString("yyyy-MM-dd");
         }
         else await _state.FinishWorkoutAsync(_workout);
         _finished=true;
@@ -429,8 +437,28 @@ public sealed class WorkoutPlayerPage : ContentPage
         await _originNavigation.PushModalAsync(result,animated:true);
     }
 
+    private async Task ExpireAsync()
+    {
+        if(_expired || _finished || _busy || _leaving || !_pageActive)return;
+        _expired=true;_paused=true;_timer.Stop();StopSessionAudio();RefreshGuide();
+        DeviceDisplay.Current.KeepScreenOn=false;
+        if(_workout.Kind=="recovery")RecoveryRoutine.Restart(_workout);
+        try
+        {
+            await SaveSessionAsync();
+            await DisplayAlertAsync(AppLocalization.Text("WorkoutDayEnded"),AppLocalization.Text("WorkoutDayEndedHint"),AppLocalization.Text("OK"));
+            await _originNavigation.PopModalAsync();
+        }
+        catch(Exception ex)
+        {
+            _expired=false;
+            await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
+        }
+    }
+
     private async Task OnTickAsync()
     {
+        if(DayExpired && !_finished){await ExpireAsync();return;}
         if(_busy||_paused||_finished||!_pageActive||_standardBackgrounded||_workout.Items.Count==0) return;
         var preparing=_workout.PlaybackPhase=="preparation";
         if(!preparing) _workout.ActiveSeconds++;
@@ -476,6 +504,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     }
     private async Task FinishCurrentAsync(bool skip)
     {
+        if(DayExpired && !_finished){await ExpireAsync();return;}
         if(_busy||_finished||!_pageActive||(_leaving && _workout.Kind!="recovery")||_workout.PlaybackPhase is "transition" or "preparation") return;
         // A regeneráló alkalom egyetlen 600 mp-es blokk. Sem kézi teljesítés,
         // sem feladatkihagyás nem írhatja jóvá a megmaradt időt.
@@ -496,7 +525,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 var confirmed=await DisplayAlertAsync(AppLocalization.Text("PassSkipAction"),
                     AppLocalization.Format("PassConfirm",PassRewards.Balance(_state.Data)-1),
                     AppLocalization.Text("PassSpend"),AppLocalization.Text("Cancel"));
-                if(!confirmed || !PassRewards.TrySpend(_state.Data,_workout,item))return;
+                if(!confirmed || DayExpired || !_pageActive || _standardBackgrounded || !PassRewards.TrySpend(_state.Data,_workout,item))return;
             }
             else if(_replay)item.Status="completed";
             else await _state.CompleteItemAsync(_workout,item);

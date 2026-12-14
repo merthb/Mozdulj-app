@@ -34,6 +34,7 @@ public sealed class AppState
     }
     public LocalData Data { get; private set; } = new();
     public UserPreferences Preferences => Data.Preferences;
+    public DateOnly Today => WorkoutDay.For(Data);
     public bool NeedsInitialSetup => !Data.OnboardingCompleted;
     public IReadOnlyList<Exercise> Exercises => Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn").ToList();
     public IReadOnlyCollection<string> EffectiveFavoriteIds => ExerciseConsolidation.ProjectIds(Catalog,Data.FavoriteIds);
@@ -134,16 +135,16 @@ public sealed class AppState
         var oldMilestones = Data.UnlockedBadgeIds.Count;
         Rewards.ApplyXpMilestones(Data);
         if(Data.UnlockedBadgeIds.Count!=oldMilestones) needsInitialSave=true;
-        if(Data.OnboardingCompleted && Rewards.ProtectMissedDays(Data, WorkoutDay.Today)>0) needsInitialSave=true;
+        if(Data.OnboardingCompleted && Rewards.ProtectMissedDays(Data, Today)>0) needsInitialSave=true;
         var badgeCount = Data.UnlockedBadgeIds.Count;
-        Rewards.UnlockAchievements(Data, WorkoutDay.Today);
+        Rewards.UnlockAchievements(Data, Today);
         if(Data.UnlockedBadgeIds.Count!=badgeCount) needsInitialSave=true;
         Catalog = ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog, Data);
         // Persist this month's targets BEFORE users start adding completions.
         if(Data.OnboardingCompleted)
         {
-            var hadMonthly = Data.MonthlyChallenges.Any(x=>x.Year==WorkoutDay.Today.Year && x.Month==WorkoutDay.Today.Month);
-            var monthly=MonthlyChallengePlanner.EnsureMonth(Data, Catalog, WorkoutDay.Today);
+            var hadMonthly = Data.MonthlyChallenges.Any(x=>x.Year==Today.Year && x.Month==Today.Month);
+            var monthly=MonthlyChallengePlanner.EnsureMonth(Data, Catalog, Today);
             if(!hadMonthly) needsInitialSave=true;
             if(MonthlyChallengePlanner.UpdateAwards(Data, Catalog, monthly)) needsInitialSave=true;
         }
@@ -189,7 +190,7 @@ public sealed class AppState
             throw new InvalidOperationException(AppLocalization.Text("Validation006"));
         if (chosen is null || !new[]{5,10,15,20,30}.Contains(chosen.WorkoutMinutes) ||
             chosen.MaximumDifficulty is < 1 or > 3 || chosen.TransitionSeconds is < 5 or > 10 ||
-            chosen.WeeklyTargetDays is < 0 or > 7)
+            chosen.WeeklyTargetDays is < 0 or > 7 || !WorkoutDay.ValidBoundary(chosen.DayBoundaryMinutes))
             throw new ArgumentException(AppLocalization.Text("Validation007"),nameof(chosen));
         if (chosen.FocusRegions is null || chosen.PreferredCategories is null ||
             chosen.AvailableEquipment is null || chosen.ExcludedExercises is null)
@@ -210,6 +211,7 @@ public sealed class AppState
             MaximumDifficulty = chosen.MaximumDifficulty,
             TransitionSeconds = chosen.TransitionSeconds,
             WeeklyTargetDays = chosen.WeeklyTargetDays,
+            DayBoundaryMinutes=chosen.DayBoundaryMinutes,
             DailyReminderEnabled=chosen.DailyReminderEnabled,
             DailyReminderHour=chosen.DailyReminderHour,
             DailyReminderMinute=chosen.DailyReminderMinute,
@@ -243,7 +245,7 @@ public sealed class AppState
     public async Task<MonthlyChallengeSet> GetMonthlyChallengesAsync()
     {
         RequireSetup();
-        var today = WorkoutDay.Today;
+        var today = Today;
         bool already = Data.MonthlyChallenges.Any(x => x.Year==today.Year && x.Month==today.Month);
         var set = MonthlyChallengePlanner.EnsureMonth(Data,Catalog,today);
         bool awarded = MonthlyChallengePlanner.UpdateAwards(Data,Catalog,set);
@@ -254,7 +256,7 @@ public sealed class AppState
     public async Task<DailyPlan> GetTodayAsync()
     {
         RequireSetup();
-        var today = WorkoutDay.Today;
+        var today = Today;
         await GetMonthlyChallengesAsync();
         // Process only *elapsed* missed days; never take XP away.
         if (Rewards.ProtectMissedDays(Data, today) > 0)
@@ -312,7 +314,7 @@ public sealed class AppState
     /// </summary>
     public async Task<int> ApplySettingsToUnstartedTodayAsync()
     {
-        var date=WorkoutDay.Today;
+        var date=Today;
         var plan=Data.Plans.FirstOrDefault(p=>p.Date==date.ToString("yyyy-MM-dd"));
         if(plan is null) return 0; // Tomorrow's first generation will use the new settings.
         var indices=Enumerable.Range(0,plan.Workouts.Count)
@@ -339,11 +341,11 @@ public sealed class AppState
         RequireSetup();
         if (chosen.WorkoutMinutes is not (5 or 10 or 15 or 20 or 30) ||
             chosen.MaximumDifficulty is < 1 or > 3 || chosen.TransitionSeconds is < 5 or > 10 ||
-            chosen.WeeklyTargetDays is < 0 or > 7 ||
+            chosen.WeeklyTargetDays is < 0 or > 7 || !WorkoutDay.ValidBoundary(chosen.DayBoundaryMinutes) ||
             chosen.DailyReminderHour is < 0 or > 23 || chosen.DailyReminderMinute is < 0 or > 59)
             throw new ArgumentException(AppLocalization.Text("Validation010"),nameof(chosen));
         var oldJson=JsonSerializer.Serialize(Data,CatalogCodec.JsonOptions);
-        var day=WorkoutDay.Today;
+        var day=Today;
         var date=day.ToString("yyyy-MM-dd");
         int rebuilt=0;
         try
@@ -400,7 +402,7 @@ public sealed class AppState
     /// declined applying new profile settings to today's already offered plans.</summary>
     public UserPreferences PreferencesForWorkout(Workout workout)
     {
-        var today=WorkoutDay.Today.ToString("yyyy-MM-dd");
+        var today=Today.ToString("yyyy-MM-dd");
         var p=Data.DeferredTodayDate==today && Data.DeferredTodayPreferences is not null
             ? Data.DeferredTodayPreferences : Preferences;
         return new UserPreferences
@@ -413,6 +415,7 @@ public sealed class AppState
             FocusRegions=p.FocusRegions.ToList(),PreferredCategories=p.PreferredCategories.ToList(),
             ExcludedExercises=p.ExcludedExercises.ToList(),
             WeeklyTargetDays=p.WeeklyTargetDays,
+            DayBoundaryMinutes=p.DayBoundaryMinutes,
             RelaxationAudioFileName=p.RelaxationAudioFileName,
             RelaxationPlaylist=p.RelaxationPlaylist?.Select(t=>new RelaxationTrack
                 {FileName=t.FileName,DisplayName=t.DisplayName}).ToList() ?? [],
@@ -441,13 +444,13 @@ public sealed class AppState
         var prefs=PreferencesForWorkout(workout);
         var favorites=EffectiveFavoriteIds.ToArray();
         var history=Data.Completions.ToArray();
-        var day=WorkoutDay.Today;
+        var day=Today;
         return Task.Run(()=>_generator.AvailableFocuses(catalog,prefs,workout,favorites,history,day));
     }
 
     public async Task RecomposeWorkoutWithFocusAsync(Workout workout,IReadOnlyList<string> focus)
     {
-        var day=WorkoutDay.Today;
+        var day=Today;
         var plan=Data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
         if(plan is null || !plan.Workouts.Contains(workout))
             throw new InvalidOperationException(AppLocalization.Text("Validation011"));
@@ -477,7 +480,7 @@ public sealed class AppState
 
     public async Task RecomposeWorkoutWithRequiredAsync(Workout workout, IReadOnlyCollection<string> ids)
     {
-        var today=WorkoutDay.Today;
+        var today=Today;
         var plan=Data.Plans.FirstOrDefault(p=>p.Date==today.ToString("yyyy-MM-dd"));
         if(plan is null || !plan.Workouts.Contains(workout))
             throw new InvalidOperationException(AppLocalization.Text("Validation011"));
@@ -499,7 +502,10 @@ public sealed class AppState
     public Exercise? FindExercise(string id) => Catalog.Exercises.FirstOrDefault(e => e.Id == id);
 
     // Only saved workout playback/history may resolve frozen definitions. Never expose them to the library/editor.
-    public Exercise? FindWorkoutExercise(string id) => FindExercise(id) ?? _archivedExercises.GetValueOrDefault(id);
+    public Exercise? FindWorkoutExercise(string id) => FindExercise(id) ??
+        _baseCatalog.Exercises.FirstOrDefault(e=>e.Id==id) ??
+        Data.UserExercises.FirstOrDefault(e=>e.Exercise.Id==id)?.Exercise ??
+        _archivedExercises.GetValueOrDefault(id);
 
     public async Task AcknowledgeCatalogUpgradeAsync()
     {
@@ -558,7 +564,7 @@ public sealed class AppState
             return 0;
         }
         item.Status = "completed";
-        var date = WorkoutDay.Today.ToString("yyyy-MM-dd");
+        var date = Today.ToString("yyyy-MM-dd");
         // Napi XP plafon: a rendszer ne ösztönözzön végtelen ismétlésre.
         var already = Data.Completions.Where(x => x.LocalDate == date).Sum(x => x.Xp);
         var xp = Math.Min(10, Math.Max(0, 150 - already));
@@ -574,8 +580,8 @@ public sealed class AppState
         // Exercises grant XP immediately, but not an active day while the plan
         // remains resumable. Weekly and active-day monthly credit happens on finish.
         Rewards.ApplyXpMilestones(Data);
-        Rewards.UnlockAchievements(Data, WorkoutDay.Today);
-        var todayDate = WorkoutDay.Today;
+        Rewards.UnlockAchievements(Data, Today);
+        var todayDate = Today;
         var monthly = MonthlyChallengePlanner.EnsureMonth(Data, Catalog, todayDate);
         MonthlyChallengePlanner.UpdateAwards(Data, Catalog, monthly);
         await SaveAsync();
@@ -586,17 +592,17 @@ public sealed class AppState
     {
         if (workout.Kind == "recovery")
         {
-            var today = WorkoutDay.Today.ToString("yyyy-MM-dd");
+            var today = Today.ToString("yyyy-MM-dd");
             var saved = Data.Plans.FirstOrDefault(x => x.Date == today)?.RecoveryWorkout;
             if (saved is null || saved.Id != workout.Id || !RecoveryRoutine.IsValid(workout) ||
                 workout.RemainingSeconds != 0 || workout.Items[0].Status != "completed")
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         }
-        workout.FinishedLocalDate = WorkoutDay.Today.ToString("yyyy-MM-dd");
+        workout.FinishedLocalDate = Today.ToString("yyyy-MM-dd");
         workout.Status = (workout.Kind=="recovery" ? workout.Items.All(x=>x.Status=="completed") :
             PassRewards.IsFullyResolved(Data,workout)) ? "completed"
             : workout.Items.Any(x => x.Status == "completed") ? "partial" : "cancelled";
-        var finishedOn = WorkoutDay.Today;
+        var finishedOn = Today;
         if (workout.Kind == "recovery" && workout.Status == "completed")
         {
             var date = finishedOn.ToString("yyyy-MM-dd");
@@ -618,7 +624,7 @@ public sealed class AppState
     public async Task<Workout> GetRecoveryWorkoutAsync()
     {
         RequireSetup();
-        var day = WorkoutDay.Today;
+        var day = Today;
         var key=day.ToString("yyyy-MM-dd");
         var plan=Data.Plans.FirstOrDefault(p=>p.Date==key);
         // Recovery is independent of the ability to compose standard sessions.
@@ -675,19 +681,26 @@ public sealed class AppState
             Catalog = ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog, Data);
             // Only unstarted plans containing changed exercises are rebuilt. Completed
             // workouts and their completion snapshots are NEVER modified.
-            var key=WorkoutDay.Today.ToString("yyyy-MM-dd");
+            var key=Today.ToString("yyyy-MM-dd");
             var today=Data.Plans.FirstOrDefault(p=>p.Date==key);
             var slots=today?.Workouts.Where(w=>w.Status=="planned" &&
                 w.Items.All(i=>i.Status=="pending") &&
                 w.Items.Any(i=>affectedIds.Contains(i.ExerciseId))).ToList() ?? [];
             if (rebuildPlans && slots.Count>0)
             {
-                var fresh = _generator.Generate(Catalog, Preferences, EffectiveFavoriteIds, Data.Completions,
-                    WorkoutDay.Today);
-                foreach(var old in slots)
+                try
                 {
-                    var index=today!.Workouts.IndexOf(old);
-                    today.Workouts[index]=fresh.Workouts.First(w=>w.Slot==old.Slot);
+                    var fresh = _generator.Generate(Catalog, Preferences, EffectiveFavoriteIds, Data.Completions,Today);
+                    foreach(var old in slots)
+                    {
+                        var index=today!.Workouts.IndexOf(old);
+                        today.Workouts[index]=fresh.Workouts.First(w=>w.Slot==old.Slot);
+                    }
+                }
+                catch(WorkoutUnavailableException)
+                {
+                    // The user's exclusion is more important than a generated offer.
+                    // GetTodayAsync will retry invalid unstarted plans when the library permits.
                 }
             }
             await SaveAsync();
@@ -786,7 +799,7 @@ public sealed class AppState
         restored.RewardProgress.ProcessedFreezeMilestones=Math.Max(
             restored.RewardProgress.ProcessedFreezeMilestones,Data.RewardProgress.ProcessedFreezeMilestones);
         PassRewards.MergeHistory(restored,Data);
-        Rewards.UnlockAchievements(restored,WorkoutDay.Today);
+        Rewards.UnlockAchievements(restored,WorkoutDay.For(restored));
         // Signature and catalog validation must finish before interpreting filesystem references.
         // Save the report only after a successful transaction.
         var audioCheck = RelaxationAudioReferences.Reconcile(

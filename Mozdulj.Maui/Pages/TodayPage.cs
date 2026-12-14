@@ -33,7 +33,7 @@ public sealed class TodayPage : ContentPage
             preferences.Clicked+=async (_,_)=>await Navigation.PushModalAsync(new NavigationPage(new ProfileEditPage(_state,true))
                 {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
             _content.Children.Add(preferences);
-            var existing=_state.Data.Plans.FirstOrDefault(p=>p.Date==WorkoutDay.Today.ToString("yyyy-MM-dd"));
+            var existing=_state.Data.Plans.FirstOrDefault(p=>p.Date==_state.Today.ToString("yyyy-MM-dd"));
             // An unavailable new offer must not hide sessions that are already started or completed.
             var retained=existing?.Workouts.Where(w=>w.Status!="planned" ||
                 WorkoutCoherence.IsReadyToStart(_state.Catalog,w)).ToList() ?? [];
@@ -55,7 +55,7 @@ public sealed class TodayPage : ContentPage
     private void Draw()
     {
         _content.Children.Clear();
-        var today = WorkoutDay.Today;
+        var today = _state.Today;
         var plan = _state.Data.Plans.First(x => x.Date == today.ToString("yyyy-MM-dd"));
         _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname),25,true));
         DrawRewardHeader(today);
@@ -184,7 +184,7 @@ public sealed class TodayPage : ContentPage
                 try
                 {
                     var guided=RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
-                    var fresh=RecoveryRoutine.CreateReplay(recovery,WorkoutDay.Today,guided);
+                    var fresh=RecoveryRoutine.CreateReplay(recovery,_state.Today,guided);
                     await WorkoutStartFlow.OpenPlayerAsync(this,_state,fresh,replay:true);
                 }
                 catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}

@@ -63,7 +63,6 @@ public sealed class WorkoutMandatoryPage : ContentPage
                 await DisplayAlertAsync(AppLocalization.Text("WorkoutUi118"),AppLocalization.Text("WorkoutUi119"),AppLocalization.Text("OK"));
                 return;
             }
-            if(_selected.Count==0) {await DisplayAlertAsync(AppLocalization.Text("WorkoutUi120"),AppLocalization.Text("WorkoutUi121"),AppLocalization.Text("OK"));return;}
             if(!apply.IsEnabled)return;
             apply.IsEnabled=false;
             try
@@ -75,6 +74,9 @@ public sealed class WorkoutMandatoryPage : ContentPage
             finally{apply.IsEnabled=true;}
         };
         _footer.Children.Add(_count);
+        var clear=UI.Button(AppLocalization.Text("ClearRequestedExercises"),false);
+        clear.Clicked+=(_,_)=>{_selected.Clear();DrawOptions();};
+        _footer.Children.Add(clear);
         _footer.Children.Add(apply);
         DrawOptions();
     }

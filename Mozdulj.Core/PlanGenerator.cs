@@ -134,8 +134,6 @@ public sealed class PlanGenerator
     {
         if(existing.Status!="planned" || existing.Items.Any(x=>x.Status!="pending"))
             throw new InvalidOperationException(AppLocalization.Text("Validation031"));
-        if(requiredIds.Count==0)
-            throw new InvalidOperationException(AppLocalization.Text("Validation032"));
         if(requiredIds.Count!=requiredIds.Distinct(StringComparer.Ordinal).Count())
             throw new InvalidOperationException(AppLocalization.Text("Validation033"));
         var eligible=Eligible(catalog,prefs);
