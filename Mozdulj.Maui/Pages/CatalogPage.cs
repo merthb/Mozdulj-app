@@ -125,7 +125,49 @@ public sealed class CatalogPage : ContentPage
         }
         _origin.SelectedIndexChanged+=(_,_)=>SyncSourceButtons();
         SyncSourceButtons();
-        filterPanel.Children.Add(quickSources);
+        header.Children.Add(quickSources);
+        var favorites=UI.Button(AppLocalization.Text("CatalogFavorites"),false);
+        favorites.FontSize=13;
+        favorites.Clicked+=(_,_)=>_favoritesOnly.IsToggled=!_favoritesOnly.IsToggled;
+        void SyncFavorites()
+        {
+            favorites.Text=(_favoritesOnly.IsToggled?"✓ ":"♡ ")+AppLocalization.Text("CatalogFavorites");
+            favorites.BackgroundColor=_favoritesOnly.IsToggled?UI.PrimaryButton:UI.Lavender;
+            favorites.TextColor=_favoritesOnly.IsToggled?Colors.White:UI.Purple;
+        }
+        _favoritesOnly.Toggled+=(_,_)=>SyncFavorites();
+        SyncFavorites();
+        var summary=UI.Label("",12,color:UI.Muted);
+        var clear=UI.SubtleAction(AppLocalization.Text("CatalogClearFilters"));
+        clear.MinimumHeightRequest=44;
+        clear.Clicked+=(_,_)=>{
+            _refreshing=true;
+            try
+            {
+                _category.SelectedIndex=0;_region.SelectedIndex=0;_detailRegion.SelectedIndex=0;
+                _origin.SelectedIndex=0;_favoritesOnly.IsToggled=false;_availableOnly.IsToggled=false;
+            }
+            finally{_refreshing=false;}
+            RefreshMatches();
+        };
+        var quick=new Grid{ColumnSpacing=6,ColumnDefinitions={new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
+        quick.Add(favorites,0,0);quick.Add(clear,1,0);header.Children.Add(quick);
+        header.Children.Add(summary);
+        void SyncSummary()
+        {
+            var active=new List<string>();
+            foreach(var picker in new[]{_category,_region,_detailRegion})
+                if(picker.SelectedIndex>0 && picker.SelectedItem is string name)active.Add(name);
+            if(_origin.SelectedIndex>=3 && _origin.SelectedItem is string source)active.Add(source);
+            if(_availableOnly.IsToggled)active.Add(AppLocalization.Text("WorkoutUi020"));
+            summary.Text=string.Join(" · ",active);
+            summary.IsVisible=active.Count>0;
+            clear.IsEnabled=active.Count>0||_origin.SelectedIndex>0||_favoritesOnly.IsToggled;
+        }
+        foreach(var picker in new[]{_category,_region,_detailRegion,_origin})picker.SelectedIndexChanged+=(_,_)=>SyncSummary();
+        _favoritesOnly.Toggled+=(_,_)=>SyncSummary();
+        _availableOnly.Toggled+=(_,_)=>SyncSummary();
+        SyncSummary();
         var filterGrid = new Grid { ColumnSpacing=8,RowSpacing=3,
             ColumnDefinitions={new ColumnDefinition {Width=GridLength.Star},
                                new ColumnDefinition {Width=GridLength.Star}},
@@ -137,20 +179,28 @@ public sealed class CatalogPage : ContentPage
         Cell(UI.Label(AppLocalization.Text("WorkoutUi002"),12,true,color:UI.Muted),0,0);
         Cell(UI.Label(AppLocalization.IsEnglish ? "Body area" : "Testtáj",12,true,color:UI.Muted),1,0);
         Cell(_category,0,1);Cell(_region,1,1);
-        Cell(UI.Label(AppLocalization.Text("WorkoutUi019"),12,true,color:UI.Muted),0,2);
-        Cell(_origin,0,3);
-        Cell(UI.Label(AppLocalization.IsEnglish ? "Detailed body part" : "Részletes testrész",12,true,color:UI.Muted),1,2);
-        Cell(_detailRegion,1,3);
+        Cell(UI.Label(AppLocalization.IsEnglish ? "Detailed body part" : "Részletes testrész",12,true,color:UI.Muted),0,2);
+        Cell(_detailRegion,0,3);
+        var special=UI.Button(AppLocalization.Text("CatalogOtherSources"),false);
+        special.FontSize=12;
+        special.Clicked+=async (_,_)=>{
+            var drafts=AppLocalization.Text("WorkoutUi009");
+            var disabled=AppLocalization.Text("WorkoutUi010");
+            var choice=await DisplayActionSheetAsync(AppLocalization.Text("CatalogOtherSources"),AppLocalization.Text("Cancel"),null,drafts,disabled);
+            if(choice==drafts)_origin.SelectedIndex=3;
+            else if(choice==disabled)_origin.SelectedIndex=4;
+        };
+        Cell(special,1,3);
         filterPanel.Children.Add(filterGrid);
         var switches=new HorizontalStackLayout {Spacing=12};
         switches.Children.Add(FilterRow(_availableOnly,AppLocalization.Text("WorkoutUi020")));
-        switches.Children.Add(FilterRow(_favoritesOnly,AppLocalization.Text("WorkoutUi021")));
+
         filterPanel.Children.Add(switches);
         // Bound the expanded filters separately: do not put the result list in a
         // ScrollView. Filters must remain reachable even with zero matches.
         var filterScroll = new ScrollView
         {
-            Content = filterPanel, IsVisible = false, MaximumHeightRequest = 160,
+            Content = filterPanel, IsVisible = false, MaximumHeightRequest = 220,
             VerticalOptions = LayoutOptions.Start
         };
         toggleFilters.Clicked += (_,_) =>

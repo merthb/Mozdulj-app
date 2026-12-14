@@ -54,6 +54,10 @@ public sealed class OnboardingPage : ContentPage
             AppLocalization.Text("SetupInfo"),
             15, color:UI.Muted));
 
+        var quick=UI.Button(AppLocalization.Text("QuickStartDefaults"));
+        quick.Clicked+=async (_,_)=>await FinishAsync(useDefaults:true);
+        content.Children.Add(quick);
+        content.Children.Add(UI.Label(AppLocalization.Text("QuickStartHint"),13,color:UI.Muted));
         // The same standard restore action is available before first setup,
         // so a reinstalled user does not have to create a replacement profile.
         var restore=UI.Button(AppLocalization.Text("RestoreBackup"),false);
@@ -136,7 +140,7 @@ public sealed class OnboardingPage : ContentPage
         body.Children.Add(UI.Card(group));
     }
 
-    private async Task FinishAsync()
+    private async Task FinishAsync(bool useDefaults=false)
     {
         if (_saving) return;
         _saving = true;
@@ -146,7 +150,8 @@ public sealed class OnboardingPage : ContentPage
             _draft.WorkoutMinutes = Durations[Math.Max(0, _minutes.SelectedIndex)];
 
             _draft.WeeklyTargetDays = Math.Clamp(_weeklyDays.SelectedIndex, 0, 7);
-            await _state.CompleteInitialSetupAsync(_draft);
+            var chosen=useDefaults?new UserPreferences{UserId=_draft.UserId}:_draft;
+            await _state.CompleteInitialSetupAsync(chosen);
             if (Window != null) Window.Page = new RootTabs(_state);
         }
         catch (Exception e)

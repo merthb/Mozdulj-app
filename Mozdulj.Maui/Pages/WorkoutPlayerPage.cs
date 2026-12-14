@@ -27,6 +27,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Label _ownExerciseNotice=UI.Label(AppLocalization.Text("OwnExerciseUnreviewed"),13,true,color:UI.Muted);
     private readonly Label _equipmentCue=UI.Label("",17,true,UI.Purple);
     private readonly Label _nextGuideText=UI.Label("",13,color:UI.Ink);
+    private readonly Label _shortInstruction=UI.Label("",14,color:UI.Ink);
     private readonly Button _action=UI.Button(AppLocalization.Text("WorkoutUi155"));
     private readonly Button _pause=UI.Button(AppLocalization.Text("WorkoutUi156"),false);
     private Button? _skip;
@@ -135,7 +136,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             _instructionsToggle.Text=AppLocalization.Text(_instructionsOpen?"HideWorkoutInstructions":"ShowWorkoutInstructions");
         };
         _nextGuideBlock.Content=new VerticalStackLayout{Spacing=5,Children={
-            _nextGuideTitle,_ownExerciseNotice,_instructionsToggle,_instructionsScroll
+            _nextGuideTitle,_ownExerciseNotice,_shortInstruction,_instructionsToggle,_instructionsScroll
         }};
         if(workout.Kind!="recovery")content.Children.Add(_nextGuideBlock);
         var controls=new VerticalStackLayout{Spacing=6,Padding=new Thickness(16,6,16,12)};
@@ -602,6 +603,10 @@ public sealed class WorkoutPlayerPage : ContentPage
             _nextGuideTitle.Text=transition||preparing
                 ? AppLocalization.Text("WorkoutUi181")
                 : (AppLocalization.IsEnglish?"Exercise instructions":"Gyakorlat leírása");
+            var cueDefinition=_state.FindWorkoutExercise(displayed.ExerciseId);
+            _shortInstruction.Text=cueDefinition is null?displayed.Instruction:
+                (transition||preparing?cueDefinition.DisplayText.StartingPosition:cueDefinition.DisplayText.Summary);
+            _shortInstruction.IsVisible=!string.IsNullOrWhiteSpace(_shortInstruction.Text);
             if(_descriptionItem!=displayed.Id)
             {
                 _descriptionItem=displayed.Id;

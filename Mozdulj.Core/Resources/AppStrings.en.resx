@@ -103,7 +103,7 @@
   <data name="Partial" xml:space="preserve"><value>◐ Partially completed</value></data>
   <data name="Available" xml:space="preserve"><value>Available</value></data>
   <data name="View" xml:space="preserve"><value>View</value></data>
-  <data name="TaskList" xml:space="preserve"><value>Exercise list ›</value></data>
+  <data name="TaskList" xml:space="preserve"><value>View exercises</value></data>
   <data name="RecoveryDone" xml:space="preserve"><value>✓ Completed – streak preserved</value></data>
   <data name="RecoveryInterrupted" xml:space="preserve"><value>Previous relaxation interrupted</value></data>
   <data name="NotStarted" xml:space="preserve"><value>Not started</value></data>
@@ -225,7 +225,7 @@
   <data name="WorkoutUi097" xml:space="preserve"><value>No 3D illustration. This is allowed.</value></data>
   <data name="WorkoutUi098" xml:space="preserve"><value>Could not save</value></data>
   <data name="WorkoutUi099" xml:space="preserve"><value>Replace exercise</value></data>
-  <data name="WorkoutUi100" xml:space="preserve"><value>The replacement must match the affected body area and the other exercises. Time, difficulty and equipment also apply.</value></data>
+  <data name="WorkoutUi100" xml:space="preserve"><value>Choose an exercise that fits the same section, body area and time limit.</value></data>
   <data name="WorkoutUi101" xml:space="preserve"><value>No suitable replacement. You may omit the exercise if the workout remains coherent.</value></data>
   <data name="WorkoutUi102" xml:space="preserve"><value>Replace with this</value></data>
   <data name="WorkoutUi103" xml:space="preserve"><value>Replace exercise</value></data>
@@ -234,19 +234,19 @@
   <data name="WorkoutUi106" xml:space="preserve"><value>Omitting earns no XP. All directions of the exercise are omitted together; warm-up and cool-down remain coherent.</value></data>
   <data name="WorkoutUi107" xml:space="preserve"><value>Skip</value></data>
   <data name="WorkoutUi108" xml:space="preserve"><value>Cannot omit</value></data>
-  <data name="WorkoutUi109" xml:space="preserve"><value>Required exercises</value></data>
-  <data name="WorkoutUi110" xml:space="preserve"><value>Plan your own workout</value></data>
-  <data name="WorkoutUi111" xml:space="preserve"><value>Choose exercises that must be included!</value></data>
-  <data name="WorkoutUi112" xml:space="preserve"><value>Starred exercises are guaranteed to be included in the unstarted workout. Other exercises are arranged around them while preserving the warm-up, workout and cool-down order.</value></data>
+  <data name="WorkoutUi109" xml:space="preserve"><value>Requested exercises</value></data>
+  <data name="WorkoutUi110" xml:space="preserve"><value>Which exercises would you like to include?</value></data>
+  <data name="WorkoutUi111" xml:space="preserve"><value>Choose exercises for today's workout.</value></data>
+  <data name="WorkoutUi112" xml:space="preserve"><value>The app builds your workout around your selections when the time and exercise combinations allow it.</value></data>
   <data name="WorkoutUi113" xml:space="preserve"><value>Search exercises</value></data>
   <data name="WorkoutUi114" xml:space="preserve"><value>Filter by workout phase</value></data>
   <data name="WorkoutUi115" xml:space="preserve"><value>All phases</value></data>
   <data name="WorkoutUi116" xml:space="preserve"><value>Filter exercises</value></data>
-  <data name="WorkoutUi117" xml:space="preserve"><value>Rebuild around selected exercises</value></data>
+  <data name="WorkoutUi117" xml:space="preserve"><value>Build workout</value></data>
   <data name="WorkoutUi118" xml:space="preserve"><value>Locked</value></data>
   <data name="WorkoutUi119" xml:space="preserve"><value>The plan can only be edited before starting.</value></data>
   <data name="WorkoutUi120" xml:space="preserve"><value>Nothing selected</value></data>
-  <data name="WorkoutUi121" xml:space="preserve"><value>Select at least one required exercise.</value></data>
+  <data name="WorkoutUi121" xml:space="preserve"><value>Choose at least one exercise.</value></data>
   <data name="WorkoutUi122" xml:space="preserve"><value>Cannot build a coherent workout</value></data>
   <data name="WorkoutUi123" xml:space="preserve"><value>Limit reached</value></data>
   <data name="WorkoutUi124" xml:space="preserve"><value>No matching exercises.</value></data>
@@ -262,7 +262,7 @@
   <data name="WorkoutUi134" xml:space="preserve"><value>Tap the exercise name to open its details.</value></data>
   <data name="WorkoutUi135" xml:space="preserve"><value>🔒 This workout has already started, so exercises cannot be changed.</value></data>
   <data name="WorkoutUi136" xml:space="preserve"><value>Required exercises: choose exercises that must appear in today's workout. The rest is rebuilt within the time limit and workout phases. Only available before starting.</value></data>
-  <data name="WorkoutUi137" xml:space="preserve"><value>★ Select required exercises ›</value></data>
+  <data name="WorkoutUi137" xml:space="preserve"><value>★ Requested exercises</value></data>
   <data name="WorkoutUi138" xml:space="preserve"><value>Previous exercise</value></data>
   <data name="WorkoutUi139" xml:space="preserve"><value>This exercise is not in the current library.</value></data>
   <data name="WorkoutUi140" xml:space="preserve"><value>1. Warm-up</value></data>
@@ -270,7 +270,7 @@
   <data name="WorkoutUi142" xml:space="preserve"><value>3. Cool-down</value></data>
   <data name="WorkoutUi143" xml:space="preserve"><value>Relaxation phases</value></data>
   <data name="WorkoutUi144" xml:space="preserve"><value>Exercises</value></data>
-  <data name="WorkoutUi145" xml:space="preserve"><value> ★ Required</value></data>
+  <data name="WorkoutUi145" xml:space="preserve"><value> ★ Requested</value></data>
   <data name="WorkoutUi146" xml:space="preserve"><value>Relaxation</value></data>
   <data name="WorkoutUi147" xml:space="preserve"><value>Unknown phase</value></data>
   <data name="WorkoutUi148" xml:space="preserve"><value>🎒 Required: </value></data>
@@ -373,7 +373,7 @@
   <data name="WorkoutUi245" xml:space="preserve"><value>Original: {0}</value></data>
   <data name="WorkoutUi246" xml:space="preserve"><value>Selected: {0} / {1}</value></data>
   <data name="WorkoutUi247" xml:space="preserve"><value>Time limit: {0} min · up to {1} selected exercises. Actual duration is also checked.</value></data>
-  <data name="WorkoutUi248" xml:space="preserve"><value>For the selected {0} minutes, you can require up to {1} exercises.</value></data>
+  <data name="WorkoutUi248" xml:space="preserve"><value>For a {0}-minute workout, you can request up to {1} exercises.</value></data>
   <data name="WorkoutUi249" xml:space="preserve"><value>{0} · {1} · approx. {2} sec</value></data>
   <data name="WorkoutUi250" xml:space="preserve"><value>{0} exercises · {1} min target · approx. {2} min including transitions</value></data>
   <data name="WorkoutUi251" xml:space="preserve"><value>Warm-up: {0} · Workout: {1} · Cool-down: {2}</value></data>
@@ -826,4 +826,9 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="HideWorkoutInstructions" xml:space="preserve"><value>Hide instructions</value></data>
   <data name="RelaxationCalmPrompt" xml:space="preserve"><value>For now, just rest.</value></data>
   <data name="WorkoutDoneAction" xml:space="preserve"><value>✓ Done</value></data>
+  <data name="CatalogFavorites" xml:space="preserve"><value>Favourites</value></data>
+  <data name="CatalogClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="CatalogOtherSources" xml:space="preserve"><value>Drafts / disabled</value></data>
+  <data name="QuickStartDefaults" xml:space="preserve"><value>Start with defaults</value></data>
+  <data name="QuickStartHint" xml:space="preserve"><value>10-minute landing card, no equipment or weekly goal. Customize later.</value></data>
 </root>

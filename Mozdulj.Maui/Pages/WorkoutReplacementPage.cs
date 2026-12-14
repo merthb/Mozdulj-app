@@ -79,7 +79,7 @@ public sealed class WorkoutReplacementPage : ContentPage
             };
             _content.Children.Add(UI.Card(
                 heading,
-                UI.Label(_state.IsFavorite(candidate.Id) ? "♥ Kedvenc" : "", 12, color:UI.Purple),
+                UI.Label(_state.IsFavorite(candidate.Id) ? "♥ "+AppLocalization.Text("WorkoutUi021") : "", 12, color:UI.Purple),
                 choose));
         }
         // Last option under the replacement candidates: omit the exercise if possible.
