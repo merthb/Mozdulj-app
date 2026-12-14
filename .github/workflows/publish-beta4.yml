@@ -1,103 +1,100 @@
-name: Publish Mozdulj beta.4 Release
+name: Publish Mozdulj beta.5 Release
 
 on:
-  workflow_run:
-    workflows: ["Build signed Android APK"]
-    types: [completed]
+  push:
     branches: [master]
+    paths: ['.github/workflows/publish-beta4.yml']
+  workflow_dispatch:
 
 permissions:
   contents: write
   actions: read
 
+concurrency:
+  group: mozdulj-release-beta5
+  cancel-in-progress: false
+
 jobs:
   release:
-    # Only a trusted, successful master APK build can publish this release.
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository }}
     runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: '49305135526'
+      SOURCE_NUMBER: '57'
+      SIGNED_SHA: 'a3555b890bfb4f42a1c6eb489eb75aebdcf7ed3e'
+      TAG: v1.0.0-beta.5
     steps:
+      - name: Verify the exact successful master build
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > run.json
+          jq -e --arg sha "$SIGNED_SHA" --arg repo "$GITHUB_REPOSITORY" --arg number "$SOURCE_NUMBER" '
+            .conclusion == "success" and .head_branch == "master" and
+            .head_sha == $sha and .head_repository.full_name == $repo and
+            .name == "Build signed Android APK" and
+            (.run_number | tostring) == $number
+          ' run.json >/dev/null
+
       - name: Check out the exact signed-build commit
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ env.SIGNED_SHA }}
+          persist-credentials: false
 
       - name: Verify release version
         run: |
-          grep -q '<ApplicationDisplayVersion>1.0.0-beta.4</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj
-          grep -q '<ApplicationVersion>36</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj
+          grep -q '<ApplicationDisplayVersion>1.0.0-beta.5</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj
+          grep -q '<ApplicationVersion>37</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj
 
-      - name: Download signed APK from the successful build
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN: ${{ github.event.workflow_run.id }}
-          SOURCE_NUMBER: ${{ github.event.workflow_run.run_number }}
+      - name: Download the signed APK
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
           gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" \
             --name "Mozdulj-signed-apk-$SOURCE_NUMBER" --dir dist
-          apk="$(find dist -type f -name '*.apk' -print -quit)"
-          if [[ -z "$apk" || ! -s "$apk" ]]; then
-            echo "::error::The signed APK from the verified build was not found"
-            exit 1
-          fi
-          mv "$apk" dist/Mozdulj-v1.0.0-beta.4.apk
+          mapfile -t apks < <(find dist -type f -name '*.apk')
+          [[ "${#apks[@]}" -eq 1 && -s "${apks[0]}" ]]
+          mv "${apks[0]}" "dist/Mozdulj-$TAG.apk"
+          sha256sum "dist/Mozdulj-$TAG.apk"
 
-      - name: Publish GitHub pre-release once
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SIGNED_SHA: ${{ github.event.workflow_run.head_sha }}
+      - name: Publish beta.5 without replacing existing releases
+        shell: bash
         run: |
-          if gh release view v1.0.0-beta.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            # One-time correction: beta.4 was originally tagged at an unsigned
-            # README/workflow commit. An unsigned commit cannot display GitHub's
-            # Verified badge, although its APK was signed correctly.
-            # Only reconcile that exact initial tag, using a verified GitHub
-            # merge commit produced after a successful master APK build.
-            initial_tag_sha="7d7d9f2141322eee4d15004b5f7af7a3a75f19c0"
-            current_tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0-beta.4" --jq '.object.sha')"
-            if [[ "$current_tag_sha" != "$initial_tag_sha" ]]; then
-              echo "Release tag has already been updated; preserving its APK."
-              exit 0
-            fi
-            verified="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SIGNED_SHA" --jq '.commit.verification.verified')"
-            if [[ "$verified" != "true" ]]; then
-              echo "::error::Refusing to retarget beta.4 to an unsigned commit."
-              exit 1
-            fi
-            # Replace the APK with the signed, successfully checked package
-            # built from EXACTLY the same commit as the new verified tag.
-            gh release upload v1.0.0-beta.4 dist/Mozdulj-v1.0.0-beta.4.apk \
-              --repo "$GITHUB_REPOSITORY" --clobber
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0.0-beta.4" \
-              -f sha="$SIGNED_SHA" -F force=true >/dev/null
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/443442642" \
-              -f target_commitish="$SIGNED_SHA" >/dev/null
-            resolved_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0-beta.4" --jq '.object.sha')"
-            if [[ "$resolved_sha" != "$SIGNED_SHA" ]]; then
-              echo "::error::The release tag did not point to the verified build commit."
-              exit 1
-            fi
-            echo "Release updated to verified signed-build commit $SIGNED_SHA."
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; preserving the published artifact."
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease
             exit 0
           fi
+          if existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null)"; then
+            [[ "$existing" == "$SIGNED_SHA" ]] || { echo "::error::Existing tag points to a different commit"; exit 1; }
+          fi
           cat > release-notes.md <<'NOTES'
-          ## Mozdulj! – Béta verzió 1.0 – 4. javítás
+          ## Mozdulj! – 1.0.0-beta.5
 
-          Android: `1.0.0-beta.4` · verziókód: **36**.
+          Android 7.0+ · verziókód: **37** · alapkatalógus: **v66**.
 
-          ### Újdonságok és javítások
-          - Világos és grafitszürke sötét téma, mindkettőhöz magas kontrasztú nézet.
-          - A témaváltás nem zárja be az alkalmazást; az új megjelenés azonnal érvényesül.
-          - Az Android betűméretéhez igazodó kezelőfelület és dinamikusan méretezett gyakorlattári kártyák.
-          - Visszaállítás után a hiányzó saját relaxációs zenefájlok kiszűrése és egyértelmű visszajelzés.
-          - A zenei források különválasztása, értesítési engedély újraellenőrzése.
+          ### Újdonságok
+          - Magyar és angol felület, alkalmazáson belüli nyelvváltással.
+          - 269 jóváhagyott, kétnyelvű alapgyakorlat, saját szemléltető 3D modellekkel.
+          - Az alapgyakorlatok írásvédettek, ki- és bekapcsolhatók, kedvencként jelölhetők. A saját gyakorlatok továbbra is szerkeszthetők.
+          - Összevont kétoldali gyakorlatok, irányonkénti idő- és ismétléscélok, egységesített testtájbesorolás.
+          - Megújult 3D szerkesztő, testpontok húzása, csúszkák, pózsablonok, visszavonás/újraalkalmazás, piszkozatok és geometriai ellenőrzés.
+          - Animált 3D útmutató az edzéslejátszóban, időzítéshez és irányokhoz igazítva, ahol a modell ezt lehetővé teszi.
+          - Új logó, alkalmazásikon, indítóképernyő és Android értesítési ikon.
+          - Nyelvi, felületi és mentés-visszaállítási javítások.
 
-          ### Telepítés
-          Töltsd le a `Mozdulj-v1.0.0-beta.4.apk` fájlt, és **a meglévő telepítés frissítéseként** nyisd meg a telefonodon. Ne töröld az alkalmazást! Frissítés előtt ajánlott teljes adatmentést készíteni.
+          ### Frissítés
+          Frissítés előtt készíts teljes adatmentést a Profilban. A `Mozdulj-v1.0.0-beta.5.apk` fájlt a meglévő alkalmazásra telepítsd; ne távolítsd el előtte. A korábbi gyári gyakorlatfelülírások a jóváhagyott katalógusra állnak vissza. A saját gyakorlatok, kedvencek, előzmények és haladási adatok megőrzését migráció kezeli.
 
-          Az APK a GitHub Actions által aláírt, ellenőrzött master-buildből származik. Az emlékeztetők az Android energiatakarékos időzítése miatt néhány percet késhetnek.
+          Az APK a sikeres, aláírás-ellenőrzött [#57-es master buildből](https://github.com/merthb/Mozdulj-app/actions/runs/49305135526) származik. Ez Android béta, a készülékes regressziós ellenőrzés még nem teljes. Az iOS port külön fejlesztés. A 3D modellek szemléltetők, nem szakmai minősítésűek.
+
+          ### English summary
+          Hungarian and English UI, 269 approved read-only built-in exercises, consolidated bilateral movements, improved 3D editor and in-workout animation, refreshed branding and notifications. Back up your data before installing the signed APK over the existing installation. This is an Android pre-release.
           NOTES
-          gh release create v1.0.0-beta.4 dist/Mozdulj-v1.0.0-beta.4.apk \
+          gh release create "$TAG" "dist/Mozdulj-$TAG.apk" \
             --repo "$GITHUB_REPOSITORY" --target "$SIGNED_SHA" \
-            --title "Béta verzió 1.0 – 4. javítás" --prerelease \
-            --notes-file release-notes.md
+            --title "Mozdulj! 1.0.0-beta.5" --prerelease --notes-file release-notes.md
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease
