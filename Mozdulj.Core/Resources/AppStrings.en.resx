@@ -295,7 +295,7 @@
   <data name="WorkoutUi167" xml:space="preserve"><value>Leaving the app interrupted relaxation. The next session starts again from the beginning.</value></data>
   <data name="WorkoutUi168" xml:space="preserve"><value>Exit relaxation?</value></data>
   <data name="WorkoutUi169" xml:space="preserve"><value>Stop</value></data>
-  <data name="WorkoutUi170" xml:space="preserve"><value>Relaxation cannot be paused. If you leave now, you must restart the full ten minutes next time. This session will not count as completed.</value></data>
+  <data name="WorkoutUi170" xml:space="preserve"><value>Relaxation cannot be paused. If you leave now, you must restart from the beginning next time. This session will not count as completed.</value></data>
   <data name="WorkoutUi171" xml:space="preserve"><value>Your progress will be saved; you can resume later.</value></data>
   <data name="WorkoutUi172" xml:space="preserve"><value>Yes, exit</value></data>
   <data name="WorkoutUi173" xml:space="preserve"><value>Stay</value></data>
@@ -311,15 +311,15 @@
   <data name="WorkoutUi183" xml:space="preserve"><value>✓ Done</value></data>
   <data name="WorkoutUi184" xml:space="preserve"><value>Result</value></data>
   <data name="WorkoutUi185" xml:space="preserve"><value>No monthly badge yet</value></data>
-  <data name="WorkoutUi186" xml:space="preserve"><value>10 minutes of relaxation completed!</value></data>
+  <data name="WorkoutUi186" xml:space="preserve"><value>Relaxation completed!</value></data>
   <data name="WorkoutUi187" xml:space="preserve"><value>Recovery session summary</value></data>
   <data name="WorkoutUi188" xml:space="preserve"><value>Workout complete!</value></data>
   <data name="WorkoutUi189" xml:space="preserve"><value>Today's movement summary</value></data>
   <data name="WorkoutUi190" xml:space="preserve"><value> · Rest is a mindful choice too.</value></data>
   <data name="WorkoutUi191" xml:space="preserve"><value>🌿 Recovery day credited</value></data>
   <data name="WorkoutUi192" xml:space="preserve"><value>Recovery day not yet complete</value></data>
-  <data name="WorkoutUi193" xml:space="preserve"><value>The full ten-minute relaxation preserves your streak.</value></data>
-  <data name="WorkoutUi194" xml:space="preserve"><value>Complete the full uninterrupted ten minutes to preserve your streak.</value></data>
+  <data name="WorkoutUi193" xml:space="preserve"><value>Completing relaxation preserves your streak.</value></data>
+  <data name="WorkoutUi194" xml:space="preserve"><value>Complete the full uninterrupted relaxation to preserve your streak.</value></data>
   <data name="WorkoutUi195" xml:space="preserve"><value>It earns no XP and does not increase monthly active days.</value></data>
   <data name="WorkoutUi196" xml:space="preserve"><value>Your progress</value></data>
   <data name="WorkoutUi197" xml:space="preserve"><value>⌂ Back to home</value></data>
@@ -436,7 +436,7 @@
   <data name="SettingsUi045" xml:space="preserve"><value>Challenges</value></data>
   <data name="SettingsUi046" xml:space="preserve"><value>Monthly challenges are currently unavailable.</value></data>
   <data name="SettingsUi047" xml:space="preserve"><value>Your progress and challenges ✨</value></data>
-  <data name="SettingsUi048" xml:space="preserve"><value>Ten minutes of guided relaxation can preserve your streak on a rest day.</value></data>
+  <data name="SettingsUi048" xml:space="preserve"><value>A full relaxation session can preserve your streak on a rest day.</value></data>
   <data name="SettingsUi049" xml:space="preserve"><value>Reach new levels and keep your streak alive!</value></data>
   <data name="SettingsUi050" xml:space="preserve"><value>The three monthly challenges adapt to your habits; goals stay fixed during the month.</value></data>
   <data name="SettingsUi051" xml:space="preserve"><value>🌱 Beginner</value></data>
@@ -453,7 +453,7 @@
   <data name="SettingsUi062" xml:space="preserve"><value> + unrecorded time</value></data>
   <data name="SettingsUi063" xml:space="preserve"><value>no previous time data</value></data>
   <data name="SettingsUi064" xml:space="preserve"><value>No activity recorded</value></data>
-  <data name="SettingsUi065" xml:space="preserve"><value>🌿 10 minutes of recovery relaxation</value></data>
+  <data name="SettingsUi065" xml:space="preserve"><value>🌿 Recovery relaxation</value></data>
   <data name="SettingsUi066" xml:space="preserve"><value>0 min</value></data>
   <data name="SettingsUi067" xml:space="preserve"><value>Choose a full Mozdulj! backup</value></data>
   <data name="SettingsUi068" xml:space="preserve"><value>Restore full backup?</value></data>
@@ -546,7 +546,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="SettingsUi147" xml:space="preserve"><value>One hundred moves</value></data>
   <data name="SettingsUi148" xml:space="preserve"><value>Complete 100 exercises.</value></data>
   <data name="SettingsUi149" xml:space="preserve"><value>Master of rest</value></data>
-  <data name="SettingsUi150" xml:space="preserve"><value>Complete a full ten-minute recovery session.</value></data>
+  <data name="SettingsUi150" xml:space="preserve"><value>Complete a full recovery relaxation session.</value></data>
   <data name="SettingsUi151" xml:space="preserve"><value>In balance</value></data>
   <data name="SettingsUi152" xml:space="preserve"><value>Complete 5 recovery sessions.</value></data>
   <data name="SettingsUi153" xml:space="preserve"><value>Active days</value></data>
@@ -568,7 +568,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation010" xml:space="preserve"><value>Invalid setting value.</value></data>
   <data name="Validation011" xml:space="preserve"><value>The selected workout is not in today's plan.</value></data>
   <data name="Validation012" xml:space="preserve"><value>The selected exercise is not in the current library.</value></data>
-  <data name="Validation013" xml:space="preserve"><value>Relaxation can only be credited after the full ten minutes.</value></data>
+  <data name="Validation013" xml:space="preserve"><value>Relaxation can only be credited after the full duration.</value></data>
   <data name="Validation014" xml:space="preserve"><value>Recovery is incomplete or does not belong to today.</value></data>
   <data name="Validation015" xml:space="preserve"><value>The previous recovery session cannot be restored.</value></data>
   <data name="Validation016" xml:space="preserve"><value>The exercise to edit was not found.</value></data>

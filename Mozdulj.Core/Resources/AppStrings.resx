@@ -295,7 +295,7 @@
   <data name="WorkoutUi167" xml:space="preserve"><value>Az alkalmazás elhagyása megszakította a relaxációt. A következő alkalommal a teljes relaxáció újraindul.</value></data>
   <data name="WorkoutUi168" xml:space="preserve"><value>Biztosan kilépsz a relaxációból?</value></data>
   <data name="WorkoutUi169" xml:space="preserve"><value>Leállítás</value></data>
-  <data name="WorkoutUi170" xml:space="preserve"><value>A relaxáció nem szüneteltethető. Ha most kilépsz, a következő alkalommal elölről kell kezdened a teljes 10 percet. A mostani alkalom nem számít teljesítésnek.</value></data>
+  <data name="WorkoutUi170" xml:space="preserve"><value>A relaxáció nem szüneteltethető. Ha most kilépsz, a következő alkalommal elölről kell kezdened. A mostani alkalom nem számít teljesítésnek.</value></data>
   <data name="WorkoutUi171" xml:space="preserve"><value>Megőrizzük az aktuális állapotot, később folytathatod.</value></data>
   <data name="WorkoutUi172" xml:space="preserve"><value>Igen, kilépek</value></data>
   <data name="WorkoutUi173" xml:space="preserve"><value>Maradok</value></data>
@@ -311,15 +311,15 @@
   <data name="WorkoutUi183" xml:space="preserve"><value>✓ Kész</value></data>
   <data name="WorkoutUi184" xml:space="preserve"><value>Eredmény</value></data>
   <data name="WorkoutUi185" xml:space="preserve"><value>Még nincs havi jelvény</value></data>
-  <data name="WorkoutUi186" xml:space="preserve"><value>10 perc relaxáció teljesítve!</value></data>
+  <data name="WorkoutUi186" xml:space="preserve"><value>Relaxáció teljesítve!</value></data>
   <data name="WorkoutUi187" xml:space="preserve"><value>Regenerációs program összegzése</value></data>
   <data name="WorkoutUi188" xml:space="preserve"><value>Gyakorlatsor teljesítve!</value></data>
   <data name="WorkoutUi189" xml:space="preserve"><value>Mai mozgásod összegzése</value></data>
   <data name="WorkoutUi190" xml:space="preserve"><value> · A nyugodt pihenés is tudatos döntés.</value></data>
   <data name="WorkoutUi191" xml:space="preserve"><value>🌿 Regeneráló nap jóváírva</value></data>
   <data name="WorkoutUi192" xml:space="preserve"><value>A regeneráló nap még nem teljesült</value></data>
-  <data name="WorkoutUi193" xml:space="preserve"><value>A teljes 10 perces relaxáció megőrzi a mozgássorozatodat.</value></data>
-  <data name="WorkoutUi194" xml:space="preserve"><value>A streak megőrzéséhez a teljes, összefüggő tíz percet kell befejezned.</value></data>
+  <data name="WorkoutUi193" xml:space="preserve"><value>A teljes relaxáció megőrzi a mozgássorozatodat.</value></data>
+  <data name="WorkoutUi194" xml:space="preserve"><value>A sorozat megőrzéséhez a teljes, összefüggő relaxációt kell befejezned.</value></data>
   <data name="WorkoutUi195" xml:space="preserve"><value>Nem jár érte XP, és nem növeli a havi aktív napok számát.</value></data>
   <data name="WorkoutUi196" xml:space="preserve"><value>Haladásod</value></data>
   <data name="WorkoutUi197" xml:space="preserve"><value>⌂ Vissza a kezdőoldalra</value></data>
@@ -436,7 +436,7 @@
   <data name="SettingsUi045" xml:space="preserve"><value>Kihívások</value></data>
   <data name="SettingsUi046" xml:space="preserve"><value>A havi kihívások most nem jeleníthetők meg.</value></data>
   <data name="SettingsUi047" xml:space="preserve"><value>Fejlődésed és kihívásaid ✨</value></data>
-  <data name="SettingsUi048" xml:space="preserve"><value>10 perc vezetett ellazulással a pihenőnap is beleszámíthat a sorozatodba.</value></data>
+  <data name="SettingsUi048" xml:space="preserve"><value>Egy teljes relaxációval a pihenőnap is beleszámíthat a sorozatodba.</value></data>
   <data name="SettingsUi049" xml:space="preserve"><value>Gyűjts újabb szinteket és tartsd életben a sorozatod!</value></data>
   <data name="SettingsUi050" xml:space="preserve"><value>A három havi kihívás a saját szokásaidhoz igazodik; a célok a hónap során változatlanok.</value></data>
   <data name="SettingsUi051" xml:space="preserve"><value>🌱 Kezdő</value></data>
@@ -453,7 +453,7 @@
   <data name="SettingsUi062" xml:space="preserve"><value> + nem rögzített idő</value></data>
   <data name="SettingsUi063" xml:space="preserve"><value>nincs korábbi időadat</value></data>
   <data name="SettingsUi064" xml:space="preserve"><value>Nincs rögzített mozgás</value></data>
-  <data name="SettingsUi065" xml:space="preserve"><value>🌿 10 perc regeneráló relaxáció</value></data>
+  <data name="SettingsUi065" xml:space="preserve"><value>🌿 Regeneráló relaxáció</value></data>
   <data name="SettingsUi066" xml:space="preserve"><value>0 perc</value></data>
   <data name="SettingsUi067" xml:space="preserve"><value>Válassz teljes Mozdulj! mentést</value></data>
   <data name="SettingsUi068" xml:space="preserve"><value>Teljes adatvisszaállítás?</value></data>
@@ -546,7 +546,7 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="SettingsUi147" xml:space="preserve"><value>Száz mozdulat</value></data>
   <data name="SettingsUi148" xml:space="preserve"><value>Teljesíts 100 gyakorlatot.</value></data>
   <data name="SettingsUi149" xml:space="preserve"><value>A pihenés mestere</value></data>
-  <data name="SettingsUi150" xml:space="preserve"><value>Fejezz be egy teljes 10 perces regenerációt.</value></data>
+  <data name="SettingsUi150" xml:space="preserve"><value>Fejezz be egy teljes regeneráló relaxációt.</value></data>
   <data name="SettingsUi151" xml:space="preserve"><value>Egyensúlyban</value></data>
   <data name="SettingsUi152" xml:space="preserve"><value>Teljesíts 5 regeneráló alkalmat.</value></data>
   <data name="SettingsUi153" xml:space="preserve"><value>Mozgásnapok</value></data>
@@ -568,7 +568,7 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="Validation010" xml:space="preserve"><value>Érvénytelen beállításérték.</value></data>
   <data name="Validation011" xml:space="preserve"><value>A kijelölt gyakorlatsor nem szerepel a mai tervben.</value></data>
   <data name="Validation012" xml:space="preserve"><value>A választott gyakorlat nem található az aktuális katalógusban.</value></data>
-  <data name="Validation013" xml:space="preserve"><value>A relaxáció csak a teljes tíz perc letelte után írható jóvá.</value></data>
+  <data name="Validation013" xml:space="preserve"><value>A relaxáció csak a teljes időtartam letelte után írható jóvá.</value></data>
   <data name="Validation014" xml:space="preserve"><value>A regeneráló program nem teljesült, vagy nem a mai naphoz tartozik.</value></data>
   <data name="Validation015" xml:space="preserve"><value>A korábbi regenerációs munkamenet nem állítható helyre.</value></data>
   <data name="Validation016" xml:space="preserve"><value>A szerkesztendő gyakorlat nem található.</value></data>
