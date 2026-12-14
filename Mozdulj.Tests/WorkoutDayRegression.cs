@@ -44,6 +44,9 @@ internal static class WorkoutDayRegression
             "Custom cutoff retains previous exercise day until 01:30.");
         Require(!WorkoutDay.CanResolveItem(data,workout,item,WorkoutDay.For(data,before.AddMinutes(90).AddSeconds(1))),
             "Custom cutoff blocks previous-day resolution at 01:30.");
+        workout.CurrentIndex=-1;
+        Require(!WorkoutDay.CanResolveItem(data,workout,item,day),"Invalid cursor cannot receive credit.");
+        workout.CurrentIndex=1;
         workout.PlaybackPhase="transition";
         Require(!WorkoutDay.CanResolveItem(data,workout,item,day),"Transition cannot credit a pending exercise.");
         workout.PlaybackPhase="exercise";
