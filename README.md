@@ -10,7 +10,11 @@ Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe
 
 > **Platform:** Android · **Technológia:** .NET 10 / .NET MAUI · **Aktuális tesztverzió:** 1.0.0-beta.5 · **Felület nyelve:** magyar / English
 
-## Aktuális tesztverzió: Mozdulj! 1.0.0-beta.5
+## Frissítési kompatibilitás
+
+A masteren a következő béta (`1.0.0-beta.6`, Android verziókód **39**) a korábbi 38-as fejlesztői teszt-APK-ról történő frissítéshez emeli a verziókódot. A funkciók és az alkalmazásazonosító változatlanok. A sikeres aláírt build után a [Releases oldalon](https://github.com/merthb/Mozdulj-app/releases) jelenik meg a csomag. Frissítés előtt készíts adatmentést; az alkalmazást ne távolítsd el.
+
+## Mozdulj! 1.0.0-beta.5
 
 **[Aláírt Android APK letöltése](https://github.com/merthb/Mozdulj-app/releases/download/v1.0.0-beta.5/Mozdulj-v1.0.0-beta.5.apk)** · [Beta.5 Release és változáslista](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.5)
 

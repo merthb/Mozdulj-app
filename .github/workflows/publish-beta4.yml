@@ -1,28 +1,29 @@
-name: Publish Mozdulj beta.5 Release
+name: Publish Mozdulj beta.6 Release
 
 on:
-  push:
+  workflow_run:
+    workflows: ['Build signed Android APK']
+    types: [completed]
     branches: [master]
-    paths: ['.github/workflows/publish-beta4.yml']
-  workflow_dispatch:
 
 permissions:
   contents: write
   actions: read
 
 concurrency:
-  group: mozdulj-release-beta5
+  group: mozdulj-release-beta6
   cancel-in-progress: false
 
 jobs:
   release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'master' }}
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
-      SOURCE_RUN: '49305135526'
-      SOURCE_NUMBER: '57'
-      SIGNED_SHA: 'a3555b890bfb4f42a1c6eb489eb75aebdcf7ed3e'
-      TAG: v1.0.0-beta.5
+      SOURCE_RUN: ${{ github.event.workflow_run.id }}
+      SOURCE_NUMBER: ${{ github.event.workflow_run.run_number }}
+      SIGNED_SHA: ${{ github.event.workflow_run.head_sha }}
+      TAG: v1.0.0-beta.6
     steps:
       - name: Verify the exact successful master build
         shell: bash
@@ -43,11 +44,17 @@ jobs:
           persist-credentials: false
 
       - name: Verify release version
+        id: version
+        shell: bash
         run: |
-          grep -q '<ApplicationDisplayVersion>1.0.0-beta.5</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj
-          grep -q '<ApplicationVersion>37</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj
+          if grep -q '<ApplicationDisplayVersion>1.0.0-beta.6</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj && grep -q '<ApplicationVersion>39</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Download the signed APK
+        if: steps.version.outputs.publish == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -59,7 +66,8 @@ jobs:
           mv "${apks[0]}" "dist/Mozdulj-$TAG.apk"
           sha256sum "dist/Mozdulj-$TAG.apk"
 
-      - name: Publish beta.5 without replacing existing releases
+      - name: Publish beta.6 without replacing existing releases
+        if: steps.version.outputs.publish == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -72,9 +80,12 @@ jobs:
             [[ "$existing" == "$SIGNED_SHA" ]] || { echo "::error::Existing tag points to a different commit"; exit 1; }
           fi
           cat > release-notes.md <<'NOTES'
-          ## Mozdulj! – 1.0.0-beta.5
+          ## Mozdulj! – 1.0.0-beta.6
 
-          Android 7.0+ · verziókód: **37** · alapkatalógus: **v66**.
+          Android 7.0+ · verziókód: **39** · alapkatalógus: **v66**.
+
+          ### Frissítési javítás
+          A belső Android-verziókód 39-re emelkedett, így a korábbi 38-as fejlesztői tesztverzióról is lehet frissíteni, amennyiben az alkalmazásazonosító és az aláíró kulcs egyezik. A beta.5 funkciói változatlanok.
 
           ### Újdonságok
           - Magyar és angol felület, alkalmazáson belüli nyelvváltással.
@@ -87,14 +98,14 @@ jobs:
           - Nyelvi, felületi és mentés-visszaállítási javítások.
 
           ### Frissítés
-          Frissítés előtt készíts teljes adatmentést a Profilban. A `Mozdulj-v1.0.0-beta.5.apk` fájlt a meglévő alkalmazásra telepítsd; ne távolítsd el előtte. A korábbi gyári gyakorlatfelülírások a jóváhagyott katalógusra állnak vissza. A saját gyakorlatok, kedvencek, előzmények és haladási adatok megőrzését migráció kezeli.
+          Frissítés előtt készíts teljes adatmentést a Profilban. A `Mozdulj-v1.0.0-beta.6.apk` fájlt a meglévő alkalmazásra telepítsd; ne távolítsd el előtte. A korábbi gyári gyakorlatfelülírások a jóváhagyott katalógusra állnak vissza. A saját gyakorlatok, kedvencek, előzmények és haladási adatok megőrzését migráció kezeli.
 
-          Az APK a sikeres, aláírás-ellenőrzött [#57-es master buildből](https://github.com/merthb/Mozdulj-app/actions/runs/49305135526) származik. Ez Android béta, a készülékes regressziós ellenőrzés még nem teljes. Az iOS port külön fejlesztés. A 3D modellek szemléltetők, nem szakmai minősítésűek.
+          Az APK sikeres, aláírás-ellenőrzött master buildből származik. Ez Android béta, a készülékes regressziós ellenőrzés még nem teljes. Az iOS port külön fejlesztés. A 3D modellek szemléltetők, nem szakmai minősítésűek.
 
           ### English summary
           Hungarian and English UI, 269 approved read-only built-in exercises, consolidated bilateral movements, improved 3D editor and in-workout animation, refreshed branding and notifications. Back up your data before installing the signed APK over the existing installation. This is an Android pre-release.
           NOTES
           gh release create "$TAG" "dist/Mozdulj-$TAG.apk" \
             --repo "$GITHUB_REPOSITORY" --target "$SIGNED_SHA" \
-            --title "Mozdulj! 1.0.0-beta.5" --prerelease --notes-file release-notes.md
+            --title "Mozdulj! 1.0.0-beta.6" --prerelease --notes-file release-notes.md
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease
