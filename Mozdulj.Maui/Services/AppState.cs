@@ -588,6 +588,12 @@ public sealed class AppState
         return xp;
     }
 
+    public Task<bool> SkipWorkoutItemAsync(Workout workout,WorkoutItem item)
+    {
+        if(!WorkoutDay.CanPlay(Data,workout,Today))return Task.FromResult(false);
+        return PassRewards.SpendAndSaveAsync(Data,workout,item,last=>last?FinishWorkoutAsync(workout):SaveAsync());
+    }
+
     public async Task FinishWorkoutAsync(Workout workout)
     {
         if (workout.Kind == "recovery")

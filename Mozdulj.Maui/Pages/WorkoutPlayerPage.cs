@@ -37,6 +37,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Label _equipmentCue=UI.Label("",17,true,UI.Purple);
     private readonly Label _nextGuideText=UI.Label("",13,color:UI.Ink);
     private readonly Label _shortInstruction=UI.Label("",14,color:UI.Ink);
+    private readonly Label _safetyInstruction=UI.Label("",13,true,color:UI.Ink);
     private readonly Button _action=UI.Button(AppLocalization.Text("WorkoutUi155"));
     private readonly Button _pause=UI.Button(AppLocalization.Text("WorkoutUi156"),false);
     private Button? _skip;
@@ -157,7 +158,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             _instructionsToggle.Text=AppLocalization.Text(_instructionsOpen?"HideWorkoutInstructions":"ShowWorkoutInstructions");
         };
         _nextGuideBlock.Content=new VerticalStackLayout{Spacing=5,Children={
-            _nextGuideTitle,_ownExerciseNotice,_shortInstruction,_instructionsToggle,_instructionsScroll
+            _nextGuideTitle,_ownExerciseNotice,_shortInstruction,_safetyInstruction,_instructionsToggle,_instructionsScroll
         }};
         if(workout.Kind!="recovery")content.Children.Add(_nextGuideBlock);
         var controls=new VerticalStackLayout{Spacing=6,Padding=new Thickness(16,6,16,12)};
@@ -415,7 +416,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         finally{_leaving=false;}
     }
 
-    private async Task CompleteSessionAsync()
+    private async Task CompleteSessionAsync(bool alreadyFinalized=false)
     {
         _timer.Stop();StopSessionAudio();
         if(_replay)
@@ -425,7 +426,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             _workout.Status="completed";
             _workout.FinishedLocalDate=_state.Today.ToString("yyyy-MM-dd");
         }
-        else await _state.FinishWorkoutAsync(_workout);
+        else if(!alreadyFinalized)await _state.FinishWorkoutAsync(_workout);
         _finished=true;
         RefreshGuide();
         DeviceDisplay.Current.KeepScreenOn=false;
@@ -510,6 +511,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         // sem feladatkihagyás nem írhatja jóvá a megmaradt időt.
         if (_workout.Kind == "recovery" && (skip || _workout.RemainingSeconds != 0)) return;
         _busy=true;
+        var wasPaused=_paused;
+        var failed=false;
+        if(skip){_paused=true;_audio.SetPaused(true);}
         try
         {
             if(skip)RefreshGuide();
@@ -525,7 +529,11 @@ public sealed class WorkoutPlayerPage : ContentPage
                 var confirmed=await DisplayAlertAsync(AppLocalization.Text("PassSkipAction"),
                     AppLocalization.Format("PassConfirm",PassRewards.Balance(_state.Data)-1),
                     AppLocalization.Text("PassSpend"),AppLocalization.Text("Cancel"));
-                if(!confirmed || DayExpired || !_pageActive || _standardBackgrounded || !PassRewards.TrySpend(_state.Data,_workout,item))return;
+                if(!confirmed || DayExpired || !_pageActive || _standardBackgrounded ||
+                    !await _state.SkipWorkoutItemAsync(_workout,item))return;
+                if(_index+1>=_workout.Items.Count)await CompleteSessionAsync(alreadyFinalized:true);
+                else Refresh();
+                return;
             }
             else if(_replay)item.Status="completed";
             else await _state.CompleteItemAsync(_workout,item);
@@ -541,11 +549,17 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         catch(Exception ex)
         {
-            _paused=true;
+            failed=true;_paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi159");
             await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
         }
-        finally {_busy=false;RefreshGuide();}
+        finally
+        {
+            _busy=false;
+            if(skip && !failed && !_finished && _pageActive && !_standardBackgrounded && !DayExpired)
+            { _paused=wasPaused;_audio.SetPaused(_paused); }
+            RefreshGuide();
+        }
     }
     private void ToggleGuide()
     {
@@ -730,6 +744,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             _shortInstruction.Text=cueDefinition is null?displayed.Instruction:
                 (transition||preparing?cueDefinition.DisplayText.StartingPosition:cueDefinition.DisplayText.Summary);
             _shortInstruction.IsVisible=!string.IsNullOrWhiteSpace(_shortInstruction.Text);
+            var safety=cueDefinition?.DisplayText.SafetyNote;
+            _safetyInstruction.IsVisible=!string.IsNullOrWhiteSpace(safety);
+            _safetyInstruction.Text=_safetyInstruction.IsVisible?AppLocalization.Text("PlayerSafetyCue")+safety:"";
             if(_descriptionItem!=displayed.Id)
             {
                 _descriptionItem=displayed.Id;

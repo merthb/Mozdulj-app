@@ -947,4 +947,5 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="WorkoutDayEnded" xml:space="preserve"><value>Véget ért az edzésnap</value></data>
   <data name="WorkoutDayEndedHint" xml:space="preserve"><value>A korábbi nap edzése már nem folytatható. Az eddig jóváírt XP-d és jutalmaid megmaradnak.</value></data>
   <data name="ClearRequestedExercises" xml:space="preserve"><value>Kijelölések törlése</value></data>
+  <data name="PlayerSafetyCue" xml:space="preserve"><value>Figyelj erre: </value></data>
 </root>

@@ -947,4 +947,5 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="WorkoutDayEnded" xml:space="preserve"><value>Workout day ended</value></data>
   <data name="WorkoutDayEndedHint" xml:space="preserve"><value>A previous day's workout cannot be resumed. Your earned XP and rewards are kept.</value></data>
   <data name="ClearRequestedExercises" xml:space="preserve"><value>Clear selections</value></data>
+  <data name="PlayerSafetyCue" xml:space="preserve"><value>Safety: </value></data>
 </root>

@@ -59,6 +59,48 @@ public static class PassRewards
         item.Status="skipped";
         return true;
     }
+    /// <summary>One durable transaction includes the receipt, resolved item, cursor
+    /// and final awards. If persistence fails, leave the same live workout usable.</summary>
+    public static async Task<bool> SpendAndSaveAsync(LocalData data,Workout workout,WorkoutItem item,
+        Func<bool,Task> persist)
+    {
+        var oldProgress=Copy(data.RewardProgress);
+        var oldBadges=data.UnlockedBadgeIds.ToList();
+        var oldWeekly=data.WeeklyGoalAwards.ToList();
+        var oldMonthly=Copy(data.MonthlyGoalAwards);
+        var oldChallenges=data.MonthlyChallenges.ToList();
+        var oldRecovery=data.RecoveryDates.ToList();
+        var oldStatus=workout.Status;var oldPhase=workout.PlaybackPhase;
+        var oldRemaining=workout.RemainingSeconds;var oldFinished=workout.FinishedLocalDate;
+        var oldItemStatus=item.Status;
+        if(!TrySpend(data,workout,item))return false;
+        try
+        {
+            bool last=workout.CurrentIndex+1>=workout.Items.Count;
+            if(!last)
+            {
+                workout.PlaybackPhase="transition";
+                workout.RemainingSeconds=Math.Clamp(item.TransitionAfterSeconds,5,10);
+            }
+            await persist(last);
+            return true;
+        }
+        catch
+        {
+            data.RewardProgress=oldProgress;
+            data.UnlockedBadgeIds=oldBadges;data.WeeklyGoalAwards=oldWeekly;
+            data.MonthlyGoalAwards=oldMonthly;data.MonthlyChallenges=oldChallenges;
+            data.RecoveryDates=oldRecovery;
+            workout.Status=oldStatus;workout.PlaybackPhase=oldPhase;
+            workout.RemainingSeconds=oldRemaining;workout.FinishedLocalDate=oldFinished;
+            item.Status=oldItemStatus;
+            throw;
+        }
+    }
+
+    private static T Copy<T>(T value)=>System.Text.Json.JsonSerializer.Deserialize<T>(
+        System.Text.Json.JsonSerializer.Serialize(value,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
+
     public static void MergeHistory(LocalData restored,LocalData current)
     {
         var receipts=(restored.RewardProgress.PassSpentItemIds??[])
@@ -66,18 +108,7 @@ public static class PassRewards
         restored.RewardProgress.PassSpentItemIds=receipts.Count==0?null:receipts;
         foreach(var award in current.WeeklyGoalAwards)
             if(!restored.WeeklyGoalAwards.Any(a=>a.WeekMonday==award.WeekMonday))restored.WeeklyGoalAwards.Add(award);
-        var paid=receipts.ToHashSet();
-        foreach(var currentPlan in current.Plans)
-        {
-            var target=restored.Plans.FirstOrDefault(p=>p.Date==currentPlan.Date);
-            if(target is null)continue;
-            foreach(var workout in currentPlan.Workouts.Where(w=>w.Items.Any(i=>paid.Contains(i.Id))))
-            {
-                var idx=target.Workouts.FindIndex(w=>w.Id==workout.Id);
-                if(idx>=0 && workout.Items.Count(i=>paid.Contains(i.Id)&&i.Status=="skipped")>
-                    target.Workouts[idx].Items.Count(i=>paid.Contains(i.Id)&&i.Status=="skipped"))
-                    target.Workouts[idx]=workout;
-            }
-        }
+        WorkoutHistoryMerge.Merge(restored,current);
+
     }
 }

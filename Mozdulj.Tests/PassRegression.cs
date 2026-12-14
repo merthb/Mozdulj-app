@@ -55,6 +55,50 @@ internal static class PassRegression
         Require(!PassRewards.TrySpend(data,next,next.Items[0]),"Relaxation cannot be skipped.");
         Require(!PassRewards.IsFullyResolved(data,new Workout{Items=[new(){Status="skipped"}]}),
             "No completed workout from skips alone.");
+        // A failed storage write must not consume a Pass or advance playback.
+        var atomic=new LocalData();
+        var session=new Workout{Status="in_progress",PlaybackPhase="exercise",RemainingSeconds=12,
+            Items=[new(){TransitionAfterSeconds=7},new()]};
+        var first=session.Items[0];
+        try
+        {
+            PassRewards.SpendAndSaveAsync(atomic,session,first,_=>throw new IOException("injected write failure")).GetAwaiter().GetResult();
+            throw new InvalidOperationException("Expected write failure.");
+        }
+        catch(IOException){}
+        Require(PassRewards.Balance(atomic)==3 && first.Status=="pending" &&
+            session.PlaybackPhase=="exercise" && session.RemainingSeconds==12,"Failed save restores receipt and cursor.");
+        Require(PassRewards.SpendAndSaveAsync(atomic,session,first,last=>{
+            Require(!last && first.Status=="skipped" && session.PlaybackPhase=="transition" &&
+                session.RemainingSeconds==7 && PassRewards.Balance(atomic)==2,"Persist coherent debit and transition.");
+            return Task.CompletedTask;
+        }).GetAwaiter().GetResult(),"Atomic skip.");
+        session.CurrentIndex=1;session.PlaybackPhase="exercise";
+        try
+        {
+            PassRewards.SpendAndSaveAsync(atomic,session,session.Items[1],last=>{
+                Require(last,"Last item.");
+                session.Status="partial";session.FinishedLocalDate="2026-12-14";
+                atomic.UnlockedBadgeIds.Add("first-step");
+                throw new IOException("injected final write failure");
+            }).GetAwaiter().GetResult();
+            throw new InvalidOperationException("Expected final write failure.");
+        }
+        catch(IOException){}
+        Require(PassRewards.Balance(atomic)==2 && session.Status=="in_progress" &&
+            session.Items[1].Status=="pending" && atomic.UnlockedBadgeIds.Count==0 &&
+            session.FinishedLocalDate=="","Failed final save restores final rewards too.");
+        var oldHistory=new LocalData();
+        var oldWorkout=new Workout{Slot=1,Items=[new()]};
+        oldHistory.Plans.Add(new DailyPlan{Date="2026-12-14",Workouts=[oldWorkout],RecoveryWorkout=RecoveryRoutine.Create(date)});
+        var newer=JsonSerializer.Deserialize<LocalData>(JsonSerializer.Serialize(oldHistory,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
+        var done=newer.Plans[0].Workouts[0];
+        done.Items[0].Status="completed";done.Status="completed";done.FinishedLocalDate="2026-12-14";
+        newer.Plans[0].RecoveryWorkout!.Status="completed";
+        newer.Plans[0].RecoveryWorkout!.Items[0].Status="completed";
+        WorkoutHistoryMerge.Merge(oldHistory,newer);
+        Require(oldHistory.Plans[0].Workouts.Single().Status=="completed" &&
+            oldHistory.Plans[0].RecoveryWorkout!.Status=="completed","Restore preserves newer same-day workout and relaxation.");
         Console.WriteLine("PASS progressive level ladder and Pass credits/debits/backup");
     }
     private static void Require(bool condition,string message)
