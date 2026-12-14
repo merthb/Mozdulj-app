@@ -69,7 +69,7 @@ public sealed class WorkoutPreviewPage : ContentPage
                 if(_editing)
                 {
                     _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi133"),13,color:UI.Muted));
-                    _content.Children.Add(UI.Label(AppLocalization.Format("WorkoutUi252",WorkoutPlanEditing.RemainingRemovals(_workout),WorkoutPlanEditing.MaxRemovals(_workout.TargetMinutes)),13,color:UI.Muted));
+                    _content.Children.Add(UI.Label(AppLocalization.Text("PassPreviewHint"),13,color:UI.Muted));
                     var focus=UI.Button(AppLocalization.Text("ChangeWorkoutFocus"),false);
                     focus.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutFocusPage(_state,_workout));
                     _content.Children.Add(focus);

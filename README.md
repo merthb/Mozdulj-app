@@ -117,17 +117,9 @@ Az előnézetben a felhasználó:
 - **másik gyakorlatra cserélhet** egy feladatot a Csere gombbal, azonos blokkhoz és testtájhoz illő alternatívára;
 - **kötelező gyakorlatokat jelölhet ki**, amelyek köré a rendszer újraösszeállítja a még el nem kezdett tervet;
 - az egyes gyakorlatok melletti kompakt **↑ / ↓ gombokkal egy-egy pozícióval feljebb vagy lejjebb helyezheti** a feladatokat azonos edzésblokkon belül;
-- a cserelehetőségeknél **kihagyhat egy-egy nem kívánt feladatot**, ha a terv összhangja ezt megengedi.
+- az edzés közben **1 Passért kihagyhat egy gyakorlatot**. A csere és az átrendezés ingyenes; az edzés megszakítása Pass nélkül is elérhető.
 
-A kihagyható gyakorlatok száma az időkerettől függ:
-
-| Gyakorlatsor hossza | Legfeljebb kihagyható feladat |
-| --- | ---: |
-| 5–10 perc | 1 |
-| 15–20 perc | 2 |
-| 30 perc | 3 |
-
-A korábban külön jobb és bal oldali alapgyakorlatok összevont, önálló elemekként szerepelnek. Az irányonként megadott idő- vagy ismétléscélokat a lejátszó egymás után kezeli; az összevont gyakorlat egyetlen feladatnak számít a cserénél, átrendezésnél és kihagyásnál. Az adott blokk legelső vagy legutolsó lehetséges helyén a megfelelő nyíl inaktív. Sorrendváltás után a lista igyekszik megőrizni a görgetési pozícióját. Kötelező gyakorlat nem hagyható ki. A módosítás nem bonthatja meg a szükséges bemelegítést, edzést vagy levezetést.
+A korábban külön jobb és bal oldali alapgyakorlatok összevont, önálló elemekként szerepelnek. Az irányonként megadott idő- vagy ismétléscélokat a lejátszó egymás után kezeli; az összevont gyakorlat egyetlen feladatnak számít a cserénél, átrendezésnél és kihagyásnál. Az adott blokk legelső vagy legutolsó lehetséges helyén a megfelelő nyíl inaktív. Sorrendváltás után a lista igyekszik megőrizni a görgetési pozícióját. A kért gyakorlatok is kihagyhatók az edzés közben Pass használatával. A módosítás nem bonthatja meg a szükséges bemelegítést, edzést vagy levezetést.
 
 A szerkesztés és átrendezés csak **az edzés elindítása előtt** érhető el. A már folyamatban lévő terv megőrződik, nem alakul át váratlanul.
 
@@ -277,8 +269,9 @@ A teljes regeneráció a sorozat megőrzésének másik lehetősége. **Sem a fr
 A Mozdulj! többféle, egymást kiegészítő ösztönzőt kínál:
 
 - **XP (tapasztalati pont):** az elvégzett gyakorlatokért járó pont, amelyből hosszú távú fejlődés követhető.
-- **Szintek:** a megszerzett XP alapján emelkedő szintjelző és következő célérték.
+- **Szintek:** az első szintlépéshez 750 XP, minden következőhöz 250 XP-vel több új pont szükséges. Szintlépésenként 1 Pass jár.
 - **Streak:** egymáshoz kapcsolódó aktív vagy védett napok sorozata.
+- **Pass:** 3 kezdő Pass, jelvényekért 1–5, heti célért 1, havi kihívás fokozataiért 1/2/3 és minden szintlépésért 1 Pass. Egy kihagyás 1 Pass; a kihagyott gyakorlat nem ad XP-t. A készlet nem jár le.
 - **Streak freeze:** korlátozottan gyűjthető védelem kimaradt napokra.
 - **Heti cél (opcionális):** a felhasználó által választott aktív napok száma és teljesítési visszajelzése; kikapcsolva nem befolyásolja az aktivitást, XP-t vagy streaket.
 - **Havi kihívások:** személyes beállításokhoz igazodó, három különböző cél; több elérhető jutalomszinttel.

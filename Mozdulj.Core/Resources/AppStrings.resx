@@ -226,7 +226,7 @@
   <data name="WorkoutUi098" xml:space="preserve"><value>Nem menthető</value></data>
   <data name="WorkoutUi099" xml:space="preserve"><value>Gyakorlat cseréje</value></data>
   <data name="WorkoutUi100" xml:space="preserve"><value>Azonos edzésblokkhoz és testtájhoz illő, az időkeretbe beleférő gyakorlatok közül választhatsz.</value></data>
-  <data name="WorkoutUi101" xml:space="preserve"><value>Nincs megfelelő helyettesítő. Ha a terv összhangja megmarad, a feladat kihagyható.</value></data>
+  <data name="WorkoutUi101" xml:space="preserve"><value>Nincs megfelelő cseregyakorlat. Másik testtájat is választhatsz, vagy edzés közben Pass segítségével kihagyhatod a gyakorlatot.</value></data>
   <data name="WorkoutUi102" xml:space="preserve"><value>Erre cserélem</value></data>
   <data name="WorkoutUi103" xml:space="preserve"><value>Gyakorlatcsere</value></data>
   <data name="WorkoutUi104" xml:space="preserve"><value>Nem sikerült a csere</value></data>
@@ -881,4 +881,5 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="PassConfirm" xml:space="preserve"><value>A gyakorlat kihagyása 1 Passba kerül. Utána {0:N0} Passod marad. A gyakorlatért nem jár XP.</value></data>
   <data name="PassEmpty" xml:space="preserve"><value>Nincs Passod. Ha kellemetlen vagy fáj a gyakorlat, állj meg; az edzés megszakítása mindig ingyenes.</value></data>
   <data name="PassRewardInfo" xml:space="preserve"><value>Jelvényekért, heti és havi célokért, valamint minden szintlépésért Pass jár. Egy Pass egy gyakorlat kihagyására használható.</value></data>
+  <data name="PassPreviewHint" xml:space="preserve"><value>A csere és a sorrend módosítása ingyenes. Edzés közben egy kihagyás 1 Passba kerül.</value></data>
 </root>

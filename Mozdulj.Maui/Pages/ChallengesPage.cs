@@ -98,7 +98,7 @@ public sealed class ChallengesPage : ContentPage
         details.Children.Add(UI.Card(
             UI.Label(AppLocalization.Format("SettingsUi106", xp, Rewards.Level(data)),21,true),
             new ProgressBar { Progress=Rewards.LevelFraction(data), ProgressColor=UI.Purple },
-            UI.Label(AppLocalization.Format("SettingsUi107", Rewards.NextLevelXp(data), Rewards.NextLevelXp(data)-xp),13,color:UI.Muted),
+            UI.Label(AppLocalization.Format("SettingsUi107", Rewards.NextLevelXp(data), Rewards.NextLevelXp(data)-xp)+" · "+AppLocalization.Format("PassReward",PassRewards.PerLevel),13,color:UI.Muted),
             new ProgressBar { Progress=Rewards.FreezeFraction(data), ProgressColor=UI.Teal },
             UI.Label(AppLocalization.Format("SettingsUi108", Rewards.NextFreezeXp(data)),13,color:UI.Muted),
             UI.Label(AppLocalization.Text("SettingsUi049"),12,color:UI.Muted)));

@@ -82,21 +82,5 @@ public sealed class WorkoutReplacementPage : ContentPage
                 UI.Label(_state.IsFavorite(candidate.Id) ? "♥ "+AppLocalization.Text("WorkoutUi021") : "", 12, color:UI.Purple),
                 choose));
         }
-        // Last option under the replacement candidates: omit the exercise if possible.
-        var remaining=WorkoutPlanEditing.RemainingRemovals(_workout);
-        if(_workout.Status=="planned" && _item.Status=="pending" && !_item.IsRequired)
-        {
-            var omit=UI.Button(AppLocalization.Format("WorkoutUi243", remaining),false);
-            omit.IsEnabled=remaining>0;
-            omit.Clicked+=async (_,_)=>
-            {
-                if(!await DisplayAlertAsync(AppLocalization.Text("WorkoutUi105"),
-                    AppLocalization.Text("WorkoutUi106"),
-                    AppLocalization.Text("WorkoutUi107"),AppLocalization.Text("Cancel")))return;
-                try{await _state.RemoveWorkoutItemAsync(_workout,_item);await Navigation.PopAsync();}
-                catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("WorkoutUi108"),ex.Message,AppLocalization.Text("OK"));}
-            };
-            _content.Children.Add(omit);
-        }
     }
 }

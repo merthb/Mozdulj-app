@@ -226,7 +226,7 @@
   <data name="WorkoutUi098" xml:space="preserve"><value>Could not save</value></data>
   <data name="WorkoutUi099" xml:space="preserve"><value>Replace exercise</value></data>
   <data name="WorkoutUi100" xml:space="preserve"><value>Choose an exercise that fits the same section, body area and time limit.</value></data>
-  <data name="WorkoutUi101" xml:space="preserve"><value>No suitable replacement. You may omit the exercise if the workout remains coherent.</value></data>
+  <data name="WorkoutUi101" xml:space="preserve"><value>No suitable replacement. Choose another focus or use a Pass to skip the exercise during the workout.</value></data>
   <data name="WorkoutUi102" xml:space="preserve"><value>Replace with this</value></data>
   <data name="WorkoutUi103" xml:space="preserve"><value>Replace exercise</value></data>
   <data name="WorkoutUi104" xml:space="preserve"><value>Replacement failed</value></data>
@@ -881,4 +881,5 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="PassConfirm" xml:space="preserve"><value>Skipping costs 1 Pass. You will have {0:N0} left. No XP is awarded for the skipped exercise.</value></data>
   <data name="PassEmpty" xml:space="preserve"><value>No Passes left. If the exercise is uncomfortable or painful, stop; ending the workout is always free.</value></data>
   <data name="PassRewardInfo" xml:space="preserve"><value>Earn Passes from badges, weekly and monthly goals, and each level-up. Use one Pass to skip one exercise.</value></data>
+  <data name="PassPreviewHint" xml:space="preserve"><value>Reordering and replacing are free. Skipping during a workout costs 1 Pass.</value></data>
 </root>
