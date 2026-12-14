@@ -800,4 +800,8 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="WorkoutCountOnly" xml:space="preserve"><value>{0} gyakorlat</value></data>
   <data name="PhaseSummary" xml:space="preserve"><value>{0} gyakorlat · kb. {1}</value></data>
   <data name="WorkoutProgressCount" xml:space="preserve"><value>{0}/{1} gyakorlat lezárva</value></data>
+  <data name="FocusTooShort" xml:space="preserve"><value>A választott időtartamhoz nincs elegendő összeillő, engedélyezett gyakorlat. Próbálj rövidebb edzéssort vagy engedélyezz több gyakorlatot.</value></data>
+  <data name="FocusFeasibilityHint" xml:space="preserve"><value>Csak azok a testtájkombinációk jelennek meg, amelyekhez összeállítható a választott időtartamú edzéssor.</value></data>
+  <data name="CheckingFocusAvailability" xml:space="preserve"><value>Elérhető testtájak ellenőrzése…</value></data>
+  <data name="PrimaryFocusOnly" xml:space="preserve"><value>Csak a fő testtáj</value></data>
 </root>

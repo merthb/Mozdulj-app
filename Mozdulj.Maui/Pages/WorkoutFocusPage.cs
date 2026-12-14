@@ -7,72 +7,99 @@ public sealed class WorkoutFocusPage : ContentPage
 {
     private readonly AppState _state;
     private readonly Workout _workout;
-    private readonly VerticalStackLayout _related=new(){Spacing=6};
-    private readonly List<string> _selected=[];
     private readonly Picker _primary=new();
-    private readonly IReadOnlyList<string> _primaryAreas;
+    private readonly Picker _related=new();
+    private readonly Label _message=UI.Label("",13,color:UI.Muted);
+    private readonly ActivityIndicator _loading=new(){Color=UI.Purple};
     private readonly Button _save=UI.Button(AppLocalization.Text("ApplyWorkoutFocus"));
+    private IReadOnlyList<string[]> _options=[];
+    private string[] _primaryAreas=[];
+    private string[][] _relatedOptions=[];
+    private bool _initializing;
+    private bool _loaded;
+    private bool _saving;
+
     public WorkoutFocusPage(AppState state,Workout workout)
     {
         _state=state;_workout=workout;
         UI.Setup(this,AppLocalization.Text("ChangeWorkoutFocus"));
         var body=UI.Stack();
         body.Children.Add(UI.Label(AppLocalization.Text("ChoosePrimaryFocus"),20,true));
-        _primaryAreas=state.AvailablePrimaryFocusAreas(workout);
-        foreach(var area in _primaryAreas) _primary.Items.Add(WorkoutFocus.Label(area));
-        var initial=workout.FocusAreaIds?.FirstOrDefault();
-        _primary.SelectedIndex=_primaryAreas.Count==0 ? -1 : Math.Max(0,_primaryAreas.ToList().IndexOf(initial??""));
-        if(_primaryAreas.Count==0)body.Children.Add(UI.Label(AppLocalization.Text("FocusUnavailable"),14,color:UI.Muted));
+        body.Children.Add(UI.Label(AppLocalization.Format("WorkoutTargetMinutes",workout.TargetMinutes),14,color:UI.Muted));
+        body.Children.Add(_loading);
+        body.Children.Add(_message);
         body.Children.Add(_primary);
         body.Children.Add(UI.Label(AppLocalization.Text("RelatedFocus"),18,true));
-        body.Children.Add(UI.Label(AppLocalization.Text("RelatedFocusHint"),13,color:UI.Muted));
+        body.Children.Add(UI.Label(AppLocalization.Text("FocusFeasibilityHint"),13,color:UI.Muted));
         body.Children.Add(_related);
         body.Children.Add(_save);
-        _primary.SelectedIndexChanged+=(_,_)=>DrawRelated(false);
-        DrawRelated(true);
+        _primary.IsEnabled=false;_related.IsEnabled=false;_save.IsEnabled=false;
+        _primary.SelectedIndexChanged+=(_,_)=>{if(!_initializing)DrawRelated(false);};
+        _related.SelectedIndexChanged+=(_,_)=>{if(!_initializing)_save.IsEnabled=!_saving && _related.SelectedIndex>=0;};
         _save.Clicked+=async (_,_)=>await SaveAsync();
         Content=new ScrollView{Content=body};
     }
-    private void DrawRelated(bool initial)
+
+    protected override async void OnAppearing()
     {
-        _related.Children.Clear();_selected.Clear();
-        _save.IsEnabled=_primary.SelectedIndex>=0;
-        if(_primary.SelectedIndex<0)return;
-        var main=_primaryAreas[_primary.SelectedIndex];
-        _selected.Add(main);
-        var related=_state.AvailableRelatedFocusAreas(_workout,main);
-        if(related.Count==0)_related.Children.Add(UI.Label(AppLocalization.Text("NoRelatedFocus"),13,color:UI.Muted));
-        foreach(var area in related)
-        {
-            var id=area;
-            var check=new CheckBox{IsChecked=initial && (_workout.FocusAreaIds?.Contains(id)??false)};
-            if(check.IsChecked && _selected.Count<3)_selected.Add(id);
-            else check.IsChecked=false;
-            var row=new HorizontalStackLayout{Spacing=8,Children={check,UI.Label(WorkoutFocus.Label(id),15)}};
-            check.CheckedChanged+=(_,args)=>
-            {
-                if(args.Value && !_selected.Contains(id))
-                {
-                    if(_selected.Count>=3){check.IsChecked=false;return;}
-                    _selected.Add(id);
-                }
-                else if(!args.Value)_selected.Remove(id);
-            };
-            _related.Children.Add(row);
-        }
-    }
-    private async Task SaveAsync()
-    {
-        if(!_save.IsEnabled || !WorkoutFocus.Valid(_selected))return;
-        _save.IsEnabled=false;
-        _primary.IsEnabled=false;
-        _related.IsEnabled=false;
+        base.OnAppearing();
+        if(_loaded)return;
+        _loaded=true;
+        _loading.IsRunning=true;_loading.IsVisible=true;
+        _message.Text=AppLocalization.Text("CheckingFocusAvailability");
         try
         {
-            await _state.RecomposeWorkoutWithFocusAsync(_workout,_selected.ToArray());
+            _options=await _state.AvailableWorkoutFocusesAsync(_workout);
+            _primaryAreas=_options.Select(x=>x[0]).Distinct().ToArray();
+            _initializing=true;
+            _primary.ItemsSource=_primaryAreas.Select(WorkoutFocus.Label).ToList();
+            var initial=_workout.FocusAreaIds?.FirstOrDefault();
+            _primary.SelectedIndex=_primaryAreas.Length==0?-1:Math.Max(0,Array.IndexOf(_primaryAreas,initial));
+            _initializing=false;
+            _primary.IsEnabled=_primaryAreas.Length>0;
+            _message.Text=_primaryAreas.Length==0?AppLocalization.Text("FocusTooShort"):"";
+            _message.IsVisible=_primaryAreas.Length==0;
+            DrawRelated(true);
+        }
+        catch(Exception ex)
+        {
+            _initializing=false;
+            _message.IsVisible=true;_message.Text=ex.Message;
+        }
+        finally{_loading.IsRunning=false;_loading.IsVisible=false;}
+    }
+
+    private void DrawRelated(bool initial)
+    {
+        _initializing=true;
+        _relatedOptions=_primary.SelectedIndex<0?[]:_options
+            .Where(x=>x[0]==_primaryAreas[_primary.SelectedIndex]).OrderBy(x=>x.Length).ToArray();
+        _related.ItemsSource=_relatedOptions.Select(x=>x.Length==1
+            ?AppLocalization.Text("PrimaryFocusOnly")
+            :string.Join(" · ",x.Skip(1).Select(WorkoutFocus.Label))).ToList();
+        var index=initial?Array.FindIndex(_relatedOptions,x=>_workout.FocusAreaIds is {Count:>0} old &&
+            x[0]==old[0] && x.ToHashSet().SetEquals(old)):-1;
+        _related.SelectedIndex=_relatedOptions.Length==0?-1:Math.Max(0,index);
+        _related.IsEnabled=_relatedOptions.Length>1;
+        _initializing=false;
+        _save.IsEnabled=_related.SelectedIndex>=0&&!_saving;
+    }
+
+    private async Task SaveAsync()
+    {
+        if(_saving || _related.SelectedIndex<0 || _related.SelectedIndex>=_relatedOptions.Length)return;
+        _saving=true;
+        _save.IsEnabled=false;_primary.IsEnabled=false;_related.IsEnabled=false;
+        try
+        {
+            await _state.RecomposeWorkoutWithFocusAsync(_workout,_relatedOptions[_related.SelectedIndex]);
             await Navigation.PopAsync();
         }
         catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("FocusUnavailable"),ex.Message,AppLocalization.Text("OK"));}
-        finally{_primary.IsEnabled=true;_related.IsEnabled=true;_save.IsEnabled=_primary.SelectedIndex>=0;}
+        finally
+        {
+            _saving=false;_primary.IsEnabled=_primaryAreas.Length>0;
+            _related.IsEnabled=_relatedOptions.Length>1;_save.IsEnabled=_related.SelectedIndex>=0;
+        }
     }
 }

@@ -433,11 +433,17 @@ public sealed class AppState
             e.Equipment.All(p.AvailableEquipment.Contains)).ToList();
     }
 
-    public IReadOnlyList<string> AvailablePrimaryFocusAreas(Workout workout) =>
-        PlanGenerator.AvailablePrimaryAreas(Catalog,PreferencesForWorkout(workout));
-
-    public IReadOnlyList<string> AvailableRelatedFocusAreas(Workout workout,string primary) =>
-        PlanGenerator.AvailableRelatedAreas(Catalog,PreferencesForWorkout(workout),primary);
+    public Task<IReadOnlyList<string[]>> AvailableWorkoutFocusesAsync(Workout workout)
+    {
+        // Snapshot the generation inputs on the UI thread; the search may try
+        // dozens of combinations and must not block rendering.
+        var catalog=Catalog;
+        var prefs=PreferencesForWorkout(workout);
+        var favorites=EffectiveFavoriteIds.ToArray();
+        var history=Data.Completions.ToArray();
+        var day=WorkoutDay.Today;
+        return Task.Run(()=>_generator.AvailableFocuses(catalog,prefs,workout,favorites,history,day));
+    }
 
     public async Task RecomposeWorkoutWithFocusAsync(Workout workout,IReadOnlyList<string> focus)
     {

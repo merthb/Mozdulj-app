@@ -14,6 +14,20 @@ public sealed class PlanGenerator
         ("control","Egyensúly és testtudat","Tudatos, változatos mozdulatok és levezetés",["egyensúly","erősítés"])
     ];
 
+    // Same adequacy rule for automatic recommendations and manual focus choices.
+    // The upper tolerance is already enforced in Compose.
+    public static bool MeetsTarget(Workout workout) =>
+        workout.EstimatedSeconds*100L>=workout.TargetMinutes*60L*83;
+
+    private static IEnumerable<string[]> FocusCombinations(string primary,IEnumerable<string> related)
+    {
+        var areas=related.Distinct().ToArray();
+        yield return [primary];
+        foreach(var area in areas)yield return [primary,area];
+        for(var i=0;i<areas.Length;i++)
+            for(var j=i+1;j<areas.Length;j++)yield return [primary,areas[i],areas[j]];
+    }
+
     public DailyPlan Generate(ExerciseCatalog catalog, UserPreferences prefs,
         IReadOnlyCollection<string> favorites, IReadOnlyCollection<CompletionRecord> history, DateOnly today)
     {
@@ -31,6 +45,8 @@ public sealed class PlanGenerator
             // Feasible main areas first; bounded catalog-size preference so date/history
             // can vary today's selection instead of always choosing the largest area.
             var options=WorkoutFocus.Areas.Where(a=>eligible.Any(e=>e.Phase=="main" && WorkoutFocus.Matches(e,a)))
+                // Prefer a new preferred region, then a different available region.
+                // Reuse a previous focus only when distinct options are insufficient.
                 .OrderBy(x=>usedAreas.Contains(x))
                 .ThenByDescending(x=>preferredAreas.Contains(x))
                 .ThenByDescending(x=>
@@ -39,34 +55,31 @@ public sealed class PlanGenerator
                     + (HashString($"{today.DayNumber}/{prefs.UserId}/{slot}/{x}")%1000)/100.0)
                 .ToArray();
             Workout? best=null;
+            Workout? adequate=null;
             foreach(var primary in options)
             {
                 var related=WorkoutFocus.Related(primary).OrderBy(x=>usedAreas.Contains(x))
                     .ThenByDescending(x=>preferredAreas.Contains(x)).ToArray();
-                var sets=new List<string[]> { new[]{primary} };
-                sets.AddRange(related.Select(x=>new[]{primary,x}));
-                for(var i=0;i<related.Length;i++)
-                    for(var j=i+1;j<related.Length;j++) sets.Add([primary,related[i],related[j]]);
-                foreach(var focus in sets)
+                foreach(var focus in FocusCombinations(primary,related))
                 {
                     try
                     {
                         var candidate=ComposeFocus(catalog,prefs,eligible,slot,focus,[],favorites,recent,usedToday,today);
                         // Prefer distinct primary focus, with a coherent near-target plan.
-                        if(best is null || Math.Abs(candidate.EstimatedSeconds-candidate.TargetMinutes*60)
-                            < Math.Abs(best.EstimatedSeconds-best.TargetMinutes*60)) best=candidate;
-                        // Avoid expanding a good single-area programme just to use all
-                        // three optional focus areas.
-                        if(candidate.EstimatedSeconds>=candidate.TargetMinutes*60*.83)
+                        if(MeetsTarget(candidate))
                         {
-                            best=candidate;
+                            adequate=candidate;
                             break;
                         }
+                        // A coherent but short offer is a last resort only. Continue
+                        // through all other regions before accepting it.
+                        if(best is null || candidate.EstimatedSeconds>best.EstimatedSeconds)best=candidate;
                     }
                     catch(InvalidOperationException) { }
                 }
-                if(best is not null && best.EstimatedSeconds>=best.TargetMinutes*60*.83) break;
+                if(adequate is not null)break;
             }
+            best=adequate??best;
             if(best is null) throw new WorkoutUnavailableException(AppLocalization.Text("Validation030"));
             plan.Workouts.Add(best);
             foreach(var area in best.FocusAreaIds??[]) usedAreas.Add(area);
@@ -108,7 +121,9 @@ public sealed class PlanGenerator
         var required=existing.Items.Where(x=>x.IsRequired)
             .Select(x=>eligible.FirstOrDefault(e=>e.Id==x.ExerciseId) ??
                 throw new InvalidOperationException(AppLocalization.Text("FocusUnavailable"))).ToList();
-        return ComposeFocus(catalog,prefs,eligible,existing.Slot,focus,required,favorites,Recent(history,today,catalog),[],today);
+        var candidate=ComposeFocus(catalog,prefs,eligible,existing.Slot,focus,required,favorites,Recent(history,today,catalog),[],today);
+        if(!MeetsTarget(candidate))throw new InvalidOperationException(AppLocalization.Text("FocusTooShort"));
+        return candidate;
     }
 
     /// <summary>Recompose an UNSTARTED workout around explicitly requested catalog entries.
@@ -299,18 +314,41 @@ public sealed class PlanGenerator
         return mains.All(m=>Anatomy.Supports(selection,m)) && selection.Count>=minimum ? selection : null;
     }
 
-    public static IReadOnlyList<string> AvailablePrimaryAreas(ExerciseCatalog catalog,UserPreferences prefs)
+    /// <summary>Offer only complete focus combinations that the same deterministic
+    /// composer can actually build for this slot, including existing required tasks.
+    /// No state changes and no acceptance of short fallback plans here.</summary>
+    public IReadOnlyList<string[]> AvailableFocuses(ExerciseCatalog catalog,UserPreferences prefs,Workout existing,
+        IReadOnlyCollection<string> favorites,IReadOnlyCollection<CompletionRecord> history,DateOnly today)
     {
+        if(existing.Kind!="standard" || existing.Status!="planned" || existing.Items.Any(i=>i.Status!="pending"))return [];
         var eligible=Eligible(catalog,prefs);
-        return WorkoutFocus.Areas.Where(area=>eligible.Any(e=>e.Phase=="main" && WorkoutFocus.Matches(e,area) &&
-            eligible.Any(w=>w.Phase=="warmup" && Anatomy.Supports(w,e)) &&
-            eligible.Any(c=>c.Phase=="cooldown" && Anatomy.Supports(c,e)))).ToArray();
-    }
-
-    public static IReadOnlyList<string> AvailableRelatedAreas(ExerciseCatalog catalog,UserPreferences prefs,string primary)
-    {
-        var eligible=Eligible(catalog,prefs);
-        return WorkoutFocus.Related(primary).Where(a=>eligible.Any(e=>WorkoutFocus.Matches(e,a))).ToArray();
+        var requiredIds=existing.Items.Where(i=>i.IsRequired).Select(i=>i.ExerciseId).ToHashSet();
+        var required=eligible.Where(e=>requiredIds.Contains(e.Id)).ToList();
+        if(required.Count!=requiredIds.Count)return [];
+        var recent=Recent(history,today,catalog);
+        var target=WorkoutFocus.MinutesForSlot(existing.Slot)*60;
+        var available=new List<string[]>();
+        foreach(var primary in WorkoutFocus.Areas.Where(a=>eligible.Any(e=>e.Phase=="main" && WorkoutFocus.Matches(e,a))))
+        {
+            var related=WorkoutFocus.Related(primary).Where(a=>eligible.Any(e=>WorkoutFocus.Matches(e,a)));
+            foreach(var focus in FocusCombinations(primary,related))
+            {
+                var scoped=WorkoutFocus.Filter(eligible,focus);
+                // Cheap necessary conditions: distinct eligible phases and maximum
+                // conceivable duration, before the actual composer is attempted.
+                if(scoped.Count(e=>e.Phase=="warmup")<2 ||
+                   scoped.Count(e=>e.Phase=="cooldown")<2 ||
+                   scoped.Sum(e=>(long)e.EstimatedSeconds+7)*100<target*83L ||
+                   required.Any(e=>!scoped.Contains(e)))continue;
+                try
+                {
+                    var candidate=ComposeFocus(catalog,prefs,eligible,existing.Slot,focus,required,favorites,recent,[],today);
+                    if(MeetsTarget(candidate))available.Add(focus);
+                }
+                catch(InvalidOperationException) { }
+            }
+        }
+        return available;
     }
 
     private static List<Exercise> Eligible(ExerciseCatalog catalog,UserPreferences prefs) =>

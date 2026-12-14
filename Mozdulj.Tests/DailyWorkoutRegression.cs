@@ -26,6 +26,33 @@ internal static class DailyWorkoutRegression
         Require(unavailable,"No cooldown candidates: generation fails explicitly.");
         Require(RecoveryRoutine.IsValid(RecoveryRoutine.Create(today,true)),
             "Recovery remains valid independently of catalog availability.");
+        // A preferred neck region has all phases but not enough total duration.
+        // Another region can compose a proper ten-minute workout.
+        var synthetic=new ExerciseCatalog();
+        void Add(string region,string phase,int count,int seconds)
+        {
+            for(var i=0;i<count;i++)synthetic.Exercises.Add(new Exercise
+            {
+                Id=region+"-"+phase+"-"+i,Name=region,Phase=phase,Regions=[region],
+                Category="mobilizálás",Measure="time",TargetSeconds=seconds,EstimatedSeconds=seconds,
+                ReviewStatus="reviewed"
+            });
+        }
+        Add("nyak","warmup",2,20);Add("nyak","main",1,20);Add("nyak","cooldown",2,20);
+        Add("comb","warmup",4,60);Add("comb","main",10,70);Add("comb","cooldown",4,60);
+        var preferred=new UserPreferences{FocusRegions=["neck"],WorkoutMinutes=10};
+        var alternativePlan=generator.Generate(synthetic,preferred,[],[],today);
+        Require(alternativePlan.Workouts.All(w=>w.FocusAreaIds![0]!="neck"),
+            "An insufficient preferred region is bypassed in favor of a viable other area.");
+        var ten=alternativePlan.Workouts[0];
+        var viable=generator.AvailableFocuses(synthetic,preferred,ten,[],[],today);
+        Require(viable.Count>0 && viable.All(f=>f[0]!="neck") &&
+            viable.All(f=>PlanGenerator.MeetsTarget(generator.RecomposeWithFocus(synthetic,preferred,ten,f,[],[],today))),
+            "Manual focus list contains only actually sufficient combinations.");
+        bool shortRejected=false;
+        try {generator.RecomposeWithFocus(synthetic,preferred,ten,["neck"],[],[],today);}
+        catch(InvalidOperationException){shortRejected=true;}
+        Require(shortRejected,"Insufficient focus cannot be forced via the manual API.");
         var stand=new Exercise{Id="stand",Phase="warmup",StartingPosition="Állj egyenesen."};
         var floor=new Exercise{Id="floor",Phase="warmup",StartingPosition="Feküdj hanyatt."};
         var stand2=new Exercise{Id="stand2",Phase="warmup",StartingPosition="Állj terpeszben."};
@@ -58,10 +85,6 @@ internal static class DailyWorkoutRegression
             var plan=generator.Generate(catalog,prefs,[],completed,day);
             Require(plan.Workouts.Select(w=>w.TargetMinutes).SequenceEqual(WorkoutFocus.Durations),
                 "All three fixed targets are available independently of the preference.");
-            var primary=PlanGenerator.AvailablePrimaryAreas(catalog,prefs);
-            Require(primary.All(WorkoutFocus.Areas.Contains),"Only known focus areas are offered.");
-            Require(PlanGenerator.AvailableRelatedAreas(catalog,prefs,"neck").All(WorkoutFocus.Related("neck").Contains),
-                "Related areas remain adjacent.");
             foreach(var w in plan.Workouts)
             {
                 Require(w.FocusAreaIds is { Count: >0 } focus && WorkoutFocus.Valid(focus) &&
@@ -99,10 +122,15 @@ internal static class DailyWorkoutRegression
             {
                 var old=plan.Workouts[0];
                 var before=old.Items.Select(i=>i.ExerciseId).ToArray();
-                var changed=generator.RecomposeWithFocus(catalog,prefs,old,["neck","fej","shoulder"],[],completed,day);
-                Require(changed.FocusAreaIds!.SequenceEqual(new[]{"neck","fej","shoulder"}) &&
-                    WorkoutCoherence.IsReadyToStart(catalog,changed) &&
-                    old.Items.Select(i=>i.ExerciseId).SequenceEqual(before),"Explicit neck/head/shoulder focus and non-destructive recomposition.");
+                var options=generator.AvailableFocuses(catalog,prefs,old,[],completed,day);
+                Require(options.Count>0 && options.All(WorkoutFocus.Valid),"Only valid focus combinations are offered.");
+                foreach(var focus in options)
+                {
+                    var changed=generator.RecomposeWithFocus(catalog,prefs,old,focus,[],completed,day);
+                    Require(changed.FocusAreaIds!.SequenceEqual(focus) && PlanGenerator.MeetsTarget(changed) &&
+                        WorkoutCoherence.IsReadyToStart(catalog,changed),"Every offered combination can actually be regenerated.");
+                }
+                Require(old.Items.Select(i=>i.ExerciseId).SequenceEqual(before),"Focus probing and recomposition do not mutate the existing workout.");
                 old.Status="in_progress";
                 bool rejected=false;
                 try { generator.RecomposeWithFocus(catalog,prefs,old,["neck"],[],completed,day); }
