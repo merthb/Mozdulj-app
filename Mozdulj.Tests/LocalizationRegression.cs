@@ -51,7 +51,14 @@ internal static class LocalizationRegression
             AppLocalization.Apply("hu");
             Check(AppLocalization.Text("Language") == "Nyelv", "Hungarian resource");
             Check(AppLocalization.Text("WorkoutSwapAction") == "Csere", "Hungarian workout swap action");
-            Check(PresentationText.Known("lépcső") == "lépcső", "Hungarian equipment unchanged");
+            Check(PresentationText.Known("lépcső") == "Lépcső", "Hungarian equipment sentence case");
+            Check(PresentationText.Known("gumiszalag") == "Gumiszalag", "Hungarian equipment capitalized");
+            Check(PresentationText.Known("nyújtás") == "Nyújtás", "Hungarian category capitalized");
+            Check(PresentationText.Known("SMR-henger") == "SMR-henger", "equipment acronym preserved");
+            Check(PresentationText.EquipmentStorageValue("Gumiszalag") == "gumiszalag", "storage key unchanged");
+            Check(PresentationText.Known("saját eszköz") == "saját eszköz", "custom equipment unchanged in Hungarian");
+            Check(ProfileNickname.Greeting("Borka") == "Szia, Borka!", "personalized Hungarian greeting");
+            Check(ProfileNickname.Greeting(null) == AppLocalization.Text("TodayGreeting"), "unnamed greeting unchanged");
             Check(AppLocalization.Format("Minutes", 10) == "10 perc", "Hungarian formatting");
             Check(CultureInfo.CurrentCulture.Equals(culture), "storage culture unchanged");
         }

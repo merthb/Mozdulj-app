@@ -766,4 +766,8 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ProfileCopyAppData" xml:space="preserve"><value>Alkalmazásadatok másolása</value></data>
   <data name="TodayGreetingNickname" xml:space="preserve"><value>Szia, {0}!</value></data>
   <data name="ReminderNickname" xml:space="preserve"><value>{0}, itt az idő egy kis mozgásra!</value></data>
+  <data name="ProfileBack" xml:space="preserve"><value>Vissza</value></data>
+  <data name="ProfileDiscardTitle" xml:space="preserve"><value>Nem mentett módosítások</value></data>
+  <data name="ProfileDiscardMessage" xml:space="preserve"><value>Elveted a módosításokat?</value></data>
+  <data name="ProfileDiscard" xml:space="preserve"><value>Elvetés</value></data>
 </root>

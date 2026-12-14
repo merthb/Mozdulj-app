@@ -766,4 +766,8 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ProfileCopyAppData" xml:space="preserve"><value>Copy app information</value></data>
   <data name="TodayGreetingNickname" xml:space="preserve"><value>Hi, {0}!</value></data>
   <data name="ReminderNickname" xml:space="preserve"><value>{0}, it's time to move!</value></data>
+  <data name="ProfileBack" xml:space="preserve"><value>Back</value></data>
+  <data name="ProfileDiscardTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="ProfileDiscardMessage" xml:space="preserve"><value>Discard your changes?</value></data>
+  <data name="ProfileDiscard" xml:space="preserve"><value>Discard</value></data>
 </root>

@@ -23,6 +23,7 @@ internal static class ChoiceChips
             var chip = new Button
             {
                 Text = label?.Invoke(item) ?? item,
+                TextTransform = TextTransform.None,
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
                 CornerRadius = 15,

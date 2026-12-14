@@ -51,8 +51,18 @@ public static class PresentationText
 
     public static string Known(string value)
     {
+        if (Keys.TryGetValue(value,out var key))
+        {
+            // Categories and equipment are standalone UI labels. Keep stored keys
+            // and user-defined values unchanged; preserve acronyms such as SMR.
+            if (IsCategoryOrEquipmentKey(key))
+            {
+                var label=AppLocalization.Text(key);
+                return label.Length == 0 ? label : char.ToUpper(label[0],AppLocalization.Culture)+label[1..];
+            }
+            if (AppLocalization.IsEnglish) return AppLocalization.Text(key);
+        }
         if(!AppLocalization.IsEnglish)return value;
-        if(Keys.TryGetValue(value,out var key))return AppLocalization.Text(key);
         if(value.EndsWith(LegacyPlanNote,StringComparison.Ordinal))
         {
             var prefix=value[..^LegacyPlanNote.Length].Trim();
@@ -60,6 +70,13 @@ public static class PresentationText
         }
         return value;
     }
+
+    private static bool IsCategoryOrEquipmentKey(string key) =>
+        key is "WorkoutUi201" or "WorkoutUi202" or "WorkoutUi203" or "WorkoutUi204" or
+        "WorkoutUi205" or "WorkoutUi206" or "WorkoutUi207" or "WorkoutUi208" or "WorkoutUi209" or
+        "WorkoutUi210" or "WorkoutUi211" or "WorkoutUi212" or "WorkoutUi213" or "WorkoutUi214" or
+        "WorkoutUi215" or "WorkoutUi216" or "WorkoutUi217" or "WorkoutUi218" or "WorkoutUi219" or
+        "EquipmentStairs" or "EquipmentMassageBall";
 
     // Convert display labels back to the stable Hungarian equipment values used by planning.
     public static string EquipmentStorageValue(string value)

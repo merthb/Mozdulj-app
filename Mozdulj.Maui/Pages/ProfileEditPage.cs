@@ -2,6 +2,7 @@ using Mozdulj.Core;
 using Mozdulj.Maui.Services;
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Devices;
+using System.Text.Json;
 
 namespace Mozdulj.Maui.Pages;
 
@@ -31,6 +32,8 @@ public sealed class ProfileEditPage : ContentPage
         { Placeholder = "https://music.youtube.com/playlist?list=...", Keyboard = Keyboard.Url };
     private readonly Button _save=UI.Button(AppLocalization.Text("SettingsUi004"));
     private bool _saving;
+    private bool _leaving;
+    private readonly string _initialSignature;
     private static readonly int[] DurationOptions=[5,10,15,20,30];
 
     public ProfileEditPage(AppState state, bool workoutSection = true)
@@ -38,6 +41,7 @@ public sealed class ProfileEditPage : ContentPage
         _state=state;
         _workoutSection=workoutSection;
         UI.Setup(this,AppLocalization.Text(workoutSection ? "ProfileWorkoutSettings" : "ProfileSoundMenu"));
+        NavigationPage.SetHasNavigationBar(this,false);
         var p=state.Preferences;
         var youtubeInstalled = YouTubeMusicSupport.IsInstalled();
         _initialMinutes=p.WorkoutMinutes;_initialDifficulty=p.MaximumDifficulty;_initialTransition=p.TransitionSeconds;
@@ -76,6 +80,8 @@ public sealed class ProfileEditPage : ContentPage
             SettingRow(AppLocalization.Text("SettingsUi008"),_transition),
             SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays)
         ));
+        if (!workoutSection)
+        {
         _reminderEnabled.IsToggled=p.DailyReminderEnabled;
         _reminderTime.Time=new TimeSpan(p.DailyReminderHour,p.DailyReminderMinute,0);
         _countdownSounds.IsToggled=p.CountdownSoundsEnabled;
@@ -290,6 +296,7 @@ public sealed class ProfileEditPage : ContentPage
             reminderTimeRow,
             UI.Label(AppLocalization.Text("SettingsUi029"),12,color:UI.Muted)
         ));
+        }
         if (workoutSection)
         {
         body.Children.Add(UI.Card(UI.Label(AppLocalization.Text("FocusRegions"),18,true),
@@ -299,24 +306,71 @@ public sealed class ProfileEditPage : ContentPage
 
         }
         var cancel=UI.Button(AppLocalization.Text("Cancel"),false);
-        cancel.Clicked+=async (_,_)=>await Navigation.PopAsync();
+        cancel.Clicked+=async (_,_)=>await LeaveAsync();
         _save.Clicked+=async (_,_)=>await SaveAsync();
         var footer=new Grid{ColumnSpacing=10,Padding=new Thickness(16,10,16,14),BackgroundColor=UI.CardColor,
             ColumnDefinitions={new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)},
                 new ColumnDefinition{Width=new GridLength(2,GridUnitType.Star)}}};
         Grid.SetColumn(cancel,0);Grid.SetColumn(_save,1);
         footer.Children.Add(cancel);footer.Children.Add(_save);
-        var main=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},
+        var back=UI.Button("←",false);
+        back.MinimumWidthRequest=48;
+        SemanticProperties.SetDescription(back,AppLocalization.Text("ProfileBack"));
+        back.Clicked+=async (_,_)=>await LeaveAsync();
+        var header=new Grid { Padding=new Thickness(18,12,18,4),ColumnSpacing=12,
+            ColumnDefinitions={new ColumnDefinition{Width=GridLength.Auto},new ColumnDefinition{Width=GridLength.Star}} };
+        var title=UI.Label(Title,21,true);
+        title.VerticalOptions=LayoutOptions.Center;
+        header.Add(back,0,0);header.Add(title,1,0);
+        var main=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Auto},new RowDefinition{Height=GridLength.Star},
             new RowDefinition{Height=GridLength.Auto}}};
         var scrolling=new ScrollView{Content=body};
-        Grid.SetRow(scrolling,0);Grid.SetRow(footer,1);
-        main.Children.Add(scrolling);main.Children.Add(footer);
+        Grid.SetRow(header,0);Grid.SetRow(scrolling,1);Grid.SetRow(footer,2);
+        main.Children.Add(header);main.Children.Add(scrolling);main.Children.Add(footer);
         Content=main;
+        _initialSignature=EditorSignature();
+    }
+
+    private string EditorSignature()
+    {
+        if (_workoutSection) return JsonSerializer.Serialize(new
+        {
+            Minutes=_minutes.SelectedIndex,Difficulty=_difficulty.SelectedIndex,
+            Transition=_transition.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,
+            _draft.FocusRegions,_draft.PreferredCategories,_draft.AvailableEquipment
+        });
+        return JsonSerializer.Serialize(new
+        {
+            Reminder=_reminderEnabled.IsToggled,Time=_reminderTime.Time,
+            Countdown=_countdownSounds.IsToggled,Music=_relaxationMusic.IsToggled,
+            Premium=_youtubePremium.IsToggled,Source=_relaxationSource.SelectedIndex,
+            Url=_youtubePlaylistUrl.Text,_draft.RelaxationPlaylist
+        });
+    }
+
+    private async Task LeaveAsync()
+    {
+        if (_saving || _leaving) return;
+        _leaving=true;
+        try
+        {
+            if (_initialSignature!=EditorSignature() &&
+                !await DisplayAlertAsync(AppLocalization.Text("ProfileDiscardTitle"),AppLocalization.Text("ProfileDiscardMessage"),
+                    AppLocalization.Text("ProfileDiscard"),AppLocalization.Text("Cancel"))) return;
+            await Navigation.PopModalAsync();
+        }
+        finally { _leaving=false; }
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        _=LeaveAsync();
+        return true;
     }
 
     private async Task SaveAsync()
     {
-        if(_saving)return;
+        if(_saving || _leaving)return;
         _saving=true;_save.IsEnabled=false;
         try
         {
@@ -400,7 +454,7 @@ public sealed class ProfileEditPage : ContentPage
                     AppLocalization.Text("SettingsUi043")+notificationError.Message,AppLocalization.Text("OK"));
             }
 #endif
-            await Navigation.PopAsync();
+            await Navigation.PopModalAsync();
         }
         catch(Exception ex) { await DisplayAlertAsync(AppLocalization.Text("SettingsUi044"),ex.Message,AppLocalization.Text("OK")); }
         finally { _saving=false;_save.IsEnabled=true; }

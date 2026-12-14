@@ -29,7 +29,7 @@ public sealed class ProfilePage : ContentPage
         var heading = new Grid { ColumnSpacing=8, ColumnDefinitions={
             new ColumnDefinition { Width=GridLength.Star },
             new ColumnDefinition { Width=GridLength.Auto } }};
-        var title = UI.Label(AppLocalization.Text("ProfileHeading"),25,true);
+        var title = UI.Label(AppLocalization.Text("Profile"),25,true);
         title.VerticalOptions=LayoutOptions.Center;
         var language=UI.Button(AppLocalization.IsEnglish ? "🇬🇧 ▾" : "🇭🇺 ▾",false);
         language.MinimumWidthRequest=52;
@@ -70,14 +70,14 @@ public sealed class ProfilePage : ContentPage
             finally { nickname.IsEnabled=true; }
         };
         _content.Children.Add(nickname);
-        AddMenu("ProfileWorkoutSettings","ProfileWorkoutSubtitle",()=>new ProfileEditPage(_state,true));
-        AddMenu("ProfileSoundMenu","ProfileSoundSubtitle",()=>new ProfileEditPage(_state,false));
-        AddMenu("Appearance","ProfileAppearanceSubtitle",()=>new ProfilePage(_state,"Appearance"));
-        AddMenu("ProfileBackupMenu","ProfileBackupSubtitle",()=>new ProfilePage(_state,"ProfileBackupMenu"));
-        AddMenu("ProfileAppData","ProfileAppDataSubtitle",()=>new ProfilePage(_state,"ProfileAppData"));
+        AddMenu("ProfileWorkoutSettings",()=>new ProfileEditPage(_state,true));
+        AddMenu("ProfileSoundMenu",()=>new ProfileEditPage(_state,false));
+        AddMenu("Appearance",()=>new ProfilePage(_state,"Appearance"));
+        AddMenu("ProfileBackupMenu",()=>new ProfilePage(_state,"ProfileBackupMenu"));
+        AddMenu("ProfileAppData",()=>new ProfilePage(_state,"ProfileAppData"));
     }
 
-    private void AddMenu(string title,string subtitle,Func<Page> create)
+    private void AddMenu(string title,Func<Page> create)
     {
         var button=UI.Button(AppLocalization.Text(title)+"  ›",false);
         button.HorizontalOptions=LayoutOptions.Fill;
@@ -85,16 +85,22 @@ public sealed class ProfilePage : ContentPage
         {
             if(!button.IsEnabled)return;
             button.IsEnabled=false;
-            try { await Navigation.PushAsync(create()); }
+            try
+            {
+                var page=create();
+                if (page is ProfileEditPage)
+                    await Navigation.PushModalAsync(new NavigationPage(page)
+                    { BarBackgroundColor=UI.Background, BarTextColor=UI.Ink });
+                else await Navigation.PushAsync(page);
+            }
             finally { button.IsEnabled=true; }
         };
-        _content.Children.Add(UI.Card(button,UI.Label(AppLocalization.Text(subtitle),12,color:UI.Muted)));
+        _content.Children.Add(button);
     }
 
     private void DrawAppearance()
     {
         // Appearance is a device preference, not part of the exported workout profile.
-        _content.Children.Add(UI.Label(AppLocalization.Text("Appearance"), 19, true));
         var themePicker = new Picker { Title = AppLocalization.Text("AppTheme"), TextColor = UI.Ink,
             BackgroundColor = UI.CardColor, TitleColor = UI.Muted };
         themePicker.Items.Add(AppLocalization.Text("Light"));
@@ -148,7 +154,7 @@ public sealed class ProfilePage : ContentPage
             (AppLocalization.Text("ProfileAppVersion"),AppInfo.Current.VersionString),
             (AppLocalization.Text("ProfileBuildNumber"),AppInfo.Current.BuildString),
             (AppLocalization.Text("ProfilePackage"),AppInfo.Current.PackageName),
-            (AppLocalization.Text("ProfileCatalogVersion"),_state.Catalog.CatalogVersion.ToString())
+            (AppLocalization.Text("ProfileCatalogVersion"),_state.BuiltInCatalog.CatalogVersion.ToString())
         };
         foreach(var (label,value) in info)
             _content.Children.Add(UI.Card(UI.Label(label,13,true,color:UI.Muted),UI.Label(value)));
