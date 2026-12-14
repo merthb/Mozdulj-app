@@ -6,6 +6,7 @@ using Android.OS;
 using Android.Provider;
 using Microsoft.Maui.ApplicationModel;
 using Mozdulj.Maui.Services;
+using Mozdulj.Core;
 
 namespace Mozdulj.Maui.Platforms.Android;
 
@@ -51,7 +52,7 @@ public static class YouTubeMusicMediaBridge
     public static void RequestAccess()
     {
         var activity = Platform.CurrentActivity
-            ?? throw new InvalidOperationException("Az Android beállításai nem érhetők el.");
+            ?? throw new InvalidOperationException(AppLocalization.Text("MusicSettingsUnavailable"));
         // Access is never granted automatically. The user explicitly enables it
         // in Android Settings, and can revoke it from the same page at any time.
         activity.StartActivity(new Intent(Settings.ActionNotificationListenerSettings));
@@ -85,7 +86,7 @@ public static class YouTubeMusicMediaBridge
             var playing = playback?.State == PlaybackStateCode.Playing;
             var supported = playback?.Actions ?? 0L;
             return new(true, true, playing,
-                metadata?.GetString(MediaMetadata.MetadataKeyTitle) ?? "Ismeretlen szám",
+                metadata?.GetString(MediaMetadata.MetadataKeyTitle) ?? AppLocalization.Text("MusicUnknownTrack"),
                 metadata?.GetString(MediaMetadata.MetadataKeyArtist) ?? "",
                 (supported & PlaybackState.ActionSkipToPrevious) != 0,
                 (supported & PlaybackState.ActionSkipToNext) != 0);
@@ -150,14 +151,14 @@ public static class YouTubeMusicMediaBridge
     public static void OpenPlaylistInYouTubeMusic(Uri playlistUrl)
     {
         if (!YouTubeMusicSupport.IsInstalled())
-            throw new InvalidOperationException("A YouTube Music nincs telepítve.");
+            throw new InvalidOperationException(AppLocalization.Text("MusicNotInstalled"));
         if (playlistUrl.Scheme != Uri.UriSchemeHttps ||
             playlistUrl.Host is not ("music.youtube.com" or "www.youtube.com" or "youtube.com") ||
             !playlistUrl.AbsolutePath.Equals("/playlist", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Nem érvényes YouTube Music-lejátszási lista.");
+            throw new InvalidDataException(AppLocalization.Text("MusicInvalidPlaylist"));
 
         var activity = Platform.CurrentActivity
-            ?? throw new InvalidOperationException("Nincs aktív Android-ablak.");
+            ?? throw new InvalidOperationException(AppLocalization.Text("MusicNoWindow"));
 
         var playlistId = playlistUrl.Query.TrimStart('?').Split('&')
             .Select(part => part.Split('=', 2))
@@ -166,7 +167,7 @@ public static class YouTubeMusicMediaBridge
             .FirstOrDefault();
         if (string.IsNullOrWhiteSpace(playlistId) ||
             playlistId.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '_' or '-')))
-            throw new InvalidDataException("Hiányzó vagy érvénytelen YouTube Music-listaazonosító.");
+            throw new InvalidDataException(AppLocalization.Text("MusicInvalidPlaylistId"));
 
         var canonicalUrl = "https://music.youtube.com/playlist?list=" +
             Uri.EscapeDataString(playlistId);
