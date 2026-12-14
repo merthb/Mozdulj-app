@@ -38,7 +38,8 @@ public static class WorkoutPlanEditing
         if(RemainingRemovals(workout)<1)
             throw new InvalidOperationException(AppLocalization.Format("Validation118", workout.TargetMinutes, RemainingRemovals(workout)));
         var projected=workout.Items.Where(x=>!ReferenceEquals(x,item)).ToList();
-        if(!WorkoutCoherence.IsCoherent(catalog,projected) ||
+        if((workout.FocusAreaIds is { Count: > 0 } focus && !WorkoutFocus.CoversFocus(catalog,projected,focus)) ||
+           !WorkoutCoherence.IsCoherent(catalog,projected) ||
            projected.Count(x=>x.Phase=="warmup")<(workout.TargetMinutes>=10?2:1) ||
            projected.Count(x=>x.Phase=="cooldown")<(workout.TargetMinutes>=10?2:1))
             throw new InvalidOperationException(AppLocalization.Text("Validation077"));

@@ -787,4 +787,6 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="RelatedFocusHint" xml:space="preserve"><value>Opcionálisan válassz még legfeljebb két kapcsolódó testtájat.</value></data>
   <data name="EnglishLocalAudioOnly" xml:space="preserve"><value>Angol nyelven csak saját hangfájlok használhatók.</value></data>
   <data name="ClearLocalTracks" xml:space="preserve"><value>Saját lista törlése</value></data>
+  <data name="DemandStrength" xml:space="preserve"><value>Nagyobb erőnlétet igényel</value></data>
+  <data name="DemandControl" xml:space="preserve"><value>Nagyobb mozgáskontrollt igényel</value></data>
 </root>

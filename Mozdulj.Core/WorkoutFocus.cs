@@ -21,7 +21,8 @@ public static class WorkoutFocus
     public static string Label(string area) => area=="fej" ? RegionTaxonomy.DetailLabel("fej") : RegionTaxonomy.AreaLabel(area);
     public static bool Matches(Exercise e,string area) => area switch
     {
-        "fej" => e.Regions.Any(x=>x.Equals("fej",StringComparison.OrdinalIgnoreCase)||x.Equals("állkapocs",StringComparison.OrdinalIgnoreCase)),
+        "fej" => e.Regions.Any(x=>x.Equals("fej",StringComparison.OrdinalIgnoreCase)||x.Equals("állkapocs",StringComparison.OrdinalIgnoreCase))
+            || e.Id is "allbehuzas-ulve" or "fejforditas-jobbra-balra" or "oldalso-nyakdontes",
         "neck" => e.Regions.Contains("nyak",StringComparer.OrdinalIgnoreCase),
         _ => RegionTaxonomy.Matches(e,area)
     };
@@ -30,6 +31,13 @@ public static class WorkoutFocus
         focus.Skip(1).All(Related(focus[0]).Contains);
     public static bool Includes(Exercise exercise,IReadOnlyCollection<string> focus) =>
         focus.Any(x=>Matches(exercise,x));
+    public static bool CoversFocus(ExerciseCatalog catalog,IEnumerable<WorkoutItem> items,IReadOnlyList<string> focus)
+    {
+        if(focus.Count==0)return true;
+        var entries=items.Select(i=>(Item:i,Exercise:catalog.Exercises.FirstOrDefault(e=>e.Id==i.ExerciseId))).ToList();
+        return entries.Any(x=>x.Item.Phase=="main" && x.Exercise is not null && Matches(x.Exercise,focus[0]))
+            && focus.All(a=>entries.Any(x=>x.Exercise is not null && Matches(x.Exercise,a)));
+    }
     public static string Display(Workout workout) => string.Join(" · ",(workout.FocusAreaIds??[]).Select(Label));
 
     // Explicit focus is preserved; only relevant, available exercises participate.

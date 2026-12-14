@@ -170,7 +170,12 @@ public sealed class PlanGenerator
             {
                 if(mains.Any(e=>WorkoutFocus.Matches(e,area))) continue;
                 var matching=candidates.Where(e=>WorkoutFocus.Matches(e,area) && mains.All(m=>m.Id!=e.Id)).ToList();
-                if(matching.Count==0) throw new InvalidOperationException(AppLocalization.Text("FocusUnavailable"));
+                if(matching.Count==0)
+                {
+                    if(area==focus[0])throw new InvalidOperationException(AppLocalization.Text("FocusUnavailable"));
+                    // Secondary areas may be covered by an appropriate supporting phase.
+                    continue;
+                }
                 mains.Add(Pick(matching,categories,prefs,favorites,recent,usedToday,rng,mains));
             }
         }
@@ -190,16 +195,17 @@ public sealed class PlanGenerator
             var effectiveEdgeBudget=Math.Min(target*.23,
                 Math.Max(minimumEdge*55,mains.Sum(x=>x.EstimatedSeconds)*.23/.54));
             var warm=SelectEdge("warmup", available, pinnedWarm, mains, effectiveEdgeBudget, minimumEdge,
-                prefs,favorites,recent,usedToday,rng);
+                prefs,favorites,recent,usedToday,rng,focus);
             var cool=SelectEdge("cooldown", available, pinnedCool, mains, effectiveEdgeBudget, minimumEdge,
-                prefs,favorites,recent,usedToday,rng);
+                prefs,favorites,recent,usedToday,rng,focus);
             if(warm!=null && cool!=null)
             {
                 // Directional intervals are already included in each exercise's duration.
                 var all=warm.Concat(mains).Concat(cool).ToList();
                 var estimated=all.Sum(e=>e.EstimatedSeconds)+gap*Math.Max(0,all.Count-1);
                 var tolerance=Math.Max(40,(int)(target*.10));
-                if(estimated<=target+tolerance && (focus is null || focus.All(area=>mains.Any(e=>WorkoutFocus.Matches(e,area)))))
+                if(estimated<=target+tolerance && (focus is null ||
+                    (mains.Any(e=>WorkoutFocus.Matches(e,focus[0])) && focus.All(area=>all.Any(e=>WorkoutFocus.Matches(e,area))))))
                 {
                     var workout=new Workout {Slot=slot,Theme=theme,Title=title,Description=description,TargetMinutes=prefs.WorkoutMinutes,
                         MaximumDifficulty=prefs.MaximumDifficulty, TransitionSeconds=gap,
@@ -225,8 +231,8 @@ public sealed class PlanGenerator
             // Never remove explicitly requested tasks. Shorten the optional main section;
             // if that's not enough, report incompatible or overlong pins to the user.
             var removable=mains.FindLastIndex(e=>!required.Any(r=>r.Id==e.Id) &&
-                (focus is null || focus.All(area=>!WorkoutFocus.Matches(e,area) ||
-                    mains.Any(other=>other.Id!=e.Id && WorkoutFocus.Matches(other,area)))));
+                (focus is null || !WorkoutFocus.Matches(e,focus[0]) ||
+                    mains.Any(other=>other.Id!=e.Id && WorkoutFocus.Matches(other,focus[0]))));
             if(removable<0)
                 throw new InvalidOperationException(AppLocalization.Text("Validation036"));
             mains.RemoveAt(removable);
@@ -237,7 +243,7 @@ public sealed class PlanGenerator
 
     private static List<Exercise>? SelectEdge(string phase,List<Exercise> available,List<Exercise> pinned,
         List<Exercise> mains,double budget,int minimum,UserPreferences prefs,IReadOnlyCollection<string> favorites,
-        HashSet<string> recent,HashSet<string> used,Random rng)
+        HashSet<string> recent,HashSet<string> used,Random rng,IReadOnlyList<string>? focus=null)
     {
         var selection=pinned.ToList();
         var maxEdgeSeconds=Math.Max(minimum*75,(int)Math.Ceiling(budget*1.35));
@@ -260,6 +266,9 @@ public sealed class PlanGenerator
             }
             var pick=pool.OrderByDescending(e=>uncovered.Sum(m=>Anatomy.CoverageGain(selection,e,m))*100 +
                 mains.Sum(m=>Anatomy.ExactOverlap(e,m))*10 +
+                (focus?.Count(a=>WorkoutFocus.Matches(e,a) &&
+                    !mains.Any(m=>WorkoutFocus.Matches(m,a)) &&
+                    !selection.Any(s=>WorkoutFocus.Matches(s,a)))??0)*30 +
                 prefs.FocusRegions.Count(r=>RegionTaxonomy.Matches(e,r))*2 +
                 (favorites.Contains(e.Id)?3:0) - (recent.Contains(e.Id)?6:0) -
                 (used.Contains(e.Id)?10:0) +rng.NextDouble()).First();

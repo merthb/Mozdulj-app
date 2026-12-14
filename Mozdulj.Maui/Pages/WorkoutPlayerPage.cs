@@ -519,6 +519,8 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guidance.IsVisible=_workout.Kind=="recovery" && !transition && !preparing;
         _guidance.Text=_workout.Kind=="recovery" ? PresentationText.Known(RecoveryRoutine.Guidance) : item.Instruction;
         var upcoming = transition && _index+1<_workout.Items.Count ? _workout.Items[_index+1] : item;
+        if(_workout.Kind!="recovery" && ExerciseDemand.IsDemanding(upcoming.ExerciseId))
+            _meta.Text+="\n◆ "+ExerciseDemand.Label(upcoming.ExerciseId);
         var requiredEquipment=_workout.Kind=="recovery" ? null : _state.FindWorkoutExercise(upcoming.ExerciseId);
         _equipmentCue.Text=requiredEquipment?.Equipment.Count>0
             ? AppLocalization.Text("WorkoutUi180") + requiredEquipment.EquipmentLabel : "";

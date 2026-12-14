@@ -787,4 +787,6 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="RelatedFocusHint" xml:space="preserve"><value>Optionally select up to two related areas.</value></data>
   <data name="EnglishLocalAudioOnly" xml:space="preserve"><value>Only your own audio files are available in English. With no playlist, relaxation is silent.</value></data>
   <data name="ClearLocalTracks" xml:space="preserve"><value>Clear local playlist</value></data>
+  <data name="DemandStrength" xml:space="preserve"><value>More physically demanding</value></data>
+  <data name="DemandControl" xml:space="preserve"><value>Requires more movement control</value></data>
 </root>
