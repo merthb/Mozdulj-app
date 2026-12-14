@@ -82,32 +82,26 @@ public sealed class ProfilePage : ContentPage
         AddMenu("GuideTitle","?",AppLocalization.Text("GuideSubtitle"),FirstUseGuide.CreatePage);
     }
 
+    private bool _openingMenu;
+
     private void AddMenu(string title,string icon,string subtitle,Func<Page> create)
     {
         var label=AppLocalization.Text(title);
-        var row=new Grid{ColumnSpacing=12,MinimumHeightRequest=58,ColumnDefinitions={
-            new ColumnDefinition{Width=36},new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=36}}};
-        var glyph=UI.Label(icon,23,true,UI.Purple);
-        glyph.VerticalOptions=LayoutOptions.Center;glyph.HorizontalTextAlignment=TextAlignment.Center;
-        var texts=new VerticalStackLayout{Spacing=3,VerticalOptions=LayoutOptions.Center,Children={
-            UI.Label(label,16,true),UI.Label(subtitle,13,color:UI.Muted)}};
-        var chevron=UI.Label("›",24,true,UI.Purple);
-        chevron.VerticalOptions=LayoutOptions.Center;chevron.HorizontalTextAlignment=TextAlignment.Center;
-        row.Add(glyph,0,0);row.Add(texts,1,0);row.Add(chevron,2,0);
-        // Keep a full-width native button as the accessible action while the
-        // text and icon underneath provide the visual hierarchy.
-        var button=new Button{Text="",BackgroundColor=Colors.Transparent,BorderWidth=0,
-            Padding=0,HorizontalOptions=LayoutOptions.Fill,VerticalOptions=LayoutOptions.Fill,
-            MinimumHeightRequest=58};
+        // Use the visible native button itself as the sole input target. Do not
+        // overlay an empty transparent control on a multi-column layout.
+        var button=UI.Button($"{icon}  {label}  ›\n{subtitle}",false);
+        button.HorizontalOptions=LayoutOptions.Fill;
+        button.MinimumHeightRequest=64;
+        button.Padding=new Thickness(14,12);
+        button.BackgroundColor=UI.CardColor;
+        button.BorderColor=UI.Outline;
+        button.BorderWidth=UI.HighContrast?2:1;
         SemanticProperties.SetDescription(button,label);
         SemanticProperties.SetHint(button,subtitle);
-        AutomationProperties.SetIsInAccessibleTree(glyph,false);
-        AutomationProperties.SetIsInAccessibleTree(texts,false);
-        AutomationProperties.SetIsInAccessibleTree(chevron,false);
-        Grid.SetColumnSpan(button,3);row.Add(button,0,0);
         button.Clicked+=async (_,_) =>
         {
-            if(!button.IsEnabled)return;
+            if(_openingMenu || !button.IsEnabled)return;
+            _openingMenu=true;
             button.IsEnabled=false;
             try
             {
@@ -117,10 +111,17 @@ public sealed class ProfilePage : ContentPage
                     { BarBackgroundColor=UI.Background, BarTextColor=UI.Ink });
                 else await Navigation.PushAsync(page);
             }
-            finally { button.IsEnabled=true; }
+            catch(Exception ex)
+            {
+                await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
+            }
+            finally
+            {
+                _openingMenu=false;
+                button.IsEnabled=true;
+            }
         };
-        var card=UI.Card(row);card.Padding=new Thickness(10,6);
-        _content.Children.Add(card);
+        _content.Children.Add(button);
     }
 
     private void DrawAppearance()

@@ -79,17 +79,19 @@ public sealed class CatalogPage : ContentPage
         };
         _items.RemainingItemsThresholdReached += (_,_) => LoadNextBatch();
 
-        var header = new VerticalStackLayout { Padding = new Thickness(18,16,18,8), Spacing = 9 };
+        var header = new VerticalStackLayout { Padding = new Thickness(14,10,14,6), Spacing = 6 };
         header.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi005"), 25, true));
-        // Keep the native editor mounted independently of the virtualized results.
-        header.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi012"), 14, true));
+        // One collapsible panel owns all search and filter controls. They stay
+        // mounted independently of the virtualized list, preserving selections.
+        var filterPanel = new VerticalStackLayout { Spacing=7 };
+        filterPanel.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi012"), 14, true));
         SemanticProperties.SetDescription(_search, AppLocalization.Text("WorkoutUi013"));
-        header.Children.Add(_search);
+        filterPanel.Children.Add(_search);
 
         var create = UI.Button(AppLocalization.Text("WorkoutUi014"));
         create.Clicked += async (_,_) => await Navigation.PushModalAsync(new NavigationPage(new ExerciseEditorPage(_state))
             { BarBackgroundColor=UI.Background, BarTextColor=UI.Ink });
-        var toggleFilters = UI.Button(AppLocalization.Text("WorkoutUi015"), false);
+        var toggleFilters = UI.Button(AppLocalization.IsEnglish?"Search & filters ▾":"Keresés és szűrés ▾", false);
         toggleFilters.FontSize=13;
         create.FontSize=13;
         var actions = new Grid { ColumnSpacing = 8, ColumnDefinitions =
@@ -101,8 +103,7 @@ public sealed class CatalogPage : ContentPage
         Grid.SetColumn(toggleFilters, 1);
         actions.Children.Add(toggleFilters);
         header.Children.Add(actions);
-        var filterPanel = new VerticalStackLayout { Spacing=7 };
-        // Source is a frequently-used filter: keep it visible without expanding a tall panel.
+        // Quick sources remain accessible inside the same collapsible panel.
         var quickSources = new Grid { ColumnSpacing=5, ColumnDefinitions = {
             new ColumnDefinition { Width=GridLength.Star }, new ColumnDefinition { Width=GridLength.Star },
             new ColumnDefinition { Width=GridLength.Star } } };
@@ -125,7 +126,7 @@ public sealed class CatalogPage : ContentPage
         }
         _origin.SelectedIndexChanged+=(_,_)=>SyncSourceButtons();
         SyncSourceButtons();
-        header.Children.Add(quickSources);
+        filterPanel.Children.Add(quickSources);
         var favorites=UI.Button(AppLocalization.Text("CatalogFavorites"),false);
         favorites.FontSize=13;
         favorites.Clicked+=(_,_)=>_favoritesOnly.IsToggled=!_favoritesOnly.IsToggled;
@@ -151,8 +152,18 @@ public sealed class CatalogPage : ContentPage
             RefreshMatches();
         };
         var quick=new Grid{ColumnSpacing=6,ColumnDefinitions={new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
-        quick.Add(favorites,0,0);quick.Add(clear,1,0);header.Children.Add(quick);
-        header.Children.Add(summary);
+        quick.Add(favorites,0,0);quick.Add(clear,1,0);filterPanel.Children.Add(quick);
+        filterPanel.Children.Add(summary);
+        bool expanded=false;
+        void SyncToggle()
+        {
+            int active=new[]{_category,_region,_detailRegion,_origin}.Count(p=>p.SelectedIndex>0)
+                +(_favoritesOnly.IsToggled?1:0)+(_availableOnly.IsToggled?1:0)
+                +(string.IsNullOrWhiteSpace(_search.Text)?0:1);
+            var title=AppLocalization.IsEnglish?"Search & filters":"Keresés és szűrés";
+            toggleFilters.Text=title+(active>0?$" ({active})":"")+(expanded?" ▴":" ▾");
+            SemanticProperties.SetDescription(toggleFilters,toggleFilters.Text);
+        }
         void SyncSummary()
         {
             var active=new List<string>();
@@ -163,10 +174,12 @@ public sealed class CatalogPage : ContentPage
             summary.Text=string.Join(" · ",active);
             summary.IsVisible=active.Count>0;
             clear.IsEnabled=active.Count>0||_origin.SelectedIndex>0||_favoritesOnly.IsToggled;
+            SyncToggle();
         }
         foreach(var picker in new[]{_category,_region,_detailRegion,_origin})picker.SelectedIndexChanged+=(_,_)=>SyncSummary();
         _favoritesOnly.Toggled+=(_,_)=>SyncSummary();
         _availableOnly.Toggled+=(_,_)=>SyncSummary();
+        _search.TextChanged+=(_,_)=>SyncToggle();
         SyncSummary();
         var filterGrid = new Grid { ColumnSpacing=8,RowSpacing=3,
             ColumnDefinitions={new ColumnDefinition {Width=GridLength.Star},
@@ -200,13 +213,28 @@ public sealed class CatalogPage : ContentPage
         // ScrollView. Filters must remain reachable even with zero matches.
         var filterScroll = new ScrollView
         {
-            Content = filterPanel, IsVisible = false, MaximumHeightRequest = 220,
+            Content = filterPanel, IsVisible = false, MaximumHeightRequest = 280,
             VerticalOptions = LayoutOptions.Start
         };
-        toggleFilters.Clicked += (_,_) =>
+        void SetExpanded(bool value)
         {
-            filterScroll.IsVisible = !filterScroll.IsVisible;
-            toggleFilters.Text=filterScroll.IsVisible ? AppLocalization.Text("WorkoutUi022") : AppLocalization.Text("WorkoutUi015");
+            if(!value)
+            {
+                _search.Unfocus();
+                // Apply the final keystroke immediately, even if the debounce
+                // has not yet fired. Closing is not a filter reset.
+                if(!string.Equals(_lastAppliedQuery,_search.Text?.Trim()??"",StringComparison.Ordinal))
+                    RefreshMatches(fromSearch:true);
+            }
+            expanded=value;
+            filterScroll.IsVisible=value;
+            SyncToggle();
+        }
+        toggleFilters.Clicked+=(_,_)=>SetExpanded(!expanded);
+        _search.SearchButtonPressed+=(_,_)=>SetExpanded(false);
+        // Keep some result rows visible on small screens and in landscape.
+        SizeChanged+=(_,_)=>{
+            if(Height>0)filterScroll.MaximumHeightRequest=Math.Clamp(Height*0.42,100,360);
         };
         header.Children.Add(filterScroll);
         header.Children.Add(_counter);

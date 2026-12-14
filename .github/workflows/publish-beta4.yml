@@ -1,4 +1,4 @@
-name: Publish Mozdulj beta.7 Release
+name: Publish Mozdulj beta.8 Release
 
 on:
   workflow_run:
@@ -11,7 +11,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: mozdulj-release-beta7
+  group: mozdulj-release-beta8
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
       SOURCE_NUMBER: ${{ github.event.workflow_run.run_number }}
       SIGNED_SHA: ${{ github.event.workflow_run.head_sha }}
-      TAG: v1.0.0-beta.7
+      TAG: v1.0.0-beta.8
     steps:
       - name: Verify the exact successful master build
         shell: bash
@@ -47,7 +47,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          if grep -q '<ApplicationDisplayVersion>1.0.0-beta.7</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj && grep -q '<ApplicationVersion>40</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj; then
+          if grep -q '<ApplicationDisplayVersion>1.0.0-beta.8</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj && grep -q '<ApplicationVersion>41</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           else
             echo 'publish=false' >> "$GITHUB_OUTPUT"
@@ -66,7 +66,7 @@ jobs:
           mv "${apks[0]}" "dist/Mozdulj-$TAG.apk"
           sha256sum "dist/Mozdulj-$TAG.apk"
 
-      - name: Publish beta.7 without replacing existing releases
+      - name: Publish beta.8 and supersede beta.7 only after verification
         if: steps.version.outputs.publish == 'true'
         shell: bash
         run: |
@@ -74,17 +74,21 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; preserving the published artifact."
             gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease
-            exit 0
-          fi
+          else
           if existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null)"; then
             [[ "$existing" == "$SIGNED_SHA" ]] || { echo "::error::Existing tag points to a different commit"; exit 1; }
           fi
           cat > release-notes.md <<'NOTES'
-          ## Mozdulj! – 1.0.0-beta.7
+          ## Mozdulj! – 1.0.0-beta.8
 
-          Android 7.0+ · verziókód: **40** · alapkatalógus: **v66 (269 gyakorlat)**.
+          Android 7.0+ · verziókód: **41** · alapkatalógus: **v66 (269 gyakorlat)**.
 
-          ### Újdonságok
+          ### Javítások a beta.7-hez képest
+          - A profilcsempék koppintásra megnyithatók natív gombokkal.
+          - A gyakorlattár teljes kereső- és szűrőpanelje összecsukható.
+          - Az adatlapon a végrehajtás a kiinduló helyzetet követi, a fontos tudnivalók előtt.
+
+          ### Korábbi újdonságok
           - Három lapozható, 10/15/20 perces napi edzés, testtájfókusz, kért gyakorlatok, javított csere és sorrendezés.
           - Kompakt profil, becenév, opcionális heti cél és másolható alkalmazásadatok.
           - Állítható 00:00–03:00 napváltás, kezdőnaphoz kötött jóváírás; háttérben szünetelő vagy megszakított edzés csak ugyanazon edzésnapon folytatható.
@@ -94,7 +98,7 @@ jobs:
           - Magyar és angol felület, 269 írásvédett alapgyakorlat, saját gyakorlatok és animált 3D útmutató.
 
           ### Frissítés
-          Készíts teljes adatmentést, majd a letöltött APK-t telepítsd a meglévő alkalmazásra. Ne távolítsd el előtte. Az alkalmazásazonosító és aláírás egyezése szükséges. A verziókód 40, a beta.6 kódja 39.
+          Készíts teljes adatmentést, majd a letöltött APK-t telepítsd a meglévő alkalmazásra. Ne távolítsd el előtte. Az alkalmazásazonosító és aláírás egyezése szükséges. A verziókód 41, a beta.7 kódja 40.
 
           Android béta, sikeres, aláírás-ellenőrzött master buildből. Készülékes ellenőrzés még szükséges; az iOS port külön fejlesztés.
 
@@ -103,5 +107,22 @@ jobs:
           NOTES
           gh release create "$TAG" "dist/Mozdulj-$TAG.apk" \
             --repo "$GITHUB_REPOSITORY" --target "$SIGNED_SHA" \
-            --title "Mozdulj! 1.0.0-beta.7" --prerelease --notes-file release-notes.md
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease
+            --title "Mozdulj! 1.0.0-beta.8" --prerelease --notes-file release-notes.md
+          fi
+
+      - name: Verify published beta.8 and remove superseded beta.7 release
+        if: steps.version.outputs.publish == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Never remove the previous download until the replacement exists,
+          # points at the verified build and has the expected nonempty APK.
+          tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha')"
+          [[ "$tag_sha" == "$SIGNED_SHA" ]]
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease,isDraft > published.json
+          jq -e --arg apk "Mozdulj-$TAG.apk" '.isPrerelease and (.isDraft | not) and any(.assets[]; .name == $apk and .size > 0)' published.json
+          if gh release view v1.0.0-beta.7 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Deliberately keep the old git tag and source history.
+            gh release delete v1.0.0-beta.7 --repo "$GITHUB_REPOSITORY" --yes
+          fi
+          cat published.json

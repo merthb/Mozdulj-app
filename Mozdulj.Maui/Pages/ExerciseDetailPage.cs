@@ -87,9 +87,6 @@ public sealed class ExerciseDetailPage : ContentPage
         _content.Children.Add(UI.Label(localized.Summary,16));
         _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("WorkoutUi048"),17,true),
             UI.Label(localized.StartingPosition,15)));
-        // Safety remains visible even when the optional detail panels are closed.
-        _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("WorkoutUi051"),17,true),
-            UI.Label(localized.SafetyNote,14),UI.Label(AppLocalization.Text("WorkoutUi052"),12,color:UI.Muted)));
         void AddDetails(string label,IEnumerable<string> lines)
         {
             var content=new VerticalStackLayout{Spacing=8,IsVisible=false};
@@ -101,6 +98,9 @@ public sealed class ExerciseDetailPage : ContentPage
         }
         var steps=ExerciseText.DeduplicateStartingPosition(localized.StartingPosition,localized.Steps);
         AddDetails(AppLocalization.Text("WorkoutUi049"),steps.Select((step,index)=>$"{index+1}. {step}"));
+        // Safety remains visible even when the optional detail panels are closed.
+        _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("WorkoutUi051"),17,true),
+            UI.Label(localized.SafetyNote,14),UI.Label(AppLocalization.Text("WorkoutUi052"),12,color:UI.Muted)));
         AddDetails(AppLocalization.Text("WorkoutUi050"),localized.CommonMistakes.Select(x=>"• "+x));
         AddDetails(AppLocalization.Text("ExerciseAnatomyDetails"),new[]{e.RegionAreaLabel,e.RegionLabel});
 
