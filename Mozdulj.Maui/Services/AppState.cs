@@ -547,11 +547,24 @@ public sealed class AppState
         await SaveAsync();
     }
 
-    public async Task<int> CompleteItemAsync(Workout workout, WorkoutItem item)
+    public async Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false)
     {
-        if (!TimedTargets.CanComplete(workout,item))
+        // Capture the exercise day once, before any mutation or awaited persistence.
+        var day=Today;
+        if (!WorkoutDay.CanPlay(Data,workout,day))
+            throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
+        if (!TimedTargets.CanComplete(workout,item) || (item.Measure=="time" && workout.RemainingSeconds!=0))
             throw new InvalidOperationException(AppLocalization.Text("TimeCompleteAll"));
-        if (item.Status == "completed" || Data.Completions.Any(x => x.ItemId == item.Id)) return 0;
+        if (item.Status == "completed" || Data.Completions.Any(x => x.ItemId == item.Id))
+        {
+            if(finalize && workout.CurrentIndex==workout.Items.Count-1 &&
+                ReferenceEquals(workout.Items[workout.CurrentIndex],item))
+                await FinishWorkoutOnDayAsync(workout,day);
+            return 0;
+        }
+        if(!WorkoutDay.CanResolveItem(Data,workout,item,day) ||
+            (finalize && workout.CurrentIndex!=workout.Items.Count-1))
+            throw new InvalidOperationException(AppLocalization.Text("Validation013"));
         // Guided relaxation earns no XP and no monthly active-day completion.
         // Only FinishWorkoutAsync awards the recovery-day streak protection.
         if (workout.Kind == "recovery")
@@ -560,11 +573,12 @@ public sealed class AppState
                 workout.Status != "in_progress" || workout.RemainingSeconds != 0)
                 throw new InvalidOperationException(AppLocalization.Text("Validation013"));
             item.Status = "completed";
-            await SaveAsync();
+            if(finalize)await FinishWorkoutOnDayAsync(workout,day);
+            else await SaveAsync();
             return 0;
         }
         item.Status = "completed";
-        var date = Today.ToString("yyyy-MM-dd");
+        var date = day.ToString("yyyy-MM-dd");
         // Napi XP plafon: a rendszer ne ösztönözzön végtelen ismétlésre.
         var already = Data.Completions.Where(x => x.LocalDate == date).Sum(x => x.Xp);
         var xp = Math.Min(10, Math.Max(0, 150 - already));
@@ -580,35 +594,39 @@ public sealed class AppState
         // Exercises grant XP immediately, but not an active day while the plan
         // remains resumable. Weekly and active-day monthly credit happens on finish.
         Rewards.ApplyXpMilestones(Data);
-        Rewards.UnlockAchievements(Data, Today);
-        var todayDate = Today;
-        var monthly = MonthlyChallengePlanner.EnsureMonth(Data, Catalog, todayDate);
+        Rewards.UnlockAchievements(Data, day);
+        var monthly = MonthlyChallengePlanner.EnsureMonth(Data, Catalog, day);
         MonthlyChallengePlanner.UpdateAwards(Data, Catalog, monthly);
-        await SaveAsync();
+        if(finalize)await FinishWorkoutOnDayAsync(workout,day);
+        else await SaveAsync();
         return xp;
     }
 
     public Task<bool> SkipWorkoutItemAsync(Workout workout,WorkoutItem item)
     {
-        if(!WorkoutDay.CanPlay(Data,workout,Today))return Task.FromResult(false);
-        return PassRewards.SpendAndSaveAsync(Data,workout,item,last=>last?FinishWorkoutAsync(workout):SaveAsync());
+        var day=Today;
+        if(!WorkoutDay.CanResolveItem(Data,workout,item,day))return Task.FromResult(false);
+        return PassRewards.SpendAndSaveAsync(Data,workout,item,last=>last?FinishWorkoutOnDayAsync(workout,day):SaveAsync());
     }
 
-    public async Task FinishWorkoutAsync(Workout workout)
+    public Task FinishWorkoutAsync(Workout workout) => FinishWorkoutOnDayAsync(workout,Today);
+
+    private async Task FinishWorkoutOnDayAsync(Workout workout,DateOnly finishedOn)
     {
+        if(!WorkoutDay.CanPlay(Data,workout,finishedOn) || workout.Status!="in_progress")
+            throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
         if (workout.Kind == "recovery")
         {
-            var today = Today.ToString("yyyy-MM-dd");
+            var today = finishedOn.ToString("yyyy-MM-dd");
             var saved = Data.Plans.FirstOrDefault(x => x.Date == today)?.RecoveryWorkout;
             if (saved is null || saved.Id != workout.Id || !RecoveryRoutine.IsValid(workout) ||
                 workout.RemainingSeconds != 0 || workout.Items[0].Status != "completed")
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         }
-        workout.FinishedLocalDate = Today.ToString("yyyy-MM-dd");
+        workout.FinishedLocalDate = finishedOn.ToString("yyyy-MM-dd");
         workout.Status = (workout.Kind=="recovery" ? workout.Items.All(x=>x.Status=="completed") :
             PassRewards.IsFullyResolved(Data,workout)) ? "completed"
             : workout.Items.Any(x => x.Status == "completed") ? "partial" : "cancelled";
-        var finishedOn = Today;
         if (workout.Kind == "recovery" && workout.Status == "completed")
         {
             var date = finishedOn.ToString("yyyy-MM-dd");
