@@ -68,6 +68,14 @@ public static class RecoveryRoutine
         return workout;
     }
 
+    /// <summary>A replay is deliberately detached from persisted daily history.</summary>
+    public static Workout CreateReplay(Workout completed,DateOnly day,bool guided)
+    {
+        if(!IsValid(completed) || completed.Status!="completed")
+            throw new InvalidOperationException(AppLocalization.Text("Validation014"));
+        return Create(day,guided);
+    }
+
     /// <summary>Never carry interrupted recovery progress over to the next attempt.</summary>
     public static void Restart(Workout workout)
     {

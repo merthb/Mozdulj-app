@@ -924,4 +924,7 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="PassSourceMonthly" xml:space="preserve"><value>Havi kihívások</value></data>
   <data name="PassSourceSpent" xml:space="preserve"><value>Felhasználás</value></data>
   <data name="PassKnownSkips" xml:space="preserve"><value>Legutóbbi ismert kihagyások</value></data>
+  <data name="ReplayRelaxation" xml:space="preserve"><value>Relaxáció újra</value></data>
+  <data name="ReplayRelaxationHint" xml:space="preserve"><value>A mai relaxáció már teljesítve. Újra bármikor elvégezheted, további jutalom nélkül.</value></data>
+  <data name="ReplayRelaxationDone" xml:space="preserve"><value>Szántál még egy kis időt magadra.</value></data>
 </root>

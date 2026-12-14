@@ -14,6 +14,8 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly AppState _state;
     private readonly Workout _workout;
     private readonly SessionRewardSnapshot _rewardStart;
+    private readonly bool _replay;
+    private Task SaveSessionAsync()=>_replay?Task.CompletedTask:_state.SaveAsync();
     private readonly IDispatcherTimer _timer;
     private readonly Label _headline=UI.Label("",26,true);
     private readonly Label _value=UI.Label("",48,true,UI.Purple);
@@ -67,9 +69,13 @@ public sealed class WorkoutPlayerPage : ContentPage
         _audio.Stop();
     }
 
-    public WorkoutPlayerPage(AppState state,Workout workout)
+    public WorkoutPlayerPage(AppState state,Workout workout,bool replay=false)
     {
         _state=state;_workout=workout;
+        if(replay && (workout.Kind!="recovery" || !RecoveryRoutine.IsValid(workout) ||
+            workout.Status!="planned" || state.Data.Plans.Any(x=>x.RecoveryWorkout?.Id==workout.Id)))
+            throw new InvalidOperationException(AppLocalization.Text("Validation014"));
+        _replay=replay;
         _rewardStart=SessionRewardSnapshot.Capture(state.Data);
         UI.Setup(this,AppLocalization.Text("WorkoutUi157"));
         {
@@ -160,7 +166,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(!RecoveryRoutine.CanPause(_workout) || _busy || _leaving || _finished || !_pageActive)return;
             _paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
             if(!_paused)_timer.Start();
-            _audio.SetPaused(_paused);RefreshGuide();await _state.SaveAsync();};
+            _audio.SetPaused(_paused);RefreshGuide();await SaveSessionAsync();};
         var skip=UI.Button(AppLocalization.Text("PassSkipAction"),false);
         skip.Clicked+=async (_,_)=>await FinishCurrentAsync(true);
         var stop=UI.SubtleAction(workout.Kind=="recovery" ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("EndWorkoutAction"));
@@ -212,7 +218,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         {
             if (string.IsNullOrWhiteSpace(_workout.StartedLocalDate))
                 _workout.StartedLocalDate = WorkoutDay.Today.ToString("yyyy-MM-dd");
-            try { await _state.SaveAsync(); }
+            try { await SaveSessionAsync(); }
             catch (Exception ex)
             {
                 _paused=true;
@@ -236,7 +242,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                     {
                         RecoveryRoutine.Restart(_workout);
                         DeviceDisplay.Current.KeepScreenOn=false;
-                        await _state.SaveAsync();
+                        await SaveSessionAsync();
                         await DisplayAlertAsync(AppLocalization.Text("GuidedAudioError"),
                             AppLocalization.Text("GuidedAudioErrorHelp"),AppLocalization.Text("OK"));
                         await Navigation.PopAsync();
@@ -287,7 +293,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         // leave an interrupted 10-minute recovery available for continuation.
         if(!_finished && _workout.Kind=="recovery" && _workout.Status=="in_progress")
             RecoveryRoutine.Restart(_workout);
-        if(!_finished) _= _state.SaveAsync();
+        if(!_finished) _= SaveSessionAsync();
     }
 
     private void OnWindowStopped(object? sender, EventArgs e)
@@ -302,7 +308,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             _pause.Text=AppLocalization.Text("WorkoutUi159");
             _timer.Stop();RefreshGuide();StopSessionAudio();
             DeviceDisplay.Current.KeepScreenOn=false;
-            _ = _state.SaveAsync();
+            _ = SaveSessionAsync();
             return;
         }
         _interruptedByBackground = true;
@@ -312,7 +318,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         _recoveryStartTicks = 0;
         DeviceDisplay.Current.KeepScreenOn = false;
         RecoveryRoutine.Restart(_workout);
-        _ = _state.SaveAsync();
+        _ = SaveSessionAsync();
     }
 
     private async void OnWindowResumed(object? sender, EventArgs e)
@@ -365,7 +371,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 if(!confirmed || _finished || !_pageActive || _interruptedByBackground)return;
                 _paused=true;_timer.Stop();StopSessionAudio();
                 RecoveryRoutine.Restart(_workout);
-                await _state.SaveAsync();
+                await SaveSessionAsync();
                 await Navigation.PopAsync();
                 return;
             }
@@ -381,7 +387,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(choice==later)
             {
                 _timer.Stop();StopSessionAudio();
-                await _state.SaveAsync();
+                await SaveSessionAsync();
                 await Navigation.PopAsync();
             }
             else if(choice==close)
@@ -408,7 +414,14 @@ public sealed class WorkoutPlayerPage : ContentPage
     private async Task CompleteSessionAsync()
     {
         _timer.Stop();StopSessionAudio();
-        await _state.FinishWorkoutAsync(_workout);
+        if(_replay)
+        {
+            if(_workout.RemainingSeconds!=0 || _workout.Items[0].Status!="completed")
+                throw new InvalidOperationException(AppLocalization.Text("Validation014"));
+            _workout.Status="completed";
+            _workout.FinishedLocalDate=WorkoutDay.Today.ToString("yyyy-MM-dd");
+        }
+        else await _state.FinishWorkoutAsync(_workout);
         _finished=true;
         RefreshGuide();
         DeviceDisplay.Current.KeepScreenOn=false;
@@ -416,7 +429,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         var result=new WorkoutResultPage(_state,_workout,async ()=>{
             await navigation.PopModalAsync();
             await navigation.PopToRootAsync();
-        },_rewardStart);
+        },_rewardStart,_replay);
         await navigation.PushModalAsync(result,animated:true);
     }
 
@@ -442,7 +455,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 {
                     _workout.PlaybackPhase="exercise";
                     TimedTargets.Start(_workout,_workout.Items[_index]);
-                    await _state.SaveAsync();
+                    await SaveSessionAsync();
                 }
                 else if(_workout.PlaybackPhase=="transition")
                 {
@@ -450,13 +463,13 @@ public sealed class WorkoutPlayerPage : ContentPage
                     _workout.CurrentIndex=_index;
                     _workout.PlaybackPhase="exercise";
                     TimedTargets.Start(_workout,_workout.Items[_index]);
-                    await _state.SaveAsync();
+                    await SaveSessionAsync();
                 }
                 else if(TimedTargets.TryAdvance(_workout,_workout.Items[_index]))
                 {
                     // Persist the new segment and its full timer before the next tick.
                     _busy=true;
-                    try { await _state.SaveAsync(); }
+                    try { await SaveSessionAsync(); }
                     finally { _busy=false; }
                 }
                 else await FinishCurrentAsync(false);
@@ -489,6 +502,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                     AppLocalization.Text("PassSpend"),AppLocalization.Text("Cancel"));
                 if(!confirmed || !PassRewards.TrySpend(_state.Data,_workout,item))return;
             }
+            else if(_replay)item.Status="completed";
             else await _state.CompleteItemAsync(_workout,item);
             if(_index+1 >= _workout.Items.Count)
             {
@@ -497,7 +511,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             }
             _workout.PlaybackPhase="transition";
             _workout.RemainingSeconds=Math.Clamp(item.TransitionAfterSeconds,5,10);
-            await _state.SaveAsync();
+            await SaveSessionAsync();
             Refresh();
         }
         catch(Exception ex)

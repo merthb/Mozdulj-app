@@ -924,4 +924,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="PassSourceMonthly" xml:space="preserve"><value>Monthly challenges</value></data>
   <data name="PassSourceSpent" xml:space="preserve"><value>Spent</value></data>
   <data name="PassKnownSkips" xml:space="preserve"><value>Recent known skips</value></data>
+  <data name="ReplayRelaxation" xml:space="preserve"><value>Relax again</value></data>
+  <data name="ReplayRelaxationHint" xml:space="preserve"><value>Today's relaxation is already complete. Repeat it anytime without additional rewards.</value></data>
+  <data name="ReplayRelaxationDone" xml:space="preserve"><value>You made a little more time for yourself.</value></data>
 </root>

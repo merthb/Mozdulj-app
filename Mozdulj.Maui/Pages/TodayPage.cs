@@ -149,7 +149,7 @@ public sealed class TodayPage : ContentPage
             catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
             finally {recover.IsEnabled=true;}
         };
-        _content.Children.Add(UI.Card(
+        var recoveryCard=UI.Card(
             UI.Label(RecoveryRoutine.DisplayTitle(recovery,_state.Preferences,_state.Data.ApplicationLanguage),19,true),
             UI.Label(RecoveryRoutine.DisplayDuration(recovery?.Status=="completed" ? recovery.EstimatedSeconds :
                 RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)),25,true,UI.Purple),
@@ -159,7 +159,26 @@ public sealed class TodayPage : ContentPage
             new Label { Text=recovery?.Status=="completed" ? recoveryStatus : "",
                         FontSize=13, FontAttributes=FontAttributes.Bold, TextColor=UI.Purple,
                         IsVisible=recovery?.Status=="completed" },
-            recover));
+            recover);
+        if(recovery?.Status=="completed" && recoveryCard.Content is VerticalStackLayout body)
+        {
+            var replay=UI.Button(AppLocalization.Text("ReplayRelaxation"));
+            replay.Clicked+=async (_,_)=>{
+                if(!replay.IsEnabled)return;
+                replay.IsEnabled=false;
+                try
+                {
+                    var guided=RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
+                    var fresh=RecoveryRoutine.CreateReplay(recovery,WorkoutDay.Today,guided);
+                    await Navigation.PushAsync(new WorkoutPlayerPage(_state,fresh,replay:true));
+                }
+                catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
+                finally{replay.IsEnabled=true;}
+            };
+            body.Children.Add(UI.Label(AppLocalization.Text("ReplayRelaxationHint"),13,color:UI.Muted));
+            body.Children.Add(replay);
+        }
+        _content.Children.Add(recoveryCard);
     }
 
     private void ShowWorkout(DailyPlan plan)

@@ -12,7 +12,7 @@ public sealed class WorkoutResultPage : ContentPage
     private readonly Func<Task> _returnHome;
     private bool _navigating;
 
-    public WorkoutResultPage(AppState state, Workout workout, Func<Task> returnHome, SessionRewardSnapshot? rewardStart=null)
+    public WorkoutResultPage(AppState state, Workout workout, Func<Task> returnHome, SessionRewardSnapshot? rewardStart=null,bool replay=false)
     {
         _returnHome = returnHome;
         UI.Setup(this, AppLocalization.Text("WorkoutUi184"));
@@ -49,7 +49,10 @@ public sealed class WorkoutResultPage : ContentPage
             : string.IsNullOrEmpty(WorkoutFocus.Display(workout))?PresentationText.Known(workout.Title):WorkoutFocus.Display(workout)) + AppLocalization.Text("WorkoutUi190"), 14, color:UI.Muted);
         subtitle.HorizontalTextAlignment = TextAlignment.Center;
         content.Children.Add(subtitle);
-        if (isRecovery)
+        if(replay)
+            content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("ReplayRelaxationDone"),19,true),
+                UI.Label(AppLocalization.Text("ReplayRelaxationHint"),14)));
+        else if (isRecovery)
             content.Children.Add(UI.Card(
                 UI.Label(finished == total ? AppLocalization.Text("WorkoutUi191") : AppLocalization.Text("WorkoutUi192"), 19, true),
                 UI.Label(finished == total ? AppLocalization.Text("WorkoutUi193")
@@ -84,8 +87,7 @@ public sealed class WorkoutResultPage : ContentPage
         details.IsVisible=false;
         var more=UI.SubtleAction(AppLocalization.Text("ShowProgressDetails"));
         more.Clicked+=(_,_)=>{details.IsVisible=!details.IsVisible;more.Text=AppLocalization.Text(details.IsVisible?"HideProgressDetails":"ShowProgressDetails");};
-        content.Children.Add(more);
-        content.Children.Add(details);
+        if(!replay){content.Children.Add(more);content.Children.Add(details);}
         var button = UI.Button(AppLocalization.Text("WorkoutUi197"));
         button.Clicked += async (_, _) => await GoHomeAsync();
         var layout=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},

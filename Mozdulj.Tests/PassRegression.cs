@@ -22,6 +22,18 @@ internal static class PassRegression
             new(){EarnedMonth="2026-12",GoalId="region-exercises:region:neck",HighestTier=2},
             new(){EarnedMonth="2026-12",GoalId="region-exercises:region:shoulder",HighestTier=3}]);
         Require(PassRewards.Balance(data)==18,"Distinct permanent rewards; monthly slot grants each tier once.");
+        var counts=PassRewards.GetBreakdown(data);
+        Require(counts.Starter==3 && counts.Levels==2 && counts.Badges==6 && counts.Weekly==1 &&
+            counts.Monthly==6 && counts.Spent==0 && counts.Earned==18,"Displayed breakdown reconciles with total.");
+        var date=new DateOnly(2026,12,14);
+        var saved=RecoveryRoutine.Create(date,true);
+        saved.Status="completed";saved.Items[0].Status="completed";
+        data.Plans.Add(new DailyPlan{Date="2026-12-14",RecoveryWorkout=saved});
+        var replay=RecoveryRoutine.CreateReplay(saved,date,false);
+        Require(replay.Id!=saved.Id && replay.Status=="planned" && !RecoveryRoutine.IsGuided(replay) &&
+            saved.Status=="completed" && data.Plans.Single().RecoveryWorkout==saved,
+            "Replay is detached and follows current language/audio settings.");
+        data.Plans.Clear();
         var workout=new Workout{Status="in_progress",PlaybackPhase="exercise",CurrentIndex=1,
             Items=[new(){Status="completed"},new(){Status="pending"}]};
         var item=workout.Items[1];
