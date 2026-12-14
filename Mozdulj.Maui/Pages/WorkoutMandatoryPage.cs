@@ -19,14 +19,18 @@ public sealed class WorkoutMandatoryPage : ContentPage
     private string _query="";
     private string _phase="mind";
     private bool _inCheck;
+    private readonly VerticalStackLayout _footer=new(){Padding=new Thickness(16,6,16,12),Spacing=4};
 
     public WorkoutMandatoryPage(AppState state,Workout workout)
     {
         _state=state; _workout=workout;
         _selected=workout.Items.Where(x=>x.IsRequired).Select(x=>x.ExerciseId).ToHashSet();
-        _available=state.EligibleMandatoryExercises(workout).OrderBy(x=>x.Name,StringComparer.CurrentCulture).ToList();
+        _available=state.EligibleMandatoryExercises(workout).OrderBy(x=>x.DisplayName,StringComparer.CurrentCulture).ToList();
         UI.Setup(this,AppLocalization.Text("WorkoutUi109"));
-        Content=new ScrollView { Content=_root };
+        var layout=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},
+            new RowDefinition{Height=GridLength.Auto}}};
+        layout.Add(new ScrollView{Content=_root},0,0);layout.Add(_footer,0,1);
+        Content=layout;
         Build();
     }
     private void Build()
@@ -36,7 +40,7 @@ public sealed class WorkoutMandatoryPage : ContentPage
             UI.Label(AppLocalization.Text("WorkoutUi111"),16,true),
             UI.Label(AppLocalization.Text("WorkoutUi112"),13,color:UI.Muted),
             UI.Label(AppLocalization.Format("WorkoutUi247", _state.PreferencesForWorkout(_workout).WorkoutMinutes, _state.MaximumMandatoryExercisesFor(_workout)),13,color:UI.Muted)));
-        _root.Children.Add(_count);
+
         _root.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi012"), 14, true));
         var search=new SearchBar { Placeholder=AppLocalization.Text("WorkoutUi113") };
         search.TextChanged+=(_,e)=>{_query=e.NewTextValue??"";DrawOptions();};
@@ -60,14 +64,18 @@ public sealed class WorkoutMandatoryPage : ContentPage
                 return;
             }
             if(_selected.Count==0) {await DisplayAlertAsync(AppLocalization.Text("WorkoutUi120"),AppLocalization.Text("WorkoutUi121"),AppLocalization.Text("OK"));return;}
+            if(!apply.IsEnabled)return;
+            apply.IsEnabled=false;
             try
             {
                 await _state.RecomposeWorkoutWithRequiredAsync(_workout,_selected.ToList());
                 await Navigation.PopAsync();
             }
             catch(Exception ex) {await DisplayAlertAsync(AppLocalization.Text("WorkoutUi122"),ex.Message,AppLocalization.Text("OK"));}
+            finally{apply.IsEnabled=true;}
         };
-        _root.Children.Add(apply);
+        _footer.Children.Add(_count);
+        _footer.Children.Add(apply);
         DrawOptions();
     }
     private void DrawOptions()
@@ -77,7 +85,7 @@ public sealed class WorkoutMandatoryPage : ContentPage
         var candidates=_available.Where(e=>(_phase=="mind"||e.Phase==_phase) &&
             (string.IsNullOrWhiteSpace(_query) ||
              (CatalogSearch.MatchesText(e,_query) || e.Category.Contains(_query,StringComparison.CurrentCultureIgnoreCase))))
-            .Take(65).ToList();
+            .OrderByDescending(e=>_selected.Contains(e.Id)).ThenBy(e=>e.DisplayName,StringComparer.CurrentCulture).ToList();
         foreach(var ex in candidates)
         {
             var exercise=ex;
@@ -101,7 +109,9 @@ public sealed class WorkoutMandatoryPage : ContentPage
             var label=UI.Label($"{ex.DisplayName}  ·  {ex.RegionLabel}",14,true);
             var sub=UI.Label(AppLocalization.Format("WorkoutUi249", LabelPhase(ex.Phase), ex.TargetLabel, ex.EstimatedSeconds),12,color:UI.Muted);
             var text=new VerticalStackLayout {Spacing=3,Children={label,sub}};
-            var row=new HorizontalStackLayout {Spacing=9,Children={box,text}};
+            var row=new Grid{ColumnSpacing=9,ColumnDefinitions={new ColumnDefinition{Width=GridLength.Auto},
+                new ColumnDefinition{Width=GridLength.Star}}};
+            row.Add(box,0,0);row.Add(text,1,0);
             _options.Children.Add(UI.Card(row));
         }
         if(candidates.Count==0) _options.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi124"),13));

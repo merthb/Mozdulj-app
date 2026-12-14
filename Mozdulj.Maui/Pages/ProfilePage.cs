@@ -71,18 +71,38 @@ public sealed class ProfilePage : ContentPage
         };
         var nicknameLabel=UI.Label(AppLocalization.Text("ProfileNickname"),13,true,UI.Muted);
         _content.Children.Add(UI.Card(nicknameLabel,nickname));
-        AddMenu("ProfileWorkoutSettings", "ProfileWorkoutSubtitle",()=>new ProfileEditPage(_state,true));
-        AddMenu("ProfileSoundMenu", "ProfileSoundSubtitle",()=>new ProfileEditPage(_state,false));
-        AddMenu("Appearance", "ProfileAppearanceSubtitle",()=>new ProfilePage(_state,"Appearance"));
-        AddMenu("ProfileBackupMenu", "ProfileBackupSubtitle",()=>new ProfilePage(_state,"ProfileBackupMenu"));
-        AddMenu("ProfileAppData", "ProfileAppDataSubtitle",()=>new ProfilePage(_state,"ProfileAppData"));
+        var prefs=_state.Preferences;
+        var weekly=prefs.WeeklyTargetDays>0?AppLocalization.Format("DaysPerWeek",prefs.WeeklyTargetDays):AppLocalization.Text("NoWeeklyGoal");
+        AddMenu("ProfileWorkoutSettings","◷",AppLocalization.Format("Minutes",WorkoutFocus.PreferredMinutes(prefs.WorkoutMinutes))+" · "+weekly,()=>new ProfileEditPage(_state,true));
+        AddMenu("ProfileSoundMenu","♪",AppLocalization.Text("ProfileSoundSubtitle"),()=>new ProfileEditPage(_state,false));
+        AddMenu("Appearance","◐",AppLocalization.Text(UI.IsDark?"Dark":"Light")+(UI.HighContrast?" · "+AppLocalization.Text("Contrast"):""),()=>new ProfilePage(_state,"Appearance"));
+        AddMenu("ProfileBackupMenu","▣",AppLocalization.Text("ProfileBackupSubtitle"),()=>new ProfilePage(_state,"ProfileBackupMenu"));
+        AddMenu("ProfileAppData","ⓘ",AppLocalization.Text("ProfileAppDataSubtitle"),()=>new ProfilePage(_state,"ProfileAppData"));
     }
 
-    private void AddMenu(string title,string subtitle,Func<Page> create)
+    private void AddMenu(string title,string icon,string subtitle,Func<Page> create)
     {
-        var button=UI.Button(AppLocalization.Text(title)+"  ›",false);
-        button.HorizontalOptions=LayoutOptions.Fill;
-        SemanticProperties.SetHint(button,AppLocalization.Text(subtitle));
+        var label=AppLocalization.Text(title);
+        var row=new Grid{ColumnSpacing=12,MinimumHeightRequest=58,ColumnDefinitions={
+            new ColumnDefinition{Width=36},new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=36}}};
+        var glyph=UI.Label(icon,23,true,UI.Purple);
+        glyph.VerticalOptions=LayoutOptions.Center;glyph.HorizontalTextAlignment=TextAlignment.Center;
+        var texts=new VerticalStackLayout{Spacing=3,VerticalOptions=LayoutOptions.Center,Children={
+            UI.Label(label,16,true),UI.Label(subtitle,13,color:UI.Muted)}};
+        var chevron=UI.Label("›",24,true,UI.Purple);
+        chevron.VerticalOptions=LayoutOptions.Center;chevron.HorizontalTextAlignment=TextAlignment.Center;
+        row.Add(glyph,0,0);row.Add(texts,1,0);row.Add(chevron,2,0);
+        // Keep a full-width native button as the accessible action while the
+        // text and icon underneath provide the visual hierarchy.
+        var button=new Button{Text="",BackgroundColor=Colors.Transparent,BorderWidth=0,
+            Padding=0,HorizontalOptions=LayoutOptions.Fill,VerticalOptions=LayoutOptions.Fill,
+            MinimumHeightRequest=58};
+        SemanticProperties.SetDescription(button,label);
+        SemanticProperties.SetHint(button,subtitle);
+        AutomationProperties.SetIsInAccessibleTree(glyph,false);
+        AutomationProperties.SetIsInAccessibleTree(texts,false);
+        AutomationProperties.SetIsInAccessibleTree(chevron,false);
+        Grid.SetColumnSpan(button,3);row.Add(button,0,0);
         button.Clicked+=async (_,_) =>
         {
             if(!button.IsEnabled)return;
@@ -97,7 +117,8 @@ public sealed class ProfilePage : ContentPage
             }
             finally { button.IsEnabled=true; }
         };
-        _content.Children.Add(button);
+        var card=UI.Card(row);card.Padding=new Thickness(10,6);
+        _content.Children.Add(card);
     }
 
     private void DrawAppearance()
