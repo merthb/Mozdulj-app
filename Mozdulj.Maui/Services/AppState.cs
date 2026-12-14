@@ -547,10 +547,11 @@ public sealed class AppState
         await SaveAsync();
     }
 
-    public async Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false)
+    public async Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false, DateOnly? sessionDay=null)
     {
-        // Capture the exercise day once, before any mutation or awaited persistence.
-        var day=Today;
+        // An open player passes its original exercise day, even after midnight.
+        // Other callers remain limited to the currently available day.
+        var day=sessionDay??Today;
         if (!WorkoutDay.CanPlay(Data,workout,day))
             throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
         if (!TimedTargets.CanComplete(workout,item) || (item.Measure=="time" && workout.RemainingSeconds!=0))
@@ -602,14 +603,15 @@ public sealed class AppState
         return xp;
     }
 
-    public Task<bool> SkipWorkoutItemAsync(Workout workout,WorkoutItem item)
+    public Task<bool> SkipWorkoutItemAsync(Workout workout,WorkoutItem item,DateOnly? sessionDay=null)
     {
-        var day=Today;
+        var day=sessionDay??Today;
         if(!WorkoutDay.CanResolveItem(Data,workout,item,day))return Task.FromResult(false);
         return PassRewards.SpendAndSaveAsync(Data,workout,item,last=>last?FinishWorkoutOnDayAsync(workout,day):SaveAsync());
     }
 
-    public Task FinishWorkoutAsync(Workout workout) => FinishWorkoutOnDayAsync(workout,Today);
+    public Task FinishWorkoutAsync(Workout workout,DateOnly? sessionDay=null) =>
+        FinishWorkoutOnDayAsync(workout,sessionDay??Today);
 
     private async Task FinishWorkoutOnDayAsync(Workout workout,DateOnly finishedOn)
     {
