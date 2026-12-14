@@ -882,4 +882,12 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="PassEmpty" xml:space="preserve"><value>No Passes left. If the exercise is uncomfortable or painful, stop; ending the workout is always free.</value></data>
   <data name="PassRewardInfo" xml:space="preserve"><value>Earn Passes from badges, weekly and monthly goals, and each level-up. Use one Pass to skip one exercise.</value></data>
   <data name="PassPreviewHint" xml:space="preserve"><value>Reordering and replacing are free. Skipping during a workout costs 1 Pass.</value></data>
+  <data name="EndWorkoutAction" xml:space="preserve"><value>End workout</value></data>
+  <data name="EndWorkoutQuestion" xml:space="preserve"><value>Resume later or finish this workout now?</value></data>
+  <data name="ContinueWorkoutLater" xml:space="preserve"><value>Resume later</value></data>
+  <data name="FinalizeWorkoutNow" xml:space="preserve"><value>Finish now (free)</value></data>
+  <data name="SessionRewards" xml:space="preserve"><value>Rewards since opening this session</value></data>
+  <data name="SessionPassEarned" xml:space="preserve"><value>🎟 +{0:N0} Passes earned</value></data>
+  <data name="SessionPassSpent" xml:space="preserve"><value>Passes used: {0:N0}</value></data>
+  <data name="SessionLevelReached" xml:space="preserve"><value>⭐ You reached level {0}!</value></data>
 </root>

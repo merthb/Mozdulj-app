@@ -882,4 +882,12 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="PassEmpty" xml:space="preserve"><value>Nincs Passod. Ha kellemetlen vagy fáj a gyakorlat, állj meg; az edzés megszakítása mindig ingyenes.</value></data>
   <data name="PassRewardInfo" xml:space="preserve"><value>Jelvényekért, heti és havi célokért, valamint minden szintlépésért Pass jár. Egy Pass egy gyakorlat kihagyására használható.</value></data>
   <data name="PassPreviewHint" xml:space="preserve"><value>A csere és a sorrend módosítása ingyenes. Edzés közben egy kihagyás 1 Passba kerül.</value></data>
+  <data name="EndWorkoutAction" xml:space="preserve"><value>Edzés befejezése</value></data>
+  <data name="EndWorkoutQuestion" xml:space="preserve"><value>Szeretnéd később folytatni, vagy lezárod a mai edzést?</value></data>
+  <data name="ContinueWorkoutLater" xml:space="preserve"><value>Később folytatom</value></data>
+  <data name="FinalizeWorkoutNow" xml:space="preserve"><value>Lezárom az edzést (ingyenes)</value></data>
+  <data name="SessionRewards" xml:space="preserve"><value>Ezen az alkalmon szerzett jutalmak</value></data>
+  <data name="SessionPassEarned" xml:space="preserve"><value>🎟 +{0:N0} megszerzett Pass</value></data>
+  <data name="SessionPassSpent" xml:space="preserve"><value>Felhasznált Pass: {0:N0}</value></data>
+  <data name="SessionLevelReached" xml:space="preserve"><value>⭐ Elérted a(z) {0}. szintet!</value></data>
 </root>

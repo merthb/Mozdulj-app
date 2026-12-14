@@ -12,7 +12,7 @@ public sealed class WorkoutResultPage : ContentPage
     private readonly Func<Task> _returnHome;
     private bool _navigating;
 
-    public WorkoutResultPage(AppState state, Workout workout, Func<Task> returnHome)
+    public WorkoutResultPage(AppState state, Workout workout, Func<Task> returnHome, SessionRewardSnapshot? rewardStart=null)
     {
         _returnHome = returnHome;
         UI.Setup(this, AppLocalization.Text("WorkoutUi184"));
@@ -61,6 +61,20 @@ public sealed class WorkoutResultPage : ContentPage
                 ProgressColor = UI.Purple, BackgroundColor = UI.Lavender },
             UI.Label(AppLocalization.Format("WorkoutUi257", completedWorkoutsToday), 14, color:UI.Muted),
             UI.Label(AppLocalization.Format("PassBalance",PassRewards.Balance(state.Data)),14,true,UI.Purple)));
+        var delta=rewardStart?.Since(state.Data);
+        if(delta is not null && (delta.EarnedPasses>0 || delta.SpentPasses>0 || delta.Badges.Count>0 || delta.LevelsGained>0))
+        {
+            var rewards=new VerticalStackLayout{Spacing=8};
+            rewards.Children.Add(UI.Label(AppLocalization.Text("SessionRewards"),19,true));
+            if(delta.EarnedPasses>0)rewards.Children.Add(UI.Label(AppLocalization.Format("SessionPassEarned",delta.EarnedPasses),18,true,UI.Purple));
+            if(delta.LevelsGained>0)rewards.Children.Add(UI.Label(AppLocalization.Format("SessionLevelReached",delta.Level),16,true));
+            foreach(var award in delta.Badges)
+                rewards.Children.Add(UI.Label(award.Icon+" "+ChallengePresentation.BadgeTitle(award)+" · "+
+                    AppLocalization.Format("PassReward",PassRewards.BadgeReward(award.Id)),15));
+            if(delta.SpentPasses>0)rewards.Children.Add(UI.Label(AppLocalization.Format("SessionPassSpent",delta.SpentPasses),13,color:UI.Muted));
+            rewards.Children.Add(UI.Label(AppLocalization.Format("PassBalance",PassRewards.Balance(state.Data)),14,true));
+            content.Children.Add(UI.Card(rewards));
+        }
         var details=UI.Card(
             UI.Label(AppLocalization.Text("WorkoutUi196"), 19, true),
             UI.Label(AppLocalization.Format("WorkoutUi258", Rewards.CurrentStreak(state.Data, today)), 15),
