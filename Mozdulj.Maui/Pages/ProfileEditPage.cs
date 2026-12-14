@@ -27,14 +27,11 @@ public sealed class ProfileEditPage : ContentPage
     private readonly Switch _countdownSounds = new() { OnColor=UI.Teal };
     private readonly Switch _relaxationMusic = new() { OnColor=UI.Teal };
     private readonly Picker _relaxationSource = new() { Title = AppLocalization.Text("SettingsUi003") };
-    private readonly Switch _youtubePremium = new() { OnColor = UI.Teal };
-    private readonly Entry _youtubePlaylistUrl = new()
-        { Placeholder = "https://music.youtube.com/playlist?list=...", Keyboard = Keyboard.Url };
     private readonly Button _save=UI.Button(AppLocalization.Text("SettingsUi004"));
     private bool _saving;
     private bool _leaving;
     private readonly string _initialSignature;
-    private static readonly int[] DurationOptions=[5,10,15,20,30];
+    private static readonly int[] DurationOptions=WorkoutFocus.Durations;
 
     public ProfileEditPage(AppState state, bool workoutSection = true)
     {
@@ -43,7 +40,6 @@ public sealed class ProfileEditPage : ContentPage
         UI.Setup(this,AppLocalization.Text(workoutSection ? "ProfileWorkoutSettings" : "ProfileSoundMenu"));
         NavigationPage.SetHasNavigationBar(this,false);
         var p=state.Preferences;
-        var youtubeInstalled = YouTubeMusicSupport.IsInstalled();
         _initialMinutes=p.WorkoutMinutes;_initialDifficulty=p.MaximumDifficulty;_initialTransition=p.TransitionSeconds;
         _draft=new UserPreferences
         {
@@ -66,7 +62,7 @@ public sealed class ProfileEditPage : ContentPage
         var body=UI.Stack();
         body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi007"),13,color:UI.Muted));
         foreach(var n in DurationOptions) _minutes.Items.Add(AppLocalization.Format("Minutes", n));
-        _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,p.WorkoutMinutes));
+        _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,WorkoutFocus.PreferredMinutes(p.WorkoutMinutes)));
         foreach(var difficulty in new[]{AppLocalization.Text("Beginner"),AppLocalization.Text("Intermediate"),AppLocalization.Text("Advanced")})_difficulty.Items.Add(difficulty);
         _difficulty.SelectedIndex=Math.Clamp(p.MaximumDifficulty-1,0,2);
         foreach(var n in Enumerable.Range(5,6))_transition.Items.Add(AppLocalization.Format("Seconds", n));
@@ -75,9 +71,8 @@ public sealed class ProfileEditPage : ContentPage
         _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays-1,0,6);
         if (workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileWorkoutSettings"),19,true),
-            SettingRow(AppLocalization.Text("TargetDuration"),_minutes),
-            SettingRow(AppLocalization.Text("MaxDifficulty"),_difficulty),
-            SettingRow(AppLocalization.Text("SettingsUi008"),_transition),
+            SettingRow(AppLocalization.Text("PreferredDuration"),_minutes),
+            UI.Label(AppLocalization.Text("PreferredDurationHint"),12,color:UI.Muted),
             SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays)
         ));
         if (!workoutSection)
@@ -97,19 +92,14 @@ public sealed class ProfileEditPage : ContentPage
                 DisplayName = AppLocalization.Text("ProfileLegacyAudio")
             });
 
-        _youtubePremium.IsToggled = youtubeInstalled && p.RelaxationYouTubeMusicPremiumConfirmed;
-        _relaxationSource.Items.Add(AppLocalization.Text("SettingsUi009"));
+        var english=AppLocalization.IsEnglish;
+        if(!english) _relaxationSource.Items.Add(AppLocalization.Text("GuidedRelaxationTitle")+" – "+RecoveryRoutine.GuidedAuthor);
         _relaxationSource.Items.Add(AppLocalization.Text("SettingsUi010"));
-        if (youtubeInstalled && _youtubePremium.IsToggled)
-            _relaxationSource.Items.Add("YouTube Music");
-        _relaxationSource.SelectedIndex = youtubeInstalled && _youtubePremium.IsToggled &&
-            _draft.RelaxationMusicSource == RelaxationAudioReferences.YouTubeMusic ? 2
-            : RelaxationAudioReferences.EffectiveSource(_draft) == RelaxationAudioReferences.Custom ? 1 : 0;
-        _youtubePlaylistUrl.Text = _draft.RelaxationYouTubeMusicPlaylistUrl;
+        _relaxationSource.SelectedIndex = english ? 0 :
+            RelaxationAudioReferences.EffectiveSource(_draft) == RelaxationAudioReferences.Custom ? 1 : 0;
 
         var playlistContainer = new VerticalStackLayout { Spacing = 7 };
         var localMusicPanel = new VerticalStackLayout { Spacing = 7 };
-        var youtubeMusicPanel = new VerticalStackLayout { Spacing = 7 };
         var playlistHint = UI.Label("", 13, color: UI.Muted);
 
         void RebuildPlaylist()
@@ -217,7 +207,7 @@ public sealed class ProfileEditPage : ContentPage
                         { FileName = fileName, DisplayName = result.FileName });
                 }
                 _draft.RelaxationAudioFileName = "";
-                if (_draft.RelaxationPlaylist.Count > 0) _relaxationSource.SelectedIndex = 1;
+                if (_draft.RelaxationPlaylist.Count > 0) _relaxationSource.SelectedIndex = english ? 0 : 1;
                 RebuildPlaylist();
             }
             catch (Exception ex)
@@ -227,59 +217,29 @@ public sealed class ProfileEditPage : ContentPage
             }
         };
 
-        var defaultTracks = UI.Button(AppLocalization.Text("SettingsUi019"), false);
+        var defaultTracks = UI.Button(AppLocalization.Text("ClearLocalTracks"), false);
         defaultTracks.Clicked += (_, _) =>
         {
             _draft.RelaxationPlaylist.Clear();
             _draft.RelaxationAudioFileName = "";
-            _relaxationSource.SelectedIndex = 0;
+            if(!english) _relaxationSource.SelectedIndex = 0;
             RebuildPlaylist();
         };
         localMusicPanel.Children.Add(playlistHint);
         localMusicPanel.Children.Add(playlistContainer);
         localMusicPanel.Children.Add(selectTracks);
         localMusicPanel.Children.Add(defaultTracks);
-        youtubeMusicPanel.Children.Add(UI.Label(
-            AppLocalization.Text("SettingsUi020"),
-            13, color: UI.Muted));
-        youtubeMusicPanel.Children.Add(UI.Label(AppLocalization.Text("SettingsUi021"), 14, true));
-        youtubeMusicPanel.Children.Add(_youtubePlaylistUrl);
-
-        void UpdateMusicPanel()
-        {
-            localMusicPanel.IsVisible = _relaxationSource.SelectedIndex == 1;
-            youtubeMusicPanel.IsVisible = _relaxationSource.SelectedIndex == 2;
-        }
-        _relaxationSource.SelectedIndexChanged += (_, _) => UpdateMusicPanel();
-        var premiumPanel = new VerticalStackLayout { Spacing = 4, IsVisible = youtubeInstalled };
-        premiumPanel.Children.Add(SettingRow(AppLocalization.Text("SettingsUi022"),_youtubePremium));
-        premiumPanel.Children.Add(UI.Label(
-            AppLocalization.Text("SettingsUi023"),
-            12, color: UI.Muted));
-        _youtubePremium.Toggled += (_, _) =>
-        {
-            if (youtubeInstalled && _youtubePremium.IsToggled)
-            {
-                if (_relaxationSource.Items.Count == 2)
-                    _relaxationSource.Items.Add("YouTube Music");
-            }
-            else
-            {
-                if (_relaxationSource.SelectedIndex == 2)
-                    _relaxationSource.SelectedIndex = 0;
-                if (_relaxationSource.Items.Count > 2)
-                    _relaxationSource.Items.RemoveAt(2);
-            }
-            UpdateMusicPanel();
-        };
+        void UpdateMusicPanel() => localMusicPanel.IsVisible=english || _relaxationSource.SelectedIndex==1;
+        _relaxationSource.SelectedIndexChanged+=(_,_)=>UpdateMusicPanel();
         UpdateMusicPanel();
-
-        var musicDetails = new VerticalStackLayout { Spacing = 8, IsVisible = _relaxationMusic.IsToggled };
-        musicDetails.Children.Add(premiumPanel);
-        musicDetails.Children.Add(UI.Label(AppLocalization.Text("SettingsUi003"),14,true));
-        musicDetails.Children.Add(_relaxationSource);
+        var musicDetails=new VerticalStackLayout { Spacing=8, IsVisible=_relaxationMusic.IsToggled };
+        if(!english)
+        {
+            musicDetails.Children.Add(UI.Label(AppLocalization.Text("SettingsUi003"),14,true));
+            musicDetails.Children.Add(_relaxationSource);
+        }
+        else musicDetails.Children.Add(UI.Label(AppLocalization.Text("EnglishLocalAudioOnly"),13,color:UI.Muted));
         musicDetails.Children.Add(localMusicPanel);
-        musicDetails.Children.Add(youtubeMusicPanel);
         _relaxationMusic.Toggled += (_, _) => musicDetails.IsVisible = _relaxationMusic.IsToggled;
         if (!workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileAudioSettings"),19,true),
@@ -343,8 +303,7 @@ public sealed class ProfileEditPage : ContentPage
         {
             Reminder=_reminderEnabled.IsToggled,Time=_reminderTime.Time,
             Countdown=_countdownSounds.IsToggled,Music=_relaxationMusic.IsToggled,
-            Premium=_youtubePremium.IsToggled,Source=_relaxationSource.SelectedIndex,
-            Url=_youtubePlaylistUrl.Text,_draft.RelaxationPlaylist
+            Source=_relaxationSource.SelectedIndex,_draft.RelaxationPlaylist
         });
     }
 
@@ -377,8 +336,7 @@ public sealed class ProfileEditPage : ContentPage
             if (_workoutSection)
             {
             _draft.WorkoutMinutes=DurationOptions[Math.Max(0,_minutes.SelectedIndex)];
-            _draft.MaximumDifficulty=Math.Max(1,_difficulty.SelectedIndex+1);
-            _draft.TransitionSeconds=Math.Clamp(_transition.SelectedIndex+5,5,10);
+            // Difficulty and transition length no longer filter or determine the daily offers.
             _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex+1,1,7);
             }
             else
@@ -389,39 +347,21 @@ public sealed class ProfileEditPage : ContentPage
             _draft.DailyReminderMinute=chosenTime.Minutes;
             _draft.CountdownSoundsEnabled=_countdownSounds.IsToggled;
             _draft.RelaxationMusicEnabled=_relaxationMusic.IsToggled;
-            _draft.RelaxationYouTubeMusicPremiumConfirmed =
-                YouTubeMusicSupport.IsInstalled() && _youtubePremium.IsToggled;
-            _draft.RelaxationMusicSource =
-                _draft.RelaxationYouTubeMusicPremiumConfirmed &&
-                _relaxationSource.SelectedIndex == 2 ? RelaxationAudioReferences.YouTubeMusic
-                : _relaxationSource.SelectedIndex == 1 ? RelaxationAudioReferences.Custom
-                : RelaxationAudioReferences.BuiltIn;
-            if (_draft.RelaxationMusicEnabled &&
-                _draft.RelaxationMusicSource == RelaxationAudioReferences.Custom &&
-                !_draft.RelaxationPlaylist.Any(track =>
-                    RelaxationAudioReferences.IsAvailable(FileSystem.Current.AppDataDirectory, track.FileName)))
-                throw new InvalidDataException(AppLocalization.Text("SettingsUi030"));
-            _draft.RelaxationYouTubeMusicPlaylistUrl = (_youtubePlaylistUrl.Text ?? "").Trim();
-            if (_draft.RelaxationMusicEnabled && _draft.RelaxationMusicSource == "youtube_music")
-            {
-                if (!Uri.TryCreate(_draft.RelaxationYouTubeMusicPlaylistUrl, UriKind.Absolute, out var musicUrl) ||
-                    musicUrl.Scheme != Uri.UriSchemeHttps ||
-                    musicUrl.Host is not ("music.youtube.com" or "www.youtube.com" or "youtube.com") ||
-                    !musicUrl.AbsolutePath.Equals("/playlist", StringComparison.OrdinalIgnoreCase) ||
-                    !musicUrl.Query.Contains("list=", StringComparison.Ordinal))
-                    throw new InvalidDataException(AppLocalization.Text("SettingsUi031"));
-            }
+            _draft.RelaxationYouTubeMusicPremiumConfirmed=false;
+            _draft.RelaxationYouTubeMusicPlaylistUrl="";
+            // English uses its local list without overwriting the Hungarian source choice.
+            if(!AppLocalization.IsEnglish)
+                _draft.RelaxationMusicSource=_relaxationSource.SelectedIndex==1
+                    ? RelaxationAudioReferences.Custom : RelaxationAudioReferences.BuiltIn;
+            else if(_draft.RelaxationMusicSource==RelaxationAudioReferences.YouTubeMusic)
+                _draft.RelaxationMusicSource=RelaxationAudioReferences.BuiltIn;
             }
             var previous=_state.Preferences;
-            bool planningChanged = previous.WorkoutMinutes!=_draft.WorkoutMinutes ||
-                previous.MaximumDifficulty!=_draft.MaximumDifficulty ||
-                previous.TransitionSeconds!=_draft.TransitionSeconds ||
-                previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
+            bool planningChanged = previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
                 !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
                 !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
                 !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);
             bool monthlyRelevant=previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
-                previous.MaximumDifficulty!=_draft.MaximumDifficulty ||
                 !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
                 !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
                 !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);

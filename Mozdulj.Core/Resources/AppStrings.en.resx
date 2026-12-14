@@ -94,7 +94,7 @@
   <data name="SetupChangeInfo" xml:space="preserve"><value>You can change your settings later in Profile. All data stays locally on your phone.</value></data>
   <data name="SetupSaveError" xml:space="preserve"><value>Could not save settings</value></data>
   <data name="TodayError" xml:space="preserve"><value>Could not create today's workout plan.</value></data>
-  <data name="TodayErrorHelp" xml:space="preserve"><value>You can change the filters in Profile.</value></data>
+  <data name="TodayErrorHelp" xml:space="preserve"><value>Enable more exercises in the library or update your available equipment in Profile.</value></data>
   <data name="TodayGreeting" xml:space="preserve"><value>Hi! Let's move today! ☀</value></data>
   <data name="ActiveDayInfo" xml:space="preserve"><value>A day becomes active when you finish at least one workout, even partially.</value></data>
   <data name="ThreeWorkouts" xml:space="preserve"><value>Today's three workouts</value></data>
@@ -111,7 +111,7 @@
   <data name="RestartRelaxation" xml:space="preserve"><value>↻ Restart relaxation</value></data>
   <data name="TenMinuteRelaxation" xml:space="preserve"><value>🌿 10-minute full-body relaxation</value></data>
   <data name="RecoveryDay" xml:space="preserve"><value>Recovery day – rest your body and mind</value></data>
-  <data name="RecoveryInfo" xml:space="preserve"><value>10 minutes of uninterrupted relaxation · no pause, restart if you leave early · protects your streak only on completion</value></data>
+  <data name="RecoveryInfo" xml:space="preserve"><value>Uninterrupted relaxation · no pause, restart if you leave early · protects your streak only on completion</value></data>
   <data name="Seconds" xml:space="preserve"><value>{0} sec</value></data>
   <data name="DaysPerWeek" xml:space="preserve"><value>{0} days / week</value></data>
   <data name="ActiveDays" xml:space="preserve"><value>{0} active days</value></data>
@@ -190,7 +190,7 @@
   <data name="WorkoutUi062" xml:space="preserve"><value>New exercise</value></data>
   <data name="WorkoutUi063" xml:space="preserve"><value>Edit custom exercise</value></data>
   <data name="WorkoutUi064" xml:space="preserve"><value>Warm-up</value></data>
-  <data name="WorkoutUi065" xml:space="preserve"><value>Main section</value></data>
+  <data name="WorkoutUi065" xml:space="preserve"><value>Workout</value></data>
   <data name="WorkoutUi066" xml:space="preserve"><value>Cool-down</value></data>
   <data name="WorkoutUi067" xml:space="preserve"><value>Repetitions</value></data>
   <data name="WorkoutUi068" xml:space="preserve"><value>Time</value></data>
@@ -237,7 +237,7 @@
   <data name="WorkoutUi109" xml:space="preserve"><value>Required exercises</value></data>
   <data name="WorkoutUi110" xml:space="preserve"><value>Plan your own workout</value></data>
   <data name="WorkoutUi111" xml:space="preserve"><value>Choose exercises that must be included!</value></data>
-  <data name="WorkoutUi112" xml:space="preserve"><value>Starred exercises are guaranteed to be included in the unstarted workout. Other exercises are arranged around them while preserving the warm-up, main section and cool-down order.</value></data>
+  <data name="WorkoutUi112" xml:space="preserve"><value>Starred exercises are guaranteed to be included in the unstarted workout. Other exercises are arranged around them while preserving the warm-up, workout and cool-down order.</value></data>
   <data name="WorkoutUi113" xml:space="preserve"><value>Search exercises</value></data>
   <data name="WorkoutUi114" xml:space="preserve"><value>Filter by workout phase</value></data>
   <data name="WorkoutUi115" xml:space="preserve"><value>All phases</value></data>
@@ -251,9 +251,9 @@
   <data name="WorkoutUi123" xml:space="preserve"><value>Limit reached</value></data>
   <data name="WorkoutUi124" xml:space="preserve"><value>No matching exercises.</value></data>
   <data name="WorkoutUi125" xml:space="preserve"><value>Workout</value></data>
-  <data name="WorkoutUi126" xml:space="preserve"><value>10 min · continuous relaxation</value></data>
+  <data name="WorkoutUi126" xml:space="preserve"><value>Continuous relaxation</value></data>
   <data name="WorkoutUi127" xml:space="preserve"><value>🌿 Relaxation</value></data>
-  <data name="WorkoutUi128" xml:space="preserve"><value>Preserves your streak after 10 minutes · 0 XP</value></data>
+  <data name="WorkoutUi128" xml:space="preserve"><value>Preserves your streak on completion · 0 XP</value></data>
   <data name="WorkoutUi129" xml:space="preserve"><value>Cannot be paused. If you leave early, you must restart.</value></data>
   <data name="WorkoutUi130" xml:space="preserve"><value>Open YouTube Music</value></data>
   <data name="WorkoutUi131" xml:space="preserve"><value>The saved playlist opens in YouTube Music. </value></data>
@@ -266,7 +266,7 @@
   <data name="WorkoutUi138" xml:space="preserve"><value>Previous exercise</value></data>
   <data name="WorkoutUi139" xml:space="preserve"><value>This exercise is not in the current library.</value></data>
   <data name="WorkoutUi140" xml:space="preserve"><value>1. Warm-up</value></data>
-  <data name="WorkoutUi141" xml:space="preserve"><value>2. Main section</value></data>
+  <data name="WorkoutUi141" xml:space="preserve"><value>2. Workout</value></data>
   <data name="WorkoutUi142" xml:space="preserve"><value>3. Cool-down</value></data>
   <data name="WorkoutUi143" xml:space="preserve"><value>Relaxation phases</value></data>
   <data name="WorkoutUi144" xml:space="preserve"><value>Exercises</value></data>
@@ -292,10 +292,10 @@
   <data name="WorkoutUi164" xml:space="preserve"><value>YouTube Music unavailable</value></data>
   <data name="WorkoutUi165" xml:space="preserve"><value>Check that YouTube Music is installed and the Premium setting in Profile.</value></data>
   <data name="WorkoutUi166" xml:space="preserve"><value>Relaxation interrupted</value></data>
-  <data name="WorkoutUi167" xml:space="preserve"><value>Leaving the app interrupted relaxation. The full ten minutes restart next time.</value></data>
+  <data name="WorkoutUi167" xml:space="preserve"><value>Leaving the app interrupted relaxation. The next session starts again from the beginning.</value></data>
   <data name="WorkoutUi168" xml:space="preserve"><value>Exit relaxation?</value></data>
   <data name="WorkoutUi169" xml:space="preserve"><value>Stop</value></data>
-  <data name="WorkoutUi170" xml:space="preserve"><value>Relaxation cannot be paused. If you leave now, you must restart the full ten minutes next time. This session will not count as completed.</value></data>
+  <data name="WorkoutUi170" xml:space="preserve"><value>Relaxation cannot be paused. If you leave now, you must restart from the beginning next time. This session will not count as completed.</value></data>
   <data name="WorkoutUi171" xml:space="preserve"><value>Your progress will be saved; you can resume later.</value></data>
   <data name="WorkoutUi172" xml:space="preserve"><value>Yes, exit</value></data>
   <data name="WorkoutUi173" xml:space="preserve"><value>Stay</value></data>
@@ -311,15 +311,15 @@
   <data name="WorkoutUi183" xml:space="preserve"><value>✓ Done</value></data>
   <data name="WorkoutUi184" xml:space="preserve"><value>Result</value></data>
   <data name="WorkoutUi185" xml:space="preserve"><value>No monthly badge yet</value></data>
-  <data name="WorkoutUi186" xml:space="preserve"><value>10 minutes of relaxation completed!</value></data>
+  <data name="WorkoutUi186" xml:space="preserve"><value>Relaxation completed!</value></data>
   <data name="WorkoutUi187" xml:space="preserve"><value>Recovery session summary</value></data>
   <data name="WorkoutUi188" xml:space="preserve"><value>Workout complete!</value></data>
   <data name="WorkoutUi189" xml:space="preserve"><value>Today's movement summary</value></data>
   <data name="WorkoutUi190" xml:space="preserve"><value> · Rest is a mindful choice too.</value></data>
   <data name="WorkoutUi191" xml:space="preserve"><value>🌿 Recovery day credited</value></data>
   <data name="WorkoutUi192" xml:space="preserve"><value>Recovery day not yet complete</value></data>
-  <data name="WorkoutUi193" xml:space="preserve"><value>The full ten-minute relaxation preserves your streak.</value></data>
-  <data name="WorkoutUi194" xml:space="preserve"><value>Complete the full uninterrupted ten minutes to preserve your streak.</value></data>
+  <data name="WorkoutUi193" xml:space="preserve"><value>Completing relaxation preserves your streak.</value></data>
+  <data name="WorkoutUi194" xml:space="preserve"><value>Complete the full uninterrupted relaxation to preserve your streak.</value></data>
   <data name="WorkoutUi195" xml:space="preserve"><value>It earns no XP and does not increase monthly active days.</value></data>
   <data name="WorkoutUi196" xml:space="preserve"><value>Your progress</value></data>
   <data name="WorkoutUi197" xml:space="preserve"><value>⌂ Back to home</value></data>
@@ -376,7 +376,7 @@
   <data name="WorkoutUi248" xml:space="preserve"><value>For the selected {0} minutes, you can require up to {1} exercises.</value></data>
   <data name="WorkoutUi249" xml:space="preserve"><value>{0} · {1} · approx. {2} sec</value></data>
   <data name="WorkoutUi250" xml:space="preserve"><value>{0} exercises · {1} min target · approx. {2} min including transitions</value></data>
-  <data name="WorkoutUi251" xml:space="preserve"><value>Warm-up: {0} · Main: {1} · Cool-down: {2}</value></data>
+  <data name="WorkoutUi251" xml:space="preserve"><value>Warm-up: {0} · Workout: {1} · Cool-down: {2}</value></data>
   <data name="WorkoutUi252" xml:space="preserve"><value>Omissions available: {0} / {1}</value></data>
   <data name="WorkoutUi253" xml:space="preserve"><value>Finished workout · {0} / {1} exercises</value></data>
   <data name="WorkoutUi254" xml:space="preserve"><value>Transition · {0}/{1}</value></data>
@@ -414,7 +414,7 @@
   <data name="SettingsUi023" xml:space="preserve"><value>Mozdulj! can only check the installed app. You must confirm your subscription; music and background playback are handled by YouTube Music.</value></data>
   <data name="SettingsUi024" xml:space="preserve"><value>Sounds and reminder</value></data>
   <data name="SettingsUi025" xml:space="preserve"><value>Countdown: sound in the final three seconds</value></data>
-  <data name="SettingsUi026" xml:space="preserve"><value>Calming music for recovery relaxation</value></data>
+  <data name="SettingsUi026" xml:space="preserve"><value>Relaxation audio</value></data>
   <data name="SettingsUi027" xml:space="preserve"><value>Daily streak reminder</value></data>
   <data name="SettingsUi028" xml:space="preserve"><value>Notification time</value></data>
   <data name="SettingsUi029" xml:space="preserve"><value>Only reminds you if you have not exercised or completed recovery that day. Notification permission is required on Android.</value></data>
@@ -436,7 +436,7 @@
   <data name="SettingsUi045" xml:space="preserve"><value>Challenges</value></data>
   <data name="SettingsUi046" xml:space="preserve"><value>Monthly challenges are currently unavailable.</value></data>
   <data name="SettingsUi047" xml:space="preserve"><value>Your progress and challenges ✨</value></data>
-  <data name="SettingsUi048" xml:space="preserve"><value>Ten minutes of guided relaxation can preserve your streak on a rest day.</value></data>
+  <data name="SettingsUi048" xml:space="preserve"><value>A full relaxation session can preserve your streak on a rest day.</value></data>
   <data name="SettingsUi049" xml:space="preserve"><value>Reach new levels and keep your streak alive!</value></data>
   <data name="SettingsUi050" xml:space="preserve"><value>The three monthly challenges adapt to your habits; goals stay fixed during the month.</value></data>
   <data name="SettingsUi051" xml:space="preserve"><value>🌱 Beginner</value></data>
@@ -453,7 +453,7 @@
   <data name="SettingsUi062" xml:space="preserve"><value> + unrecorded time</value></data>
   <data name="SettingsUi063" xml:space="preserve"><value>no previous time data</value></data>
   <data name="SettingsUi064" xml:space="preserve"><value>No activity recorded</value></data>
-  <data name="SettingsUi065" xml:space="preserve"><value>🌿 10 minutes of recovery relaxation</value></data>
+  <data name="SettingsUi065" xml:space="preserve"><value>🌿 Recovery relaxation</value></data>
   <data name="SettingsUi066" xml:space="preserve"><value>0 min</value></data>
   <data name="SettingsUi067" xml:space="preserve"><value>Choose a full Mozdulj! backup</value></data>
   <data name="SettingsUi068" xml:space="preserve"><value>Restore full backup?</value></data>
@@ -546,7 +546,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="SettingsUi147" xml:space="preserve"><value>One hundred moves</value></data>
   <data name="SettingsUi148" xml:space="preserve"><value>Complete 100 exercises.</value></data>
   <data name="SettingsUi149" xml:space="preserve"><value>Master of rest</value></data>
-  <data name="SettingsUi150" xml:space="preserve"><value>Complete a full ten-minute recovery session.</value></data>
+  <data name="SettingsUi150" xml:space="preserve"><value>Complete a full recovery relaxation session.</value></data>
   <data name="SettingsUi151" xml:space="preserve"><value>In balance</value></data>
   <data name="SettingsUi152" xml:space="preserve"><value>Complete 5 recovery sessions.</value></data>
   <data name="SettingsUi153" xml:space="preserve"><value>Active days</value></data>
@@ -568,7 +568,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation010" xml:space="preserve"><value>Invalid setting value.</value></data>
   <data name="Validation011" xml:space="preserve"><value>The selected workout is not in today's plan.</value></data>
   <data name="Validation012" xml:space="preserve"><value>The selected exercise is not in the current library.</value></data>
-  <data name="Validation013" xml:space="preserve"><value>Relaxation can only be credited after the full ten minutes.</value></data>
+  <data name="Validation013" xml:space="preserve"><value>Relaxation can only be credited after the full duration.</value></data>
   <data name="Validation014" xml:space="preserve"><value>Recovery is incomplete or does not belong to today.</value></data>
   <data name="Validation015" xml:space="preserve"><value>The previous recovery session cannot be restored.</value></data>
   <data name="Validation016" xml:space="preserve"><value>The exercise to edit was not found.</value></data>
@@ -584,15 +584,15 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation026" xml:space="preserve"><value>Unknown import mode.</value></data>
   <data name="Validation027" xml:space="preserve"><value>The file exceeds the 8 MB limit.</value></data>
   <data name="Validation028" xml:space="preserve"><value>Empty exercise library.</value></data>
-  <data name="Validation029" xml:space="preserve"><value>Warm-up, main exercises and cool-down are not available for this profile.</value></data>
-  <data name="Validation030" xml:space="preserve"><value>A coherent, safe workout cannot be created with the requested difficulty and equipment. Select more available equipment or a shorter workout.</value></data>
+  <data name="Validation029" xml:space="preserve"><value>There are not enough enabled exercises for the warm-up, workout and cool-down.</value></data>
+  <data name="Validation030" xml:space="preserve"><value>A coherent workout cannot be built from the available exercises. Enable more exercises or check your available equipment.</value></data>
   <data name="Validation031" xml:space="preserve"><value>A started workout cannot be rebuilt.</value></data>
   <data name="Validation032" xml:space="preserve"><value>Select at least one required exercise.</value></data>
   <data name="Validation033" xml:space="preserve"><value>The same exercise cannot be selected twice.</value></data>
   <data name="Validation034" xml:space="preserve"><value>Could not retain all required exercises.</value></data>
   <data name="Validation035" xml:space="preserve"><value>No suitable main exercise for this body area.</value></data>
   <data name="Validation036" xml:space="preserve"><value>Suitable warm-up, cool-down and duration cannot be ensured for the selected exercises. Choose fewer required exercises or exercises targeting similar body areas.</value></data>
-  <data name="Validation037" xml:space="preserve"><value>The required warm-up, main section and cool-down do not fit in the time limit.</value></data>
+  <data name="Validation037" xml:space="preserve"><value>The required warm-up, workout and cool-down do not fit in the time limit.</value></data>
   <data name="Validation038" xml:space="preserve"><value>The original exercise is no longer in the library.</value></data>
   <data name="Validation039" xml:space="preserve"><value>This exercise is not a suitable replacement: check the workout phase, difficulty and equipment.</value></data>
   <data name="Validation040" xml:space="preserve"><value>The replacement would make the workout unbalanced.</value></data>
@@ -603,7 +603,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation045" xml:space="preserve"><value>A name is required.</value></data>
   <data name="Validation046" xml:space="preserve"><value>Select a valid movement type.</value></data>
   <data name="Validation047" xml:space="preserve"><value>At least one affected body area is required.</value></data>
-  <data name="Validation048" xml:space="preserve"><value>Select a workout phase (warm-up/main section/cool-down).</value></data>
+  <data name="Validation048" xml:space="preserve"><value>Select a workout phase (warm-up/workout/cool-down).</value></data>
   <data name="Validation049" xml:space="preserve"><value>Difficulty must be between 1 and 3.</value></data>
   <data name="Validation050" xml:space="preserve"><value>Estimated time must be 5–3600 seconds.</value></data>
   <data name="Validation051" xml:space="preserve"><value>Invalid equipment list. Leave it empty if no equipment is needed.</value></data>
@@ -632,7 +632,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="Validation074" xml:space="preserve"><value>The change would disrupt workout phase coherence.</value></data>
   <data name="Validation075" xml:space="preserve"><value>This exercise cannot be removed.</value></data>
   <data name="Validation076" xml:space="preserve"><value>A required exercise cannot be omitted.</value></data>
-  <data name="Validation077" xml:space="preserve"><value>This exercise cannot be removed because suitable warm-up, main section or cool-down would not remain.</value></data>
+  <data name="Validation077" xml:space="preserve"><value>This exercise cannot be removed because suitable warm-up, workout or cool-down would not remain.</value></data>
   <data name="Validation078" xml:space="preserve"><value>Only an unstarted standard workout can be reordered.</value></data>
   <data name="Validation079" xml:space="preserve"><value>Empty or unreadable library.</value></data>
   <data name="Validation080" xml:space="preserve"><value>Unsupported library schema (v3 with pose data required).</value></data>
@@ -770,4 +770,38 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ProfileDiscardTitle" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="ProfileDiscardMessage" xml:space="preserve"><value>Discard your changes?</value></data>
   <data name="ProfileDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="PreferredDuration" xml:space="preserve"><value>Preferred workout length</value></data>
+  <data name="PreferredDurationHint" xml:space="preserve"><value>This workout opens first. All three daily lengths remain available.</value></data>
+  <data name="FocusInvalid" xml:space="preserve"><value>Choose a primary area and up to two related areas.</value></data>
+  <data name="FocusUnavailable" xml:space="preserve"><value>A suitable workout cannot be built for the selected areas with the current exercise library.</value></data>
+  <data name="PreviousWorkout" xml:space="preserve"><value>Previous workout</value></data>
+  <data name="NextWorkout" xml:space="preserve"><value>Next workout</value></data>
+  <data name="WorkoutPosition" xml:space="preserve"><value>Workout {0} of {1}</value></data>
+  <data name="EstimatedMinutes" xml:space="preserve"><value>About {0} min</value></data>
+  <data name="RelaxSeparateTitle" xml:space="preserve"><value>Time to recharge</value></data>
+  <data name="RelaxSeparatePrompt" xml:space="preserve"><value>Not feeling up for a workout today? Take some time to recharge!</value></data>
+  <data name="ChangeWorkoutFocus" xml:space="preserve"><value>Change focus areas</value></data>
+  <data name="ApplyWorkoutFocus" xml:space="preserve"><value>Regenerate workout</value></data>
+  <data name="ChoosePrimaryFocus" xml:space="preserve"><value>Which area should we focus on?</value></data>
+  <data name="RelatedFocus" xml:space="preserve"><value>Related areas</value></data>
+  <data name="RelatedFocusHint" xml:space="preserve"><value>Optionally select up to two related areas.</value></data>
+  <data name="EnglishLocalAudioOnly" xml:space="preserve"><value>Only your own audio files are available in English. With no playlist, relaxation is silent.</value></data>
+  <data name="ClearLocalTracks" xml:space="preserve"><value>Clear local playlist</value></data>
+  <data name="DemandStrength" xml:space="preserve"><value>More physically demanding</value></data>
+  <data name="DemandControl" xml:space="preserve"><value>Requires more movement control</value></data>
+  <data name="GuidedRelaxationTitle" xml:space="preserve"><value>Guided relaxation</value></data>
+  <data name="RelaxationTitle" xml:space="preserve"><value>Relaxation</value></data>
+  <data name="OpenRelaxation" xml:space="preserve"><value>Open relaxation</value></data>
+  <data name="RelaxationDuration" xml:space="preserve"><value>{0} · continuous relaxation</value></data>
+  <data name="GuidedAudioError" xml:space="preserve"><value>Guided audio could not start</value></data>
+  <data name="GuidedAudioErrorHelp" xml:space="preserve"><value>Try again or choose your own music in Sounds and notifications.</value></data>
+  <data name="NoRelatedFocus" xml:space="preserve"><value>No additional related area is available.</value></data>
+  <data name="WorkoutTargetMinutes" xml:space="preserve"><value>Target: {0} min</value></data>
+  <data name="WorkoutCountOnly" xml:space="preserve"><value>{0} exercises</value></data>
+  <data name="PhaseSummary" xml:space="preserve"><value>{0} exercises · about {1}</value></data>
+  <data name="WorkoutProgressCount" xml:space="preserve"><value>{0}/{1} exercises resolved</value></data>
+  <data name="FocusTooShort" xml:space="preserve"><value>There are not enough compatible, enabled exercises for this duration. Try a shorter workout or enable more exercises.</value></data>
+  <data name="FocusFeasibilityHint" xml:space="preserve"><value>Only area combinations that can produce a workout of the selected duration are shown.</value></data>
+  <data name="CheckingFocusAvailability" xml:space="preserve"><value>Checking available focus areas…</value></data>
+  <data name="PrimaryFocusOnly" xml:space="preserve"><value>Primary area only</value></data>
 </root>

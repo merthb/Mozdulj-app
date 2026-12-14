@@ -208,6 +208,8 @@ public sealed class Workout
     public string Theme { get; set; } = "";
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
+    // Optional on old saved plans and signed backups.
+    public List<string>? FocusAreaIds { get; set; }
     public int TargetMinutes { get; set; } = 0; // 0 means legacy plan without a saved snapshot
     public int MaximumDifficulty { get; set; } = 0;
     public int TransitionSeconds { get; set; } = 0;

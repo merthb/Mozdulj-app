@@ -263,10 +263,23 @@ public sealed class AppState
         var existing = Data.Plans.FirstOrDefault(x => x.Date == key);
         if (existing != null)
         {
+            // Recovery may have been used on a day without any eligible standard workouts.
+            // Generate offers when the library permits them, without replacing recovery.
+            if(existing.Workouts.Count==0)
+            {
+                var prefs=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
+                    ? Data.DeferredTodayPreferences : Preferences;
+                var fresh=_generator.Generate(Catalog,prefs,EffectiveFavoriteIds,Data.Completions,today);
+                existing.Workouts=fresh.Workouts;
+                try { await SaveAsync(); }
+                catch { existing.Workouts=[]; throw; }
+                return existing;
+            }
             // One-time safety migration of old, never-started v0.4 plans only.
             // A legacy mismatched warmup must not remain playable after an update.
-            var invalid=existing.Workouts.Where(w=>w.Status=="planned" &&
-                !WorkoutCoherence.IsReadyToStart(Catalog,w)).ToList();
+            var invalid=existing.Workouts.Where(w=>w.Status=="planned" && w.Items.All(i=>i.Status=="pending") &&
+                (!WorkoutCoherence.IsReadyToStart(Catalog,w) || w.FocusAreaIds is not { Count: > 0 } ||
+                 w.TargetMinutes!=WorkoutFocus.MinutesForSlot(w.Slot))).ToList();
             if(invalid.Count>0)
             {
                 var snapshot=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
@@ -276,7 +289,8 @@ public sealed class AppState
                 {
                     var index=existing.Workouts.IndexOf(old);
                     var replacement=safer.Workouts.First(x=>x.Slot==old.Slot);
-                    replacement.PlanningNote=(replacement.PlanningNote+" Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").Trim();
+                    if(!WorkoutCoherence.IsReadyToStart(Catalog,old))
+                        replacement.PlanningNote=(replacement.PlanningNote+" Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").Trim();
                     existing.Workouts[index]=replacement;
                 }
                 await SaveAsync();
@@ -393,7 +407,7 @@ public sealed class AppState
         {
             UserId=p.UserId,
             WorkoutMinutes=workout.TargetMinutes>0?workout.TargetMinutes:p.WorkoutMinutes,
-            MaximumDifficulty=workout.MaximumDifficulty>0?workout.MaximumDifficulty:p.MaximumDifficulty,
+            MaximumDifficulty=3,
             TransitionSeconds=workout.TransitionSeconds>0?workout.TransitionSeconds:p.TransitionSeconds,
             AvailableEquipment=workout.TargetMinutes>0?workout.AvailableEquipmentAtGeneration.ToList():p.AvailableEquipment.ToList(),
             FocusRegions=p.FocusRegions.ToList(),PreferredCategories=p.PreferredCategories.ToList(),
@@ -414,8 +428,51 @@ public sealed class AppState
     {
         var p=PreferencesForWorkout(workout);
         return Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn" &&
-            e.Difficulty<=p.MaximumDifficulty && !ExerciseConsolidation.IsExcluded(e,p.ExcludedExercises) &&
+            !ExerciseConsolidation.IsExcluded(e,p.ExcludedExercises) &&
+            (workout.FocusAreaIds is not { Count: > 0 } focus || WorkoutFocus.Includes(e,focus)) &&
             e.Equipment.All(p.AvailableEquipment.Contains)).ToList();
+    }
+
+    public Task<IReadOnlyList<string[]>> AvailableWorkoutFocusesAsync(Workout workout)
+    {
+        // Snapshot the generation inputs on the UI thread; the search may try
+        // dozens of combinations and must not block rendering.
+        var catalog=Catalog;
+        var prefs=PreferencesForWorkout(workout);
+        var favorites=EffectiveFavoriteIds.ToArray();
+        var history=Data.Completions.ToArray();
+        var day=WorkoutDay.Today;
+        return Task.Run(()=>_generator.AvailableFocuses(catalog,prefs,workout,favorites,history,day));
+    }
+
+    public async Task RecomposeWorkoutWithFocusAsync(Workout workout,IReadOnlyList<string> focus)
+    {
+        var day=WorkoutDay.Today;
+        var plan=Data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
+        if(plan is null || !plan.Workouts.Contains(workout))
+            throw new InvalidOperationException(AppLocalization.Text("Validation011"));
+        var revised=_generator.RecomposeWithFocus(Catalog,PreferencesForWorkout(workout),workout,focus,
+            EffectiveFavoriteIds,Data.Completions,day);
+        var index=plan.Workouts.IndexOf(workout);
+        // Keep identity for preview and history; roll back the saved list on a failed write.
+        revised.Id=workout.Id;
+        plan.Workouts[index]=revised;
+        try { await SaveAsync(); }
+        catch { plan.Workouts[index]=workout; throw; }
+        workout.Items=revised.Items;
+        workout.FocusAreaIds=revised.FocusAreaIds;
+        workout.Title=revised.Title;
+        workout.Description=revised.Description;
+        workout.Theme=revised.Theme;
+        workout.PlanningNote=revised.PlanningNote;
+        workout.TargetMinutes=revised.TargetMinutes;
+        workout.TransitionSeconds=revised.TransitionSeconds;
+        workout.MaximumDifficulty=revised.MaximumDifficulty;
+        workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
+        workout.ManuallyRemovedCount=0;
+        workout.CurrentIndex=0;
+        workout.RemainingSeconds=0;
+        plan.Workouts[index]=workout;
     }
 
     public async Task RecomposeWorkoutWithRequiredAsync(Workout workout, IReadOnlyCollection<string> ids)
@@ -559,12 +616,25 @@ public sealed class AppState
     /// progress and timer in the same persisted daily plan as the regular sessions.</summary>
     public async Task<Workout> GetRecoveryWorkoutAsync()
     {
-        var plan = await GetTodayAsync();
+        RequireSetup();
         var day = WorkoutDay.Today;
-        if (plan.RecoveryWorkout is null)
+        var key=day.ToString("yyyy-MM-dd");
+        var plan=Data.Plans.FirstOrDefault(p=>p.Date==key);
+        // Recovery is independent of the ability to compose standard sessions.
+        var guided=RecoveryRoutine.DurationFor(Preferences,Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
+        if(plan is null)
         {
-            plan.RecoveryWorkout = RecoveryRoutine.Create(day);
-            await SaveAsync();
+            plan=new DailyPlan {Date=key,CatalogVersion=Catalog.CatalogVersion,
+                RecoveryWorkout=RecoveryRoutine.Create(day,guided)};
+            Data.Plans.Add(plan);
+            try { await SaveAsync(); }
+            catch { Data.Plans.Remove(plan); throw; }
+        }
+        else if (plan.RecoveryWorkout is null)
+        {
+            plan.RecoveryWorkout = RecoveryRoutine.Create(day,guided);
+            try { await SaveAsync(); }
+            catch { plan.RecoveryWorkout=null; throw; }
         }
         else if (!RecoveryRoutine.IsValid(plan.RecoveryWorkout))
         {
@@ -573,6 +643,15 @@ public sealed class AppState
             if (migrated is null)
                 throw new InvalidDataException(AppLocalization.Text("Validation015"));
             plan.RecoveryWorkout = migrated;
+            await SaveAsync();
+        }
+        // Unfinished sessions follow the currently selected language/audio source.
+        // Completed sessions keep their original duration and earned credit.
+        if(plan.RecoveryWorkout.Status!="completed" && RecoveryRoutine.IsGuided(plan.RecoveryWorkout)!=guided)
+        {
+            var replacement=RecoveryRoutine.Create(day,guided);
+            replacement.Id=plan.RecoveryWorkout.Id;
+            plan.RecoveryWorkout=replacement;
             await SaveAsync();
         }
         // An earlier attempt that was interrupted or killed is never resumable.

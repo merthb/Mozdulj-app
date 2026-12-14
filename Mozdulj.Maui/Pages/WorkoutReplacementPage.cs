@@ -50,6 +50,8 @@ public sealed class WorkoutReplacementPage : ContentPage
             heading.Children.Add(UI.Label(candidate.DisplayName, 17, true, UI.Purple));
             heading.Children.Add(UI.Label($"{PresentationText.Known(candidate.Category)} · {candidate.RegionAreaLabel} · {candidate.TargetLabel}", 13, color:UI.Muted));
             heading.Children.Add(UI.Label(candidate.EquipmentLabel, 12, color:UI.Muted));
+            if(ExerciseDemand.IsDemanding(candidate.Id))
+                heading.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(candidate.Id),13,true,color:UI.Purple));
             var detailTap = new TapGestureRecognizer();
             bool opening = false;
             detailTap.Tapped += async (_, _) =>

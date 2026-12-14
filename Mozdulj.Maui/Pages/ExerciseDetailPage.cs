@@ -70,7 +70,8 @@ public sealed class ExerciseDetailPage : ContentPage
         _content.Children.Add(UI.Card(UI.Label(e.Equipment.Count == 0
             ? AppLocalization.Text("WorkoutUi046") : AppLocalization.Text("WorkoutUi047") + e.EquipmentLabel,
             15,true,color:e.Equipment.Count==0 ? UI.Muted : UI.Purple)));
-        _content.Children.Add(UI.Label(AppLocalization.Format("WorkoutUi241", e.Difficulty),13,color:UI.Muted));
+        if(ExerciseDemand.IsDemanding(e.Id))
+            _content.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(e.Id),14,true,color:UI.Purple));
         _content.Children.Add(UI.Label(localized.Summary,16));
         _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi048"),18,true));
         _content.Children.Add(UI.Label(localized.StartingPosition,15));

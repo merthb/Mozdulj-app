@@ -9,35 +9,36 @@ public sealed class WorkoutPreviewPage : ContentPage
     private readonly Workout _workout;
     private readonly VerticalStackLayout _content = UI.Stack();
     private readonly ScrollView _scrollView = new();
+    private readonly VerticalStackLayout _footer=new(){Padding=new Thickness(16,6,16,12),Spacing=4};
     private bool _reordering;
-    private YouTubeMusicMiniPlayer? _musicPanel;
     public WorkoutPreviewPage(AppState state, Workout workout)
     {
         _state = state; _workout = workout;
         UI.Setup(this, AppLocalization.Text("WorkoutUi125"));
         _scrollView.Content = _content;
-        Content = _scrollView;
+        var layout=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},
+            new RowDefinition{Height=GridLength.Auto}}};
+        layout.Add(_scrollView,0,0);
+        layout.Add(_footer,0,1);
+        Content=layout;
     }
     protected override void OnAppearing()
     {
         base.OnAppearing();
         Draw();
-        _musicPanel?.Start();
-    }
-
-    protected override void OnDisappearing()
-    {
-        _musicPanel?.Stop();
-        base.OnDisappearing();
     }
 
     private void Draw()
     {
-        _musicPanel?.Stop();
-        _musicPanel = null;
         _content.Children.Clear();
-        _content.Children.Add(UI.Label(PresentationText.Known(_workout.Title), 25, true));
-        _content.Children.Add(UI.Label(_workout.Kind == "recovery" ? AppLocalization.Text("WorkoutUi126") : AppLocalization.Format("WorkoutUi250", _workout.Items.Count, _workout.TargetMinutes>0?_workout.TargetMinutes:_state.Preferences.WorkoutMinutes, Math.Ceiling(_workout.EstimatedSeconds/60.0)), 14, color:UI.Muted));
+        _footer.Children.Clear();
+        _footer.IsVisible=false;
+        var focusTitle=WorkoutFocus.Display(_workout);
+        _content.Children.Add(UI.Label(_workout.Kind=="recovery"
+            ? RecoveryRoutine.DisplayTitle(_workout,_state.Preferences,_state.Data.ApplicationLanguage)
+            : string.IsNullOrEmpty(focusTitle)?PresentationText.Known(_workout.Title):focusTitle,25,true));
+        if(_workout.Kind=="recovery")
+            _content.Children.Add(UI.Label(AppLocalization.Format("RelaxationDuration",RecoveryRoutine.DisplayDuration(_workout.EstimatedSeconds)),20,true,UI.Purple));
         if (_workout.Kind == "recovery")
         {
             // Egyetlen rövid blokk: az instrukció csak itt szerepel, nem három helyen.
@@ -47,42 +48,15 @@ public sealed class WorkoutPreviewPage : ContentPage
                 UI.Label(PresentationText.Known(RecoveryRoutine.Guidance), 14, color:UI.Muted),
                 UI.Label(AppLocalization.Text("WorkoutUi128"), 12, color:UI.Muted),
                 UI.Label(AppLocalization.Text("WorkoutUi129"), 13, color:UI.Purple)));
-            var preferences = _state.Preferences;
-            if (_workout.Status != "completed" &&
-                preferences.RelaxationMusicEnabled &&
-                preferences.RelaxationMusicSource == "youtube_music" &&
-                preferences.RelaxationYouTubeMusicPremiumConfirmed &&
-                YouTubeMusicSupport.IsInstalled() &&
-                Uri.TryCreate(preferences.RelaxationYouTubeMusicPlaylistUrl, UriKind.Absolute, out var url) &&
-                url.Scheme == Uri.UriSchemeHttps)
-            {
-                var musicUrl = url;
-                var openMusic = UI.Button(AppLocalization.Text("WorkoutUi130"), false);
-                openMusic.Clicked += async (_, _) =>
-                {
-                    try
-                    {
-                        Mozdulj.Maui.Platforms.Android.YouTubeMusicMediaBridge
-                            .OpenPlaylistInYouTubeMusic(musicUrl);
-                    }
-                    catch (Exception ex)
-                    {
-                        await DisplayAlertAsync("YouTube Music", ex.Message, AppLocalization.Text("OK"));
-                    }
-                };
-                _content.Children.Add(openMusic);
-                _content.Children.Add(UI.Label(
-                    AppLocalization.Text("WorkoutUi131") +
-                    AppLocalization.Text("WorkoutUi132"),
-                    12, color:UI.Muted));
-                _musicPanel = new YouTubeMusicMiniPlayer(Dispatcher);
-                _content.Children.Add(_musicPanel);
-                _musicPanel.Start();
-            }
         }
         else
         {
-            _content.Children.Add(UI.Label(AppLocalization.Format("WorkoutUi251", _workout.Items.Count(x=>x.Phase=="warmup"), _workout.Items.Count(x=>x.Phase=="main"), _workout.Items.Count(x=>x.Phase=="cooldown")),14,true));
+            var equipment=_workout.Items.SelectMany(i=>_state.FindWorkoutExercise(i.ExerciseId)?.Equipment??[])
+                .Distinct().Select(PresentationText.Known).ToArray();
+            _content.Children.Add(UI.Card(
+                UI.Label(AppLocalization.Format("EstimatedMinutes",Math.Ceiling(_workout.EstimatedSeconds/60.0)),26,true,UI.Purple),
+                UI.Label(AppLocalization.Format("WorkoutCountOnly",_workout.Items.Count),14,color:UI.Muted),
+                UI.Label(AppLocalization.Text("WorkoutUi148")+(equipment.Length==0?AppLocalization.Text("WorkoutUi200"):string.Join(", ",equipment)),14)));
             if(!string.IsNullOrWhiteSpace(_workout.PlanningNote))
                 _content.Children.Add(UI.Card(UI.Label(PresentationText.Known(_workout.PlanningNote),13,color:UI.Muted)));
             _content.Children.Add(UI.Label(_workout.Status == "planned"
@@ -95,6 +69,9 @@ public sealed class WorkoutPreviewPage : ContentPage
                 _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi135"),12,color:UI.Muted));
             if(_workout.Status=="planned")
             {
+                var focus=UI.Button(AppLocalization.Text("ChangeWorkoutFocus"),false);
+                focus.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutFocusPage(_state,_workout));
+                _content.Children.Add(focus);
                 _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi136"),12,color:UI.Muted));
                 var must=UI.SubtleAction(AppLocalization.Text("WorkoutUi137"));
                 must.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutMandatoryPage(_state,_workout));
@@ -120,6 +97,9 @@ public sealed class WorkoutPreviewPage : ContentPage
             {
                 _content.Children.Add(UI.Label(phase switch
                 {"warmup"=>AppLocalization.Text("WorkoutUi140"),"main"=>AppLocalization.Text("WorkoutUi141"),"cooldown"=>AppLocalization.Text("WorkoutUi142"),"recovery"=>AppLocalization.Text("WorkoutUi143"),_=>AppLocalization.Text("WorkoutUi144")},19,true));
+                var block=_workout.Items.Where(x=>x.Phase==phase).ToArray();
+                _content.Children.Add(UI.Label(AppLocalization.Format("PhaseSummary",block.Length,
+                    UI.FormatSeconds(block.Sum(x=>x.EstimatedSeconds+x.TransitionAfterSeconds))),13,color:UI.Muted));
                 previousPhase=phase;
             }
             // Separate tap buttons work reliably inside the Android ScrollView.
@@ -164,7 +144,9 @@ public sealed class WorkoutPreviewPage : ContentPage
             {
                 "warmup" => AppLocalization.Text("WorkoutUi064"), "main" => AppLocalization.Text("WorkoutUi065"), "cooldown" => AppLocalization.Text("WorkoutUi066"), "recovery" => AppLocalization.Text("WorkoutUi146"), _ => AppLocalization.Text("WorkoutUi147")
             };
-            heading.Children.Add(UI.Label($"{phaseLabel} · {PresentationText.Known(it.Category)} · {it.TargetLabel} {(it.Status == "completed" ? "✓" : "")}", 13, color:UI.Muted));
+            heading.Children.Add(UI.Label($"{PresentationText.Known(it.Category)} · {it.TargetLabel} {(it.Status == "completed" ? "✓" : "")}", 13, color:UI.Muted));
+            if(ExerciseDemand.IsDemanding(it.ExerciseId))
+                heading.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(it.ExerciseId),13,true,color:UI.Purple));
             var exerciseDefinition = _state.FindWorkoutExercise(it.ExerciseId);
             if (exerciseDefinition?.Equipment.Count > 0)
                 heading.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi148") + exerciseDefinition.EquipmentLabel, 13, true, color:UI.Purple));
@@ -203,7 +185,8 @@ public sealed class WorkoutPreviewPage : ContentPage
                 }
                 await Navigation.PushAsync(new WorkoutPlayerPage(_state,_workout));
             };
-            _content.Children.Add(start);
+            _footer.IsVisible=true;
+            _footer.Children.Add(start);
         }
     }
 

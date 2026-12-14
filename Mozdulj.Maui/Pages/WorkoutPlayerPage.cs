@@ -17,9 +17,10 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Label _headline=UI.Label("",26,true);
     private readonly Label _value=UI.Label("",48,true,UI.Purple);
     private readonly Label _meta=UI.Label("",14,color:UI.Muted);
+    private readonly Label _phaseSummary=UI.Label("",14,true,UI.Purple);
+    private readonly ProgressBar _progress=new(){ProgressColor=UI.Purple,BackgroundColor=UI.Lavender};
     private readonly Label _guidance=UI.Label("",15,color:UI.Muted);
     private readonly WorkoutAudio _audio=new();
-    private YouTubeMusicMiniPlayer? _musicPanel;
     private readonly Border _nextGuideBlock = new() { IsVisible=false, BackgroundColor=UI.Lavender,
         StrokeThickness=0, Padding=new Thickness(12), StrokeShape=new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius=new CornerRadius(12) } };
     private readonly Label _nextGuideTitle=UI.Label("",14,true,UI.Purple);
@@ -56,9 +57,6 @@ public sealed class WorkoutPlayerPage : ContentPage
     private void StopSessionAudio()
     {
         _audio.Stop();
-        _musicPanel?.Stop();
-        if (_workout.Kind == "recovery" && _musicPanel is not null)
-            YouTubeMusicMediaBridge.TryPauseIfPlaying();
     }
 
     public WorkoutPlayerPage(AppState state,Workout workout)
@@ -96,7 +94,14 @@ public sealed class WorkoutPlayerPage : ContentPage
         _value.HorizontalTextAlignment=TextAlignment.Center;
         _meta.HorizontalTextAlignment=TextAlignment.Center;
         _guidance.HorizontalTextAlignment=TextAlignment.Center;
-        content.Children.Add(UI.Label(PresentationText.Known(workout.Title),15,true,color:UI.Muted));
+        content.Children.Add(UI.Label(workout.Kind=="recovery"
+            ? RecoveryRoutine.DisplayTitle(workout,_state.Preferences,_state.Data.ApplicationLanguage)
+            : PresentationText.Known(workout.Title),15,true,color:UI.Muted));
+        if(workout.Kind!="recovery")
+        {
+            content.Children.Add(_phaseSummary);
+            content.Children.Add(_progress);
+        }
         content.Children.Add(_meta);
         content.Children.Add(new BoxView { HeightRequest=16, Color=Colors.Transparent });
         content.Children.Add(_headline);
@@ -116,14 +121,6 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guideHost.Children.Add(_repGuideNote);
         _repGuideNote.IsVisible=false;
         content.Children.Add(_guideHost);
-        if (_workout.Kind=="recovery" && _state.Preferences.RelaxationMusicEnabled &&
-            _state.Preferences.RelaxationMusicSource=="youtube_music" &&
-            _state.Preferences.RelaxationYouTubeMusicPremiumConfirmed &&
-            YouTubeMusicSupport.IsInstalled())
-        {
-            _musicPanel = new YouTubeMusicMiniPlayer(Dispatcher);
-            content.Children.Add(_musicPanel);
-        }
         // One compact scrollable instruction panel follows the displayed guide item.
         _nextGuideBlock.Content=new VerticalStackLayout{Spacing=5,Children={
             _nextGuideTitle,
@@ -131,22 +128,35 @@ public sealed class WorkoutPlayerPage : ContentPage
             new ScrollView{HeightRequest=128,Content=_nextGuideText}
         }};
         content.Children.Add(_nextGuideBlock);
-        content.Children.Add(new BoxView { HeightRequest=24, Color=Colors.Transparent });
+        var controls=new VerticalStackLayout{Spacing=6,Padding=new Thickness(16,6,16,12)};
         _action.Clicked+=async (_,_)=>await FinishCurrentAsync(false);
-        _pause.Clicked+=async (_,_)=>{_paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
+        _pause.Clicked+=async (_,_)=>{
+            if(!RecoveryRoutine.CanPause(_workout) || _busy || _finished || !_pageActive)return;
+            _paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
             _audio.SetPaused(_paused);RefreshGuide();await _state.SaveAsync();};
         var skip=UI.Button(AppLocalization.Text("WorkoutUi107"),false);
         skip.Clicked+=async (_,_)=>await FinishCurrentAsync(true);
         var stop=UI.Button(workout.Kind=="recovery" ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("WorkoutUi161"),false);
         stop.Clicked+=async (_,_)=>await LeaveAsync();
-        content.Children.Add(_action);
-        _pause.IsVisible=workout.Kind!="recovery";
-        content.Children.Add(_pause);
+        controls.Children.Add(_action);
+        // No recovery pause control in the visual or accessibility tree.
+        _pause.IsVisible=RecoveryRoutine.CanPause(workout);
+        _pause.IsEnabled=RecoveryRoutine.CanPause(workout);
         _skip=skip;
         skip.IsVisible = workout.Kind != "recovery";
-        content.Children.Add(skip);
-        content.Children.Add(stop);
-        Content=new ScrollView { Content=content };
+        if(RecoveryRoutine.CanPause(workout))
+        {
+            var actions=new Grid{ColumnSpacing=8,ColumnDefinitions={
+                new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Star}}};
+            actions.Add(_pause,0,0);actions.Add(skip,1,0);
+            controls.Children.Add(actions);
+        }
+        controls.Children.Add(stop);
+        var layout=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},
+            new RowDefinition{Height=GridLength.Auto}}};
+        layout.Add(new ScrollView{Content=content},0,0);
+        layout.Add(controls,0,1);
+        Content=layout;
         if(workout.Items.Count>0 && workout.RemainingSeconds<=0 && workout.PlaybackPhase=="exercise" && workout.Items[_index].Measure=="time")
             workout.RemainingSeconds=TimedTargets.Seconds(workout.Items[_index]);
         Refresh();
@@ -179,21 +189,30 @@ public sealed class WorkoutPlayerPage : ContentPage
                 await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
                 return;
             }
-            _paused=false;
+            _paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi156");
             DeviceDisplay.Current.KeepScreenOn=true;
-            if (_workout.Kind == "recovery")
-                _recoveryStartTicks = Stopwatch.GetTimestamp();
             _pageActive=true;
-            _timer.Start();
-            RefreshGuide();
-            _musicPanel?.Start();
             if (_workout.Kind == "recovery" && _state.Preferences.RelaxationMusicEnabled)
             {
                 var preferences = _state.Preferences;
-                var source = RelaxationAudioReferences.EffectiveSource(preferences);
+                var source = RelaxationAudioReferences.PlaybackSource(preferences,_state.Data.ApplicationLanguage);
                 if (source == RelaxationAudioReferences.BuiltIn)
-                    await _audio.StartRelaxationAsync(useBuiltIn: true);
+                {
+                    var started=await _audio.StartRelaxationAsync(useBuiltIn:true);
+                    if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!="in_progress")
+                    { StopSessionAudio(); return; }
+                    if(!started)
+                    {
+                        RecoveryRoutine.Restart(_workout);
+                        DeviceDisplay.Current.KeepScreenOn=false;
+                        await _state.SaveAsync();
+                        await DisplayAlertAsync(AppLocalization.Text("GuidedAudioError"),
+                            AppLocalization.Text("GuidedAudioErrorHelp"),AppLocalization.Text("OK"));
+                        await Navigation.PopAsync();
+                        return;
+                    }
+                }
                 else if (source == RelaxationAudioReferences.Custom)
                 {
                     if ((preferences.RelaxationPlaylist?.Any(track =>
@@ -207,11 +226,15 @@ public sealed class WorkoutPlayerPage : ContentPage
                             AppLocalization.Text("WorkoutUi163"),
                             AppLocalization.Text("OK"));
                 }
-                else if (!preferences.RelaxationYouTubeMusicPremiumConfirmed || !YouTubeMusicSupport.IsInstalled())
-                    await DisplayAlertAsync(AppLocalization.Text("WorkoutUi164"),
-                        AppLocalization.Text("WorkoutUi165"),
-                        AppLocalization.Text("OK"));
             }
+            if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!="in_progress")
+            { StopSessionAudio(); return; }
+            if(_workout.Kind=="recovery")
+                _recoveryStartTicks=Stopwatch.GetTimestamp();
+            _paused=false;
+            _timer.Start();
+            Refresh();
+            RefreshGuide();
         }
     }
     protected override void OnDisappearing()
@@ -315,10 +338,10 @@ public sealed class WorkoutPlayerPage : ContentPage
             // The uninterrupted recovery runs for ten actual minutes, even if
             // a UI timer callback arrives a little late.
             _workout.RemainingSeconds = _workout.Kind == "recovery" && _recoveryStartTicks != 0
-                ? Math.Max(0, RecoveryRoutine.TotalSeconds -
+                ? Math.Max(0, (_workout.Items[0].TargetSeconds??RecoveryRoutine.TotalSeconds) -
                     (int)Stopwatch.GetElapsedTime(_recoveryStartTicks).TotalSeconds)
                 : Math.Max(0, _workout.RemainingSeconds - 1);
-            if(_state.Preferences.CountdownSoundsEnabled)
+            if(_state.Preferences.CountdownSoundsEnabled && _workout.Kind!="recovery")
                 _audio.Countdown(_workout.RemainingSeconds);
             if(_workout.RemainingSeconds==0)
             {
@@ -536,6 +559,22 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guidance.IsVisible=_workout.Kind=="recovery" && !transition && !preparing;
         _guidance.Text=_workout.Kind=="recovery" ? PresentationText.Known(RecoveryRoutine.Guidance) : item.Instruction;
         var upcoming = transition && _index+1<_workout.Items.Count ? _workout.Items[_index+1] : item;
+        if(_workout.Kind!="recovery")
+        {
+            var phaseName=upcoming.Phase switch
+            {
+                "warmup"=>AppLocalization.Text("WorkoutUi140"),
+                "main"=>AppLocalization.Text("WorkoutUi141"),
+                "cooldown"=>AppLocalization.Text("WorkoutUi142"),
+                _=>""
+            };
+            var resolved=_workout.Items.Count(i=>i.Status is "completed" or "skipped");
+            _progress.Progress=resolved/(double)_workout.Items.Count;
+            _phaseSummary.Text=phaseName+" · "+AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count);
+            SemanticProperties.SetDescription(_progress,AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count));
+        }
+        if(_workout.Kind!="recovery" && ExerciseDemand.IsDemanding(upcoming.ExerciseId))
+            _meta.Text+="\n◆ "+ExerciseDemand.Label(upcoming.ExerciseId);
         var requiredEquipment=_workout.Kind=="recovery" ? null : _state.FindWorkoutExercise(upcoming.ExerciseId);
         _equipmentCue.Text=requiredEquipment?.Equipment.Count>0
             ? AppLocalization.Text("WorkoutUi180") + requiredEquipment.EquipmentLabel : "";

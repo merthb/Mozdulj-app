@@ -27,6 +27,7 @@ if (args.Contains("--backup-recovery-only", StringComparer.Ordinal))
         "..", "..", "..", "..", "Mozdulj.Maui", "Resources", "Raw", "exercises.catalog.json"));
     var installed = CatalogCodec.Parse(File.ReadAllText(installedPath));
     AudioRestoreRegression.Run(installed);
+    DailyWorkoutRegression.Run(installed);
     var oldKey = Enumerable.Repeat((byte)7, 32).ToArray();
     var newKey = Enumerable.Repeat((byte)9, 32).ToArray();
     var sample = new LocalData
@@ -109,14 +110,23 @@ Assert(Anatomy.Supports(new Exercise{Regions=["csípő"]},new Exercise{Regions=[
     "A csípő és farizom összetartozó régió");
 var today=new DateOnly(2026,11,9);
 var generator=new PlanGenerator();
+Assert(!RecoveryRoutine.CanPause(RecoveryRoutine.Create(today)) &&
+       !RecoveryRoutine.CanPause(RecoveryRoutine.Create(today,true)) &&
+       RecoveryRoutine.CanPause(new Workout()),"Csak a normál edzés szüneteltethető");
+Assert(WorkoutFocus.Related("neck").Contains("fej") && WorkoutFocus.Related("neck").Contains("shoulder"),"A nyak kapcsolódó testtájai");
+Assert(!WorkoutFocus.Valid(["neck","knee"]),"Távoli területek nem egy fókusz");
+Assert(ExerciseDemand.IsDemanding("user-yoga-magas-plank-rovid-ideig") && !ExerciseDemand.IsDemanding("oldalso-nyakdontes"),"A terhelésjelzés nem általános nehézségi szűrő");
 foreach(var minutes in new[]{5,10,15,20,30})
 {
     var prefs=new UserPreferences{WorkoutMinutes=minutes, MaximumDifficulty=1};
     var plan=generator.Generate(catalog,prefs,[],[],today);
-    Assert(plan.Workouts.Count==3,$"{minutes} perc: három önálló ajánlat");
+    Assert(plan.Workouts.Select(w=>w.TargetMinutes).SequenceEqual(new[]{10,15,20}),"Három fix célidő, a preferencia nem szűri a kínálatot");
     foreach(var w in plan.Workouts)
     {
-        var min=minutes>=10?2:1;
+        var min=w.TargetMinutes>=10?2:1;
+        Assert(w.FocusAreaIds is { Count: > 0 } && WorkoutFocus.Valid(w.FocusAreaIds),"Érvényes szomszédos testtájfókusz");
+        Assert(WorkoutFocus.CoversFocus(catalog,w.Items,w.FocusAreaIds!),"A fő testtáj a fő blokkban, a további területek a sorban lefedve");
+        Assert(w.Items.All(i=>WorkoutFocus.Includes(catalog.Exercises.First(e=>e.Id==i.ExerciseId),w.FocusAreaIds!)),"Csak a kiválasztott fókuszhoz illő gyakorlatok");
         Assert(w.Items.Count(x=>x.Phase=="warmup")>=min,$"{minutes} perc: legalább {min} bemelegítés");
         Assert(w.Items.Count(x=>x.Phase=="cooldown")>=min,$"{minutes} perc: legalább {min} levezetés");
         Assert(w.Items.Any(x=>x.Phase=="main"),"Van fő blokk");
@@ -125,12 +135,13 @@ foreach(var minutes in new[]{5,10,15,20,30})
         Assert(w.Items.All(i=>catalog.Exercises.First(e=>e.Id==i.ExerciseId).Equipment.Count==0),"Nincs nem elérhető eszköz");
         Assert(w.Items.Last().TransitionAfterSeconds==0,"Utolsó feladat után nincs átvezetés");
         Assert(w.Items.SkipLast(1).All(i=>i.TransitionAfterSeconds is >=5 and <=10),"Átvezetés 5–10 mp");
-        Assert(w.EstimatedSeconds<=minutes*60+Math.Max(40,minutes*6),"Időkeret (+10% tolerancia)");
+        Assert(w.EstimatedSeconds<=w.TargetMinutes*60+Math.Max(40,w.TargetMinutes*6),"Időkeret (+10% tolerancia)");
     }
 }
 var prefs15=new UserPreferences{WorkoutMinutes=15,MaximumDifficulty=2,
     AvailableEquipment=["jógamatrac","szék","fal","gumiszalag","miniband"]};
 var plan15=generator.Generate(catalog,prefs15,[],[],today);
+DailyWorkoutRegression.Run(catalog);
 Assert(plan15.Workouts.All(w=>w.Items.Count(x=>x.Phase=="warmup")>=2 &&
     w.Items.Count(x=>x.Phase=="cooldown")>=2),"15 perchez legalább 2–2 kísérőfeladat");
 // A required main exercise stays present; everything else may be replaced to match it.
@@ -229,6 +240,19 @@ Assert(JsonSerializer.Deserialize<MotionPose>(JsonSerializer.Serialize(pose,Cata
     .Arrows.Count==1,"Testpontok és nyilak JSON-körútja működik");
 
 // v0.8.1 – egyetlen megszakítás nélküli tízperces relaxáció.
+var guidedRecovery=RecoveryRoutine.Create(today,true);
+Assert(RecoveryRoutine.IsValid(guidedRecovery) && guidedRecovery.EstimatedSeconds==629 &&
+    guidedRecovery.Items[0].TargetSeconds==629 && RecoveryRoutine.IsGuided(guidedRecovery),
+    "Vezetett relaxáció: teljes 628.475 mp hanganyag, felfelé kerekített időzítő");
+guidedRecovery.Status="in_progress";
+RecoveryRoutine.Restart(guidedRecovery);
+Assert(guidedRecovery.RemainingSeconds==629,"Vezetett relaxáció megszakítás után a teljes hanganyaggal indul");
+var guidedPrefs=new UserPreferences{RelaxationMusicEnabled=true,RelaxationMusicSource=RelaxationAudioReferences.BuiltIn};
+Assert(RecoveryRoutine.DurationFor(guidedPrefs,"hu")==629 && RecoveryRoutine.DurationFor(guidedPrefs,"en")==600,
+    "Magyar vezetett relaxáció és angol saját/csendes relaxáció eltérő időzítője");
+var guidedRoundTrip=JsonSerializer.Deserialize<Workout>(JsonSerializer.Serialize(guidedRecovery,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions);
+Assert(guidedRoundTrip is not null && RecoveryRoutine.IsValid(guidedRoundTrip) && RecoveryRoutine.IsGuided(guidedRoundTrip),
+    "A vezetett relaxáció időtartama mentésben megmarad");
 var recovery = RecoveryRoutine.Create(today);
 Assert(recovery.Kind == "recovery" && RecoveryRoutine.IsValid(recovery),
     "A regeneráló program külön, ellenőrzött workout");
