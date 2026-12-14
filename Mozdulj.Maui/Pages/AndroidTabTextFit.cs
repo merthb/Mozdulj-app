@@ -75,15 +75,16 @@ internal sealed class AndroidTabTextFit
                 var label = Descendants<TextView>(tab).FirstOrDefault(t =>
                     t.Visibility == ViewStates.Visible && !string.IsNullOrWhiteSpace(t.Text));
                 if (label is null || label.TextSize <= 0) continue;
-                var original = _sizes.GetValue(label, t =>
+                bool firstPass=!_sizes.TryGetValue(label,out var previous);
+                var original=(previous??_sizes.GetValue(label,t=>new OriginalSize(t.TextSize))).Pixels;
+                // Avoid requesting layout on every GlobalLayout callback. Native
+                // Material can reset max-lines during measurement; reapply only
+                // when necessary, and never cache the already reduced font size.
+                if(firstPass || label.MaxLines!=1)
                 {
-                    var size = t.TextSize;
-                    return new OriginalSize(size);
-                }).Pixels;
-                // Native Material measurement may restore multi-line styling.
-                // Enforce one line on every pass, including after a locale/layout change.
-                if(label.MaxLines!=1)label.SetSingleLine(true);
-                label.SetHorizontallyScrolling(true);
+                    label.SetSingleLine(true);
+                    label.SetHorizontallyScrolling(true);
+                }
                 var available = tab.Width - tab.PaddingLeft - tab.PaddingRight
                     - label.PaddingLeft - label.PaddingRight - 4;
                 if (available <= 0) continue;
