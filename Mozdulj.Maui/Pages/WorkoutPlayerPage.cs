@@ -19,7 +19,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool _expired;
     private bool _leftPlayer;
     private bool DayExpired=>!WorkoutDay.CanContinueOpenSession(_sessionDay,_state.Today,
-        _leftPlayer || _standardBackgrounded || _interruptedByBackground);
+        _leftPlayer,_standardBackgrounded || _interruptedByBackground,_workout.Kind=="recovery");
     private readonly INavigation _originNavigation;
     private Task SaveSessionAsync()=>_replay?Task.CompletedTask:_state.SaveAsync();
     private readonly IDispatcherTimer _timer;
@@ -52,6 +52,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private Window? _lifecycleWindow;
     private bool _interruptedByBackground;
     private bool _standardBackgrounded;
+    private bool _resumePaused;
     private long _recoveryStartTicks;
     private readonly Button _guideToggle=UI.Button(AppLocalization.IsEnglish?"Show 3D guide":"3D útmutató megjelenítése",false);
     private readonly VerticalStackLayout _guideHost=new(){IsVisible=false,Spacing=4};
@@ -169,8 +170,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         _action.Clicked+=async (_,_)=>await FinishCurrentAsync(false);
         _pause.Clicked+=async (_,_)=>{
             if(DayExpired){await ExpireAsync();return;}
-            if(!RecoveryRoutine.CanPause(_workout) || _busy || _leaving || _finished || !_pageActive)return;
-            _paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
+            if(!RecoveryRoutine.CanPause(_workout) || _busy || _leaving || _finished || !_pageActive || _standardBackgrounded)return;
+            _paused=!_paused;
+            if(!_paused)_resumePaused=false;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
             if(!_paused)_timer.Start();
             _audio.SetPaused(_paused);RefreshGuide();await SaveSessionAsync();};
         var skip=UI.Button(AppLocalization.Text("PassSkipAction"),false);
@@ -275,8 +277,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             { StopSessionAudio(); return; }
             if(_workout.Kind=="recovery")
                 _recoveryStartTicks=Stopwatch.GetTimestamp();
-            _paused=false;
-            _timer.Start();
+            _paused=_resumePaused && RecoveryRoutine.CanPause(_workout);
+            _pause.Text=AppLocalization.Text(_paused?"WorkoutUi159":"WorkoutUi156");
+            if(!_paused)_timer.Start();
             Refresh();
             RefreshGuide();
         }
@@ -291,7 +294,8 @@ public sealed class WorkoutPlayerPage : ContentPage
             _lifecycleWindow = null;
         }
         _pageActive=false;
-        _leftPlayer=true;
+        // A visibility change is not proof of process death or explicit exit.
+        if(RecoveryRoutine.CanPause(_workout))_resumePaused=true;
         _paused=true;
         _timer.Stop();
         RefreshGuide();
@@ -313,6 +317,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(_workout.Kind!="recovery")
         {
             _standardBackgrounded=true;
+            _resumePaused=true;
             _paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi159");
             _timer.Stop();RefreshGuide();StopSessionAudio();
@@ -347,7 +352,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _paused=true;
                 _pause.Text=AppLocalization.Text("WorkoutUi159");
                 DeviceDisplay.Current.KeepScreenOn=true;
-                _timer.Start();RefreshGuide();
+                _timer.Stop();Refresh();RefreshGuide();
             }
             return;
         }
@@ -405,7 +410,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             {
                 _timer.Stop();StopSessionAudio();
                 await SaveSessionAsync();
-                await _originNavigation.PopModalAsync();
+                _leftPlayer=true;
+                try { await _originNavigation.PopModalAsync(); }
+                catch { _leftPlayer=false; throw; }
             }
             else if(choice==close && !DayExpired)
             {
@@ -414,7 +421,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             }
             else
             {
-                _paused=wasPaused || _standardBackgrounded;
+                _paused=wasPaused || _standardBackgrounded || _resumePaused;
                 _audio.SetPaused(_paused);
                 RefreshGuide();
             }
@@ -518,7 +525,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private async Task FinishCurrentAsync(bool skip)
     {
         if(DayExpired && !_finished){await ExpireAsync();return;}
-        if(_busy||_finished||!_pageActive||(_leaving && _workout.Kind!="recovery")||_workout.PlaybackPhase is "transition" or "preparation") return;
+        if(_busy||_finished||!_pageActive||_standardBackgrounded||(_leaving && _workout.Kind!="recovery")||_workout.PlaybackPhase is "transition" or "preparation") return;
         // A regeneráló alkalom egyetlen 600 mp-es blokk. Sem kézi teljesítés,
         // sem feladatkihagyás nem írhatja jóvá a megmaradt időt.
         if (_workout.Kind == "recovery" && (skip || _workout.RemainingSeconds != 0)) return;
@@ -568,7 +575,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         finally
         {
             _busy=false;
-            if(skip && !failed && !_finished && _pageActive && !_standardBackgrounded && !DayExpired)
+            if(skip && !failed && !_finished && _pageActive && !_standardBackgrounded && !_resumePaused && !DayExpired)
             { _paused=wasPaused;_audio.SetPaused(_paused); }
             RefreshGuide();
         }
