@@ -86,8 +86,18 @@ internal static class AudioRestoreRegression
                 RelaxationYouTubeMusicPlaylistUrl = "https://music.youtube.com/playlist?list=example"
             };
             RelaxationAudioReferences.Reconcile(youtube, directory);
-            Require(youtube.RelaxationMusicSource == RelaxationAudioReferences.YouTubeMusic,
-                "YouTube source survives without local files.");
+            Require(youtube.RelaxationMusicSource == RelaxationAudioReferences.BuiltIn &&
+                    string.IsNullOrEmpty(youtube.RelaxationYouTubeMusicPlaylistUrl),
+                "Removed YouTube source migrates to bundled Hungarian audio.");
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"en")==RelaxationAudioReferences.None,
+                "Hungarian bundled audio is never played in English.");
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"hu")==RelaxationAudioReferences.BuiltIn,
+                "Hungarian bundled audio remains the default.");
+            youtube.RelaxationPlaylist=[new RelaxationTrack { FileName=existing,DisplayName="Local" }];
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"en")==RelaxationAudioReferences.Custom,
+                "English can use local tracks even with a Hungarian built-in preference.");
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"hu")==RelaxationAudioReferences.BuiltIn,
+                "Language changes do not replace the stored Hungarian source preference.");
             Require(RelaxationAudioReferences.ResolvePath(directory, "../../private.txt") is null &&
                     RelaxationAudioReferences.ResolvePath(directory, "other.mp3") is null &&
                     !RelaxationAudioReferences.IsAvailable(directory, "relax-user-empty.wav"),

@@ -19,7 +19,6 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Label _meta=UI.Label("",14,color:UI.Muted);
     private readonly Label _guidance=UI.Label("",15,color:UI.Muted);
     private readonly WorkoutAudio _audio=new();
-    private YouTubeMusicMiniPlayer? _musicPanel;
     private readonly Border _nextGuideBlock = new() { IsVisible=false, BackgroundColor=UI.Lavender,
         StrokeThickness=0, Padding=new Thickness(12), StrokeShape=new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius=new CornerRadius(12) } };
     private readonly Label _nextGuideTitle=UI.Label("",14,true,UI.Purple);
@@ -56,9 +55,6 @@ public sealed class WorkoutPlayerPage : ContentPage
     private void StopSessionAudio()
     {
         _audio.Stop();
-        _musicPanel?.Stop();
-        if (_workout.Kind == "recovery" && _musicPanel is not null)
-            YouTubeMusicMediaBridge.TryPauseIfPlaying();
     }
 
     public WorkoutPlayerPage(AppState state,Workout workout)
@@ -116,14 +112,6 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guideHost.Children.Add(_repGuideNote);
         _repGuideNote.IsVisible=false;
         content.Children.Add(_guideHost);
-        if (_workout.Kind=="recovery" && _state.Preferences.RelaxationMusicEnabled &&
-            _state.Preferences.RelaxationMusicSource=="youtube_music" &&
-            _state.Preferences.RelaxationYouTubeMusicPremiumConfirmed &&
-            YouTubeMusicSupport.IsInstalled())
-        {
-            _musicPanel = new YouTubeMusicMiniPlayer(Dispatcher);
-            content.Children.Add(_musicPanel);
-        }
         // One compact scrollable instruction panel follows the displayed guide item.
         _nextGuideBlock.Content=new VerticalStackLayout{Spacing=5,Children={
             _nextGuideTitle,
@@ -187,11 +175,10 @@ public sealed class WorkoutPlayerPage : ContentPage
             _pageActive=true;
             _timer.Start();
             RefreshGuide();
-            _musicPanel?.Start();
             if (_workout.Kind == "recovery" && _state.Preferences.RelaxationMusicEnabled)
             {
                 var preferences = _state.Preferences;
-                var source = RelaxationAudioReferences.EffectiveSource(preferences);
+                var source = RelaxationAudioReferences.PlaybackSource(preferences,_state.Data.ApplicationLanguage);
                 if (source == RelaxationAudioReferences.BuiltIn)
                     await _audio.StartRelaxationAsync(useBuiltIn: true);
                 else if (source == RelaxationAudioReferences.Custom)
@@ -207,10 +194,6 @@ public sealed class WorkoutPlayerPage : ContentPage
                             AppLocalization.Text("WorkoutUi163"),
                             AppLocalization.Text("OK"));
                 }
-                else if (!preferences.RelaxationYouTubeMusicPremiumConfirmed || !YouTubeMusicSupport.IsInstalled())
-                    await DisplayAlertAsync(AppLocalization.Text("WorkoutUi164"),
-                        AppLocalization.Text("WorkoutUi165"),
-                        AppLocalization.Text("OK"));
             }
         }
     }

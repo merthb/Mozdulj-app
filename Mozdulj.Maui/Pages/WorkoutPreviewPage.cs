@@ -10,7 +10,6 @@ public sealed class WorkoutPreviewPage : ContentPage
     private readonly VerticalStackLayout _content = UI.Stack();
     private readonly ScrollView _scrollView = new();
     private bool _reordering;
-    private YouTubeMusicMiniPlayer? _musicPanel;
     public WorkoutPreviewPage(AppState state, Workout workout)
     {
         _state = state; _workout = workout;
@@ -22,19 +21,10 @@ public sealed class WorkoutPreviewPage : ContentPage
     {
         base.OnAppearing();
         Draw();
-        _musicPanel?.Start();
-    }
-
-    protected override void OnDisappearing()
-    {
-        _musicPanel?.Stop();
-        base.OnDisappearing();
     }
 
     private void Draw()
     {
-        _musicPanel?.Stop();
-        _musicPanel = null;
         _content.Children.Clear();
         var focusTitle=WorkoutFocus.Display(_workout);
         _content.Children.Add(UI.Label(string.IsNullOrEmpty(focusTitle)?PresentationText.Known(_workout.Title):focusTitle,25,true));
@@ -48,38 +38,6 @@ public sealed class WorkoutPreviewPage : ContentPage
                 UI.Label(PresentationText.Known(RecoveryRoutine.Guidance), 14, color:UI.Muted),
                 UI.Label(AppLocalization.Text("WorkoutUi128"), 12, color:UI.Muted),
                 UI.Label(AppLocalization.Text("WorkoutUi129"), 13, color:UI.Purple)));
-            var preferences = _state.Preferences;
-            if (_workout.Status != "completed" &&
-                preferences.RelaxationMusicEnabled &&
-                preferences.RelaxationMusicSource == "youtube_music" &&
-                preferences.RelaxationYouTubeMusicPremiumConfirmed &&
-                YouTubeMusicSupport.IsInstalled() &&
-                Uri.TryCreate(preferences.RelaxationYouTubeMusicPlaylistUrl, UriKind.Absolute, out var url) &&
-                url.Scheme == Uri.UriSchemeHttps)
-            {
-                var musicUrl = url;
-                var openMusic = UI.Button(AppLocalization.Text("WorkoutUi130"), false);
-                openMusic.Clicked += async (_, _) =>
-                {
-                    try
-                    {
-                        Mozdulj.Maui.Platforms.Android.YouTubeMusicMediaBridge
-                            .OpenPlaylistInYouTubeMusic(musicUrl);
-                    }
-                    catch (Exception ex)
-                    {
-                        await DisplayAlertAsync("YouTube Music", ex.Message, AppLocalization.Text("OK"));
-                    }
-                };
-                _content.Children.Add(openMusic);
-                _content.Children.Add(UI.Label(
-                    AppLocalization.Text("WorkoutUi131") +
-                    AppLocalization.Text("WorkoutUi132"),
-                    12, color:UI.Muted));
-                _musicPanel = new YouTubeMusicMiniPlayer(Dispatcher);
-                _content.Children.Add(_musicPanel);
-                _musicPanel.Start();
-            }
         }
         else
         {

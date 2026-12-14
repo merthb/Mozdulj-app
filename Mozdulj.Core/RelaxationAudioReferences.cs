@@ -9,7 +9,21 @@ public static class RelaxationAudioReferences
 {
     public const string BuiltIn = "built_in";
     public const string Custom = "local"; // Backward-compatible with existing backups.
+    // Kept only for old backup decoding, never exposed or played.
     public const string YouTubeMusic = "youtube_music";
+    public const string None = "none";
+
+    public static bool HasLocalSelection(UserPreferences p) =>
+        (p.RelaxationPlaylist?.Count ?? 0)>0 || !string.IsNullOrWhiteSpace(p.RelaxationAudioFileName);
+
+    /// <summary>Language gate for actual playback. Never play Hungarian bundled audio in English.</summary>
+    public static string PlaybackSource(UserPreferences p,string? language)
+    {
+        if(!p.RelaxationMusicEnabled)return None;
+        if(AppLanguage.Effective(language)=="en")
+            return HasLocalSelection(p)?Custom:None;
+        return EffectiveSource(p)==Custom ? Custom : BuiltIn;
+    }
 
     private static readonly HashSet<string> SupportedExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac" };
@@ -87,7 +101,9 @@ public static class RelaxationAudioReferences
         // When no custom music survived a restore, explicitly select bundled audio,
         // and inform the user in the restore result (never switch silently).
         preferences.RelaxationMusicSource =
-            source == Custom && available.Count == 0 ? BuiltIn : source;
+            source == YouTubeMusic || (source == Custom && available.Count == 0) ? BuiltIn : source;
+        preferences.RelaxationYouTubeMusicPremiumConfirmed=false;
+        preferences.RelaxationYouTubeMusicPlaylistUrl="";
 
         return new AudioRestoreCheck(candidates.Count, available.Count, missing);
     }
