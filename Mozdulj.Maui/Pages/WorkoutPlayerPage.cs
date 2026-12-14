@@ -97,7 +97,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(workout.Status=="planned")
         {
             workout.Status="in_progress";
-            workout.StartedLocalDate = _state.Today.ToString("yyyy-MM-dd");
+            workout.StartedLocalDate = _sessionDay.ToString("yyyy-MM-dd");
             // One preparation countdown, only for a newly-started standard session.
             // The single ten-minute recovery block continues uninterrupted.
             workout.PlaybackPhase=workout.Kind=="recovery"?"exercise":"preparation";
@@ -536,10 +536,10 @@ public sealed class WorkoutPlayerPage : ContentPage
                 return;
             }
             else if(_replay)item.Status="completed";
-            else await _state.CompleteItemAsync(_workout,item);
+            else await _state.CompleteItemAsync(_workout,item,finalize:_index+1>=_workout.Items.Count);
             if(_index+1 >= _workout.Items.Count)
             {
-                await CompleteSessionAsync();
+                await CompleteSessionAsync(alreadyFinalized:!_replay);
                 return;
             }
             _workout.PlaybackPhase="transition";
