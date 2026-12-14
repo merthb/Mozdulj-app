@@ -23,7 +23,7 @@ public static class RecoveryRoutine
             ? GuidedSeconds : TotalSeconds;
     public static string DisplayTitle(Workout? workout,UserPreferences prefs,string? language)
     {
-        bool guided=workout?.Status=="completed" ? IsGuided(workout) : DurationFor(prefs,language)==GuidedSeconds;
+        bool guided=workout is not null ? IsGuided(workout) : DurationFor(prefs,language)==GuidedSeconds;
         return guided && AppLanguage.Effective(language)=="hu"
             ? AppLocalization.Text("GuidedRelaxationTitle")+" – "+GuidedAuthor
             : AppLocalization.Text("RelaxationTitle");

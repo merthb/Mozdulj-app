@@ -184,6 +184,23 @@ public sealed class TodayPage : ContentPage
         _content.Children.Add(card);
     }
 
+    private async Task<string?> ChooseRecoverySourceAsync()
+    {
+        var choices=RelaxationAudioReferences.SessionSources(_state.Preferences,_state.Data.ApplicationLanguage);
+        if(choices.Count==1)return choices[0];
+        string Label(string source)=>source switch
+        {
+            RelaxationAudioReferences.BuiltIn=>AppLocalization.Text("GuidedRelaxationTitle")+" – "+RecoveryRoutine.GuidedAuthor+" (10:29)",
+            RelaxationAudioReferences.Custom=>AppLocalization.Text("SettingsUi010")+" (10:00)",
+            _=>AppLocalization.IsEnglish?"Silence (10:00)":"Csend (10:00)"
+        };
+        var labels=choices.Select(Label).ToArray();
+        var selected=await DisplayActionSheetAsync(AppLocalization.IsEnglish?"Relaxation audio":"Relaxáció hanganyaga",
+            AppLocalization.Text("Cancel"),null,labels);
+        var index=Array.IndexOf(labels,selected);
+        return index<0?null:choices[index];
+    }
+
     private void DrawRecovery(Workout? recovery)
     {
         _content.Children.Add(UI.Label(AppLocalization.Text("RelaxSeparateTitle"),20,true));
@@ -205,16 +222,19 @@ public sealed class TodayPage : ContentPage
             recover.IsEnabled=false;
             try
             {
-                var workout = await _state.GetRecoveryWorkoutAsync();
-                await Navigation.PushAsync(new WorkoutPreviewPage(_state, workout));
+                var source=recovery?.Status=="completed"?null:await ChooseRecoverySourceAsync();
+                if(recovery?.Status!="completed" && source is null)return;
+                var workout = await _state.GetRecoveryWorkoutAsync(source);
+                await Navigation.PushAsync(new WorkoutPreviewPage(_state,workout,source));
             }
             catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
             finally {recover.IsEnabled=true;}
         };
         var recoveryCard=UI.Card(
-            UI.Label(RecoveryRoutine.DisplayTitle(recovery,_state.Preferences,_state.Data.ApplicationLanguage),19,true),
-            UI.Label(RecoveryRoutine.DisplayDuration(recovery?.Status=="completed" ? recovery.EstimatedSeconds :
-                RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)),25,true,UI.Purple),
+            UI.Label(recovery?.Status=="completed"?RecoveryRoutine.DisplayTitle(recovery,_state.Preferences,_state.Data.ApplicationLanguage):
+                AppLocalization.Text("RelaxationTitle"),19,true),
+            UI.Label(recovery?.Status=="completed"?RecoveryRoutine.DisplayDuration(recovery.EstimatedSeconds):
+                AppLocalization.IsEnglish?"Choose audio and duration":"Hanganyag és időtartam választása",20,true,UI.Purple),
             UI.Label(AppLocalization.Text("HomeRecoveryHint"),13,color:UI.Muted),
             // Folyamatban: a folytatás már a gombon szerepel, külön címke nem kell.
             // Befejezve: az eredmény visszajelzése maradjon látható.
@@ -230,9 +250,10 @@ public sealed class TodayPage : ContentPage
                 replay.IsEnabled=false;
                 try
                 {
-                    var guided=RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
-                    var fresh=RecoveryRoutine.CreateReplay(recovery,_state.Today,guided);
-                    await WorkoutStartFlow.OpenPlayerAsync(this,_state,fresh,replay:true);
+                    var source=await ChooseRecoverySourceAsync();
+                    if(source is null)return;
+                    var fresh=RecoveryRoutine.CreateReplay(recovery,_state.Today,source==RelaxationAudioReferences.BuiltIn);
+                    await WorkoutStartFlow.OpenPlayerAsync(this,_state,fresh,replay:true,recoverySource:source);
                 }
                 catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
                 finally{replay.IsEnabled=true;}

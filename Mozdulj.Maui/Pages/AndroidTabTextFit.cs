@@ -20,13 +20,21 @@ internal sealed class AndroidTabTextFit
     {
         var fit = new AndroidTabTextFit();
         tabs.Loaded += (_, _) => fit.Start(tabs);
+        tabs.Appearing += (_, _) => fit.Start(tabs);
+        tabs.HandlerChanged += (_, _) => { if(tabs.Handler is not null)fit.Start(tabs);else fit.Stop(); };
+        tabs.SizeChanged += (_, _) => fit.Fit();
         tabs.Unloaded += (_, _) => fit.Stop();
     }
 
     private void Start(RootTabs tabs)
     {
+        // MAUI can expose a fragment/container instead of the native tab strip.
+        // The activity decor always contains the actual Material TabLayout.
+        var platform=tabs.Handler?.PlatformView as Android.Views.View;
+        var root=Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.Window?.DecorView ?? platform;
+        if(root is null)return;
+        if(ReferenceEquals(root,_root) && _observer?.IsAlive==true){Fit();return;}
         Stop();
-        if (tabs.Handler?.PlatformView is not Android.Views.View root) return;
         _root = root;
         _observer = root.ViewTreeObserver;
         if (_observer?.IsAlive == true)
@@ -40,7 +48,7 @@ internal sealed class AndroidTabTextFit
             _observer.GlobalLayout -= OnGlobalLayout;
         _observer = null;
         _root = null;
-        _sizes.Clear();
+        // Preserve the original sizes for surviving native labels across reattachment.
     }
 
     private void OnGlobalLayout(object? sender, EventArgs e) => Fit();
@@ -59,7 +67,7 @@ internal sealed class AndroidTabTextFit
         if (_root is null) return;
         foreach (var layout in Descendants<TabLayout>(_root))
         {
-            if (layout.GetChildAt(0) is not ViewGroup strip) continue;
+            if (layout.GetChildAt(0) is not ViewGroup strip || strip.ChildCount!=5) continue;
             var labels = new List<(TextView Label, float Original, float Ratio)>();
             for (var i = 0; i < strip.ChildCount; i++)
             {
@@ -70,12 +78,14 @@ internal sealed class AndroidTabTextFit
                 var original = _sizes.GetValue(label, t =>
                 {
                     var size = t.TextSize;
-                    t.SetSingleLine(true);
-                    t.SetHorizontallyScrolling(false);
                     return new OriginalSize(size);
                 }).Pixels;
+                // Native Material measurement may restore multi-line styling.
+                // Enforce one line on every pass, including after a locale/layout change.
+                if(label.MaxLines!=1)label.SetSingleLine(true);
+                label.SetHorizontallyScrolling(true);
                 var available = tab.Width - tab.PaddingLeft - tab.PaddingRight
-                    - label.PaddingLeft - label.PaddingRight - 2;
+                    - label.PaddingLeft - label.PaddingRight - 4;
                 if (available <= 0) continue;
                 var text = label.Text ?? "";
                 // Native tab styles may transform text to uppercase.

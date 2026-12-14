@@ -17,7 +17,7 @@ public sealed class ProfileEditPage : ContentPage
     private readonly UserPreferences _draft;
     private readonly Picker _minutes=new(){Title=AppLocalization.Text("SettingsUi001")};
     private readonly Picker _weeklyDays=new(){Title=AppLocalization.Text("WeeklyMovement")};
-    private readonly TimePicker _dayBoundary=new(){Format="HH:mm"};
+    private readonly Picker _dayBoundary=new(){Title=AppLocalization.Text("DayBoundary")};
     private readonly Switch _reminderEnabled = new() { OnColor=UI.Teal };
     private readonly TimePicker _reminderTime = new();
     private readonly Switch _countdownSounds = new() { OnColor=UI.Teal };
@@ -61,7 +61,10 @@ public sealed class ProfileEditPage : ContentPage
         _weeklyDays.Items.Add(AppLocalization.Text("NoWeeklyGoal"));
         for(var n=1;n<=7;n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
         _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays,0,7);
-        _dayBoundary.Time=TimeSpan.FromMinutes(Math.Clamp(p.DayBoundaryMinutes??0,0,180));
+        // A bounded picker cannot select any time outside 00:00–03:00.
+        foreach(var minute in WorkoutDay.BoundaryOptions())
+            _dayBoundary.Items.Add($"{minute/60:D2}:{minute%60:D2}");
+        _dayBoundary.SelectedIndex=Math.Clamp(p.DayBoundaryMinutes??0,0,WorkoutDay.MaximumBoundaryMinutes);
         if (workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("DailyMovement"),19,true),
             SettingRow(AppLocalization.Text("PreferredDuration"),_minutes),
@@ -203,7 +206,7 @@ public sealed class ProfileEditPage : ContentPage
                         { FileName = fileName, DisplayName = result.FileName });
                 }
                 _draft.RelaxationAudioFileName = "";
-                if (_draft.RelaxationPlaylist.Count > 0) _relaxationSource.SelectedIndex = english ? 0 : 1;
+                // Adding tracks does not change the default source.
                 RebuildPlaylist();
             }
             catch (Exception ex)
@@ -218,18 +221,20 @@ public sealed class ProfileEditPage : ContentPage
         {
             _draft.RelaxationPlaylist.Clear();
             _draft.RelaxationAudioFileName = "";
-            if(!english) _relaxationSource.SelectedIndex = 0;
+            // Clearing the list is independent of the default audio choice.
             RebuildPlaylist();
         };
         localMusicPanel.Children.Add(playlistHint);
         localMusicPanel.Children.Add(playlistContainer);
         localMusicPanel.Children.Add(selectTracks);
         localMusicPanel.Children.Add(defaultTracks);
-        void UpdateMusicPanel() => localMusicPanel.IsVisible=english || _relaxationSource.SelectedIndex==1;
-        _relaxationSource.SelectedIndexChanged+=(_,_)=>UpdateMusicPanel();
-        UpdateMusicPanel();
+        // The list remains editable regardless of the selected default source.
+        localMusicPanel.IsVisible=true;
         var musicDetails=new VerticalStackLayout { Spacing=8, IsVisible=_relaxationMusic.IsToggled };
         if(!english)musicDetails.Children.Add(UI.Label(AppLocalization.Text("GuidedAudioDurationHint"),13,color:UI.Muted));
+        musicDetails.Children.Add(UI.Label(english
+            ? "Choose the audio for each relaxation on the Today page."
+            : "A Ma oldalon alkalmanként választhatsz hanganyagot. A saját lejátszási lista a vezetett relaxáció mellett is megmarad.",13,color:UI.Muted));
         if(!english)
         {
             musicDetails.Children.Add(UI.Label(AppLocalization.Text("SettingsUi003"),14,true));
@@ -295,7 +300,7 @@ public sealed class ProfileEditPage : ContentPage
     {
         if (_workoutSection) return JsonSerializer.Serialize(new
         {
-            Minutes=_minutes.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,DayBoundary=_dayBoundary.Time,
+            Minutes=_minutes.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,DayBoundary=_dayBoundary.SelectedIndex,
             _draft.FocusRegions,_draft.PreferredCategories,_draft.AvailableEquipment
         });
         return JsonSerializer.Serialize(new
@@ -337,7 +342,7 @@ public sealed class ProfileEditPage : ContentPage
             _draft.WorkoutMinutes=DurationOptions[Math.Max(0,_minutes.SelectedIndex)];
             // Difficulty and transition length no longer filter or determine the daily offers.
             _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex,0,7);
-            var boundary=(int)(_dayBoundary.Time??TimeSpan.Zero).TotalMinutes;
+            var boundary=_dayBoundary.SelectedIndex;
             if(!WorkoutDay.ValidBoundary(boundary))
             {
                 await DisplayAlertAsync(AppLocalization.Text("DayBoundary"),AppLocalization.Text("DayBoundaryInvalid"),AppLocalization.Text("OK"));

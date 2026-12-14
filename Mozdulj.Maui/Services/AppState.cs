@@ -651,14 +651,14 @@ public sealed class AppState
 
     /// <summary>Creates the day's recovery workout only when requested, then keeps its
     /// progress and timer in the same persisted daily plan as the regular sessions.</summary>
-    public async Task<Workout> GetRecoveryWorkoutAsync()
+    public async Task<Workout> GetRecoveryWorkoutAsync(string? recoverySource=null)
     {
         RequireSetup();
         var day = Today;
         var key=day.ToString("yyyy-MM-dd");
         var plan=Data.Plans.FirstOrDefault(p=>p.Date==key);
         // Recovery is independent of the ability to compose standard sessions.
-        var guided=RecoveryRoutine.DurationFor(Preferences,Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
+        var guided=RelaxationAudioReferences.SessionSource(Preferences,Data.ApplicationLanguage,recoverySource)==RelaxationAudioReferences.BuiltIn;
         if(plan is null)
         {
             plan=new DailyPlan {Date=key,CatalogVersion=Catalog.CatalogVersion,
