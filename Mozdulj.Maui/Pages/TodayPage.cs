@@ -50,23 +50,13 @@ public sealed class TodayPage : ContentPage
         _content.Children.Clear();
         var today = WorkoutDay.Today;
         var plan = _state.Data.Plans.First(x => x.Date == today.ToString("yyyy-MM-dd"));
-        _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname), 25, true));
-        _content.Children.Add(UI.Label(AppLocalization.Text("ActiveDayInfo"), 14, color:UI.Muted));
-        var totalXp = Rewards.TotalXp(_state.Data);
-        _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Format("Streak", Rewards.CurrentStreak(_state.Data, today)), 25, true, UI.Purple),
-            UI.Label(AppLocalization.Format("FreezeInventory", Rewards.FreezeInventory(_state.Data), Rewards.MaximumFreezeInventory), 15, true),
-            UI.Label(AppLocalization.Format("XpLevel", totalXp, Rewards.Level(_state.Data), Rewards.NextFreezeXp(_state.Data)), 14),
-            new ProgressBar { Progress = Rewards.LevelFraction(_state.Data), ProgressColor = UI.Purple },
-            UI.Label(AppLocalization.Format("NextLevel", Rewards.NextLevelXp(_state.Data)),12,color:UI.Muted),
-            UI.Label(AppLocalization.Format("MonthlyActive", Rewards.ActiveDays(_state.Data,today.Year,today.Month)), 13, color:UI.Muted)
-        ));
-        var weekly=WeeklyGoalTracker.Evaluate(_state.Data,today);
-        if(weekly.Enabled)_content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Format("WeeklyProgress", weekly.ActiveDays, weekly.TargetDays),17,true),
-            new ProgressBar{Progress=Math.Clamp(weekly.ActiveDays/(double)weekly.TargetDays,0,1),ProgressColor=UI.Teal},
-            UI.Label(weekly.Message,13,color:UI.Muted)));
-        _content.Children.Add(UI.Label(AppLocalization.Text("ThreeWorkouts"), 20, true));
+        var greeting=UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname),25,true);
+        var streak=UI.Label(AppLocalization.Format("HomeStreak",Rewards.CurrentStreak(_state.Data,today)),15,true,UI.Purple);
+        streak.VerticalOptions=LayoutOptions.Center;
+        var header=new Grid{ColumnSpacing=8,ColumnDefinitions={new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
+        header.Add(greeting,0,0);header.Add(streak,1,0);
+        _content.Children.Add(header);
+        _content.Children.Add(UI.Label(AppLocalization.Text("HomeWorkoutPrompt"),18,true));
         var preferred=WorkoutFocus.PreferredMinutes(_state.Preferences.WorkoutMinutes);
         if(_shownDate!=plan.Date || _lastPreference!=preferred)
         {
@@ -78,6 +68,30 @@ public sealed class TodayPage : ContentPage
         ShowWorkout(plan);
 
         DrawRecovery(plan.RecoveryWorkout);
+        DrawMotivation(today);
+    }
+
+    private void DrawMotivation(DateOnly today)
+    {
+        var xp=Rewards.TotalXp(_state.Data);
+        var weekly=WeeklyGoalTracker.Evaluate(_state.Data,today);
+        var details=new VerticalStackLayout{Spacing=8,IsVisible=false,Children={
+            UI.Label(AppLocalization.Format("FreezeInventory",Rewards.FreezeInventory(_state.Data),Rewards.MaximumFreezeInventory),14),
+            UI.Label(AppLocalization.Format("NextLevel",Rewards.NextLevelXp(_state.Data)),13,color:UI.Muted),
+            UI.Label(AppLocalization.Format("MonthlyActive",Rewards.ActiveDays(_state.Data,today.Year,today.Month)),13,color:UI.Muted),
+            UI.Label(AppLocalization.Text("ActiveDayInfo"),13,color:UI.Muted)
+        }};
+        var toggle=UI.SubtleAction(AppLocalization.Text("ShowProgressDetails"));
+        toggle.Clicked+=(_,_)=>{details.IsVisible=!details.IsVisible;toggle.Text=AppLocalization.Text(details.IsVisible?"HideProgressDetails":"ShowProgressDetails");};
+        var card=UI.Card(UI.Label(AppLocalization.Format("HomeLevel",Rewards.Level(_state.Data),xp),16,true),
+            new ProgressBar{Progress=Rewards.LevelFraction(_state.Data),ProgressColor=UI.Purple},toggle,details);
+        if(weekly.Enabled && card.Content is VerticalStackLayout stack)
+        {
+            stack.Children.Insert(2,UI.Label(AppLocalization.Format("WeeklyProgress",weekly.ActiveDays,weekly.TargetDays),14,true));
+            stack.Children.Insert(3,new ProgressBar{Progress=Math.Clamp(weekly.ActiveDays/(double)weekly.TargetDays,0,1),ProgressColor=UI.Teal});
+            details.Children.Add(UI.Label(weekly.Message,13,color:UI.Muted));
+        }
+        _content.Children.Add(card);
     }
 
     private void DrawRecovery(Workout? recovery)
@@ -90,11 +104,11 @@ public sealed class TodayPage : ContentPage
             "in_progress" => AppLocalization.Text("RecoveryInterrupted"),
             _ => AppLocalization.Text("NotStarted")
         };
-        var recover = UI.SubtleAction(recovery?.Status == "completed"
+        var recover = UI.Button(recovery?.Status == "completed"
             ? AppLocalization.Text("ViewRecovery")
             : recovery?.Status == "in_progress"
                 ? AppLocalization.Text("RestartRelaxation")
-                : AppLocalization.Text("OpenRelaxation"));
+                : AppLocalization.Text("OpenRelaxation"),false);
         recover.Clicked += async (_,_) =>
         {
             if(!recover.IsEnabled)return;
@@ -111,7 +125,7 @@ public sealed class TodayPage : ContentPage
             UI.Label(RecoveryRoutine.DisplayTitle(recovery,_state.Preferences,_state.Data.ApplicationLanguage),19,true),
             UI.Label(RecoveryRoutine.DisplayDuration(recovery?.Status=="completed" ? recovery.EstimatedSeconds :
                 RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)),25,true,UI.Purple),
-            UI.Label(AppLocalization.Text("RecoveryInfo"),13,color:UI.Muted),
+            UI.Label(AppLocalization.Text("HomeRecoveryHint"),13,color:UI.Muted),
             // Folyamatban: a folytatás már a gombon szerepel, külön címke nem kell.
             // Befejezve: az eredmény visszajelzése maradjon látható.
             new Label { Text=recovery?.Status=="completed" ? recoveryStatus : "",
@@ -132,17 +146,18 @@ public sealed class TodayPage : ContentPage
             _selectedSlot=Math.Clamp(_selectedSlot+step,0,workouts.Length-1);
             ShowWorkout(plan);
         }
-        var previous=UI.Button("‹",false);previous.MinimumWidthRequest=48;previous.IsEnabled=_selectedSlot>0;
-        var next=UI.Button("›",false);next.MinimumWidthRequest=48;next.IsEnabled=_selectedSlot<workouts.Length-1;
-        SemanticProperties.SetDescription(previous,AppLocalization.Text("PreviousWorkout"));
-        SemanticProperties.SetDescription(next,AppLocalization.Text("NextWorkout"));
-        previous.Clicked+=(_,_)=>Move(-1);next.Clicked+=(_,_)=>Move(1);
-        var index=UI.Label(string.Join("   ",workouts.Select((_,i)=>i==_selectedSlot?"●":"○")),16,true);
-        index.HorizontalTextAlignment=TextAlignment.Center;index.VerticalOptions=LayoutOptions.Center;
-        SemanticProperties.SetDescription(index,AppLocalization.Format("WorkoutPosition",_selectedSlot+1,workouts.Length));
-        var nav=new Grid {ColumnSpacing=8,ColumnDefinitions={new ColumnDefinition{Width=GridLength.Auto},
-            new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
-        nav.Add(previous,0,0);nav.Add(index,1,0);nav.Add(next,2,0);
+        var nav=new Grid{ColumnSpacing=6};
+        for(var i=0;i<workouts.Length;i++)
+        {
+            int index=i;
+            nav.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Star});
+            var label=AppLocalization.Format("Minutes",workouts[i].TargetMinutes);
+            var button=UI.Button((i==_selectedSlot?"✓ ":"")+label,i==_selectedSlot);
+            button.Padding=new Thickness(4,8);button.FontSize=13;
+            SemanticProperties.SetDescription(button,label+" · "+AppLocalization.Format("WorkoutPosition",i+1,workouts.Length));
+            button.Clicked+=(_,_)=>{_selectedSlot=index;ShowWorkout(plan);};
+            nav.Add(button,i,0);
+        }
         var colors=UI.HighContrast ? new[]{"#F1E8FF","#6B3FA0","#281445"}
             : UI.IsDark ? new[]{"#453261","#58357B","#30184D"}
             : new[]{"#EEE5FA","#D5BDEB","#67409B"};
@@ -155,16 +170,34 @@ public sealed class TodayPage : ContentPage
             "partial"=>AppLocalization.Text("Partial"),_=>AppLocalization.Text("Available")
         };
         var focus=WorkoutFocus.Display(w);
-        var action=UI.Button(w.Status=="completed"?AppLocalization.Text("View"):AppLocalization.Text("TaskList"),false);
-        action.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutPreviewPage(_state,w));
-        var card=UI.Card(UI.Label(AppLocalization.Format("WorkoutTargetMinutes",w.TargetMinutes),14,true,foreground),
+        bool canStart=w.Status is "planned" or "in_progress";
+        var action=UI.Button(AppLocalization.Text(canStart?(w.Status=="in_progress"?"Resume":"WorkoutUi151"):"View"));
+        action.Clicked+=async (_,_)=>{
+            if(!action.IsEnabled)return;action.IsEnabled=false;
+            try
+            {
+                if(canStart)await WorkoutStartFlow.StartAsync(this,_state,w);
+                else await Navigation.PushAsync(new WorkoutPreviewPage(_state,w));
+            }
+            finally{action.IsEnabled=true;}
+        };
+        var equipment=w.Items.SelectMany(i=>_state.FindWorkoutExercise(i.ExerciseId)?.Equipment??[])
+            .Distinct().Select(PresentationText.Known).ToArray();
+        var card=UI.Card(
             UI.Label(AppLocalization.Format("EstimatedMinutes",Math.Ceiling(w.EstimatedSeconds/60.0)),30,true,foreground),
             UI.Label(string.IsNullOrEmpty(focus)?PresentationText.Known(w.Title):focus,20,true,foreground),
             UI.Label(AppLocalization.Format("WorkoutCountOnly",w.Items.Count)+" · "+status,13,color:foreground),
+            UI.Label(equipment.Length==0?AppLocalization.Text("HomeNoEquipment"):string.Join(", ",equipment),13,color:foreground),
             action);
+        if(canStart && card.Content is VerticalStackLayout body)
+        {
+            var preview=UI.Button(AppLocalization.Text("HomeViewExercises"),false);
+            preview.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutPreviewPage(_state,w));
+            body.Children.Add(preview);
+        }
         if(w.Status=="planned" && w.Items.All(i=>i.Status=="pending"))
         {
-            var change=UI.Button(AppLocalization.Text("ChangeWorkoutFocus"),false);
+            var change=UI.Button(AppLocalization.Text("HomeOtherFocus"),false);
             change.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutFocusPage(_state,w));
             if(card.Content is VerticalStackLayout stack)stack.Children.Add(change);
         }
@@ -173,6 +206,6 @@ public sealed class TodayPage : ContentPage
         var right=new SwipeGestureRecognizer{Direction=SwipeDirection.Right};
         left.Swiped+=(_,_)=>Move(1);right.Swiped+=(_,_)=>Move(-1);
         card.GestureRecognizers.Add(left);card.GestureRecognizers.Add(right);
-        _dailyCard.Children.Add(card);_dailyCard.Children.Add(nav);
+        _dailyCard.Children.Add(nav);_dailyCard.Children.Add(card);
     }
 }

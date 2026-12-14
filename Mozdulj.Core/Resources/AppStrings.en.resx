@@ -811,4 +811,19 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="GuidedAudioDurationHint" xml:space="preserve"><value>Guided relaxation: 10:29. Own music or silence: 10:00.</value></data>
   <data name="NoWeeklyGoal" xml:space="preserve"><value>No weekly goal</value></data>
   <data name="OptionalWeeklyGoalHint" xml:space="preserve"><value>Optional motivation. You can still work out, earn XP and complete challenges without a weekly goal.</value></data>
+  <data name="HomeStreak" xml:space="preserve"><value>🔥 {0} days</value></data>
+  <data name="HomeWorkoutPrompt" xml:space="preserve"><value>What do you have energy for today?</value></data>
+  <data name="HomeLevel" xml:space="preserve"><value>Level {0} · {1:N0} XP</value></data>
+  <data name="ShowProgressDetails" xml:space="preserve"><value>Progress details</value></data>
+  <data name="HideProgressDetails" xml:space="preserve"><value>Hide details</value></data>
+  <data name="HomeRecoveryHint" xml:space="preserve"><value>A little rest can help protect your streak.</value></data>
+  <data name="HomeNoEquipment" xml:space="preserve"><value>No equipment needed</value></data>
+  <data name="HomeViewExercises" xml:space="preserve"><value>View exercises</value></data>
+  <data name="HomeOtherFocus" xml:space="preserve"><value>Change body area</value></data>
+  <data name="DoneEditing" xml:space="preserve"><value>Done</value></data>
+  <data name="CustomizeWorkout" xml:space="preserve"><value>Customize</value></data>
+  <data name="ShowWorkoutInstructions" xml:space="preserve"><value>Show instructions</value></data>
+  <data name="HideWorkoutInstructions" xml:space="preserve"><value>Hide instructions</value></data>
+  <data name="RelaxationCalmPrompt" xml:space="preserve"><value>For now, just rest.</value></data>
+  <data name="WorkoutDoneAction" xml:space="preserve"><value>✓ Done</value></data>
 </root>

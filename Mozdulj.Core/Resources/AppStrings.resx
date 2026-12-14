@@ -811,4 +811,19 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="GuidedAudioDurationHint" xml:space="preserve"><value>Vezetett relaxáció: 10:29. Saját zenével vagy csendben: 10:00.</value></data>
   <data name="NoWeeklyGoal" xml:space="preserve"><value>Nincs heti cél</value></data>
   <data name="OptionalWeeklyGoalHint" xml:space="preserve"><value>Opcionális motiváció. Kikapcsolva is ugyanúgy edzhetsz, gyűjthetsz XP-t és teljesítheted a kihívásokat.</value></data>
+  <data name="HomeStreak" xml:space="preserve"><value>🔥 {0} nap</value></data>
+  <data name="HomeWorkoutPrompt" xml:space="preserve"><value>Mire van ma energiád?</value></data>
+  <data name="HomeLevel" xml:space="preserve"><value>{0}. szint · {1:N0} XP</value></data>
+  <data name="ShowProgressDetails" xml:space="preserve"><value>Haladás részletei</value></data>
+  <data name="HideProgressDetails" xml:space="preserve"><value>Részletek bezárása</value></data>
+  <data name="HomeRecoveryHint" xml:space="preserve"><value>Egy kis pihenés is segíthet megőrizni a sorozatodat.</value></data>
+  <data name="HomeNoEquipment" xml:space="preserve"><value>Eszköz nélkül</value></data>
+  <data name="HomeViewExercises" xml:space="preserve"><value>Gyakorlatok megtekintése</value></data>
+  <data name="HomeOtherFocus" xml:space="preserve"><value>Másik testtáj</value></data>
+  <data name="DoneEditing" xml:space="preserve"><value>Kész</value></data>
+  <data name="CustomizeWorkout" xml:space="preserve"><value>Személyre szabás</value></data>
+  <data name="ShowWorkoutInstructions" xml:space="preserve"><value>Leírás megjelenítése</value></data>
+  <data name="HideWorkoutInstructions" xml:space="preserve"><value>Leírás elrejtése</value></data>
+  <data name="RelaxationCalmPrompt" xml:space="preserve"><value>Most nincs más dolgod, csak pihenni.</value></data>
+  <data name="WorkoutDoneAction" xml:space="preserve"><value>✓ Elvégeztem</value></data>
 </root>

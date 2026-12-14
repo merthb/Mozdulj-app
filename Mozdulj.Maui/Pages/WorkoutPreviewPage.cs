@@ -11,6 +11,7 @@ public sealed class WorkoutPreviewPage : ContentPage
     private readonly ScrollView _scrollView = new();
     private readonly VerticalStackLayout _footer=new(){Padding=new Thickness(16,6,16,12),Spacing=4};
     private bool _reordering;
+    private bool _editing;
     public WorkoutPreviewPage(AppState state, Workout workout)
     {
         _state = state; _workout = workout;
@@ -33,6 +34,7 @@ public sealed class WorkoutPreviewPage : ContentPage
         _content.Children.Clear();
         _footer.Children.Clear();
         _footer.IsVisible=false;
+        if(_workout.Status!="planned")_editing=false;
         var focusTitle=WorkoutFocus.Display(_workout);
         _content.Children.Add(UI.Label(_workout.Kind=="recovery"
             ? RecoveryRoutine.DisplayTitle(_workout,_state.Preferences,_state.Data.ApplicationLanguage)
@@ -59,23 +61,22 @@ public sealed class WorkoutPreviewPage : ContentPage
                 UI.Label(AppLocalization.Text("WorkoutUi148")+(equipment.Length==0?AppLocalization.Text("WorkoutUi200"):string.Join(", ",equipment)),14)));
             if(!string.IsNullOrWhiteSpace(_workout.PlanningNote))
                 _content.Children.Add(UI.Card(UI.Label(PresentationText.Known(_workout.PlanningNote),13,color:UI.Muted)));
-            _content.Children.Add(UI.Label(_workout.Status == "planned"
-                ? AppLocalization.Text("WorkoutUi133")
-                : AppLocalization.Text("WorkoutUi134"),
-                13, color:UI.Muted));
-            if (_workout.Status=="planned")
-                _content.Children.Add(UI.Label(AppLocalization.Format("WorkoutUi252", WorkoutPlanEditing.RemainingRemovals(_workout), WorkoutPlanEditing.MaxRemovals(_workout.TargetMinutes)),13,true,color:UI.Teal));
-            if (_workout.Status != "planned")
-                _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi135"),12,color:UI.Muted));
             if(_workout.Status=="planned")
             {
-                var focus=UI.Button(AppLocalization.Text("ChangeWorkoutFocus"),false);
-                focus.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutFocusPage(_state,_workout));
-                _content.Children.Add(focus);
-                _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi136"),12,color:UI.Muted));
-                var must=UI.SubtleAction(AppLocalization.Text("WorkoutUi137"));
-                must.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutMandatoryPage(_state,_workout));
-                _content.Children.Add(must);
+                var edit=UI.Button(AppLocalization.Text(_editing?"DoneEditing":"CustomizeWorkout"),false);
+                edit.Clicked+=(_,_)=>{_editing=!_editing;Draw();};
+                _content.Children.Add(edit);
+                if(_editing)
+                {
+                    _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi133"),13,color:UI.Muted));
+                    _content.Children.Add(UI.Label(AppLocalization.Format("WorkoutUi252",WorkoutPlanEditing.RemainingRemovals(_workout),WorkoutPlanEditing.MaxRemovals(_workout.TargetMinutes)),13,color:UI.Muted));
+                    var focus=UI.Button(AppLocalization.Text("ChangeWorkoutFocus"),false);
+                    focus.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutFocusPage(_state,_workout));
+                    _content.Children.Add(focus);
+                    var must=UI.Button(AppLocalization.Text("WorkoutUi137"),false);
+                    must.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutMandatoryPage(_state,_workout));
+                    _content.Children.Add(must);
+                }
             }
         }
         string? previousPhase=null;
@@ -105,10 +106,10 @@ public sealed class WorkoutPreviewPage : ContentPage
             // Separate tap buttons work reliably inside the Android ScrollView.
             // A left column reorders the workout; the middle opens details;
             // the far-right action still replaces the exercise.
-            var canReorder = _workout.Status == "planned";
+            var canReorder = _editing && _workout.Status == "planned";
             var row = new Grid { ColumnSpacing = 6 };
             if (canReorder)
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var textColumn = canReorder ? 1 : 0;
@@ -156,6 +157,14 @@ public sealed class WorkoutPreviewPage : ContentPage
             Grid.SetColumn(heading, textColumn);
             row.Children.Add(heading);
 
+            if(!canReorder)
+            {
+                var detail=UI.SubtleAction("›");
+                detail.MinimumHeightRequest=44;
+                SemanticProperties.SetDescription(detail,AppLocalization.Text("HomeViewExercises")+" · "+(_state.FindWorkoutExercise(it.ExerciseId)?.DisplayName??it.Name));
+                detail.Clicked+=async (_,_)=>await ShowDetailsAsync();
+                row.Add(detail,actionColumn,0);
+            }
             if (canReorder && it.Status == "pending" && !it.IsRequired && phase != "unknown")
             {
                 var replace = UI.SubtleAction("⇄ " + AppLocalization.Text("WorkoutSwapAction"));
@@ -177,13 +186,10 @@ public sealed class WorkoutPreviewPage : ContentPage
                 _workout.Status=="in_progress" ? AppLocalization.Text("WorkoutUi150") : AppLocalization.Text("WorkoutUi151"));
             start.Clicked+=async (_,_) =>
             {
-                if (_workout.Kind == "recovery" ? !RecoveryRoutine.IsValid(_workout) : !WorkoutCoherence.IsReadyToStart(_state.Catalog,_workout))
-                {
-                    await DisplayAlertAsync(AppLocalization.Text("WorkoutUi152"),
-                        AppLocalization.Text("WorkoutUi153"),AppLocalization.Text("OK"));
-                    return;
-                }
-                await Navigation.PushAsync(new WorkoutPlayerPage(_state,_workout));
+                if(!start.IsEnabled)return;
+                start.IsEnabled=false;
+                try{await WorkoutStartFlow.StartAsync(this,_state,_workout);}
+                finally{start.IsEnabled=true;}
             };
             _footer.IsVisible=true;
             _footer.Children.Add(start);
@@ -198,8 +204,8 @@ public sealed class WorkoutPreviewPage : ContentPage
         FontAttributes = FontAttributes.Bold,
         TextColor = UI.Purple,
         BackgroundColor = UI.Lavender,
-        WidthRequest = 38,
-        HeightRequest = 36,
+        WidthRequest = 44,
+        MinimumHeightRequest = 44,
         CornerRadius = 9,
         Padding = new Thickness(0),
         HorizontalOptions = LayoutOptions.Start

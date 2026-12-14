@@ -41,7 +41,10 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Button _guideToggle=UI.Button(AppLocalization.IsEnglish?"Show 3D guide":"3D útmutató megjelenítése",false);
     private readonly VerticalStackLayout _guideHost=new(){IsVisible=false,Spacing=4};
     private WebView? _guideWeb;
-    private bool _guideOpen=true,_guideReady,_guideUpdating,_guidePending;
+    private bool _guideOpen=Preferences.Default.Get("workout_guide_visible",true),_guideReady,_guideUpdating,_guidePending;
+    private bool _instructionsOpen;
+    private readonly Button _instructionsToggle=UI.SubtleAction("");
+    private readonly ScrollView _instructionsScroll=new(){HeightRequest=128,IsVisible=false};
     private bool _pageActive;
     private string? _descriptionItem;
     private string? _guideLoadedItem;
@@ -52,8 +55,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Picker _repGuidePicker=new(){IsVisible=false,Title=AppLocalization.IsEnglish?"Demonstration direction":"Bemutatás iránya"};
     private readonly Label _repGuideNote=UI.Label("",12,color:UI.Muted);
 
-    // Ends local audio and pauses the YouTube Music session (if selected).
-    // Pausing is idempotent: it never starts an already paused track.
+    // Stop local audio on exit, interruption or completion.
     private void StopSessionAudio()
     {
         _audio.Stop();
@@ -102,14 +104,17 @@ public sealed class WorkoutPlayerPage : ContentPage
             content.Children.Add(_phaseSummary);
             content.Children.Add(_progress);
         }
-        content.Children.Add(_meta);
-        content.Children.Add(new BoxView { HeightRequest=16, Color=Colors.Transparent });
+        if(workout.Kind!="recovery")content.Children.Add(_meta);
         content.Children.Add(_headline);
         content.Children.Add(_value);
         content.Children.Add(_guidance);
-        content.Children.Add(_equipmentCue);
+        if(workout.Kind=="recovery")
+        {
+            content.Children.Add(_progress);
+        }
+        else content.Children.Add(_equipmentCue);
         _guideToggle.Clicked+=(_,_)=>ToggleGuide();
-        content.Children.Add(_guideToggle);
+        if(workout.Kind!="recovery")content.Children.Add(_guideToggle);
         _repGuidePicker.SelectedIndexChanged+=(_,_)=>{
             if(_syncingRepGuide||_repGuidePicker.SelectedIndex<0||_repGuidePicker.SelectedIndex>=_repGuideTargets.Count)return;
             if(_index<0||_index>=_workout.Items.Count||_repGuideItem!=_workout.Items[_index].Id)return;
@@ -120,14 +125,19 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guideHost.Children.Add(_repGuidePicker);
         _guideHost.Children.Add(_repGuideNote);
         _repGuideNote.IsVisible=false;
-        content.Children.Add(_guideHost);
+        if(workout.Kind!="recovery")content.Children.Add(_guideHost);
         // One compact scrollable instruction panel follows the displayed guide item.
+        _instructionsScroll.Content=_nextGuideText;
+        _instructionsToggle.Text=AppLocalization.Text("ShowWorkoutInstructions");
+        _instructionsToggle.Clicked+=(_,_)=>{
+            _instructionsOpen=!_instructionsOpen;
+            _instructionsScroll.IsVisible=_instructionsOpen;
+            _instructionsToggle.Text=AppLocalization.Text(_instructionsOpen?"HideWorkoutInstructions":"ShowWorkoutInstructions");
+        };
         _nextGuideBlock.Content=new VerticalStackLayout{Spacing=5,Children={
-            _nextGuideTitle,
-            _ownExerciseNotice,
-            new ScrollView{HeightRequest=128,Content=_nextGuideText}
+            _nextGuideTitle,_ownExerciseNotice,_instructionsToggle,_instructionsScroll
         }};
-        content.Children.Add(_nextGuideBlock);
+        if(workout.Kind!="recovery")content.Children.Add(_nextGuideBlock);
         var controls=new VerticalStackLayout{Spacing=6,Padding=new Thickness(16,6,16,12)};
         _action.Clicked+=async (_,_)=>await FinishCurrentAsync(false);
         _pause.Clicked+=async (_,_)=>{
@@ -136,7 +146,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             _audio.SetPaused(_paused);RefreshGuide();await _state.SaveAsync();};
         var skip=UI.Button(AppLocalization.Text("WorkoutUi107"),false);
         skip.Clicked+=async (_,_)=>await FinishCurrentAsync(true);
-        var stop=UI.Button(workout.Kind=="recovery" ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("WorkoutUi161"),false);
+        var stop=UI.SubtleAction(workout.Kind=="recovery" ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("WorkoutUi161"));
+        stop.HorizontalOptions=LayoutOptions.Center;
+        stop.MinimumHeightRequest=44;
         stop.Clicked+=async (_,_)=>await LeaveAsync();
         controls.Children.Add(_action);
         // No recovery pause control in the visual or accessibility tree.
@@ -417,6 +429,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private void ToggleGuide()
     {
         _guideOpen=!_guideOpen;
+        Preferences.Default.Set("workout_guide_visible",_guideOpen);
         RefreshGuide();
     }
     private void EnsureGuide()
@@ -557,7 +570,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             transition || item.Measure=="time" ? UI.FormatSeconds(_workout.RemainingSeconds) : item.TargetLabel;
         _value.FontSize=preparing||transition||item.Measure=="time"?48:28;
         _guidance.IsVisible=_workout.Kind=="recovery" && !transition && !preparing;
-        _guidance.Text=_workout.Kind=="recovery" ? PresentationText.Known(RecoveryRoutine.Guidance) : item.Instruction;
+        _guidance.Text=_workout.Kind=="recovery" ? AppLocalization.Text("RelaxationCalmPrompt") : item.Instruction;
+        if(_workout.Kind=="recovery")
+            _progress.Progress=Math.Clamp(1-_workout.RemainingSeconds/(double)Math.Max(1,_workout.EstimatedSeconds),0,1);
         var upcoming = transition && _index+1<_workout.Items.Count ? _workout.Items[_index+1] : item;
         if(_workout.Kind!="recovery")
         {
@@ -604,7 +619,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         _action.IsVisible=!transition && !preparing && item.Measure=="reps";
         if(_skip is not null) _skip.IsVisible=_workout.Kind!="recovery" && !preparing && !transition;
-        _action.Text=AppLocalization.Text("WorkoutUi183");
+        _action.Text=AppLocalization.Text("WorkoutDoneAction");
         RefreshGuide();
     }
 }
