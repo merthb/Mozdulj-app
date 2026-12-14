@@ -26,6 +26,13 @@ internal static class LocalizationRegression
         var current = JsonSerializer.Deserialize<FullBackup>(BackupIntegrity.Sign(restored, key), CatalogCodec.JsonOptions)!;
         BackupIntegrity.Verify(current, key);
         Check(current.Data.ApplicationLanguage == "en" && current.Data.RewardProgress.LifetimeXp == 123, "signed roundtrip retains language and XP");
+        Check(!JsonSerializer.Serialize(old, CatalogCodec.JsonOptions).Contains("\"nickname\""), "unset nickname omitted from legacy backup");
+        restored.Preferences.Nickname = ProfileNickname.Normalize("  Borka  ");
+        var named = JsonSerializer.Deserialize<FullBackup>(BackupIntegrity.Sign(restored,key),CatalogCodec.JsonOptions)!;
+        BackupIntegrity.Verify(named,key);
+        Check(named.Data.Preferences.Nickname == "Borka", "nickname signed backup roundtrip");
+        Check(ProfileNickname.Normalize("   ") is null, "empty nickname removed");
+        Check(ProfileNickname.Reminder("en","Borka").Contains("Borka"), "background reminder uses nickname");
         VerifyResourceCoverage();
         var culture = CultureInfo.CurrentCulture;
         try
@@ -33,6 +40,7 @@ internal static class LocalizationRegression
             AppLocalization.Apply("en");
             Check(AppLocalization.Text("Language") == "Language", "English resource");
             Check(AppLocalization.Text("WorkoutSwapAction") == "Swap", "workout swap action");
+            Check(AppLocalization.Text("WorkoutUi065")=="Workout" && AppLocalization.Text("WorkoutUi141")=="2. Workout","English workout block label");
             Check(PresentationText.Known("lépcső") == "Stairs", "stairs equipment");
             Check(PresentationText.Known("masszázslabda") == "Massage ball", "massage ball equipment");
             Check(PresentationText.EquipmentStorageValue("Massage ball")=="masszázslabda", "English equipment input retains stable storage");
@@ -44,7 +52,15 @@ internal static class LocalizationRegression
             AppLocalization.Apply("hu");
             Check(AppLocalization.Text("Language") == "Nyelv", "Hungarian resource");
             Check(AppLocalization.Text("WorkoutSwapAction") == "Csere", "Hungarian workout swap action");
-            Check(PresentationText.Known("lépcső") == "lépcső", "Hungarian equipment unchanged");
+            Check(AppLocalization.Text("WorkoutUi065")=="Edzés" && AppLocalization.Text("WorkoutUi141")=="2. Edzés","Hungarian workout block label");
+            Check(PresentationText.Known("lépcső") == "Lépcső", "Hungarian equipment sentence case");
+            Check(PresentationText.Known("gumiszalag") == "Gumiszalag", "Hungarian equipment capitalized");
+            Check(PresentationText.Known("nyújtás") == "Nyújtás", "Hungarian category capitalized");
+            Check(PresentationText.Known("SMR-henger") == "SMR-henger", "equipment acronym preserved");
+            Check(PresentationText.EquipmentStorageValue("Gumiszalag") == "gumiszalag", "storage key unchanged");
+            Check(PresentationText.Known("saját eszköz") == "saját eszköz", "custom equipment unchanged in Hungarian");
+            Check(ProfileNickname.Greeting("Borka") == "Szia, Borka!", "personalized Hungarian greeting");
+            Check(ProfileNickname.Greeting(null) == AppLocalization.Text("TodayGreeting"), "unnamed greeting unchanged");
             Check(AppLocalization.Format("Minutes", 10) == "10 perc", "Hungarian formatting");
             Check(CultureInfo.CurrentCulture.Equals(culture), "storage culture unchanged");
         }

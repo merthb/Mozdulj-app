@@ -13,6 +13,8 @@ public sealed class WorkoutAudio : IDisposable
     private readonly List<string> _musicFiles = [];
     private int _musicIndex;
     private bool _musicRunning;
+    private bool _singlePass;
+    private int _audioGeneration;
 #endif
     public void Countdown(int secondsRemaining)
     {
@@ -32,13 +34,15 @@ public sealed class WorkoutAudio : IDisposable
     }
     /// <summary>Play the selected on-device files in order, repeating as needed
     /// until the relaxation timer finishes. Never copies or streams YouTube music.</summary>
-    public async Task StartRelaxationAsync(
+    public async Task<bool> StartRelaxationAsync(
         IEnumerable<RelaxationTrack>? tracks = null, string? legacyFileName = null, bool useBuiltIn = false)
     {
 #if ANDROID
         Stop();
+        var generation=_audioGeneration;
         try
         {
+            _singlePass=useBuiltIn;
             _musicFiles.Clear();
             if (!useBuiltIn)
             {
@@ -58,24 +62,35 @@ public sealed class WorkoutAudio : IDisposable
             // Never silently replace a missing custom playlist with bundled audio.
             if (useBuiltIn)
             {
-                var file = Path.Combine(FileSystem.Current.CacheDirectory, "relax-ambient-v254.wav");
-                if (!File.Exists(file))
+                var file=Path.Combine(FileSystem.Current.CacheDirectory,"relax-melinda-v5.m4a");
+                if(!File.Exists(file) || new FileInfo(file).Length!=7961864)
                 {
-                    await using var source = await FileSystem.Current.OpenAppPackageFileAsync("audio/relax-ambient.wav");
-                    await using var dest = File.Create(file);
-                    await source.CopyToAsync(dest);
+                    var temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
+                    try
+                    {
+                        await using(var source=await FileSystem.Current.OpenAppPackageFileAsync(RecoveryRoutine.GuidedAsset))
+                        await using(var dest=File.Create(temp))
+                            await source.CopyToAsync(dest);
+                        if(generation!=_audioGeneration)return false;
+                        if(new FileInfo(temp).Length!=7961864)throw new InvalidDataException("Invalid guided audio asset");
+                        File.Move(temp,file,true);
+                    }
+                    finally { if(File.Exists(temp))File.Delete(temp); }
                 }
+                if(generation!=_audioGeneration)return false;
                 _musicFiles.Add(file);
             }
 
-            if (_musicFiles.Count == 0) return;
+            if (generation!=_audioGeneration || _musicFiles.Count == 0) return false;
             _musicRunning = true;
             _musicIndex = 0;
             PlayNextTrack();
+            return _music is not null;
         }
-        catch { Stop(); /* Silent fallback: the timer must remain independent. */ }
+        catch { if(generation==_audioGeneration)Stop(); return false; }
 #else
         await Task.CompletedTask;
+        return false;
 #endif
     }
 
@@ -90,6 +105,7 @@ public sealed class WorkoutAudio : IDisposable
     private void PlayNextTrack()
     {
         if (!_musicRunning || _musicFiles.Count == 0) return;
+        if(_singlePass && _musicIndex>=_musicFiles.Count){Stop();return;}
         try
         {
             _music?.Release();
@@ -108,8 +124,12 @@ public sealed class WorkoutAudio : IDisposable
                     player = new global::Android.Media.MediaPlayer();
                     player.SetDataSource(file);
                     player.Looping = false;
-                    player.SetVolume(.68f, .68f);
-                    player.Completion += (_, _) => MainThread.BeginInvokeOnMainThread(PlayNextTrack);
+                    player.SetVolume(_singlePass?1f:.68f,_singlePass?1f:.68f);
+                    var generation=_audioGeneration;
+                    player.Completion += (_, _) => MainThread.BeginInvokeOnMainThread(()=>
+                    {
+                        if(generation==_audioGeneration)PlayNextTrack();
+                    });
                     player.Prepare();
                     _music = player;
                     player.Start();
@@ -138,6 +158,7 @@ public sealed class WorkoutAudio : IDisposable
     public void Stop()
     {
 #if ANDROID
+        _audioGeneration++;
         _musicRunning = false;
         try { _music?.Stop(); } catch { }
         _music?.Release(); _music?.Dispose(); _music=null;

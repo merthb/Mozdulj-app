@@ -10,6 +10,9 @@ public sealed class RootTabs : TabbedPage
         // Native Android tabs remain above the navigation title, not below page content.
         Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.TabbedPage.SetToolbarPlacement(
             this, Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ToolbarPlacement.Top);
+        // Tab selection is explicit. Diagonal vertical scrolling must not switch
+        // main sections; individual pages keep their own gesture recognizers.
+        Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.TabbedPage.SetIsSwipePagingEnabled(this, false);
 #endif
         BarBackgroundColor = UI.CardColor;
         BarTextColor = UI.Purple;

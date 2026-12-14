@@ -98,11 +98,6 @@ internal static class BackupRestoreFlow
                 details += AppLocalization.Text("SettingsUi123");
             }
         }
-        if (state.Preferences.RelaxationMusicEnabled &&
-            state.Preferences.RelaxationMusicSource == RelaxationAudioReferences.YouTubeMusic &&
-            (!YouTubeMusicSupport.IsInstalled() ||
-             !state.Preferences.RelaxationYouTubeMusicPremiumConfirmed))
-            details += AppLocalization.Text("SettingsUi124");
 #endif
         await page.DisplayAlertAsync(AppLocalization.Text("SettingsUi086"), details, AppLocalization.Text("OK"));
         await CatalogUpgradeNotice.ShowAsync(page,state);

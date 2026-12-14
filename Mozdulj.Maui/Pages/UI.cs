@@ -52,7 +52,7 @@ public static class UI
 
     public static Button Button(string text, bool main=true) => new()
     {
-        Text = text, TextColor = main ? Colors.White : Purple,
+        Text = text, TextTransform = TextTransform.None, TextColor = main ? Colors.White : Purple,
         BackgroundColor = main ? PrimaryButton : Lavender,
         CornerRadius = 13, FontSize = 15, FontAutoScalingEnabled = true,
         MinimumHeightRequest = 48,
@@ -62,7 +62,7 @@ public static class UI
 
     public static Button SubtleAction(string title) => new()
     {
-        Text=title, BackgroundColor=Lavender, TextColor=Purple,
+        Text=title, TextTransform=TextTransform.None, BackgroundColor=Lavender, TextColor=Purple,
         CornerRadius=11, FontSize=13, FontAutoScalingEnabled=true,
         FontAttributes=FontAttributes.None, MinimumHeightRequest=36,
         Padding=new Thickness(12,7),

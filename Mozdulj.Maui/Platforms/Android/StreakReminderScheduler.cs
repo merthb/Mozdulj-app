@@ -73,7 +73,7 @@ public static class StreakReminderScheduler
     }
     internal static void NotifyIfNeeded(Context ctx,LocalData data)
     {
-        if(!ReminderRules.ShouldNotify(data,WorkoutDay.Today))return;
+        if(!ReminderRules.ShouldNotify(data,WorkoutDay.For(data)))return;
         if(OperatingSystem.IsAndroidVersionAtLeast(33) &&
             ctx.CheckSelfPermission(Manifest.Permission.PostNotifications)!=Permission.Granted)return;
         var manager=ctx.GetSystemService(Context.NotificationService) as NotificationManager;
@@ -98,7 +98,7 @@ public static class StreakReminderScheduler
             .SetSmallIcon(global::Mozdulj.Maui.Resource.Drawable.ic_mozdulj_notification)
             .SetColor(global::Android.Graphics.Color.ParseColor("#6540CA"))
             .SetContentTitle(AppLocalization.TextFor(data.ApplicationLanguage,"SettingsUi100"))
-            .SetContentText(AppLocalization.TextFor(data.ApplicationLanguage,"SettingsUi101"))
+            .SetContentText(ProfileNickname.Reminder(data.ApplicationLanguage,data.Preferences.Nickname))
             .SetAutoCancel(true)
             .SetContentIntent(opening)
             .Build();

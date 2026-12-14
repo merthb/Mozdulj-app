@@ -1,4 +1,4 @@
-name: Publish Mozdulj beta.6 Release
+name: Publish Mozdulj beta.7 Release
 
 on:
   workflow_run:
@@ -11,7 +11,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: mozdulj-release-beta6
+  group: mozdulj-release-beta7
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
       SOURCE_RUN: ${{ github.event.workflow_run.id }}
       SOURCE_NUMBER: ${{ github.event.workflow_run.run_number }}
       SIGNED_SHA: ${{ github.event.workflow_run.head_sha }}
-      TAG: v1.0.0-beta.6
+      TAG: v1.0.0-beta.7
     steps:
       - name: Verify the exact successful master build
         shell: bash
@@ -47,7 +47,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          if grep -q '<ApplicationDisplayVersion>1.0.0-beta.6</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj && grep -q '<ApplicationVersion>39</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj; then
+          if grep -q '<ApplicationDisplayVersion>1.0.0-beta.7</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj && grep -q '<ApplicationVersion>40</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           else
             echo 'publish=false' >> "$GITHUB_OUTPUT"
@@ -66,7 +66,7 @@ jobs:
           mv "${apks[0]}" "dist/Mozdulj-$TAG.apk"
           sha256sum "dist/Mozdulj-$TAG.apk"
 
-      - name: Publish beta.6 without replacing existing releases
+      - name: Publish beta.7 without replacing existing releases
         if: steps.version.outputs.publish == 'true'
         shell: bash
         run: |
@@ -80,32 +80,28 @@ jobs:
             [[ "$existing" == "$SIGNED_SHA" ]] || { echo "::error::Existing tag points to a different commit"; exit 1; }
           fi
           cat > release-notes.md <<'NOTES'
-          ## Mozdulj! – 1.0.0-beta.6
+          ## Mozdulj! – 1.0.0-beta.7
 
-          Android 7.0+ · verziókód: **39** · alapkatalógus: **v66**.
-
-          ### Frissítési javítás
-          A belső Android-verziókód 39-re emelkedett, így a korábbi 38-as fejlesztői tesztverzióról is lehet frissíteni, amennyiben az alkalmazásazonosító és az aláíró kulcs egyezik. A beta.5 funkciói változatlanok.
+          Android 7.0+ · verziókód: **40** · alapkatalógus: **v66 (269 gyakorlat)**.
 
           ### Újdonságok
-          - Magyar és angol felület, alkalmazáson belüli nyelvváltással.
-          - 269 jóváhagyott, kétnyelvű alapgyakorlat, saját szemléltető 3D modellekkel.
-          - Az alapgyakorlatok írásvédettek, ki- és bekapcsolhatók, kedvencként jelölhetők. A saját gyakorlatok továbbra is szerkeszthetők.
-          - Összevont kétoldali gyakorlatok, irányonkénti idő- és ismétléscélok, egységesített testtájbesorolás.
-          - Megújult 3D szerkesztő, testpontok húzása, csúszkák, pózsablonok, visszavonás/újraalkalmazás, piszkozatok és geometriai ellenőrzés.
-          - Animált 3D útmutató az edzéslejátszóban, időzítéshez és irányokhoz igazítva, ahol a modell ezt lehetővé teszi.
-          - Új logó, alkalmazásikon, indítóképernyő és Android értesítési ikon.
-          - Nyelvi, felületi és mentés-visszaállítási javítások.
+          - Három lapozható, 10/15/20 perces napi edzés, testtájfókusz, kért gyakorlatok, javított csere és sorrendezés.
+          - Kompakt profil, becenév, opcionális heti cél és másolható alkalmazásadatok.
+          - Állítható 00:00–03:00 napváltás, kezdőnaphoz kötött jóváírás; háttérben szünetelő vagy megszakított edzés csak ugyanazon edzésnapon folytatható.
+          - Pass, XP, streak, szintek, heti és havi jutalmak, részletes napló.
+          - Magyar vezetett relaxáció Székesvári Melindával (10:29), helyi zene vagy csend. A relaxáció megszakításkor elölről indul.
+          - Mentési és visszaállítási javítások, rendszeres edzésállapot-mentés, regressziós tesztek.
+          - Magyar és angol felület, 269 írásvédett alapgyakorlat, saját gyakorlatok és animált 3D útmutató.
 
           ### Frissítés
-          Frissítés előtt készíts teljes adatmentést a Profilban. A `Mozdulj-v1.0.0-beta.6.apk` fájlt a meglévő alkalmazásra telepítsd; ne távolítsd el előtte. A korábbi gyári gyakorlatfelülírások a jóváhagyott katalógusra állnak vissza. A saját gyakorlatok, kedvencek, előzmények és haladási adatok megőrzését migráció kezeli.
+          Készíts teljes adatmentést, majd a letöltött APK-t telepítsd a meglévő alkalmazásra. Ne távolítsd el előtte. Az alkalmazásazonosító és aláírás egyezése szükséges. A verziókód 40, a beta.6 kódja 39.
 
-          Az APK sikeres, aláírás-ellenőrzött master buildből származik. Ez Android béta, a készülékes regressziós ellenőrzés még nem teljes. Az iOS port külön fejlesztés. A 3D modellek szemléltetők, nem szakmai minősítésűek.
+          Android béta, sikeres, aláírás-ellenőrzött master buildből. Készülékes ellenőrzés még szükséges; az iOS port külön fejlesztés.
 
           ### English summary
-          Hungarian and English UI, 269 approved read-only built-in exercises, consolidated bilateral movements, improved 3D editor and in-workout animation, refreshed branding and notifications. Back up your data before installing the signed APK over the existing installation. This is an Android pre-release.
+          Three daily workouts, adjustable focus and day cutoff, redesigned profile, optional weekly goals, Pass rewards, improved playback persistence and Hungarian guided relaxation. Back up your data before updating. Android pre-release.
           NOTES
           gh release create "$TAG" "dist/Mozdulj-$TAG.apk" \
             --repo "$GITHUB_REPOSITORY" --target "$SIGNED_SHA" \
-            --title "Mozdulj! 1.0.0-beta.6" --prerelease --notes-file release-notes.md
+            --title "Mozdulj! 1.0.0-beta.7" --prerelease --notes-file release-notes.md
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease

@@ -56,6 +56,7 @@ public static class ExerciseLibraryRules
             errors.Add(AppLocalization.Text("Validation047"));
         if (!Phases.Contains(e.Phase)) errors.Add(AppLocalization.Text("Validation048"));
         if (e.Difficulty is < 1 or > 3) errors.Add(AppLocalization.Text("Validation049"));
+        if(!ExerciseDemand.ValidCue(e.DemandCue))errors.Add(AppLocalization.Text("InvalidDemandCue"));
         if (e.EstimatedSeconds is < 5 or > 3600) errors.Add(AppLocalization.Text("Validation050"));
         if (e.Equipment is null || e.Equipment.Any(string.IsNullOrWhiteSpace))
             errors.Add(AppLocalization.Text("Validation051"));

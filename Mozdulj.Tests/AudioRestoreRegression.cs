@@ -5,6 +5,21 @@ internal static class AudioRestoreRegression
 {
     public static void Run(ExerciseCatalog catalog)
     {
+        var asset=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
+            "..","..","..","..","Mozdulj.Maui","Resources","Raw",RecoveryRoutine.GuidedAsset));
+        Require(File.Exists(asset),"The approved guided recording is included in app assets.");
+        Require(new FileInfo(asset).Length==7961864 &&
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(asset)))
+                .Equals("3acd8987eb0ee246e30ba9f21ff33832d2a1b88cbd15856a7e63259f6a13aa86",StringComparison.OrdinalIgnoreCase),
+            "Guided recording matches the approved V5 file.");
+        var guidedPrefs=new UserPreferences { RelaxationMusicEnabled=true, RelaxationMusicSource=RelaxationAudioReferences.BuiltIn };
+        var guided=RecoveryRoutine.Create(new DateOnly(2026,12,14),true);
+        Require(RecoveryRoutine.IsValid(guided) && guided.EstimatedSeconds==629 &&
+                RecoveryRoutine.DurationFor(guidedPrefs,"hu")==629 &&
+                RecoveryRoutine.DurationFor(guidedPrefs,"en")==600,
+            "Full guided recording duration is used only in Hungarian.");
+        RecoveryRoutine.Restart(guided);
+        Require(guided.RemainingSeconds==629,"Guided relaxation restarts with full duration.");
         var directory = Path.Combine(Path.GetTempPath(), "mozdulj-audio-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
@@ -86,8 +101,18 @@ internal static class AudioRestoreRegression
                 RelaxationYouTubeMusicPlaylistUrl = "https://music.youtube.com/playlist?list=example"
             };
             RelaxationAudioReferences.Reconcile(youtube, directory);
-            Require(youtube.RelaxationMusicSource == RelaxationAudioReferences.YouTubeMusic,
-                "YouTube source survives without local files.");
+            Require(youtube.RelaxationMusicSource == RelaxationAudioReferences.BuiltIn &&
+                    string.IsNullOrEmpty(youtube.RelaxationYouTubeMusicPlaylistUrl),
+                "Removed YouTube source migrates to bundled Hungarian audio.");
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"en")==RelaxationAudioReferences.None,
+                "Hungarian bundled audio is never played in English.");
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"hu")==RelaxationAudioReferences.BuiltIn,
+                "Hungarian bundled audio remains the default.");
+            youtube.RelaxationPlaylist=[new RelaxationTrack { FileName=existing,DisplayName="Local" }];
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"en")==RelaxationAudioReferences.Custom,
+                "English can use local tracks even with a Hungarian built-in preference.");
+            Require(RelaxationAudioReferences.PlaybackSource(youtube,"hu")==RelaxationAudioReferences.BuiltIn,
+                "Language changes do not replace the stored Hungarian source preference.");
             Require(RelaxationAudioReferences.ResolvePath(directory, "../../private.txt") is null &&
                     RelaxationAudioReferences.ResolvePath(directory, "other.mp3") is null &&
                     !RelaxationAudioReferences.IsAvailable(directory, "relax-user-empty.wav"),

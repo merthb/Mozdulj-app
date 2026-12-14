@@ -50,6 +50,8 @@ public sealed class WorkoutReplacementPage : ContentPage
             heading.Children.Add(UI.Label(candidate.DisplayName, 17, true, UI.Purple));
             heading.Children.Add(UI.Label($"{PresentationText.Known(candidate.Category)} · {candidate.RegionAreaLabel} · {candidate.TargetLabel}", 13, color:UI.Muted));
             heading.Children.Add(UI.Label(candidate.EquipmentLabel, 12, color:UI.Muted));
+            if(ExerciseDemand.IsDemanding(candidate))
+                heading.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(candidate),13,true,color:UI.Purple));
             var detailTap = new TapGestureRecognizer();
             bool opening = false;
             detailTap.Tapped += async (_, _) =>
@@ -77,24 +79,8 @@ public sealed class WorkoutReplacementPage : ContentPage
             };
             _content.Children.Add(UI.Card(
                 heading,
-                UI.Label(_state.IsFavorite(candidate.Id) ? "♥ Kedvenc" : "", 12, color:UI.Purple),
+                UI.Label(_state.IsFavorite(candidate.Id) ? "♥ "+AppLocalization.Text("WorkoutUi021") : "", 12, color:UI.Purple),
                 choose));
-        }
-        // Last option under the replacement candidates: omit the exercise if possible.
-        var remaining=WorkoutPlanEditing.RemainingRemovals(_workout);
-        if(_workout.Status=="planned" && _item.Status=="pending" && !_item.IsRequired)
-        {
-            var omit=UI.Button(AppLocalization.Format("WorkoutUi243", remaining),false);
-            omit.IsEnabled=remaining>0;
-            omit.Clicked+=async (_,_)=>
-            {
-                if(!await DisplayAlertAsync(AppLocalization.Text("WorkoutUi105"),
-                    AppLocalization.Text("WorkoutUi106"),
-                    AppLocalization.Text("WorkoutUi107"),AppLocalization.Text("Cancel")))return;
-                try{await _state.RemoveWorkoutItemAsync(_workout,_item);await Navigation.PopAsync();}
-                catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("WorkoutUi108"),ex.Message,AppLocalization.Text("OK"));}
-            };
-            _content.Children.Add(omit);
         }
     }
 }

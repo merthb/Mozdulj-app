@@ -13,6 +13,19 @@ public static class ChallengePresentation
         ["hundred"] = ("SettingsUi147", "SettingsUi148"),
         ["recovery"] = ("SettingsUi149", "SettingsUi150"),
         ["balance"] = ("SettingsUi151", "SettingsUi152"),
+        ["first-workout"] = ("BadgeNew0Title","BadgeNew0Description"),
+        ["ten-workout-days"] = ("BadgeNew1Title","BadgeNew1Description"),
+        ["active-30"] = ("BadgeNew2Title","BadgeNew2Description"),
+        ["active-60"] = ("BadgeNew3Title","BadgeNew3Description"),
+        ["active-100"] = ("BadgeNew4Title","BadgeNew4Description"),
+        ["weeks-4"] = ("BadgeNew5Title","BadgeNew5Description"),
+        ["weeks-12"] = ("BadgeNew6Title","BadgeNew6Description"),
+        ["explore-50"] = ("BadgeNew7Title","BadgeNew7Description"),
+        ["explore-100"] = ("BadgeNew8Title","BadgeNew8Description"),
+        ["all-durations"] = ("BadgeNew9Title","BadgeNew9Description"),
+        ["recovery-15"] = ("BadgeNew10Title","BadgeNew10Description"),
+        ["recovery-30"] = ("BadgeNew11Title","BadgeNew11Description"),
+        ["balanced-weeks-5"] = ("BadgeNew12Title","BadgeNew12Description"),
     };
     public static string Month(int month) => month is >= 1 and <= 12 ? AppLocalization.Text(MonthKeys[month-1]) : Rewards.MonthlyTheme(month);
     public static string BadgeTitle(Achievement badge) => BadgeKeys.TryGetValue(badge.Id,out var keys) ? AppLocalization.Text(keys.Title) : badge.Title;

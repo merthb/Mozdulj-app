@@ -17,14 +17,17 @@ public sealed class WorkoutCustomization
         var inThisWorkout = workout.Items.Select(x => x.ExerciseId).ToHashSet(StringComparer.Ordinal);
         return catalog.Exercises
             .Where(x => x.Phase == phase && x.ReviewStatus != "withdrawn"
-                && x.Difficulty <= preferences.MaximumDifficulty
                 && !ExerciseConsolidation.IsExcluded(x,preferences.ExcludedExercises)
                 && x.Equipment.All(preferences.AvailableEquipment.Contains)
                 && !inThisWorkout.Contains(x.Id)
                 && !(x.Supersedes?.Any(inThisWorkout.Contains) ?? false)
                 && Anatomy.Similar(original,x)
+                && RegionTaxonomy.AreaIds(original.Regions).ToHashSet().SetEquals(RegionTaxonomy.AreaIds(x.Regions))
+                && (workout.FocusAreaIds is not { Count: > 0 } focus ||
+                    (WorkoutFocus.Includes(x,focus) && focus.Where(a=>WorkoutFocus.Matches(original,a)).All(a=>WorkoutFocus.Matches(x,a))))
                 && CoherentAfterSwap(catalog,workout,item,x))
-            .OrderByDescending(x => x.Category == item.Category)
+            .OrderBy(x => ExerciseDemand.IsDemanding(original) && ExerciseDemand.IsDemanding(x))
+            .ThenByDescending(x => x.Category == item.Category)
             .ThenByDescending(x =>
                 x.Regions.Intersect(catalog.Exercises.FirstOrDefault(e => e.Id == item.ExerciseId)?.Regions ?? [])
                     .Count())
@@ -76,7 +79,8 @@ public sealed class WorkoutCustomization
         var seconds=projected.Sum(x=>x.EstimatedSeconds)+gap*Math.Max(0,projected.Count-1);
         var target=Math.Max(5,workout.TargetMinutes)*60;
         var allowed=target+Math.Max(40,(int)(target*.10));
-        if(seconds>allowed || !WorkoutCoherence.IsCoherent(catalog,projected) ||
+        if(seconds>allowed || (workout.FocusAreaIds is { Count: > 0 } focus &&
+            !WorkoutFocus.CoversFocus(catalog,projected,focus)) || !WorkoutCoherence.IsCoherent(catalog,projected) ||
            projected.Count(x=>x.Phase=="warmup")<(workout.TargetMinutes>=10?2:1) ||
            projected.Count(x=>x.Phase=="cooldown")<(workout.TargetMinutes>=10?2:1))return null;
         // Refresh transitions only for the validated copy. Clone legacy items to

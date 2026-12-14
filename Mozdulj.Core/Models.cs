@@ -35,6 +35,8 @@ public sealed class Exercise
     public List<string> Tags { get; set; } = [];
     public List<string> Equipment { get; set; } = [];
     public int Difficulty { get; set; } = 1;
+    // Optional self-assessed cue for own exercises; old signed backups omit null.
+    public string? DemandCue { get; set; }
     public string Phase { get; set; } = "main"; // warmup/main/cooldown
     public string Measure { get; set; } = "reps"; // reps/time
     public int? TargetSeconds { get; set; }
@@ -112,10 +114,15 @@ public sealed class RepTarget
 public sealed class UserPreferences
 {
     public string UserId { get; set; } = Guid.NewGuid().ToString("N");
+    // Optional; omit when unset to preserve legacy signed backup payloads.
+    public string? Nickname { get; set; }
     public int WorkoutMinutes { get; set; } = 10;
     public int TransitionSeconds { get; set; } = 7;
     public int MaximumDifficulty { get; set; } = 1;
-    public int WeeklyTargetDays { get; set; } = 4;
+    /// <summary>Optional motivational goal: zero is disabled, 1–7 active days is enabled.</summary>
+    public int WeeklyTargetDays { get; set; } = 0;
+    /// <summary>Minutes after local midnight, 0–180. Null means midnight and preserves old backup signatures.</summary>
+    public int? DayBoundaryMinutes { get; set; }
     /// <summary>Optional daily local notification, user opt-in.</summary>
     public bool DailyReminderEnabled { get; set; }
     public int DailyReminderHour { get; set; } = 19;
@@ -188,6 +195,8 @@ public sealed class RewardProgress
     public int AvailableFreezes { get; set; }
     /// <summary>Missed local dates protected by a consumed freeze, yyyy-MM-dd.</summary>
     public List<string> ProtectedDates { get; set; } = [];
+    // Null is omitted to preserve verification of pre-Pass signed backups.
+    public List<string>? PassSpentItemIds { get; set; }
 }
 public sealed class DailyPlan
 {
@@ -206,6 +215,8 @@ public sealed class Workout
     public string Theme { get; set; } = "";
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
+    // Optional on old saved plans and signed backups.
+    public List<string>? FocusAreaIds { get; set; }
     public int TargetMinutes { get; set; } = 0; // 0 means legacy plan without a saved snapshot
     public int MaximumDifficulty { get; set; } = 0;
     public int TransitionSeconds { get; set; } = 0;

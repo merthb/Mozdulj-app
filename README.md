@@ -6,51 +6,44 @@
 
 A Mozdulj! célja, hogy a rendszeres mozgás könnyen beilleszthető legyen a hétköznapokba. Rövid, az egyéni igényekhez igazodó gyakorlatsorokat állít össze, végigvezet a feladatokon, segít követni a fejlődést, és a pihenőnapokat is a fenntartható mozgásrutin részének tekinti.
 
-Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe veszi a rendelkezésre álló időt, a kívánt nehézséget, a fókuszba helyezett testtájakat, a kedvelt mozgásformákat és az otthon elérhető eszközöket. A felhasználó a gyakorlatokat megismerheti, a napi terveket személyre szabhatja, és a gyakorlattárat saját gyakorlatokkal bővítheti.
+Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe veszi a napi edzések időkeretét, a fókuszba helyezett testtájakat, a kedvelt mozgásformákat és az otthon elérhető eszközöket. A felhasználó a gyakorlatokat megismerheti, a napi terveket személyre szabhatja, és a gyakorlattárat saját gyakorlatokkal bővítheti.
 
-> **Platform:** Android · **Technológia:** .NET 10 / .NET MAUI · **Aktuális tesztverzió:** 1.0.0-beta.5 · **Felület nyelve:** magyar / English
+> **Platform:** Android · **Technológia:** .NET 10 / .NET MAUI · **Forrásverzió:** 1.0.0-beta.7 · **Felület nyelve:** magyar / English
 
-## Frissítési kompatibilitás
+## Mozdulj! 1.0.0-beta.7
 
-A masteren a következő béta (`1.0.0-beta.6`, Android verziókód **39**) a korábbi 38-as fejlesztői teszt-APK-ról történő frissítéshez emeli a verziókódot. A funkciók és az alkalmazásazonosító változatlanok. A sikeres aláírt build után a [Releases oldalon](https://github.com/merthb/Mozdulj-app/releases) jelenik meg a csomag. Frissítés előtt készíts adatmentést; az alkalmazást ne távolítsd el.
+**[Letölthető aláírt Android APK-k és kiadási megjegyzések](https://github.com/merthb/Mozdulj-app/releases)**
 
-## Mozdulj! 1.0.0-beta.5
+A beta.7 Android-verziókódja **40** (a beta.6 kódja 39). A kiadás a sikeres, aláírás-ellenőrzött master build után automatikusan jelenik meg a Releases oldalon. Az alkalmazásazonosító változatlan: `hu.mozdulj.preview`.
 
-**[Aláírt Android APK letöltése](https://github.com/merthb/Mozdulj-app/releases/download/v1.0.0-beta.5/Mozdulj-v1.0.0-beta.5.apk)** · [Beta.5 Release és változáslista](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.5)
+**A beta.7 főbb újdonságai:**
 
-A master ágon elérhető béta Android-verziója `1.0.0-beta.5`, belső verziókódja **37**. A sikeres #57-es GitHub Actions futás aláírt, ellenőrzött APK-t készített a [#25-ös összevont fejlesztésből](https://github.com/merthb/Mozdulj-app/pull/25). A kiadáshoz csatolt APK közvetlenül letölthető a fenti hivatkozásról. Az eredeti build artifactja az Actions futásban is elérhető a megőrzési időn belül.
+- Három lapozható napi ajánlat (10/15/20 perc), módosítható anatómiai fókusz, szigorú blokk- és testtájazonos csere, kért gyakorlatok.
+- Kompakt profil, külön beállítási aloldalak, opcionális becenév és heti cél, másolható alkalmazásadatok.
+- Egyénileg állítható napváltás (00:00–03:00), a futó edzés jóváírása a kezdőnaphoz tartozik; a félretett és háttérbe került edzés csak az eredeti edzésnapon folytatható.
+- Pass rendszer, fokozatos szintlépések, áttekinthető jutalmak és részletesebb napló.
+- Magyar vezetett relaxáció Székesvári Melindával (10:29), saját helyi zenék vagy csend; a YouTube Music integráció megszűnt.
+- Mentési tranzakciók, visszaállítás és a megszakított edzés állapotának megőrzése; új regressziós ellenőrzések.
+- A v66-os, 269 elemes, kétnyelvű, írásvédett alapkatalógus és az animált 3D útmutató megmarad.
 
-A beta.5 közzétett [GitHub pre-release](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.5), közvetlenül letölthető aláírt APK-val. Továbbra is béta tesztverzió.
+**Frissítés:** készíts teljes adatmentést, majd az új APK-t a meglévő alkalmazásra telepítsd. Ne távolítsd el előtte. Az azonos alkalmazásazonosító, aláírás és megfelelő verziókód szükséges a frissítéshez.
 
-**A beta.5 főbb újdonságai:**
-
-- Magyar és angol felület, alkalmazáson belüli nyelvválasztással.
-- **269 jóváhagyott, kétnyelvű alapgyakorlat** (v66), részletes útmutatókkal és önálló 3D modellekkel.
-- Az alapgyakorlatok tartalma írásvédett; saját gyakorlatok továbbra is létrehozhatók és szerkeszthetők.
-- Összevont kétoldali gyakorlatok, irányonkénti idő- és ismétléscélok, egységesített testtájbesorolás.
-- Megújult 3D szerkesztő, kompakt vezérlés, visszavonás/újraalkalmazás, pózsablonok, menthető piszkozatok és geometriai ellenőrzések.
-- Animált 3D útmutató a gyakorlatok megtekintésekor és a gyakorlás során, ahol a modell és az irány ezt lehetővé teszi.
-- Új alkalmazásikon, indítóképernyő és Android értesítési ikon.
-- A korábbi világos/sötét és magas kontrasztú témák, helyi zene, adatmentés és napi emlékeztető továbbra is elérhető.
-
-**Frissítés:** a letöltött APK-t telepítsd a meglévő alkalmazásra. **Ne távolítsd el előtte:** azonos alkalmazásazonosító és aláírás mellett a helyi adatok megmaradhatnak. Frissítés előtt készíts teljes adatmentést a Profilban. A telefon kérheti az ismeretlen alkalmazások telepítésének engedélyezését.
-
-A beta.5 automatikus buildje sikeres; a készülékes regressziós tesztelés még folyamatban van. A fő funkciók offline működnek, a YouTube Music külső online szolgáltatástól függ.
+Ez továbbra is Android béta; az automatikus build és regressziós tesztek nem helyettesítik a készülékes ellenőrzést.
 
 ## Mire használható?
 
 - **Napi átmozgatásra:** néhány perces, otthon is elvégezhető mozgásprogramokhoz.
-- **Személyre szabott edzéshez:** kiválasztott testtájak, célok, mozgástípusok és nehézség szerint.
+- **Személyre szabott edzéshez:** kiválasztott testtájak, célok, mozgástípusok és elérhető eszközök szerint.
 - **Mobilizálásra, nyújtásra és erősítésre:** bemelegítéssel, fő gyakorlati résszel és levezetéssel.
 - **Gyakorlatok megismerésére:** részletes szöveges útmutatóval, gyakori hibákkal, biztonsági megjegyzésekkel és 3D szemléltetéssel.
-- **Rutinépítésre:** heti célokkal, teljesítési naplóval, pontokkal, szintekkel, jelvényekkel és mozgássorozatokkal.
-- **Tudatos regenerációra:** vezetett, tízperces relaxációval, amely a pihenőnapokon is segíthet megőrizni a mozgássorozatot.
+- **Rutinépítésre:** opcionális heti célokkal, teljesítési naplóval, pontokkal, szintekkel, jelvényekkel és mozgássorozatokkal.
+- **Tudatos regenerációra:** vezetett relaxációval, amely a pihenőnapokon is segíthet megőrizni a mozgássorozatot.
 
 A Mozdulj! elsősorban az önálló, otthoni gyakorlást támogatja. A gyakorlatok és 3D ábrák tájékoztató jellegűek; nem helyettesítik az orvosi, gyógytornászi vagy edzői útmutatást.
 
 ## Az alkalmazás fő részei
 
-Az Androidon felül elhelyezett navigáció öt területre osztja a funkciókat:
+Az Androidon felül elhelyezett navigáció öt területre osztja a funkciókat. A főmenüpontok között csak a menüsávval lehet váltani; az edzéskártyák külön lapozhatók:
 
 | Menüpont | Feladata |
 | --- | --- |
@@ -64,9 +57,11 @@ Az Androidon felül elhelyezett navigáció öt területre osztja a funkciókat:
 
 Az első használatkor az alkalmazás magyar vagy angol nyelvválasztót jelenít meg, majd bekéri a mozgástervezéshez szükséges alapbeállításokat. A napi tervek és a havi célok ezek mentése után állnak össze. A beállítások később a Profilban módosíthatók.
 
+A Profil főoldalán opcionális becenév, illetve az Edzésbeállítások, Hangok és értesítések, Megjelenés, Mentés és visszaállítás, Alkalmazásadatok és útmutató érhető el. Az alkalmazásadatok a tényleges verziót, belső verziókódot, alkalmazásazonosítót és katalógusverziót mutatják; a hibajelentéshez személyes adatok nélkül másolhatók.
+
 ### Nyelv
 
-A **Profil → Nyelv** részen bármikor váltható a magyar és az angol felület. A nyelvválasztás független a telefon rendszernyelvétől, és frissítéskor megmarad. A korábbi, kizárólag magyar változatból frissítve a magyar marad az alapértelmezett nyelv. A gyári gyakorlatnevek, leírások, kategóriák, testtájak, eszközök és a 3D útmutató feliratai a kiválasztott nyelven jelennek meg.
+A **Profil** jobb felső sarkában lévő zászlós nyelvválasztóval bármikor váltható a magyar és az angol felület. A nyelvválasztás független a telefon rendszernyelvétől, és frissítéskor megmarad. A korábbi, kizárólag magyar változatból frissítve a magyar marad az alapértelmezett nyelv. A gyári gyakorlatnevek, leírások, kategóriák, testtájak, eszközök és a 3D útmutató feliratai a kiválasztott nyelven jelennek meg.
 
 ### Megjelenés és akadálymentesség
 
@@ -76,14 +71,13 @@ A **Profil → Megjelenés** részen világos vagy grafitszürke sötét téma v
 
 | Beállítás | Lehetőségek és szerep |
 | --- | --- |
-| **Gyakorlatsor időkerete** | 5, 10, 15, 20 vagy 30 perc. |
-| **Nehézségi szint** | Kezdő, középhaladó vagy haladó. A tervező ennek megfelelően válogat a gyakorlatokból. |
-| **Átvezetési idő** | 5–10 másodperc a gyakorlatok között. |
-| **Heti mozgáscél** | 1–7 aktív nap hetente. |
+| **Preferált edzésidő** | 10, 15 vagy 20 perc; a kezdőlapon elsőként megjelenő kártyát határozza meg. |
+| **Napváltás** | 00:00–03:00, alapértelmezésben éjfél, a telefon helyi ideje szerint. |
+| **Heti mozgáscél** | Opcionális, alapból kikapcsolt; 1–7 aktív nap hetente. |
 | **Fókusztesttájak** | Azok a területek, amelyekre a felhasználó több figyelmet szeretne fordítani. |
 | **Kedvelt mozgástípusok** | Például mobilizálás, nyújtás, erősítés, egyensúly, átmozgatás vagy légzőgyakorlat. |
 | **Elérhető eszközök** | Az otthon ténylegesen rendelkezésre álló felszerelés. |
-| **Hangok** | Visszaszámlálási hangjelzések és relaxációs háttérzene be-/kikapcsolása. |
+| **Hangok** | Visszaszámlálási hangjelzések és relaxációs hanganyag beállítása. |
 | **Napi emlékeztető** | Bekapcsolható értesítés, szabadon beállított időponttal. |
 
 A többszörös választások **kompakt, kijelölhető gombokkal** működnek. Ugyanarra az elemre újra koppintva a kijelölés megszüntethető. A testtájak csoportosított választóban szerepelnek: **Felsőtest**, **Alsótest**, valamint önálló **Teljes test** lehetőség. A csoportokon belüli „Mind” vezérlővel egyszerre több elem is kijelölhető.
@@ -94,55 +88,46 @@ Ha egy profilbeállítás az edzéstervet is érinti, az alkalmazás felajánlja
 
 ## 2. Napi gyakorlatsorok
 
-Minden edzésnaphoz **három különböző alap gyakorlatsor** tartozik:
+Minden nap három, lapozható gyakorlatsor a cél: **10, 15 és 20 perc**, lehetőség szerint különböző anatómiai fókuszokkal. Az edzéskártyák a becsült időt is mutatják. A profilban preferált idő csak a kezdőkártya helyét határozza meg.
 
-1. **Kímélő aktiválás** – átmozgatás, kontroll és könnyebb aktív feladatok.
-2. **Erő és stabilitás** – célzott izomaktiválás és stabilizáló gyakorlatok.
-3. **Egyensúly és testtudat** – változatos, tudatosan végzett mozdulatok.
+Az edzés egy fő testtájra és legfeljebb két kapcsolódó testtájra fókuszál. Indítás előtt csak ténylegesen összeállítható kombinációk választhatók. Ha a preferált testtájakhoz kevés megfelelő gyakorlat érhető el, a rendszer más területekkel próbálkozik; ha az időkeret nem tölthető ki, rövidebb, összefüggő programot kínálhat.
 
 A tervek nem véletlenszerű gyakorlatlisták. A tervező figyelembe veszi többek között:
 
-- a választott időkeretet, nehézséget, fókusztesttájakat és mozgásformákat;
+- a célidőt, fókusztesttájakat és preferált mozgásformákat;
 - a gyakorlatokhoz szükséges eszközöket és azok elérhetőségét;
 - a mozgásfázisok egymásra épülését és a célzott testtájak kapcsolatát;
 - a korábban elvégzett feladatokat, hogy a gyakorlás változatos maradjon;
 - a kedvenceket és a kifejezetten kért gyakorlatokat;
 - a több irányban, illetve mindkét oldalon végzendő mozgások céljait.
 
-### Bemelegítés, fő rész, levezetés
+### Bemelegítés, edzés, levezetés
 
-A gyakorlatsorok **három blokkra** épülnek. A fő rész terheléséhez igazodó bemelegítés előkészíti a mozgást, a levezetés pedig az érintett területek fokozatos megnyugtatását szolgálja. A rendszer nem tölt fel mindenáron egy időkeretet oda nem illő feladatokkal: a mozgásanyag összhangja elsőbbséget élvez a névleges percszám pontos kitöltésével szemben.
+A gyakorlatsorok **három blokkra** épülnek. Az edzés terheléséhez igazodó bemelegítés előkészíti a mozgást, a levezetés pedig az érintett területek fokozatos megnyugtatását szolgálja. A rendszer nem tölt fel mindenáron egy időkeretet oda nem illő feladatokkal: a mozgásanyag összhangja elsőbbséget élvez a névleges percszám pontos kitöltésével szemben.
 
 ### A gyakorlatsor testreszabása indítás előtt
 
 Az előnézetben a felhasználó:
 
 - **megnyithatja a gyakorlat részleteit** a gyakorlat sorára koppintva;
-- **másik gyakorlatra cserélhet** egy feladatot a jobb oldalon található Csere gombbal;
+- **másik gyakorlatra cserélhet** egy feladatot a Csere gombbal, azonos blokkhoz és testtájhoz illő alternatívára;
 - **kötelező gyakorlatokat jelölhet ki**, amelyek köré a rendszer újraösszeállítja a még el nem kezdett tervet;
 - az egyes gyakorlatok melletti kompakt **↑ / ↓ gombokkal egy-egy pozícióval feljebb vagy lejjebb helyezheti** a feladatokat azonos edzésblokkon belül;
-- a cserelehetőségeknél **kihagyhat egy-egy nem kívánt feladatot**, ha a terv összhangja ezt megengedi.
+- az edzés közben **1 Passért kihagyhat egy gyakorlatot**. A csere és az átrendezés ingyenes; az edzés megszakítása Pass nélkül is elérhető.
 
-A kihagyható gyakorlatok száma az időkerettől függ:
-
-| Gyakorlatsor hossza | Legfeljebb kihagyható feladat |
-| --- | ---: |
-| 5–10 perc | 1 |
-| 15–20 perc | 2 |
-| 30 perc | 3 |
-
-A korábban külön jobb és bal oldali alapgyakorlatok összevont, önálló elemekként szerepelnek. Az irányonként megadott idő- vagy ismétléscélokat a lejátszó egymás után kezeli; az összevont gyakorlat egyetlen feladatnak számít a cserénél, átrendezésnél és kihagyásnál. Az adott blokk legelső vagy legutolsó lehetséges helyén a megfelelő nyíl inaktív. Sorrendváltás után a lista igyekszik megőrizni a görgetési pozícióját. Kötelező gyakorlat nem hagyható ki. A módosítás nem bonthatja meg a szükséges bemelegítést, fő részt vagy levezetést.
+A korábban külön jobb és bal oldali alapgyakorlatok összevont, önálló elemekként szerepelnek. Az irányonként megadott idő- vagy ismétléscélokat a lejátszó egymás után kezeli; az összevont gyakorlat egyetlen feladatnak számít a cserénél, átrendezésnél és kihagyásnál. Az adott blokk legelső vagy legutolsó lehetséges helyén a megfelelő nyíl inaktív. Sorrendváltás után a lista igyekszik megőrizni a görgetési pozícióját. A kért gyakorlatok is kihagyhatók az edzés közben Pass használatával. A módosítás nem bonthatja meg a szükséges bemelegítést, edzést vagy levezetést.
 
 A szerkesztés és átrendezés csak **az edzés elindítása előtt** érhető el. A már folyamatban lévő terv megőrződik, nem alakul át váratlanul.
 
 ### Gyakorlatsor-állapotok
 
 - **Elérhető:** még nem kezdődött el.
-- **Folytatható:** megkezdett, félretett, de még nem lezárt gyakorlatsor.
+- **Folytatható:** az adott edzésnapon megkezdett, félretett, de még nem lezárt gyakorlatsor.
 - **Részben teljesítve:** lezárt edzés, amelyből legalább egy feladat elkészült, de nem az összes.
-- **Teljesítve:** a gyakorlatsor valamennyi feladata elkészült.
+- **Teljesítve:** legalább egy feladat elkészült, a többi pedig elkészült vagy Pass használatával szabályosan kihagyásra került.
+- **Megszakított, korábbi napi edzés:** a naplóban megmarad, de nem folytatható.
 
-Az edzés megszakítható és később folytatható. A lezárás különösen fontos az aktivitási statisztikáknál: önmagában az, hogy egy gyakorlat már elkészült, **még nem teszi aktívvá a napot**, amíg a teljes gyakorlatsor folytatható állapotban van.
+Az edzés megszakítható és ugyanazon edzésnapon később folytatható. A már megszerzett XP napváltáskor is megmarad. A lezárás különösen fontos az aktivitási statisztikáknál: önmagában az, hogy egy gyakorlat már elkészült, **még nem teszi aktívvá a napot**, amíg a teljes gyakorlatsor folytatható állapotban van.
 
 ## 3. Edzéslejátszó és segítség gyakorlás közben
 
@@ -151,10 +136,10 @@ Az edzéslejátszó feladata, hogy a telefon folyamatos figyelése nélkül is k
 - **Időzített és ismétlésszám-alapú gyakorlatokat** is kezel, irányonkénti célokkal és az oldalak közötti váltással.
 - Az első gyakorlat előtt rövid felkészülési visszaszámlálást ad.
 - A visszaszámláló **3, 2 és 1 másodpercnél** hangjelzést ad, a **0. másodpercnél** eltérő záróhang szól.
-- A gyakorlatok közötti **átvezetési idő** a profilban állítható.
+- A gyakorlatok közötti **átvezetési idő** 5–10 másodperc, a gyakorlatsorhoz rendelve.
 - Átvezetéskor megjelenik a következő gyakorlat neve és **lépésenkénti útmutatója**.
 - Ha a következő feladathoz eszköz szükséges, a felület azt **kiemelten jelzi**.
-- Az edzés **szüneteltethető**, a félbehagyott állapot menthető és folytatható.
+- A normál edzés **szüneteltethető**. Háttérbe helyezéskor automatikusan megáll az időzítő, visszatéréskor kézzel folytatható ugyanazon edzésnapon. Bezáráskor a mentett állapotból ugyanazon edzésnapon folytatható. Az állapot rendszeres mentése (10 másodperces ellenőrzőpontok és gyakorlatváltások) csökkenti a váratlan leállás miatti adatvesztést.
 - Az elvégzett feladatok, az aktívan eltöltött idő és a pontok bekerülnek a helyi előzményekbe.
 - A gyakorlatokhoz tartozó 3D útmutató követheti az időzítést és a kiválasztott mozgásirányt; ha egy útvonal nem játszható le a geometriai ellenőrzések mellett, állókép jelenik meg.
 
@@ -192,7 +177,7 @@ A beépített gyakorlatok teljes tartalma **írásvédett**: a név, a leírás,
 
 ### Mit tartalmaz egy gyakorlat adatlapja?
 
-- név, mozgástípus, érintett testtájak, nehézség;
+- név, mozgástípus, érintett testtájak és a megterhelőbb alapgyakorlatok jelölése;
 - bemelegítéshez, fő részhez vagy levezetéshez tartozó besorolás;
 - célzott időtartam vagy ismétlésszám;
 - szükséges felszerelés;
@@ -240,25 +225,15 @@ A modellekhez geometriai ellenőrzések tartoznak, ugyanakkor **a 3D ábrák sze
 
 ## 6. Relaxáció és regeneráló nap
 
-A három alap gyakorlatsor mellett minden nap elérhető egy **különálló, tízperces regeneráló program**. Edzés és relaxáció lejátszása közben a telefon képernyőjét az alkalmazás **ébren tartja**; a lejátszóból kilépve ez a beállítás megszűnik.
+A napi edzésektől elkülönítve minden nap elérhető egy regeneráló program. Akkor is használható, ha a napi edzések nem állíthatók össze.
 
-- Egyetlen, **megszakítás nélküli ellazulási szakaszból** áll.
-- Nem tartalmaz gyakorlatcserét, külön átvezetéseket vagy feladatkihagyást.
-- Rövid, természetes hangvételű útmutatást ad a test ellazításához és a figyelem visszatereléséhez.
-- A relaxáció **nem szüneteltethető**. A képernyőn lévő és a felső navigációs **Kilépés** gomb, valamint az Android visszalépésének használatakor megerősítés kéri, hogy a felhasználó valóban megszakítja-e a pihenést; az üzenet jelzi, hogy akkor **teljes tíz percet elölről kell kezdenie**. Ha a rendszer háttérbe kerül vagy más módon megszakad a folyamat, az alkalom jóváírás nélkül újrakezdődik.
-- Igény szerint háttérzene szólhat alatta.
+- **Magyar nyelven** az alapértelmezett hanganyag Székesvári Melinda vezetett relaxációja (10:29), offline, egyszeri lejátszással.
+- **Angol nyelven** csak saját, helyi hangfájlok választhatók; ezek hiányában a relaxáció csendben is elvégezhető.
+- Saját zenével vagy csendben a relaxáció 10:00 hosszúságú. A helyi lejátszási lista rendezhető, bővíthető és törölhető.
+- A relaxáció nem szüneteltethető, nem tekerhető és nem tartalmaz kihagyható feladatokat. Kilépéskor, háttérbe helyezéskor vagy alkalmazásbezáráskor a teljes időtartamot újra kell kezdeni. A megszakítás nélkül futó relaxáció átnyúlhat a napváltáson.
+- A teljes relaxáció megvédheti a mozgássorozatot, de nem számít aktív edzésnapnak, és nem jár érte XP.
 
-A zene be- és kikapcsolható. A **beépített zene** és a **saját zenék** külön választhatók; saját zene esetén **több hangfájlból rendezett lejátszási lista** állítható össze. A listában a számok feljebb és lejjebb mozgathatók, illetve eltávolíthatók. A fájlok az alkalmazás saját tárhelyére másolódnak, offline is használhatók, a lista a tíz perc alatt sorrendben szól, majd szükség esetén újraindul.
-
-Alternatívaként elmenthető egy **YouTube Music-lejátszási lista hivatkozása**, de a zeneforrás csak akkor jelenik meg, ha a telefonon telepítve van a YouTube Music alkalmazás és a felhasználó megerősítette, hogy rendelkezik **YouTube Music Premium vagy YouTube Premium** előfizetéssel. A telepítést az alkalmazás ellenőrzi; az előfizetést nem tudja automatikusan ellenőrizni.
-
-A relaxáció előnézetében a **„YouTube Music megnyitása”** gomb a mentett listát a telepített YouTube Music alkalmazásban nyitja meg. A felhasználó ott indítja a zenét, majd visszatér a Mozdulj!-ba, és elindítja a tízperces relaxációt. A lista **nem indítható garantáltan az alkalmazás elhagyása nélkül**: a YouTube Music nem biztosít ehhez nyilvános, teljes értékű Premium-lejátszási API-t. A Mozdulj! nem tölti le és nem játssza le saját maga a YouTube Music-hangfolyamot.
-
-**YouTube Music mini-lejátszó:** a relaxáció előnézetében és a futó relaxáció alatt az aktuális szám címe és előadója, valamint a **lejátszás/szünet, előző és következő** vezérlők megjelenhetnek. Ezek az Android `MediaSession` felületén működnek; a használatukhoz a felhasználónak külön engedélyeznie kell a **rendszerszintű értesítés-hozzáférést**. Ez a jogosultság önmagában széles körű (más alkalmazások értesítéseihez is hozzáférést biztosíthat); a Mozdulj! megvalósítása kizárólag a YouTube Music aktív médiaállapotát kérdezi le, más értesítéseket nem dolgoz fel vagy tárol. Az engedély bármikor visszavonható.
-
-**A relaxáció megszakításakor és sikeres befejezésekor** a Mozdulj! szüneteltetési parancsot küld a YouTube Musicnak, ha van elérhető média-munkamenet és szükséges jogosultság. A kilépési megerősítés **„Maradok”** válasza nem állítja le a zenét. A szüneteltetés kérése és a külső alkalmazás által való végrehajtása külön dolog, ezért az eredmény készülékfüggő. A YouTube Music saját alkalmazásablakát a Mozdulj! nem zárja be. Ebben a módban a Mozdulj! saját relaxációs zenéje nem indul el.
-
-A teljes tíz perc elvégzése **megvédheti az aktuális mozgássorozatot**, de a regeneráció **nem számít aktív edzésnapnak, és nem jár érte XP**. Ez tudatos különbség: a pihenés segíti a szokás fenntartását, de nem helyettesíti a lezárt alap gyakorlatsort az aktív napok statisztikájában.
+A YouTube Music integráció megszűnt. A korábbi ilyen forrásbeállítások a mentések kompatibilitása érdekében beolvashatók, de a szolgáltatás többé nem használható az alkalmazásból.
 
 ## 7. Aktív napok, mozgássorozat és napváltás
 
@@ -272,13 +247,13 @@ A teljes tíz perc elvégzése **megvédheti az aktuális mozgássorozatot**, de
 | Folyamatban, folytatható | Nem |
 | Lezárt, részben teljesített | **Igen**, ha legalább egy gyakorlat elkészült |
 | Lezárt, teljesen teljesített | **Igen** |
-| Teljes tízperces regeneráció | Nem; külön a mozgássorozatot védi |
+| Teljes regeneráció | Nem; külön a mozgássorozatot védi |
 
 A már elvégzett gyakorlatok után járó XP ettől függetlenül rögzülhet, de a napi aktivitás és a heti cél csak a gyakorlatsor lezárása után frissül.
 
 ### Éjjeli baglyoknak is megfelelő napváltás
 
-Az alkalmazás egy edzésnapot **hajnali 02:00-tól a következő nap 01:59:59-ig** számít, a telefon helyi ideje szerint. Így egy éjfél után, de hajnali kettő előtt befejezett edzés még az előző edzésnaphoz tartozik. A szabály a napi programok, a mozgássorozat és az aktivitási összesítések számításában is szerepet kap.
+A napváltás a **Profil → Edzésbeállítások** alatt 00:00 és 03:00 között állítható, alapértelmezetten éjfélkor történik. Az előtérben futó edzést nem szakítja meg: az XP, a teljesítés, a streak és a kihívások jóváírása a kezdés edzésnapjához tartozik. A háttérben szünetelő, félretett vagy bezárással megszakított edzés a következő edzésnapon már nem folytatható; az addigi XP megmarad. A már megnyitott edzésnap nem nyitható vissza a határ későbbre állításával.
 
 ### Streak és regenerációs védelem
 
@@ -290,11 +265,12 @@ A teljes regeneráció a sorozat megőrzésének másik lehetősége. **Sem a fr
 
 A Mozdulj! többféle, egymást kiegészítő ösztönzőt kínál:
 
-- **XP (tapasztalati pont):** az elvégzett gyakorlatokért járó pont, amelyből hosszú távú fejlődés követhető.
-- **Szintek:** a megszerzett XP alapján emelkedő szintjelző és következő célérték.
+- **XP (tapasztalati pont):** az elvégzett gyakorlatokért járó pont (gyakorlatonként 10 XP, edzésnaponként legfeljebb 150 XP), amelyből hosszú távú fejlődés követhető.
+- **Szintek:** az első szintlépéshez 750 XP, minden következőhöz 250 XP-vel több új pont szükséges. Szintlépésenként 1 Pass jár.
 - **Streak:** egymáshoz kapcsolódó aktív vagy védett napok sorozata.
+- **Pass:** 3 kezdő Pass, jelvényekért 1–5, heti célért 1, havi kihívás fokozataiért 1/2/3 és minden szintlépésért 1 Pass. Egy kihagyás 1 Pass; a kihagyott gyakorlat nem ad XP-t. A készlet nem jár le.
 - **Streak freeze:** korlátozottan gyűjthető védelem kimaradt napokra.
-- **Heti cél:** előre meghatározott számú aktív nap és annak teljesítési visszajelzése.
+- **Heti cél (opcionális):** a felhasználó által választott aktív napok száma és teljesítési visszajelzése; kikapcsolva nem befolyásolja az aktivitást, XP-t vagy streaket.
 - **Havi kihívások:** személyes beállításokhoz igazodó, három különböző cél; több elérhető jutalomszinttel.
 - **Jelvények:** tartós eredmények, például első gyakorlat, változatos mozgások, kitartás vagy rendszeres regeneráció után.
 
@@ -368,9 +344,9 @@ A 3D megjelenítő az alkalmazásba csomagolt **HTML/JavaScript/WebGL** felület
 | Tulajdonság | Érték |
 | --- | --- |
 | Alkalmazás neve | Mozdulj! |
-| Aktuális master tesztverzió | **1.0.0-beta.5** · [aláírt build #57](https://github.com/merthb/Mozdulj-app/actions/runs/49305135526) |
-| Legutóbbi GitHub Release | [`v1.0.0-beta.5`](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.5) |
-| Android APK | **1.0.0-beta.5** · verziókód: **37** |
+| Forrásverzió | **1.0.0-beta.7** |
+| Közzétett kiadások | [GitHub Releases](https://github.com/merthb/Mozdulj-app/releases) |
+| Android kiadási verzió | **1.0.0-beta.7** · verziókód: **40** |
 | Alapkatalógus | v66 · 269 gyakorlat |
 | Android alkalmazásazonosító | `hu.mozdulj.preview` |
 | Célkeretrendszer | `net10.0-android` |
@@ -382,7 +358,7 @@ A 3D megjelenítő az alkalmazásba csomagolt **HTML/JavaScript/WebGL** felület
 
 A forrás Visual Studióban, telepített **.NET 10 SDK**, **.NET MAUI** és **Android workload** mellett nyitható meg és fordítható. Az Android-alkalmazáshoz megfelelő Android SDK, emulátor vagy csatlakoztatott készülék szükséges.
 
-A projekt forráscsomagja **nem azonos egy kész, aláírt és telepíthető APK-val**. A `master` ágra érkező commitok után a **GitHub Actions automatikusan épít és ellenőrzi az aláírt Android APK-t**, amely a sikeres futás `Artifacts` részében található. A beta.5 aláírt APK-ja önálló GitHub Release-ként is elérhető, az Actions artifact lejáratától függetlenül.
+A projekt forráscsomagja **nem azonos egy kész, aláírt és telepíthető APK-val**. A `master` ágra érkező commitok után a **GitHub Actions automatikusan épít és ellenőrzi az aláírt Android APK-t**, amely a sikeres futás `Artifacts` részében található. A sikeres, verzióellenőrzött aláírt buildből külön GitHub pre-release készül, az Actions artifact lejáratától függetlenül.
 
 A fejlesztői ágakon a CI futtatja a JavaScript 3D regressziós teszteket, a célzott Core regressziókat és az Android-fordítást. Helyben a megfelelő SDK és Node.js mellett:
 
@@ -400,7 +376,7 @@ A sikeres CI-fordítás nem helyettesíti az eszközön történő tesztelést: 
 - A program a **rendszeres, fokozatos mozgás** támogatására készült, nem orvosi diagnosztikai vagy rehabilitációs eszköz.
 - A gyakorlatok biztonságos végrehajtásához a szöveges útmutató és az egyéni terhelhetőség az elsődleges; a 3D nézet **szemléltetés**, nem szakmailag hitelesített mozgásrögzítés.
 - Szokatlan fájdalom, szédülés vagy bizonytalanság esetén a gyakorlatot abba kell hagyni, és szükség esetén szakember tanácsát kell kérni.
-- A választott nehézség, időkeret és eszközök miatt előfordulhat, hogy a rendszer nem tud megfelelően összeillő gyakorlatsort előállítani. Ilyenkor a profilbeállításokat érdemes módosítani.
+- A kevés engedélyezett gyakorlat, az időkeret és az eszközök miatt előfordulhat, hogy a rendszer nem tud megfelelően összeillő gyakorlatsort előállítani. Ilyenkor a profilbeállításokat érdemes módosítani.
 - A heti cél, az aktív napok és a streak **nem azonos fogalmak**: egy végigvitt regeneráció megvédheti a sorozatot, de nem helyettesíti az aktív edzésnapot.
 - A személyes adatok helyi tárolása miatt a készülék elvesztése vagy az alkalmazás eltávolítása adatvesztéssel járhat, ha nincs használható mentés.
 

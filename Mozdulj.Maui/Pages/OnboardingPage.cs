@@ -12,8 +12,6 @@ public sealed class OnboardingPage : ContentPage
 {
     private readonly AppState _state;
     private readonly Picker _minutes = new() { Title = AppLocalization.Text("DurationPrompt") };
-    private readonly Picker _difficulty = new() { Title = AppLocalization.Text("DifficultyPrompt") };
-    private readonly Picker _transition = new() { Title = AppLocalization.Text("RestPrompt") };
     private readonly Picker _weeklyDays = new() { Title = AppLocalization.Text("WeeklyGoal") };
     private readonly Button _save = UI.Button(AppLocalization.Text("SaveStart"));
     private readonly List<string> _regions;
@@ -22,7 +20,7 @@ public sealed class OnboardingPage : ContentPage
     private readonly UserPreferences _draft;
     private bool _saving;
 
-    private static readonly int[] Durations = [5, 10, 15, 20, 30];
+    private static readonly int[] Durations = WorkoutFocus.Durations;
 
     public OnboardingPage(AppState state)
     {
@@ -56,6 +54,10 @@ public sealed class OnboardingPage : ContentPage
             AppLocalization.Text("SetupInfo"),
             15, color:UI.Muted));
 
+        var quick=UI.Button(AppLocalization.Text("QuickStartDefaults"));
+        quick.Clicked+=async (_,_)=>await FinishAsync(useDefaults:true);
+        content.Children.Add(quick);
+        content.Children.Add(UI.Label(AppLocalization.Text("QuickStartHint"),13,color:UI.Muted));
         // The same standard restore action is available before first setup,
         // so a reinstalled user does not have to create a replacement profile.
         var restore=UI.Button(AppLocalization.Text("RestoreBackup"),false);
@@ -79,20 +81,17 @@ public sealed class OnboardingPage : ContentPage
             restore));
 
         foreach (var value in Durations) _minutes.Items.Add(AppLocalization.Format("Minutes", value));
-        _minutes.SelectedIndex = Math.Max(0, Array.IndexOf(Durations, pref.WorkoutMinutes));
-        foreach (var label in new[] { AppLocalization.Text("Beginner"), AppLocalization.Text("Intermediate"), AppLocalization.Text("Advanced") }) _difficulty.Items.Add(label);
-        _difficulty.SelectedIndex = Math.Clamp(pref.MaximumDifficulty - 1, 0, 2);
-        for (var n = 5; n <= 10; n++) _transition.Items.Add(AppLocalization.Format("Seconds", n));
-        _transition.SelectedIndex = Math.Clamp(pref.TransitionSeconds - 5, 0, 5);
+        _minutes.SelectedIndex = Math.Max(0, Array.IndexOf(Durations, WorkoutFocus.PreferredMinutes(pref.WorkoutMinutes)));
+        _weeklyDays.Items.Add(AppLocalization.Text("NoWeeklyGoal"));
         for (var n = 1; n <= 7; n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
-        _weeklyDays.SelectedIndex = Math.Clamp(pref.WeeklyTargetDays - 1, 0, 6);
+        _weeklyDays.SelectedIndex = Math.Clamp(pref.WeeklyTargetDays, 0, 7);
 
         content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("DailyMovement"), 19, true),
-            Labeled(AppLocalization.Text("WorkoutLength"), _minutes),
-            Labeled(AppLocalization.Text("Difficulty"), _difficulty),
-            Labeled(AppLocalization.Text("ExerciseTransition"), _transition),
-            Labeled(AppLocalization.Text("WeeklyMovement"), _weeklyDays)));
+            Labeled(AppLocalization.Text("PreferredDuration"), _minutes),
+            UI.Label(AppLocalization.Text("PreferredDurationHint"),13,color:UI.Muted),
+            Labeled(AppLocalization.Text("WeeklyMovement"), _weeklyDays),
+            UI.Label(AppLocalization.Text("OptionalWeeklyGoalHint"),13,color:UI.Muted)));
 
         content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("FocusAreas"), 19, true),
             UI.Label(AppLocalization.Text("FocusInfo"), 13, color:UI.Muted),
@@ -141,7 +140,7 @@ public sealed class OnboardingPage : ContentPage
         body.Children.Add(UI.Card(group));
     }
 
-    private async Task FinishAsync()
+    private async Task FinishAsync(bool useDefaults=false)
     {
         if (_saving) return;
         _saving = true;
@@ -149,10 +148,10 @@ public sealed class OnboardingPage : ContentPage
         try
         {
             _draft.WorkoutMinutes = Durations[Math.Max(0, _minutes.SelectedIndex)];
-            _draft.MaximumDifficulty = Math.Clamp(_difficulty.SelectedIndex + 1, 1, 3);
-            _draft.TransitionSeconds = Math.Clamp(_transition.SelectedIndex + 5, 5, 10);
-            _draft.WeeklyTargetDays = Math.Clamp(_weeklyDays.SelectedIndex + 1, 1, 7);
-            await _state.CompleteInitialSetupAsync(_draft);
+
+            _draft.WeeklyTargetDays = Math.Clamp(_weeklyDays.SelectedIndex, 0, 7);
+            var chosen=useDefaults?new UserPreferences{UserId=_draft.UserId}:_draft;
+            await _state.CompleteInitialSetupAsync(chosen);
             if (Window != null) Window.Page = new RootTabs(_state);
         }
         catch (Exception e)

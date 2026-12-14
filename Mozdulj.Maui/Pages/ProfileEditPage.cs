@@ -2,6 +2,7 @@ using Mozdulj.Core;
 using Mozdulj.Maui.Services;
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Devices;
+using System.Text.Json;
 
 namespace Mozdulj.Maui.Pages;
 
@@ -12,38 +13,34 @@ namespace Mozdulj.Maui.Pages;
 public sealed class ProfileEditPage : ContentPage
 {
     private readonly AppState _state;
+    private readonly bool _workoutSection;
     private readonly UserPreferences _draft;
-    private readonly int _initialMinutes;
-    private readonly int _initialDifficulty;
-    private readonly int _initialTransition;
     private readonly Picker _minutes=new(){Title=AppLocalization.Text("SettingsUi001")};
-    private readonly Picker _difficulty=new(){Title=AppLocalization.Text("DifficultyPrompt")};
-    private readonly Picker _transition=new(){Title=AppLocalization.Text("SettingsUi002")};
     private readonly Picker _weeklyDays=new(){Title=AppLocalization.Text("WeeklyMovement")};
+    private readonly TimePicker _dayBoundary=new(){Format="HH:mm"};
     private readonly Switch _reminderEnabled = new() { OnColor=UI.Teal };
     private readonly TimePicker _reminderTime = new();
     private readonly Switch _countdownSounds = new() { OnColor=UI.Teal };
     private readonly Switch _relaxationMusic = new() { OnColor=UI.Teal };
     private readonly Picker _relaxationSource = new() { Title = AppLocalization.Text("SettingsUi003") };
-    private readonly Switch _youtubePremium = new() { OnColor = UI.Teal };
-    private readonly Entry _youtubePlaylistUrl = new()
-        { Placeholder = "https://music.youtube.com/playlist?list=...", Keyboard = Keyboard.Url };
     private readonly Button _save=UI.Button(AppLocalization.Text("SettingsUi004"));
     private bool _saving;
-    private static readonly int[] DurationOptions=[5,10,15,20,30];
+    private bool _leaving;
+    private readonly string _initialSignature;
+    private static readonly int[] DurationOptions=WorkoutFocus.Durations;
 
-    public ProfileEditPage(AppState state)
+    public ProfileEditPage(AppState state, bool workoutSection = true)
     {
         _state=state;
-        UI.Setup(this,AppLocalization.Text("SettingsUi005"));
+        _workoutSection=workoutSection;
+        UI.Setup(this,AppLocalization.Text(workoutSection ? "ProfileWorkoutSettings" : "ProfileSoundMenu"));
+        NavigationPage.SetHasNavigationBar(this,false);
         var p=state.Preferences;
-        var youtubeInstalled = YouTubeMusicSupport.IsInstalled();
-        _initialMinutes=p.WorkoutMinutes;_initialDifficulty=p.MaximumDifficulty;_initialTransition=p.TransitionSeconds;
         _draft=new UserPreferences
         {
-            UserId=p.UserId,WorkoutMinutes=p.WorkoutMinutes,
+            UserId=p.UserId,Nickname=p.Nickname,WorkoutMinutes=p.WorkoutMinutes,
             TransitionSeconds=p.TransitionSeconds,MaximumDifficulty=p.MaximumDifficulty,
-            WeeklyTargetDays=p.WeeklyTargetDays,
+            WeeklyTargetDays=p.WeeklyTargetDays,DayBoundaryMinutes=p.DayBoundaryMinutes,
             DailyReminderEnabled=p.DailyReminderEnabled,
             DailyReminderHour=p.DailyReminderHour,DailyReminderMinute=p.DailyReminderMinute,
             CountdownSoundsEnabled=p.CountdownSoundsEnabled,
@@ -58,23 +55,24 @@ public sealed class ProfileEditPage : ContentPage
             AvailableEquipment=p.AvailableEquipment.ToList(),ExcludedExercises=p.ExcludedExercises.ToList()
         };
         var body=UI.Stack();
-        body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi006"),25,true));
         body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi007"),13,color:UI.Muted));
         foreach(var n in DurationOptions) _minutes.Items.Add(AppLocalization.Format("Minutes", n));
-        _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,p.WorkoutMinutes));
-        foreach(var difficulty in new[]{AppLocalization.Text("Beginner"),AppLocalization.Text("Intermediate"),AppLocalization.Text("Advanced")})_difficulty.Items.Add(difficulty);
-        _difficulty.SelectedIndex=Math.Clamp(p.MaximumDifficulty-1,0,2);
-        foreach(var n in Enumerable.Range(5,6))_transition.Items.Add(AppLocalization.Format("Seconds", n));
-        _transition.SelectedIndex=Math.Clamp(p.TransitionSeconds-5,0,5);
+        _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,WorkoutFocus.PreferredMinutes(p.WorkoutMinutes)));
+        _weeklyDays.Items.Add(AppLocalization.Text("NoWeeklyGoal"));
         for(var n=1;n<=7;n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
-        _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays-1,0,6);
-        body.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Text("ProfileWorkoutSettings"),19,true),
-            SettingRow(AppLocalization.Text("TargetDuration"),_minutes),
-            SettingRow(AppLocalization.Text("MaxDifficulty"),_difficulty),
-            SettingRow(AppLocalization.Text("SettingsUi008"),_transition),
-            SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays)
+        _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays,0,7);
+        _dayBoundary.Time=TimeSpan.FromMinutes(Math.Clamp(p.DayBoundaryMinutes??0,0,180));
+        if (workoutSection) body.Children.Add(UI.Card(
+            UI.Label(AppLocalization.Text("DailyMovement"),19,true),
+            SettingRow(AppLocalization.Text("PreferredDuration"),_minutes),
+            UI.Label(AppLocalization.Text("PreferredDurationHint"),12,color:UI.Muted),
+            SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays),
+            UI.Label(AppLocalization.Text("OptionalWeeklyGoalHint"),12,color:UI.Muted),
+            SettingRow(AppLocalization.Text("DayBoundary"),_dayBoundary),
+            UI.Label(AppLocalization.Text("DayBoundaryHint"),12,color:UI.Muted)
         ));
+        if (!workoutSection)
+        {
         _reminderEnabled.IsToggled=p.DailyReminderEnabled;
         _reminderTime.Time=new TimeSpan(p.DailyReminderHour,p.DailyReminderMinute,0);
         _countdownSounds.IsToggled=p.CountdownSoundsEnabled;
@@ -90,19 +88,14 @@ public sealed class ProfileEditPage : ContentPage
                 DisplayName = AppLocalization.Text("ProfileLegacyAudio")
             });
 
-        _youtubePremium.IsToggled = youtubeInstalled && p.RelaxationYouTubeMusicPremiumConfirmed;
-        _relaxationSource.Items.Add(AppLocalization.Text("SettingsUi009"));
+        var english=AppLocalization.IsEnglish;
+        if(!english) _relaxationSource.Items.Add(AppLocalization.Text("GuidedRelaxationTitle")+" – "+RecoveryRoutine.GuidedAuthor);
         _relaxationSource.Items.Add(AppLocalization.Text("SettingsUi010"));
-        if (youtubeInstalled && _youtubePremium.IsToggled)
-            _relaxationSource.Items.Add("YouTube Music");
-        _relaxationSource.SelectedIndex = youtubeInstalled && _youtubePremium.IsToggled &&
-            _draft.RelaxationMusicSource == RelaxationAudioReferences.YouTubeMusic ? 2
-            : RelaxationAudioReferences.EffectiveSource(_draft) == RelaxationAudioReferences.Custom ? 1 : 0;
-        _youtubePlaylistUrl.Text = _draft.RelaxationYouTubeMusicPlaylistUrl;
+        _relaxationSource.SelectedIndex = english ? 0 :
+            RelaxationAudioReferences.EffectiveSource(_draft) == RelaxationAudioReferences.Custom ? 1 : 0;
 
         var playlistContainer = new VerticalStackLayout { Spacing = 7 };
         var localMusicPanel = new VerticalStackLayout { Spacing = 7 };
-        var youtubeMusicPanel = new VerticalStackLayout { Spacing = 7 };
         var playlistHint = UI.Label("", 13, color: UI.Muted);
 
         void RebuildPlaylist()
@@ -210,7 +203,7 @@ public sealed class ProfileEditPage : ContentPage
                         { FileName = fileName, DisplayName = result.FileName });
                 }
                 _draft.RelaxationAudioFileName = "";
-                if (_draft.RelaxationPlaylist.Count > 0) _relaxationSource.SelectedIndex = 1;
+                if (_draft.RelaxationPlaylist.Count > 0) _relaxationSource.SelectedIndex = english ? 0 : 1;
                 RebuildPlaylist();
             }
             catch (Exception ex)
@@ -220,61 +213,32 @@ public sealed class ProfileEditPage : ContentPage
             }
         };
 
-        var defaultTracks = UI.Button(AppLocalization.Text("SettingsUi019"), false);
+        var defaultTracks = UI.Button(AppLocalization.Text("ClearLocalTracks"), false);
         defaultTracks.Clicked += (_, _) =>
         {
             _draft.RelaxationPlaylist.Clear();
             _draft.RelaxationAudioFileName = "";
-            _relaxationSource.SelectedIndex = 0;
+            if(!english) _relaxationSource.SelectedIndex = 0;
             RebuildPlaylist();
         };
         localMusicPanel.Children.Add(playlistHint);
         localMusicPanel.Children.Add(playlistContainer);
         localMusicPanel.Children.Add(selectTracks);
         localMusicPanel.Children.Add(defaultTracks);
-        youtubeMusicPanel.Children.Add(UI.Label(
-            AppLocalization.Text("SettingsUi020"),
-            13, color: UI.Muted));
-        youtubeMusicPanel.Children.Add(UI.Label(AppLocalization.Text("SettingsUi021"), 14, true));
-        youtubeMusicPanel.Children.Add(_youtubePlaylistUrl);
-
-        void UpdateMusicPanel()
-        {
-            localMusicPanel.IsVisible = _relaxationSource.SelectedIndex == 1;
-            youtubeMusicPanel.IsVisible = _relaxationSource.SelectedIndex == 2;
-        }
-        _relaxationSource.SelectedIndexChanged += (_, _) => UpdateMusicPanel();
-        var premiumPanel = new VerticalStackLayout { Spacing = 4, IsVisible = youtubeInstalled };
-        premiumPanel.Children.Add(SettingRow(AppLocalization.Text("SettingsUi022"),_youtubePremium));
-        premiumPanel.Children.Add(UI.Label(
-            AppLocalization.Text("SettingsUi023"),
-            12, color: UI.Muted));
-        _youtubePremium.Toggled += (_, _) =>
-        {
-            if (youtubeInstalled && _youtubePremium.IsToggled)
-            {
-                if (_relaxationSource.Items.Count == 2)
-                    _relaxationSource.Items.Add("YouTube Music");
-            }
-            else
-            {
-                if (_relaxationSource.SelectedIndex == 2)
-                    _relaxationSource.SelectedIndex = 0;
-                if (_relaxationSource.Items.Count > 2)
-                    _relaxationSource.Items.RemoveAt(2);
-            }
-            UpdateMusicPanel();
-        };
+        void UpdateMusicPanel() => localMusicPanel.IsVisible=english || _relaxationSource.SelectedIndex==1;
+        _relaxationSource.SelectedIndexChanged+=(_,_)=>UpdateMusicPanel();
         UpdateMusicPanel();
-
-        var musicDetails = new VerticalStackLayout { Spacing = 8, IsVisible = _relaxationMusic.IsToggled };
-        musicDetails.Children.Add(premiumPanel);
-        musicDetails.Children.Add(UI.Label(AppLocalization.Text("SettingsUi003"),14,true));
-        musicDetails.Children.Add(_relaxationSource);
+        var musicDetails=new VerticalStackLayout { Spacing=8, IsVisible=_relaxationMusic.IsToggled };
+        if(!english)musicDetails.Children.Add(UI.Label(AppLocalization.Text("GuidedAudioDurationHint"),13,color:UI.Muted));
+        if(!english)
+        {
+            musicDetails.Children.Add(UI.Label(AppLocalization.Text("SettingsUi003"),14,true));
+            musicDetails.Children.Add(_relaxationSource);
+        }
+        else musicDetails.Children.Add(UI.Label(AppLocalization.Text("EnglishLocalAudioOnly"),13,color:UI.Muted));
         musicDetails.Children.Add(localMusicPanel);
-        musicDetails.Children.Add(youtubeMusicPanel);
         _relaxationMusic.Toggled += (_, _) => musicDetails.IsVisible = _relaxationMusic.IsToggled;
-        body.Children.Add(UI.Card(
+        if (!workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileAudioSettings"),19,true),
             SettingRow(AppLocalization.Text("SettingsUi025"),_countdownSounds),
             SettingRow(AppLocalization.Text("SettingsUi026"),_relaxationMusic),
@@ -283,98 +247,145 @@ public sealed class ProfileEditPage : ContentPage
         var reminderTimeRow = SettingRow(AppLocalization.Text("SettingsUi028"),_reminderTime);
         reminderTimeRow.IsVisible = _reminderEnabled.IsToggled;
         _reminderEnabled.Toggled += (_, _) => reminderTimeRow.IsVisible = _reminderEnabled.IsToggled;
-        body.Children.Add(UI.Card(
+        if (!workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileNotificationSettings"),19,true),
             SettingRow(AppLocalization.Text("SettingsUi027"),_reminderEnabled),
             reminderTimeRow,
             UI.Label(AppLocalization.Text("SettingsUi029"),12,color:UI.Muted)
         ));
+        }
+        if (workoutSection)
+        {
         body.Children.Add(UI.Card(UI.Label(AppLocalization.Text("FocusRegions"),18,true),
+            UI.Label(AppLocalization.Text("PreferenceNotFilter"),13,color:UI.Muted),
             RegionChoices.Create(_state.Exercises,_draft.FocusRegions)));
-        AddChoices(body,AppLocalization.Text("PreferredTypes"),_state.Catalog.Categories,_draft.PreferredCategories);
-        AddChoices(body,AppLocalization.Text("Equipment"),_state.Exercises.SelectMany(x=>x.Equipment).Distinct().OrderBy(x=>x),_draft.AvailableEquipment);
+        AddChoices(body,AppLocalization.Text("PreferredTypes"),AppLocalization.Text("PreferenceNotFilter"),
+            _state.Catalog.Categories,_draft.PreferredCategories);
+        AddChoices(body,AppLocalization.Text("Equipment"),AppLocalization.Text("EquipmentInfo"),
+            _state.Exercises.SelectMany(x=>x.Equipment).Distinct().OrderBy(x=>x),_draft.AvailableEquipment);
 
+        }
         var cancel=UI.Button(AppLocalization.Text("Cancel"),false);
-        cancel.Clicked+=async (_,_)=>await Navigation.PopModalAsync();
+        cancel.Clicked+=async (_,_)=>await LeaveAsync();
         _save.Clicked+=async (_,_)=>await SaveAsync();
         var footer=new Grid{ColumnSpacing=10,Padding=new Thickness(16,10,16,14),BackgroundColor=UI.CardColor,
             ColumnDefinitions={new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)},
                 new ColumnDefinition{Width=new GridLength(2,GridUnitType.Star)}}};
         Grid.SetColumn(cancel,0);Grid.SetColumn(_save,1);
         footer.Children.Add(cancel);footer.Children.Add(_save);
-        var main=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},
+        var back=UI.Button("←",false);
+        back.MinimumWidthRequest=48;
+        SemanticProperties.SetDescription(back,AppLocalization.Text("ProfileBack"));
+        back.Clicked+=async (_,_)=>await LeaveAsync();
+        var header=new Grid { Padding=new Thickness(18,12,18,4),ColumnSpacing=12,
+            ColumnDefinitions={new ColumnDefinition{Width=GridLength.Auto},new ColumnDefinition{Width=GridLength.Star}} };
+        var title=UI.Label(Title,21,true);
+        title.VerticalOptions=LayoutOptions.Center;
+        header.Add(back,0,0);header.Add(title,1,0);
+        var main=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Auto},new RowDefinition{Height=GridLength.Star},
             new RowDefinition{Height=GridLength.Auto}}};
         var scrolling=new ScrollView{Content=body};
-        Grid.SetRow(scrolling,0);Grid.SetRow(footer,1);
-        main.Children.Add(scrolling);main.Children.Add(footer);
+        Grid.SetRow(header,0);Grid.SetRow(scrolling,1);Grid.SetRow(footer,2);
+        main.Children.Add(header);main.Children.Add(scrolling);main.Children.Add(footer);
         Content=main;
+        _initialSignature=EditorSignature();
+    }
+
+    private string EditorSignature()
+    {
+        if (_workoutSection) return JsonSerializer.Serialize(new
+        {
+            Minutes=_minutes.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,DayBoundary=_dayBoundary.Time,
+            _draft.FocusRegions,_draft.PreferredCategories,_draft.AvailableEquipment
+        });
+        return JsonSerializer.Serialize(new
+        {
+            Reminder=_reminderEnabled.IsToggled,Time=_reminderTime.Time,
+            Countdown=_countdownSounds.IsToggled,Music=_relaxationMusic.IsToggled,
+            Source=_relaxationSource.SelectedIndex,_draft.RelaxationPlaylist
+        });
+    }
+
+    private async Task LeaveAsync()
+    {
+        if (_saving || _leaving) return;
+        _leaving=true;
+        try
+        {
+            if (_initialSignature!=EditorSignature() &&
+                !await DisplayAlertAsync(AppLocalization.Text("ProfileDiscardTitle"),AppLocalization.Text("ProfileDiscardMessage"),
+                    AppLocalization.Text("ProfileDiscard"),AppLocalization.Text("Cancel"))) return;
+            await Navigation.PopModalAsync();
+        }
+        finally { _leaving=false; }
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        _=LeaveAsync();
+        return true;
     }
 
     private async Task SaveAsync()
     {
-        if(_saving)return;
+        if(_saving || _leaving)return;
         _saving=true;_save.IsEnabled=false;
         try
         {
+            if (_workoutSection)
+            {
             _draft.WorkoutMinutes=DurationOptions[Math.Max(0,_minutes.SelectedIndex)];
-            _draft.MaximumDifficulty=Math.Max(1,_difficulty.SelectedIndex+1);
-            _draft.TransitionSeconds=Math.Clamp(_transition.SelectedIndex+5,5,10);
-            _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex+1,1,7);
+            // Difficulty and transition length no longer filter or determine the daily offers.
+            _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex,0,7);
+            var boundary=(int)(_dayBoundary.Time??TimeSpan.Zero).TotalMinutes;
+            if(!WorkoutDay.ValidBoundary(boundary))
+            {
+                await DisplayAlertAsync(AppLocalization.Text("DayBoundary"),AppLocalization.Text("DayBoundaryInvalid"),AppLocalization.Text("OK"));
+                return;
+            }
+            _draft.DayBoundaryMinutes=boundary==0?null:boundary;
+            }
+            else
+            {
             _draft.DailyReminderEnabled=_reminderEnabled.IsToggled;
             var chosenTime=_reminderTime.Time ?? new TimeSpan(19,0,0);
             _draft.DailyReminderHour=chosenTime.Hours;
             _draft.DailyReminderMinute=chosenTime.Minutes;
             _draft.CountdownSoundsEnabled=_countdownSounds.IsToggled;
             _draft.RelaxationMusicEnabled=_relaxationMusic.IsToggled;
-            _draft.RelaxationYouTubeMusicPremiumConfirmed =
-                YouTubeMusicSupport.IsInstalled() && _youtubePremium.IsToggled;
-            _draft.RelaxationMusicSource =
-                _draft.RelaxationYouTubeMusicPremiumConfirmed &&
-                _relaxationSource.SelectedIndex == 2 ? RelaxationAudioReferences.YouTubeMusic
-                : _relaxationSource.SelectedIndex == 1 ? RelaxationAudioReferences.Custom
-                : RelaxationAudioReferences.BuiltIn;
-            if (_draft.RelaxationMusicEnabled &&
-                _draft.RelaxationMusicSource == RelaxationAudioReferences.Custom &&
-                !_draft.RelaxationPlaylist.Any(track =>
-                    RelaxationAudioReferences.IsAvailable(FileSystem.Current.AppDataDirectory, track.FileName)))
-                throw new InvalidDataException(AppLocalization.Text("SettingsUi030"));
-            _draft.RelaxationYouTubeMusicPlaylistUrl = (_youtubePlaylistUrl.Text ?? "").Trim();
-            if (_draft.RelaxationMusicEnabled && _draft.RelaxationMusicSource == "youtube_music")
-            {
-                if (!Uri.TryCreate(_draft.RelaxationYouTubeMusicPlaylistUrl, UriKind.Absolute, out var musicUrl) ||
-                    musicUrl.Scheme != Uri.UriSchemeHttps ||
-                    musicUrl.Host is not ("music.youtube.com" or "www.youtube.com" or "youtube.com") ||
-                    !musicUrl.AbsolutePath.Equals("/playlist", StringComparison.OrdinalIgnoreCase) ||
-                    !musicUrl.Query.Contains("list=", StringComparison.Ordinal))
-                    throw new InvalidDataException(AppLocalization.Text("SettingsUi031"));
+            _draft.RelaxationYouTubeMusicPremiumConfirmed=false;
+            _draft.RelaxationYouTubeMusicPlaylistUrl="";
+            // English uses its local list without overwriting the Hungarian source choice.
+            if(!AppLocalization.IsEnglish)
+                _draft.RelaxationMusicSource=_relaxationSource.SelectedIndex==1
+                    ? RelaxationAudioReferences.Custom : RelaxationAudioReferences.BuiltIn;
+            else if(_draft.RelaxationMusicSource==RelaxationAudioReferences.YouTubeMusic)
+                _draft.RelaxationMusicSource=RelaxationAudioReferences.BuiltIn;
             }
             var previous=_state.Preferences;
-            bool planningChanged = previous.WorkoutMinutes!=_draft.WorkoutMinutes ||
-                previous.MaximumDifficulty!=_draft.MaximumDifficulty ||
-                previous.TransitionSeconds!=_draft.TransitionSeconds ||
-                previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
-                !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
-                !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
-                !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);
-            bool monthlyRelevant=previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
-                previous.MaximumDifficulty!=_draft.MaximumDifficulty ||
-                !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
-                !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
-                !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);
+            // Selection order and preferred landing-card duration do not change the workout content.
+            bool planningChanged = !SameSelection(previous.FocusRegions,_draft.FocusRegions) ||
+                !SameSelection(previous.PreferredCategories,_draft.PreferredCategories) ||
+                !SameSelection(previous.AvailableEquipment,_draft.AvailableEquipment);
+            // Toggling a motivational weekly goal must not prompt to replace existing monthly challenges.
             bool applyToday=false,refreshMonth=false;
             if(planningChanged)
-                applyToday=await DisplayAlertAsync(AppLocalization.Text("SettingsUi032"),
-                    AppLocalization.Text("SettingsUi033"),
-                    AppLocalization.Text("SettingsUi034"), AppLocalization.Text("SettingsUi035"));
-            if(monthlyRelevant)
-                refreshMonth=await DisplayAlertAsync(AppLocalization.Text("SettingsUi036"),
-                    AppLocalization.Text("SettingsUi037"),
-                    AppLocalization.Text("SettingsUi038"), AppLocalization.Text("SettingsUi039"));
+            {
+                var tomorrow=AppLocalization.Text("ApplyFutureOnly");
+                var today=AppLocalization.Text("ApplyTodayOnly");
+                var month=AppLocalization.Text("ApplyMonthOnly");
+                var both=AppLocalization.Text("ApplyTodayAndMonth");
+                var choice=await DisplayActionSheetAsync(AppLocalization.Text("ApplyPreferenceChanges"),
+                    AppLocalization.Text("Cancel"),null,tomorrow,today,month,both);
+                if(choice!=tomorrow && choice!=today && choice!=month && choice!=both)return;
+                applyToday=choice==today||choice==both;
+                refreshMonth=choice==month||choice==both;
+            }
             await _state.UpdatePreferencesAsync(_draft,planningChanged ? applyToday : null,refreshMonth);
 #if ANDROID
             try
             {
-                if(_draft.DailyReminderEnabled)
+                if(!_workoutSection && _draft.DailyReminderEnabled)
                 {
                     var permission=await Microsoft.Maui.ApplicationModel.Permissions.RequestAsync<
                         Mozdulj.Maui.Platforms.Android.StreakNotificationPermission>();
@@ -382,7 +393,7 @@ public sealed class ProfileEditPage : ContentPage
                         await DisplayAlertAsync(AppLocalization.Text("SettingsUi040"),
                             AppLocalization.Text("SettingsUi041"),AppLocalization.Text("OK"));
                 }
-                Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(_state.Preferences);
+                if(!_workoutSection) Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(_state.Preferences);
             }
             catch(Exception notificationError)
             {
@@ -411,8 +422,12 @@ public sealed class ProfileEditPage : ContentPage
         return row;
     }
 
-    private static void AddChoices(VerticalStackLayout body,string title,IEnumerable<string> options,List<string> selection)
+    private static bool SameSelection(IEnumerable<string> a,IEnumerable<string> b) =>
+        a.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(b);
+
+    private static void AddChoices(VerticalStackLayout body,string title,string hint,IEnumerable<string> options,List<string> selection)
     {
-        body.Children.Add(UI.Card(UI.Label(title,18,true),ChoiceChips.Create(options,selection,label: PresentationText.Known)));
+        body.Children.Add(UI.Card(UI.Label(title,18,true),UI.Label(hint,13,color:UI.Muted),
+            ChoiceChips.Create(options,selection,label:PresentationText.Known)));
     }
 }
