@@ -748,4 +748,22 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="BackupSignatureMismatch" xml:space="preserve"><value>A mentés HMAC-aláírása nem egyezik a jelenlegi telepítés kulcsával.</value></data>
   <data name="BackupNotOriginal" xml:space="preserve"><value>A fájl nem eredeti, hitelesített Mozdulj! teljes mentés formátumú.</value></data>
   <data name="ExerciseMissing" xml:space="preserve"><value>A gyakorlat nem létezik.</value></data>
+  <data name="ProfileBackupMenu" xml:space="preserve"><value>Mentés és visszaállítás</value></data>
+  <data name="ProfileSoundMenu" xml:space="preserve"><value>Hangok és értesítések</value></data>
+  <data name="ProfileAppData" xml:space="preserve"><value>Alkalmazásadatok</value></data>
+  <data name="ProfileWorkoutSubtitle" xml:space="preserve"><value>Nehézség, preferenciák, eszközök</value></data>
+  <data name="ProfileSoundSubtitle" xml:space="preserve"><value>Zene, hangjelzések, emlékeztetők</value></data>
+  <data name="ProfileAppearanceSubtitle" xml:space="preserve"><value>Téma és kontraszt</value></data>
+  <data name="ProfileBackupSubtitle" xml:space="preserve"><value>Adatok exportálása és importálása</value></data>
+  <data name="ProfileAppDataSubtitle" xml:space="preserve"><value>Verzió- és katalógusinformációk</value></data>
+  <data name="ProfileNickname" xml:space="preserve"><value>Becenév</value></data>
+  <data name="ProfileNicknameAdd" xml:space="preserve"><value>Becenév megadása (opcionális)</value></data>
+  <data name="ProfileNicknameHint" xml:space="preserve"><value>Így szólítunk majd meg. Törléshez hagyd üresen.</value></data>
+  <data name="ProfileAppVersion" xml:space="preserve"><value>Alkalmazásverzió</value></data>
+  <data name="ProfileBuildNumber" xml:space="preserve"><value>Verziókód</value></data>
+  <data name="ProfilePackage" xml:space="preserve"><value>Alkalmazásazonosító</value></data>
+  <data name="ProfileCatalogVersion" xml:space="preserve"><value>Katalógusverzió</value></data>
+  <data name="ProfileCopyAppData" xml:space="preserve"><value>Alkalmazásadatok másolása</value></data>
+  <data name="TodayGreetingNickname" xml:space="preserve"><value>Szia, {0}!</value></data>
+  <data name="ReminderNickname" xml:space="preserve"><value>{0}, itt az idő egy kis mozgásra!</value></data>
 </root>

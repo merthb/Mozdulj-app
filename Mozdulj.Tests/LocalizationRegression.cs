@@ -26,6 +26,13 @@ internal static class LocalizationRegression
         var current = JsonSerializer.Deserialize<FullBackup>(BackupIntegrity.Sign(restored, key), CatalogCodec.JsonOptions)!;
         BackupIntegrity.Verify(current, key);
         Check(current.Data.ApplicationLanguage == "en" && current.Data.RewardProgress.LifetimeXp == 123, "signed roundtrip retains language and XP");
+        Check(!JsonSerializer.Serialize(old, CatalogCodec.JsonOptions).Contains("\"nickname\""), "unset nickname omitted from legacy backup");
+        restored.Preferences.Nickname = ProfileNickname.Normalize("  Borka  ");
+        var named = JsonSerializer.Deserialize<FullBackup>(BackupIntegrity.Sign(restored,key),CatalogCodec.JsonOptions)!;
+        BackupIntegrity.Verify(named,key);
+        Check(named.Data.Preferences.Nickname == "Borka", "nickname signed backup roundtrip");
+        Check(ProfileNickname.Normalize("   ") is null, "empty nickname removed");
+        Check(ProfileNickname.Reminder("en","Borka").Contains("Borka"), "background reminder uses nickname");
         VerifyResourceCoverage();
         var culture = CultureInfo.CurrentCulture;
         try

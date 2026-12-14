@@ -748,4 +748,22 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="BackupSignatureMismatch" xml:space="preserve"><value>The backup HMAC signature does not match this installation’s key.</value></data>
   <data name="BackupNotOriginal" xml:space="preserve"><value>The file is not in the original authenticated Mozdulj! full backup format.</value></data>
   <data name="ExerciseMissing" xml:space="preserve"><value>The exercise does not exist.</value></data>
+  <data name="ProfileBackupMenu" xml:space="preserve"><value>Backup and restore</value></data>
+  <data name="ProfileSoundMenu" xml:space="preserve"><value>Sounds and notifications</value></data>
+  <data name="ProfileAppData" xml:space="preserve"><value>App information</value></data>
+  <data name="ProfileWorkoutSubtitle" xml:space="preserve"><value>Difficulty, preferences, equipment</value></data>
+  <data name="ProfileSoundSubtitle" xml:space="preserve"><value>Music, sounds, reminders</value></data>
+  <data name="ProfileAppearanceSubtitle" xml:space="preserve"><value>Theme and contrast</value></data>
+  <data name="ProfileBackupSubtitle" xml:space="preserve"><value>Export and import data</value></data>
+  <data name="ProfileAppDataSubtitle" xml:space="preserve"><value>Version and catalog information</value></data>
+  <data name="ProfileNickname" xml:space="preserve"><value>Nickname</value></data>
+  <data name="ProfileNicknameAdd" xml:space="preserve"><value>Add a nickname (optional)</value></data>
+  <data name="ProfileNicknameHint" xml:space="preserve"><value>This is how we'll address you. Leave blank to remove it.</value></data>
+  <data name="ProfileAppVersion" xml:space="preserve"><value>App version</value></data>
+  <data name="ProfileBuildNumber" xml:space="preserve"><value>Build number</value></data>
+  <data name="ProfilePackage" xml:space="preserve"><value>Application ID</value></data>
+  <data name="ProfileCatalogVersion" xml:space="preserve"><value>Catalog version</value></data>
+  <data name="ProfileCopyAppData" xml:space="preserve"><value>Copy app information</value></data>
+  <data name="TodayGreetingNickname" xml:space="preserve"><value>Hi, {0}!</value></data>
+  <data name="ReminderNickname" xml:space="preserve"><value>{0}, it's time to move!</value></data>
 </root>

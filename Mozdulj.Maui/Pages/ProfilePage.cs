@@ -5,56 +5,94 @@ using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 namespace Mozdulj.Maui.Pages;
 
-/// <summary>Read-only profile. Edits happen only in a dedicated full-screen modal page.</summary>
+/// <summary>Compact profile menu and its independent settings pages.</summary>
 public sealed class ProfilePage : ContentPage
 {
     private readonly AppState _state;
     private readonly VerticalStackLayout _content=UI.Stack();
-    public ProfilePage(AppState state)
+    private readonly string _section;
+    public ProfilePage(AppState state, string section = "Profile")
     {
         _state=state;
-        UI.Setup(this,AppLocalization.Text("Profile"));
+        _section=section;
+        UI.Setup(this,AppLocalization.Text(section));
         Content=new ScrollView{Content=_content};
     }
     protected override void OnAppearing() { base.OnAppearing(); Draw(); }
     private void Draw()
     {
         _content.Children.Clear();
-        var p=_state.Preferences;
-        _content.Children.Add(UI.Label(AppLocalization.Text("ProfileHeading"),25,true));
+        if (_section == "Appearance") { DrawAppearance(); return; }
+        if (_section == "ProfileBackupMenu") { DrawBackup(); return; }
+        if (_section == "ProfileAppData") { DrawAppData(); return; }
 
-        var languagePicker = new Picker { Title = AppLocalization.Text("Language"), TextColor = UI.Ink };
-        languagePicker.Items.Add("Magyar");
-        languagePicker.Items.Add("English");
-        languagePicker.SelectedIndex = AppLocalization.IsEnglish ? 1 : 0;
-        bool changingLanguage = false;
-        languagePicker.SelectedIndexChanged += async (_, _) =>
+        var heading = new Grid { ColumnSpacing=8, ColumnDefinitions={
+            new ColumnDefinition { Width=GridLength.Star },
+            new ColumnDefinition { Width=GridLength.Auto } }};
+        var title = UI.Label(AppLocalization.Text("ProfileHeading"),25,true);
+        title.VerticalOptions=LayoutOptions.Center;
+        var language=UI.Button(AppLocalization.IsEnglish ? "🇬🇧 ▾" : "🇭🇺 ▾",false);
+        language.MinimumWidthRequest=52;
+        SemanticProperties.SetDescription(language,AppLocalization.Text("Language"));
+        language.Clicked+=async (_,_) =>
         {
-            if (changingLanguage || languagePicker.SelectedIndex < 0) return;
-            var language = languagePicker.SelectedIndex == 1 ? "en" : "hu";
-            if (language == _state.Data.ApplicationLanguage) return;
-            changingLanguage = true;
-            languagePicker.IsEnabled = false;
+            var choice=await DisplayActionSheetAsync(AppLocalization.Text("Language"),AppLocalization.Text("Cancel"),null,"🇭🇺 Magyar","🇬🇧 English");
+            var code=choice=="🇭🇺 Magyar" ? "hu" : choice=="🇬🇧 English" ? "en" : null;
+            if(code is null || code==_state.Data.ApplicationLanguage)return;
+            language.IsEnabled=false;
             try
             {
-                await _state.SetApplicationLanguageAsync(language);
+                await _state.SetApplicationLanguageAsync(code);
                 Dispatcher.Dispatch(() =>
                 {
-                    if (Window is null) return;
-                    var tabs = new RootTabs(_state);
-                    tabs.CurrentPage = tabs.Children[4];
-                    Window.Page = tabs;
+                    if(Window is null)return;
+                    var tabs=new RootTabs(_state);
+                    tabs.CurrentPage=tabs.Children[4];
+                    Window.Page=tabs;
                 });
             }
-            catch (Exception ex)
-            {
-                languagePicker.SelectedIndex = AppLocalization.IsEnglish ? 1 : 0;
-                await DisplayAlertAsync(AppLocalization.Text("LanguageSaveError"), ex.Message, AppLocalization.Text("OK"));
-            }
-            finally { changingLanguage = false; languagePicker.IsEnabled = true; }
+            catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("LanguageSaveError"),ex.Message,AppLocalization.Text("OK"));}
+            finally { language.IsEnabled=true; }
         };
-        _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("Language"), 19, true), languagePicker));
+        heading.Add(title,0,0);heading.Add(language,1,0);
+        _content.Children.Add(heading);
+        var nickname=UI.Button(string.IsNullOrWhiteSpace(_state.Preferences.Nickname)
+            ? AppLocalization.Text("ProfileNicknameAdd") : _state.Preferences.Nickname + "  ✎",false);
+        SemanticProperties.SetDescription(nickname,AppLocalization.Text("ProfileNickname"));
+        nickname.Clicked+=async (_,_) =>
+        {
+            var value=await DisplayPromptAsync(AppLocalization.Text("ProfileNickname"),AppLocalization.Text("ProfileNicknameHint"),
+                AppLocalization.Text("SettingsUi004"),AppLocalization.Text("Cancel"),maxLength:40,initialValue:_state.Preferences.Nickname??"");
+            if(value is null)return;
+            nickname.IsEnabled=false;
+            try { await _state.SetNicknameAsync(value); Draw(); }
+            catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
+            finally { nickname.IsEnabled=true; }
+        };
+        _content.Children.Add(nickname);
+        AddMenu("ProfileWorkoutSettings","ProfileWorkoutSubtitle",()=>new ProfileEditPage(_state,true));
+        AddMenu("ProfileSoundMenu","ProfileSoundSubtitle",()=>new ProfileEditPage(_state,false));
+        AddMenu("Appearance","ProfileAppearanceSubtitle",()=>new ProfilePage(_state,"Appearance"));
+        AddMenu("ProfileBackupMenu","ProfileBackupSubtitle",()=>new ProfilePage(_state,"ProfileBackupMenu"));
+        AddMenu("ProfileAppData","ProfileAppDataSubtitle",()=>new ProfilePage(_state,"ProfileAppData"));
+    }
 
+    private void AddMenu(string title,string subtitle,Func<Page> create)
+    {
+        var button=UI.Button(AppLocalization.Text(title)+"  ›",false);
+        button.HorizontalOptions=LayoutOptions.Fill;
+        button.Clicked+=async (_,_) =>
+        {
+            if(!button.IsEnabled)return;
+            button.IsEnabled=false;
+            try { await Navigation.PushAsync(create()); }
+            finally { button.IsEnabled=true; }
+        };
+        _content.Children.Add(UI.Card(button,UI.Label(AppLocalization.Text(subtitle),12,color:UI.Muted)));
+    }
+
+    private void DrawAppearance()
+    {
         // Appearance is a device preference, not part of the exported workout profile.
         _content.Children.Add(UI.Label(AppLocalization.Text("Appearance"), 19, true));
         var themePicker = new Picker { Title = AppLocalization.Text("AppTheme"), TextColor = UI.Ink,
@@ -86,6 +124,7 @@ public sealed class ProfilePage : ContentPage
                 var tabs = new RootTabs(_state);
                 tabs.CurrentPage = tabs.Children[4];
                 Window.Page = tabs;
+                _ = tabs.Children[4].Navigation.PushAsync(new ProfilePage(_state, "Appearance"));
             });
         }
         themePicker.SelectedIndexChanged += (_, _) => RefreshAppearance();
@@ -100,34 +139,30 @@ public sealed class ProfilePage : ContentPage
             UI.Label(AppLocalization.Text("FontScale"),
                 12, color:UI.Muted)));
 
-        var edit=UI.Button(AppLocalization.Text("EditProfile"));
-        edit.Clicked+=async (_,_)=> await Navigation.PushModalAsync(new NavigationPage(new ProfileEditPage(_state))
+    }
+
+    private void DrawAppData()
+    {
+        var info = new[]
         {
-            BarBackgroundColor=UI.Background, BarTextColor=UI.Ink
-        });
-        _content.Children.Add(edit);
-        _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Text("ProfileWorkoutSettings"),19,true),
-            Field(AppLocalization.Text("TargetDuration"),AppLocalization.Format("Minutes", p.WorkoutMinutes)),
-            Field(AppLocalization.Text("MaxDifficulty"),new[]{AppLocalization.Text("Beginner"),AppLocalization.Text("Intermediate"),AppLocalization.Text("Advanced")}[Math.Clamp(p.MaximumDifficulty-1,0,2)]),
-            Field(AppLocalization.Text("Transition"),AppLocalization.Format("Seconds", p.TransitionSeconds)),
-            Field(AppLocalization.Text("WeeklyGoal"),AppLocalization.Format("ActiveDays", p.WeeklyTargetDays))
-        ));
-        _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Text("ProfileAudioSettings"),19,true),
-            Field(AppLocalization.Text("Countdown"),p.CountdownSoundsEnabled?AppLocalization.Text("On"):AppLocalization.Text("Off")),
-            Field(AppLocalization.Text("RelaxationMusic"),p.RelaxationMusicEnabled?AppLocalization.Text("On"):AppLocalization.Text("Off"))
-        ));
-        _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Text("ProfileNotificationSettings"),19,true),
-            Field(AppLocalization.Text("Reminder"),p.DailyReminderEnabled?$"{p.DailyReminderHour:D2}:{p.DailyReminderMinute:D2}":AppLocalization.Text("Off"))
-        ));
-        _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Text("Personalization"),19,true),
-            FocusSummary(p.FocusRegions),
-            ChipField(AppLocalization.Text("PreferredTypes"),p.PreferredCategories.Select(PresentationText.Known)),
-            ChipField(AppLocalization.Text("Equipment"),p.AvailableEquipment.Select(PresentationText.Known))
-        ));
+            (AppLocalization.Text("ProfileAppVersion"),AppInfo.Current.VersionString),
+            (AppLocalization.Text("ProfileBuildNumber"),AppInfo.Current.BuildString),
+            (AppLocalization.Text("ProfilePackage"),AppInfo.Current.PackageName),
+            (AppLocalization.Text("ProfileCatalogVersion"),_state.Catalog.CatalogVersion.ToString())
+        };
+        foreach(var (label,value) in info)
+            _content.Children.Add(UI.Card(UI.Label(label,13,true,color:UI.Muted),UI.Label(value)));
+        var copy=UI.Button(AppLocalization.Text("ProfileCopyAppData"),false);
+        copy.Clicked+=async (_,_) =>
+        {
+            try { await Clipboard.Default.SetTextAsync(string.Join(Environment.NewLine,info.Select(x=>$"{x.Item1}: {x.Item2}"))); }
+            catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
+        };
+        _content.Children.Add(copy);
+    }
+
+    private void DrawBackup()
+    {
         _content.Children.Add(UI.Label(AppLocalization.Text("ManageLibrary"),21,true));
         _content.Children.Add(UI.Label(AppLocalization.Format("LibraryCount", _state.Exercises.Count),13,color:UI.Muted));
         var import=UI.Button(AppLocalization.Text("ImportLibrary"),false);
@@ -221,45 +256,5 @@ public sealed class ProfilePage : ContentPage
             AppLocalization.Text("BackupRestoreInfo"),
             12,color:UI.Muted));
         _content.Children.Add(UI.Label(AppLocalization.Text("Safety"),12,color:UI.Muted));
-    }
-    private static View Field(string key,string value)
-    {
-        var row = new Grid { ColumnSpacing = 12, ColumnDefinitions =
-        {
-            new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) },
-            new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) }
-        }};
-        var title = UI.Label(key,13,true,color:UI.Muted);
-        title.VerticalOptions = LayoutOptions.Center;
-        var detail = UI.Label(value,15);
-        detail.HorizontalTextAlignment = TextAlignment.End;
-        detail.VerticalOptions = LayoutOptions.Center;
-        row.Add(title,0,0); row.Add(detail,1,0);
-        return row;
-    }
-
-    private static View ChipField(string title, IEnumerable<string> values) =>
-        new VerticalStackLayout { Spacing=5, Children={
-            UI.Label(title,13,true,color:UI.Muted), UI.ReadOnlyChips(values)
-        }};
-
-    private static View FocusSummary(IEnumerable<string> regions)
-    {
-        var selected = RegionTaxonomy.NormalizeFocus(regions);
-        var summary = new VerticalStackLayout { Spacing=7 };
-        summary.Children.Add(UI.Label(AppLocalization.Text("FocusRegions"),13,true,color:UI.Muted));
-        if (selected.Count == 0)
-            summary.Children.Add(UI.ReadOnlyChips(Array.Empty<string>()));
-        else
-            foreach (var group in new[] {"upper","lower","full"})
-            {
-                var labels = RegionTaxonomy.Areas.Where(a => a.Group == group && selected.Contains(a.Id))
-                    .Select(a => RegionTaxonomy.AreaLabel(a.Id)).ToArray();
-                if (labels.Length == 0) continue;
-                if (group != "full")
-                    summary.Children.Add(UI.Label(RegionTaxonomy.GroupLabel(group),12,true,color:UI.Purple));
-                summary.Children.Add(UI.ReadOnlyChips(labels));
-            }
-        return summary;
     }
 }

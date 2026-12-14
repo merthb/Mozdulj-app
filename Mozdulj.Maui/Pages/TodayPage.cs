@@ -29,7 +29,7 @@ public sealed class TodayPage : ContentPage
         _content.Children.Clear();
         var today = WorkoutDay.Today;
         var plan = _state.Data.Plans.First(x => x.Date == today.ToString("yyyy-MM-dd"));
-        _content.Children.Add(UI.Label(AppLocalization.Text("TodayGreeting"), 25, true));
+        _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname), 25, true));
         _content.Children.Add(UI.Label(AppLocalization.Text("ActiveDayInfo"), 14, color:UI.Muted));
         var totalXp = Rewards.TotalXp(_state.Data);
         _content.Children.Add(UI.Card(

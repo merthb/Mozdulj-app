@@ -98,7 +98,7 @@ public static class StreakReminderScheduler
             .SetSmallIcon(global::Mozdulj.Maui.Resource.Drawable.ic_mozdulj_notification)
             .SetColor(global::Android.Graphics.Color.ParseColor("#6540CA"))
             .SetContentTitle(AppLocalization.TextFor(data.ApplicationLanguage,"SettingsUi100"))
-            .SetContentText(AppLocalization.TextFor(data.ApplicationLanguage,"SettingsUi101"))
+            .SetContentText(ProfileNickname.Reminder(data.ApplicationLanguage,data.Preferences.Nickname))
             .SetAutoCancel(true)
             .SetContentIntent(opening)
             .Build();

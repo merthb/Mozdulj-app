@@ -154,6 +154,14 @@ public sealed class AppState
 #endif
     }
 
+    public async Task SetNicknameAsync(string? value)
+    {
+        var previous=Data.Preferences.Nickname;
+        Data.Preferences.Nickname=ProfileNickname.Normalize(value);
+        try { await SaveAsync(); }
+        catch { Data.Preferences.Nickname=previous; throw; }
+    }
+
     public async Task SetApplicationLanguageAsync(string language)
     {
         if (!AppLanguage.IsSupported(language)) throw new ArgumentOutOfRangeException(nameof(language));

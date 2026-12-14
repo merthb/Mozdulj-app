@@ -112,6 +112,8 @@ public sealed class RepTarget
 public sealed class UserPreferences
 {
     public string UserId { get; set; } = Guid.NewGuid().ToString("N");
+    // Optional; omit when unset to preserve legacy signed backup payloads.
+    public string? Nickname { get; set; }
     public int WorkoutMinutes { get; set; } = 10;
     public int TransitionSeconds { get; set; } = 7;
     public int MaximumDifficulty { get; set; } = 1;

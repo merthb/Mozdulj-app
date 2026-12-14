@@ -12,6 +12,7 @@ namespace Mozdulj.Maui.Pages;
 public sealed class ProfileEditPage : ContentPage
 {
     private readonly AppState _state;
+    private readonly bool _workoutSection;
     private readonly UserPreferences _draft;
     private readonly int _initialMinutes;
     private readonly int _initialDifficulty;
@@ -32,16 +33,17 @@ public sealed class ProfileEditPage : ContentPage
     private bool _saving;
     private static readonly int[] DurationOptions=[5,10,15,20,30];
 
-    public ProfileEditPage(AppState state)
+    public ProfileEditPage(AppState state, bool workoutSection = true)
     {
         _state=state;
-        UI.Setup(this,AppLocalization.Text("SettingsUi005"));
+        _workoutSection=workoutSection;
+        UI.Setup(this,AppLocalization.Text(workoutSection ? "ProfileWorkoutSettings" : "ProfileSoundMenu"));
         var p=state.Preferences;
         var youtubeInstalled = YouTubeMusicSupport.IsInstalled();
         _initialMinutes=p.WorkoutMinutes;_initialDifficulty=p.MaximumDifficulty;_initialTransition=p.TransitionSeconds;
         _draft=new UserPreferences
         {
-            UserId=p.UserId,WorkoutMinutes=p.WorkoutMinutes,
+            UserId=p.UserId,Nickname=p.Nickname,WorkoutMinutes=p.WorkoutMinutes,
             TransitionSeconds=p.TransitionSeconds,MaximumDifficulty=p.MaximumDifficulty,
             WeeklyTargetDays=p.WeeklyTargetDays,
             DailyReminderEnabled=p.DailyReminderEnabled,
@@ -58,7 +60,6 @@ public sealed class ProfileEditPage : ContentPage
             AvailableEquipment=p.AvailableEquipment.ToList(),ExcludedExercises=p.ExcludedExercises.ToList()
         };
         var body=UI.Stack();
-        body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi006"),25,true));
         body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi007"),13,color:UI.Muted));
         foreach(var n in DurationOptions) _minutes.Items.Add(AppLocalization.Format("Minutes", n));
         _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,p.WorkoutMinutes));
@@ -68,7 +69,7 @@ public sealed class ProfileEditPage : ContentPage
         _transition.SelectedIndex=Math.Clamp(p.TransitionSeconds-5,0,5);
         for(var n=1;n<=7;n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
         _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays-1,0,6);
-        body.Children.Add(UI.Card(
+        if (workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileWorkoutSettings"),19,true),
             SettingRow(AppLocalization.Text("TargetDuration"),_minutes),
             SettingRow(AppLocalization.Text("MaxDifficulty"),_difficulty),
@@ -274,7 +275,7 @@ public sealed class ProfileEditPage : ContentPage
         musicDetails.Children.Add(localMusicPanel);
         musicDetails.Children.Add(youtubeMusicPanel);
         _relaxationMusic.Toggled += (_, _) => musicDetails.IsVisible = _relaxationMusic.IsToggled;
-        body.Children.Add(UI.Card(
+        if (!workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileAudioSettings"),19,true),
             SettingRow(AppLocalization.Text("SettingsUi025"),_countdownSounds),
             SettingRow(AppLocalization.Text("SettingsUi026"),_relaxationMusic),
@@ -283,19 +284,22 @@ public sealed class ProfileEditPage : ContentPage
         var reminderTimeRow = SettingRow(AppLocalization.Text("SettingsUi028"),_reminderTime);
         reminderTimeRow.IsVisible = _reminderEnabled.IsToggled;
         _reminderEnabled.Toggled += (_, _) => reminderTimeRow.IsVisible = _reminderEnabled.IsToggled;
-        body.Children.Add(UI.Card(
+        if (!workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("ProfileNotificationSettings"),19,true),
             SettingRow(AppLocalization.Text("SettingsUi027"),_reminderEnabled),
             reminderTimeRow,
             UI.Label(AppLocalization.Text("SettingsUi029"),12,color:UI.Muted)
         ));
+        if (workoutSection)
+        {
         body.Children.Add(UI.Card(UI.Label(AppLocalization.Text("FocusRegions"),18,true),
             RegionChoices.Create(_state.Exercises,_draft.FocusRegions)));
         AddChoices(body,AppLocalization.Text("PreferredTypes"),_state.Catalog.Categories,_draft.PreferredCategories);
         AddChoices(body,AppLocalization.Text("Equipment"),_state.Exercises.SelectMany(x=>x.Equipment).Distinct().OrderBy(x=>x),_draft.AvailableEquipment);
 
+        }
         var cancel=UI.Button(AppLocalization.Text("Cancel"),false);
-        cancel.Clicked+=async (_,_)=>await Navigation.PopModalAsync();
+        cancel.Clicked+=async (_,_)=>await Navigation.PopAsync();
         _save.Clicked+=async (_,_)=>await SaveAsync();
         var footer=new Grid{ColumnSpacing=10,Padding=new Thickness(16,10,16,14),BackgroundColor=UI.CardColor,
             ColumnDefinitions={new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)},
@@ -316,10 +320,15 @@ public sealed class ProfileEditPage : ContentPage
         _saving=true;_save.IsEnabled=false;
         try
         {
+            if (_workoutSection)
+            {
             _draft.WorkoutMinutes=DurationOptions[Math.Max(0,_minutes.SelectedIndex)];
             _draft.MaximumDifficulty=Math.Max(1,_difficulty.SelectedIndex+1);
             _draft.TransitionSeconds=Math.Clamp(_transition.SelectedIndex+5,5,10);
             _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex+1,1,7);
+            }
+            else
+            {
             _draft.DailyReminderEnabled=_reminderEnabled.IsToggled;
             var chosenTime=_reminderTime.Time ?? new TimeSpan(19,0,0);
             _draft.DailyReminderHour=chosenTime.Hours;
@@ -348,6 +357,7 @@ public sealed class ProfileEditPage : ContentPage
                     !musicUrl.Query.Contains("list=", StringComparison.Ordinal))
                     throw new InvalidDataException(AppLocalization.Text("SettingsUi031"));
             }
+            }
             var previous=_state.Preferences;
             bool planningChanged = previous.WorkoutMinutes!=_draft.WorkoutMinutes ||
                 previous.MaximumDifficulty!=_draft.MaximumDifficulty ||
@@ -374,7 +384,7 @@ public sealed class ProfileEditPage : ContentPage
 #if ANDROID
             try
             {
-                if(_draft.DailyReminderEnabled)
+                if(!_workoutSection && _draft.DailyReminderEnabled)
                 {
                     var permission=await Microsoft.Maui.ApplicationModel.Permissions.RequestAsync<
                         Mozdulj.Maui.Platforms.Android.StreakNotificationPermission>();
@@ -382,7 +392,7 @@ public sealed class ProfileEditPage : ContentPage
                         await DisplayAlertAsync(AppLocalization.Text("SettingsUi040"),
                             AppLocalization.Text("SettingsUi041"),AppLocalization.Text("OK"));
                 }
-                Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(_state.Preferences);
+                if(!_workoutSection) Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(_state.Preferences);
             }
             catch(Exception notificationError)
             {
@@ -390,7 +400,7 @@ public sealed class ProfileEditPage : ContentPage
                     AppLocalization.Text("SettingsUi043")+notificationError.Message,AppLocalization.Text("OK"));
             }
 #endif
-            await Navigation.PopModalAsync();
+            await Navigation.PopAsync();
         }
         catch(Exception ex) { await DisplayAlertAsync(AppLocalization.Text("SettingsUi044"),ex.Message,AppLocalization.Text("OK")); }
         finally { _saving=false;_save.IsEnabled=true; }
