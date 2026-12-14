@@ -20,9 +20,10 @@ internal static class ChoiceChips
         foreach (var option in options.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var item = option;
+            var caption=label?.Invoke(item)??item;
             var chip = new Button
             {
-                Text = label?.Invoke(item) ?? item,
+                Text = caption,
                 TextTransform = TextTransform.None,
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
@@ -38,10 +39,11 @@ internal static class ChoiceChips
             void Refresh()
             {
                 var active = selected.Contains(item, StringComparer.OrdinalIgnoreCase);
+                chip.Text=(active?"✓ ":"")+caption;
                 chip.BackgroundColor = active ? UI.PrimaryButton : UI.Lavender;
                 chip.TextColor = active ? Colors.White : UI.Ink;
                 chip.BorderColor = UI.HighContrast ? UI.Outline : active ? UI.Purple : UI.Outline;
-                SemanticProperties.SetDescription(chip, chip.Text + (Mozdulj.Core.AppLocalization.IsEnglish ? (active ? ", selected" : ", not selected") : (active ? ", kiválasztva" : ", nincs kiválasztva")));
+                SemanticProperties.SetDescription(chip, caption + (Mozdulj.Core.AppLocalization.IsEnglish ? (active ? ", selected" : ", not selected") : (active ? ", kiválasztva" : ", nincs kiválasztva")));
             }
             chip.Clicked += (_, _) =>
             {

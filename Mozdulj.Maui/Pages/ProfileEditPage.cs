@@ -15,12 +15,7 @@ public sealed class ProfileEditPage : ContentPage
     private readonly AppState _state;
     private readonly bool _workoutSection;
     private readonly UserPreferences _draft;
-    private readonly int _initialMinutes;
-    private readonly int _initialDifficulty;
-    private readonly int _initialTransition;
     private readonly Picker _minutes=new(){Title=AppLocalization.Text("SettingsUi001")};
-    private readonly Picker _difficulty=new(){Title=AppLocalization.Text("DifficultyPrompt")};
-    private readonly Picker _transition=new(){Title=AppLocalization.Text("SettingsUi002")};
     private readonly Picker _weeklyDays=new(){Title=AppLocalization.Text("WeeklyMovement")};
     private readonly Switch _reminderEnabled = new() { OnColor=UI.Teal };
     private readonly TimePicker _reminderTime = new();
@@ -40,7 +35,6 @@ public sealed class ProfileEditPage : ContentPage
         UI.Setup(this,AppLocalization.Text(workoutSection ? "ProfileWorkoutSettings" : "ProfileSoundMenu"));
         NavigationPage.SetHasNavigationBar(this,false);
         var p=state.Preferences;
-        _initialMinutes=p.WorkoutMinutes;_initialDifficulty=p.MaximumDifficulty;_initialTransition=p.TransitionSeconds;
         _draft=new UserPreferences
         {
             UserId=p.UserId,Nickname=p.Nickname,WorkoutMinutes=p.WorkoutMinutes,
@@ -63,14 +57,10 @@ public sealed class ProfileEditPage : ContentPage
         body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi007"),13,color:UI.Muted));
         foreach(var n in DurationOptions) _minutes.Items.Add(AppLocalization.Format("Minutes", n));
         _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,WorkoutFocus.PreferredMinutes(p.WorkoutMinutes)));
-        foreach(var difficulty in new[]{AppLocalization.Text("Beginner"),AppLocalization.Text("Intermediate"),AppLocalization.Text("Advanced")})_difficulty.Items.Add(difficulty);
-        _difficulty.SelectedIndex=Math.Clamp(p.MaximumDifficulty-1,0,2);
-        foreach(var n in Enumerable.Range(5,6))_transition.Items.Add(AppLocalization.Format("Seconds", n));
-        _transition.SelectedIndex=Math.Clamp(p.TransitionSeconds-5,0,5);
         for(var n=1;n<=7;n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
         _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays-1,0,6);
         if (workoutSection) body.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Text("ProfileWorkoutSettings"),19,true),
+            UI.Label(AppLocalization.Text("DailyMovement"),19,true),
             SettingRow(AppLocalization.Text("PreferredDuration"),_minutes),
             UI.Label(AppLocalization.Text("PreferredDurationHint"),12,color:UI.Muted),
             SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays)
@@ -233,6 +223,7 @@ public sealed class ProfileEditPage : ContentPage
         _relaxationSource.SelectedIndexChanged+=(_,_)=>UpdateMusicPanel();
         UpdateMusicPanel();
         var musicDetails=new VerticalStackLayout { Spacing=8, IsVisible=_relaxationMusic.IsToggled };
+        if(!english)musicDetails.Children.Add(UI.Label(AppLocalization.Text("GuidedAudioDurationHint"),13,color:UI.Muted));
         if(!english)
         {
             musicDetails.Children.Add(UI.Label(AppLocalization.Text("SettingsUi003"),14,true));
@@ -260,9 +251,12 @@ public sealed class ProfileEditPage : ContentPage
         if (workoutSection)
         {
         body.Children.Add(UI.Card(UI.Label(AppLocalization.Text("FocusRegions"),18,true),
+            UI.Label(AppLocalization.Text("PreferenceNotFilter"),13,color:UI.Muted),
             RegionChoices.Create(_state.Exercises,_draft.FocusRegions)));
-        AddChoices(body,AppLocalization.Text("PreferredTypes"),_state.Catalog.Categories,_draft.PreferredCategories);
-        AddChoices(body,AppLocalization.Text("Equipment"),_state.Exercises.SelectMany(x=>x.Equipment).Distinct().OrderBy(x=>x),_draft.AvailableEquipment);
+        AddChoices(body,AppLocalization.Text("PreferredTypes"),AppLocalization.Text("PreferenceNotFilter"),
+            _state.Catalog.Categories,_draft.PreferredCategories);
+        AddChoices(body,AppLocalization.Text("Equipment"),AppLocalization.Text("EquipmentInfo"),
+            _state.Exercises.SelectMany(x=>x.Equipment).Distinct().OrderBy(x=>x),_draft.AvailableEquipment);
 
         }
         var cancel=UI.Button(AppLocalization.Text("Cancel"),false);
@@ -295,8 +289,7 @@ public sealed class ProfileEditPage : ContentPage
     {
         if (_workoutSection) return JsonSerializer.Serialize(new
         {
-            Minutes=_minutes.SelectedIndex,Difficulty=_difficulty.SelectedIndex,
-            Transition=_transition.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,
+            Minutes=_minutes.SelectedIndex,Weekly=_weeklyDays.SelectedIndex,
             _draft.FocusRegions,_draft.PreferredCategories,_draft.AvailableEquipment
         });
         return JsonSerializer.Serialize(new
@@ -357,14 +350,11 @@ public sealed class ProfileEditPage : ContentPage
                 _draft.RelaxationMusicSource=RelaxationAudioReferences.BuiltIn;
             }
             var previous=_state.Preferences;
-            bool planningChanged = previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
-                !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
-                !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
-                !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);
-            bool monthlyRelevant=previous.WeeklyTargetDays!=_draft.WeeklyTargetDays ||
-                !previous.FocusRegions.SequenceEqual(_draft.FocusRegions) ||
-                !previous.PreferredCategories.SequenceEqual(_draft.PreferredCategories) ||
-                !previous.AvailableEquipment.SequenceEqual(_draft.AvailableEquipment);
+            // Selection order and preferred landing-card duration do not change the workout content.
+            bool planningChanged = !SameSelection(previous.FocusRegions,_draft.FocusRegions) ||
+                !SameSelection(previous.PreferredCategories,_draft.PreferredCategories) ||
+                !SameSelection(previous.AvailableEquipment,_draft.AvailableEquipment);
+            bool monthlyRelevant=planningChanged || previous.WeeklyTargetDays!=_draft.WeeklyTargetDays;
             bool applyToday=false,refreshMonth=false;
             if(planningChanged)
                 applyToday=await DisplayAlertAsync(AppLocalization.Text("SettingsUi032"),
@@ -415,8 +405,12 @@ public sealed class ProfileEditPage : ContentPage
         return row;
     }
 
-    private static void AddChoices(VerticalStackLayout body,string title,IEnumerable<string> options,List<string> selection)
+    private static bool SameSelection(IEnumerable<string> a,IEnumerable<string> b) =>
+        a.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(b);
+
+    private static void AddChoices(VerticalStackLayout body,string title,string hint,IEnumerable<string> options,List<string> selection)
     {
-        body.Children.Add(UI.Card(UI.Label(title,18,true),ChoiceChips.Create(options,selection,label: PresentationText.Known)));
+        body.Children.Add(UI.Card(UI.Label(title,18,true),UI.Label(hint,13,color:UI.Muted),
+            ChoiceChips.Create(options,selection,label:PresentationText.Known)));
     }
 }

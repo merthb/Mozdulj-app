@@ -12,8 +12,6 @@ public sealed class OnboardingPage : ContentPage
 {
     private readonly AppState _state;
     private readonly Picker _minutes = new() { Title = AppLocalization.Text("DurationPrompt") };
-    private readonly Picker _difficulty = new() { Title = AppLocalization.Text("DifficultyPrompt") };
-    private readonly Picker _transition = new() { Title = AppLocalization.Text("RestPrompt") };
     private readonly Picker _weeklyDays = new() { Title = AppLocalization.Text("WeeklyGoal") };
     private readonly Button _save = UI.Button(AppLocalization.Text("SaveStart"));
     private readonly List<string> _regions;
@@ -80,10 +78,6 @@ public sealed class OnboardingPage : ContentPage
 
         foreach (var value in Durations) _minutes.Items.Add(AppLocalization.Format("Minutes", value));
         _minutes.SelectedIndex = Math.Max(0, Array.IndexOf(Durations, WorkoutFocus.PreferredMinutes(pref.WorkoutMinutes)));
-        foreach (var label in new[] { AppLocalization.Text("Beginner"), AppLocalization.Text("Intermediate"), AppLocalization.Text("Advanced") }) _difficulty.Items.Add(label);
-        _difficulty.SelectedIndex = Math.Clamp(pref.MaximumDifficulty - 1, 0, 2);
-        for (var n = 5; n <= 10; n++) _transition.Items.Add(AppLocalization.Format("Seconds", n));
-        _transition.SelectedIndex = Math.Clamp(pref.TransitionSeconds - 5, 0, 5);
         for (var n = 1; n <= 7; n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
         _weeklyDays.SelectedIndex = Math.Clamp(pref.WeeklyTargetDays - 1, 0, 6);
 

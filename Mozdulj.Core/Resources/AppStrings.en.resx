@@ -751,7 +751,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ProfileBackupMenu" xml:space="preserve"><value>Backup and restore</value></data>
   <data name="ProfileSoundMenu" xml:space="preserve"><value>Sounds and notifications</value></data>
   <data name="ProfileAppData" xml:space="preserve"><value>App information</value></data>
-  <data name="ProfileWorkoutSubtitle" xml:space="preserve"><value>Difficulty, preferences, equipment</value></data>
+  <data name="ProfileWorkoutSubtitle" xml:space="preserve"><value>Duration, preferences, equipment</value></data>
   <data name="ProfileSoundSubtitle" xml:space="preserve"><value>Music, sounds, reminders</value></data>
   <data name="ProfileAppearanceSubtitle" xml:space="preserve"><value>Theme and contrast</value></data>
   <data name="ProfileBackupSubtitle" xml:space="preserve"><value>Export and import data</value></data>
@@ -804,4 +804,9 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="FocusFeasibilityHint" xml:space="preserve"><value>Only area combinations that can produce a workout of the selected duration are shown.</value></data>
   <data name="CheckingFocusAvailability" xml:space="preserve"><value>Checking available focus areas…</value></data>
   <data name="PrimaryFocusOnly" xml:space="preserve"><value>Primary area only</value></data>
+  <data name="PreferenceNotFilter" xml:space="preserve"><value>These are preferences, not exclusions.</value></data>
+  <data name="ClearGroup" xml:space="preserve"><value>Clear all</value></data>
+  <data name="SelectGroup" xml:space="preserve"><value>Select all</value></data>
+  <data name="ProfileAppDataCopied" xml:space="preserve"><value>App information copied to the clipboard.</value></data>
+  <data name="GuidedAudioDurationHint" xml:space="preserve"><value>Guided relaxation: 10:29. Own music or silence: 10:00.</value></data>
 </root>

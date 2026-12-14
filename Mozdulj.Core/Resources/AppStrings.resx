@@ -751,7 +751,7 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ProfileBackupMenu" xml:space="preserve"><value>Mentés és visszaállítás</value></data>
   <data name="ProfileSoundMenu" xml:space="preserve"><value>Hangok és értesítések</value></data>
   <data name="ProfileAppData" xml:space="preserve"><value>Alkalmazásadatok</value></data>
-  <data name="ProfileWorkoutSubtitle" xml:space="preserve"><value>Nehézség, preferenciák, eszközök</value></data>
+  <data name="ProfileWorkoutSubtitle" xml:space="preserve"><value>Időtartam, preferenciák, eszközök</value></data>
   <data name="ProfileSoundSubtitle" xml:space="preserve"><value>Zene, hangjelzések, emlékeztetők</value></data>
   <data name="ProfileAppearanceSubtitle" xml:space="preserve"><value>Téma és kontraszt</value></data>
   <data name="ProfileBackupSubtitle" xml:space="preserve"><value>Adatok exportálása és importálása</value></data>
@@ -804,4 +804,9 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="FocusFeasibilityHint" xml:space="preserve"><value>Csak azok a testtájkombinációk jelennek meg, amelyekhez összeállítható a választott időtartamú edzéssor.</value></data>
   <data name="CheckingFocusAvailability" xml:space="preserve"><value>Elérhető testtájak ellenőrzése…</value></data>
   <data name="PrimaryFocusOnly" xml:space="preserve"><value>Csak a fő testtáj</value></data>
+  <data name="PreferenceNotFilter" xml:space="preserve"><value>Ezek előnyben részesített lehetőségek, nem kizáró feltételek.</value></data>
+  <data name="ClearGroup" xml:space="preserve"><value>Egyik sem</value></data>
+  <data name="SelectGroup" xml:space="preserve"><value>Mind</value></data>
+  <data name="ProfileAppDataCopied" xml:space="preserve"><value>Az alkalmazásadatok a vágólapra kerültek.</value></data>
+  <data name="GuidedAudioDurationHint" xml:space="preserve"><value>Vezetett relaxáció: 10:29. Saját zenével vagy csendben: 10:00.</value></data>
 </root>

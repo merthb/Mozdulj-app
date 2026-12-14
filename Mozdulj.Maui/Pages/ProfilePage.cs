@@ -69,18 +69,20 @@ public sealed class ProfilePage : ContentPage
             catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
             finally { nickname.IsEnabled=true; }
         };
-        _content.Children.Add(nickname);
-        AddMenu("ProfileWorkoutSettings",()=>new ProfileEditPage(_state,true));
-        AddMenu("ProfileSoundMenu",()=>new ProfileEditPage(_state,false));
-        AddMenu("Appearance",()=>new ProfilePage(_state,"Appearance"));
-        AddMenu("ProfileBackupMenu",()=>new ProfilePage(_state,"ProfileBackupMenu"));
-        AddMenu("ProfileAppData",()=>new ProfilePage(_state,"ProfileAppData"));
+        var nicknameLabel=UI.Label(AppLocalization.Text("ProfileNickname"),13,true,UI.Muted);
+        _content.Children.Add(UI.Card(nicknameLabel,nickname));
+        AddMenu("ProfileWorkoutSettings", "ProfileWorkoutSubtitle",()=>new ProfileEditPage(_state,true));
+        AddMenu("ProfileSoundMenu", "ProfileSoundSubtitle",()=>new ProfileEditPage(_state,false));
+        AddMenu("Appearance", "ProfileAppearanceSubtitle",()=>new ProfilePage(_state,"Appearance"));
+        AddMenu("ProfileBackupMenu", "ProfileBackupSubtitle",()=>new ProfilePage(_state,"ProfileBackupMenu"));
+        AddMenu("ProfileAppData", "ProfileAppDataSubtitle",()=>new ProfilePage(_state,"ProfileAppData"));
     }
 
-    private void AddMenu(string title,Func<Page> create)
+    private void AddMenu(string title,string subtitle,Func<Page> create)
     {
         var button=UI.Button(AppLocalization.Text(title)+"  ›",false);
         button.HorizontalOptions=LayoutOptions.Fill;
+        SemanticProperties.SetHint(button,AppLocalization.Text(subtitle));
         button.Clicked+=async (_,_) =>
         {
             if(!button.IsEnabled)return;
@@ -161,7 +163,11 @@ public sealed class ProfilePage : ContentPage
         var copy=UI.Button(AppLocalization.Text("ProfileCopyAppData"),false);
         copy.Clicked+=async (_,_) =>
         {
-            try { await Clipboard.Default.SetTextAsync(string.Join(Environment.NewLine,info.Select(x=>$"{x.Item1}: {x.Item2}"))); }
+            try
+            {
+                await Clipboard.Default.SetTextAsync(string.Join(Environment.NewLine,info.Select(x=>$"{x.Item1}: {x.Item2}")));
+                await DisplayAlertAsync(AppLocalization.Text("ProfileAppData"),AppLocalization.Text("ProfileAppDataCopied"),AppLocalization.Text("OK"));
+            }
             catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
         };
         _content.Children.Add(copy);
