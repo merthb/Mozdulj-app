@@ -17,7 +17,9 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly bool _replay;
     private readonly DateOnly _sessionDay;
     private bool _expired;
-    private bool DayExpired=>_state.Today!=_sessionDay;
+    private bool _leftPlayer;
+    private bool DayExpired=>!WorkoutDay.CanContinueOpenSession(_sessionDay,_state.Today,
+        _leftPlayer || _standardBackgrounded || _interruptedByBackground);
     private readonly INavigation _originNavigation;
     private Task SaveSessionAsync()=>_replay?Task.CompletedTask:_state.SaveAsync();
     private readonly IDispatcherTimer _timer;
@@ -82,6 +84,8 @@ public sealed class WorkoutPlayerPage : ContentPage
             workout.Status!="planned" || state.Data.Plans.Any(x=>x.RecoveryWorkout?.Id==workout.Id)))
             throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         _replay=replay;
+        if(!replay && !WorkoutDay.CanPlay(state.Data,workout,_sessionDay))
+            throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
         _originNavigation=originNavigation??Navigation;
         _rewardStart=SessionRewardSnapshot.Capture(state.Data);
         UI.Setup(this,AppLocalization.Text("WorkoutUi157"));
@@ -219,8 +223,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         if (!_finished)
         {
             if(DayExpired){await ExpireAsync();return;}
+            _leftPlayer=false;
             if (string.IsNullOrWhiteSpace(_workout.StartedLocalDate))
-                _workout.StartedLocalDate = _state.Today.ToString("yyyy-MM-dd");
+                _workout.StartedLocalDate = _sessionDay.ToString("yyyy-MM-dd");
             try { await SaveSessionAsync(); }
             catch (Exception ex)
             {
@@ -286,6 +291,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             _lifecycleWindow = null;
         }
         _pageActive=false;
+        _leftPlayer=true;
         _paused=true;
         _timer.Stop();
         RefreshGuide();
@@ -326,7 +332,13 @@ public sealed class WorkoutPlayerPage : ContentPage
 
     private async void OnWindowResumed(object? sender, EventArgs e)
     {
-        if(DayExpired && !_finished){await ExpireAsync();return;}
+        if(DayExpired && !_finished)
+        {
+            // If persistence is still running, retry expiry on the next timer tick.
+            if(_busy || _leaving)_timer.Start();
+            else await ExpireAsync();
+            return;
+        }
         if(_standardBackgrounded)
         {
             _standardBackgrounded=false;
@@ -424,9 +436,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(_workout.RemainingSeconds!=0 || _workout.Items[0].Status!="completed")
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
             _workout.Status="completed";
-            _workout.FinishedLocalDate=_state.Today.ToString("yyyy-MM-dd");
+            _workout.FinishedLocalDate=_sessionDay.ToString("yyyy-MM-dd");
         }
-        else if(!alreadyFinalized)await _state.FinishWorkoutAsync(_workout);
+        else if(!alreadyFinalized)await _state.FinishWorkoutAsync(_workout,_sessionDay);
         _finished=true;
         RefreshGuide();
         DeviceDisplay.Current.KeepScreenOn=false;
@@ -530,13 +542,13 @@ public sealed class WorkoutPlayerPage : ContentPage
                     AppLocalization.Format("PassConfirm",PassRewards.Balance(_state.Data)-1),
                     AppLocalization.Text("PassSpend"),AppLocalization.Text("Cancel"));
                 if(!confirmed || DayExpired || !_pageActive || _standardBackgrounded ||
-                    !await _state.SkipWorkoutItemAsync(_workout,item))return;
+                    !await _state.SkipWorkoutItemAsync(_workout,item,_sessionDay))return;
                 if(_index+1>=_workout.Items.Count)await CompleteSessionAsync(alreadyFinalized:true);
                 else Refresh();
                 return;
             }
             else if(_replay)item.Status="completed";
-            else await _state.CompleteItemAsync(_workout,item,finalize:_index+1>=_workout.Items.Count);
+            else await _state.CompleteItemAsync(_workout,item,finalize:_index+1>=_workout.Items.Count,sessionDay:_sessionDay);
             if(_index+1 >= _workout.Items.Count)
             {
                 await CompleteSessionAsync(alreadyFinalized:!_replay);
