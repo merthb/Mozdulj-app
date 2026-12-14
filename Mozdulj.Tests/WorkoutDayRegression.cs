@@ -21,6 +21,7 @@ internal static class WorkoutDayRegression
         var copy=JsonSerializer.Deserialize<LocalData>(JsonSerializer.Serialize(d,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
         Require(copy.Preferences.DayBoundaryMinutes==180,"Backup roundtrip.");
         ResolveOnlyCurrentExerciseOnItsOwnDay();
+        OpenSessionRetainsStartDay();
         RestoreDoesNotShareLivePlans();
         Console.WriteLine("PASS configurable exercise day and same-day-only playback");
     }
@@ -55,6 +56,35 @@ internal static class WorkoutDayRegression
         item.Status="pending";
         workout.Status="partial";
         Require(!WorkoutDay.CanResolveItem(data,workout,item,day),"Finalized workout cannot receive further credit.");
+    }
+    static void OpenSessionRetainsStartDay()
+    {
+        foreach(var boundary in new[]{0,90,180})
+        {
+            var data=new LocalData();
+            data.Preferences.DayBoundaryMinutes=boundary;
+            var cutoff=new DateTime(2027,1,1).AddMinutes(boundary);
+            var startedOn=WorkoutDay.For(data,cutoff.AddSeconds(-1));
+            var item=new WorkoutItem{Id="crossing",Status="pending"};
+            var workout=new Workout{Status="in_progress",StartedLocalDate=startedOn.ToString("yyyy-MM-dd"),
+                PlaybackPhase="exercise",CurrentIndex=0,Items=[item]};
+            data.Plans.Add(new DailyPlan{Date=workout.StartedLocalDate,Workouts=[workout]});
+            var today=WorkoutDay.For(data,cutoff.AddMinutes(15));
+            Require(today==new DateOnly(2027,1,1) && startedOn==new DateOnly(2026,12,31),
+                "Session crosses calendar and reward month boundary.");
+            Require(WorkoutDay.CanContinueOpenSession(startedOn,today,false),
+                "Open player continues without a deadline.");
+            Require(WorkoutDay.CanResolveItem(data,workout,item,startedOn),
+                "Completion is valid for original exercise day.");
+            Require(!WorkoutDay.CanResolveItem(data,workout,item,today),
+                "Completion must not consume the next day's XP allowance.");
+            Require(!WorkoutDay.CanContinueOpenSession(startedOn,today,true),
+                "Interrupted player cannot resume on the next day.");
+            Require(!WorkoutDay.CanPlay(data,workout,today),
+                "Old offer cannot be reopened.");
+            Require(WorkoutDay.CanContinueOpenSession(startedOn,startedOn,true),
+                "Same-day interruption may resume standard workout.");
+        }
     }
     static void RestoreDoesNotShareLivePlans()
     {
