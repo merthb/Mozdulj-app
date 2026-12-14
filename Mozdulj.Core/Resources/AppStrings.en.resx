@@ -737,4 +737,15 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ProfileNotificationSettings" xml:space="preserve"><value>Notifications</value></data>
   <data name="WorkoutSwapAction" xml:space="preserve"><value>Swap</value></data>
   <data name="ProfileLegacyAudio" xml:space="preserve"><value>Previous custom audio file</value></data>
+  <data name="MusicSettingsUnavailable" xml:space="preserve"><value>Android settings are unavailable.</value></data>
+  <data name="MusicUnknownTrack" xml:space="preserve"><value>Unknown track</value></data>
+  <data name="MusicNotInstalled" xml:space="preserve"><value>YouTube Music is not installed.</value></data>
+  <data name="MusicInvalidPlaylist" xml:space="preserve"><value>Invalid YouTube Music playlist.</value></data>
+  <data name="MusicNoWindow" xml:space="preserve"><value>No active Android window.</value></data>
+  <data name="MusicInvalidPlaylistId" xml:space="preserve"><value>Missing or invalid YouTube Music playlist ID.</value></data>
+  <data name="DataRecoveryInstruction" xml:space="preserve"><value>Do not uninstall the app. Try restoring a full JSON backup.</value></data>
+  <data name="PlanLegacyRefresh" xml:space="preserve"><value>Safety update of an older plan with mismatched body areas.</value></data>
+  <data name="BackupSignatureMismatch" xml:space="preserve"><value>The backup HMAC signature does not match this installation’s key.</value></data>
+  <data name="BackupNotOriginal" xml:space="preserve"><value>The file is not in the original authenticated Mozdulj! full backup format.</value></data>
+  <data name="ExerciseMissing" xml:space="preserve"><value>The exercise does not exist.</value></data>
 </root>

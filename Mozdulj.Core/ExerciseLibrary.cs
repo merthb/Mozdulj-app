@@ -48,7 +48,7 @@ public static class ExerciseLibraryRules
     public static LibraryValidationResult ValidateForActivation(Exercise? e)
     {
         var errors = new List<string>();
-        if (e is null) return new(["A gyakorlat nem létezik."]);
+        if (e is null) return new([AppLocalization.Text("ExerciseMissing")]);
         if (e.Supersedes is not null) errors.Add("Built-in consolidation metadata is not allowed in custom exercises.");
         if (!ExerciseLanguage.HasName(e)) errors.Add(AppLocalization.Text("Validation045"));
         if (!Categories.Contains(e.Category)) errors.Add(AppLocalization.Text("Validation046"));

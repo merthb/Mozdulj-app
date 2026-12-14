@@ -60,6 +60,17 @@ public static class StreakReminderScheduler
         return File.Exists(path)
             ? JsonSerializer.Deserialize<LocalData>(File.ReadAllText(path),CatalogCodec.JsonOptions):null;
     }
+    // Keep an existing channel's user settings and update only its localized labels.
+    public static void RefreshChannelLanguage(string? language)
+    {
+        if(!OperatingSystem.IsAndroidVersionAtLeast(26))return;
+        var manager=global::Android.App.Application.Context.GetSystemService(Context.NotificationService) as NotificationManager;
+        var channel=manager?.GetNotificationChannel(ChannelId);
+        if(channel is null)return;
+        channel.Name=AppLocalization.TextFor(language,"SettingsUi098");
+        channel.Description=AppLocalization.TextFor(language,"SettingsUi099");
+        manager!.CreateNotificationChannel(channel);
+    }
     internal static void NotifyIfNeeded(Context ctx,LocalData data)
     {
         if(!ReminderRules.ShouldNotify(data,WorkoutDay.Today))return;
@@ -84,7 +95,8 @@ public static class StreakReminderScheduler
         PendingIntent? opening=launch is null ? null : PendingIntent.GetActivity(ctx,0,launch,
             PendingIntentFlags.Immutable|PendingIntentFlags.UpdateCurrent);
         var notification=builder
-            .SetSmallIcon(global::Android.Resource.Drawable.IcDialogInfo)
+            .SetSmallIcon(global::Mozdulj.Maui.Resource.Drawable.ic_mozdulj_notification)
+            .SetColor(global::Android.Graphics.Color.ParseColor("#6540CA"))
             .SetContentTitle(AppLocalization.TextFor(data.ApplicationLanguage,"SettingsUi100"))
             .SetContentText(AppLocalization.TextFor(data.ApplicationLanguage,"SettingsUi101"))
             .SetAutoCancel(true)

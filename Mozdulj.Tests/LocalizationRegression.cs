@@ -35,6 +35,10 @@ internal static class LocalizationRegression
             Check(AppLocalization.Text("WorkoutSwapAction") == "Swap", "workout swap action");
             Check(PresentationText.Known("lépcső") == "Stairs", "stairs equipment");
             Check(PresentationText.Known("masszázslabda") == "Massage ball", "massage ball equipment");
+            Check(PresentationText.EquipmentStorageValue("Massage ball")=="masszázslabda", "English equipment input retains stable storage");
+            Check(PresentationText.EquipmentStorageValue("My own equipment")=="My own equipment", "custom equipment unchanged");
+            Check(PresentationText.Known("Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").StartsWith("Safety update"), "legacy planning note translated");
+            Check(AppLocalization.TextFor("en","MusicUnknownTrack")=="Unknown track", "Android media fallback translated");
             Check(PresentationText.Known("saját eszköz") == "saját eszköz", "custom equipment unchanged");
             Check(AppLocalization.Format("Minutes", 10) == "10 min", "English formatting");
             AppLocalization.Apply("hu");

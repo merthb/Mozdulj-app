@@ -95,7 +95,7 @@ public static class BackupIntegrity
         var expected=HMACSHA256.HashData(key, Payload(backup.Data));
         if (!CryptographicOperations.FixedTimeEquals(actual, expected))
             throw new BackupSignatureMismatchException(
-                "A mentés HMAC-aláírása nem egyezik a jelenlegi telepítés kulcsával.");
+                AppLocalization.Text("BackupSignatureMismatch"));
     }
 }
 
@@ -126,7 +126,7 @@ public static class LocalBackupCodec
         if (envelope.IntegrityAlgorithm != BackupIntegrity.Algorithm ||
             string.IsNullOrWhiteSpace(envelope.Integrity))
             throw new InvalidDataException(
-                "A fájl nem eredeti, hitelesített Mozdulj! teljes mentés formátumú.");
+                AppLocalization.Text("BackupNotOriginal"));
         try
         {
             if (Convert.FromBase64String(envelope.Integrity).Length != 32)

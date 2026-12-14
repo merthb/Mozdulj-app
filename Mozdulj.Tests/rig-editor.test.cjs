@@ -1716,3 +1716,13 @@ test('step guides lead with the assigned foot, bring both feet up and return bef
   }
  }
 });
+
+
+test('all approved built-in rig phase names have English display labels',()=>{
+ const catalog=JSON.parse(fs.readFileSync(path.join(root,'..','exercises.catalog.json'),'utf8'));
+ const source=fs.readFileSync(path.join(root,'localization.js'),'utf8');
+ const dictionary=JSON.parse('{'+source.split('const dictionary={')[1].split('\n};')[0].trim().replace(/,\s*$/,'')+'}');
+ for(const exercise of catalog.exercises)for(const frame of exercise.pose.rig3D.frames){
+   assert.ok(dictionary[frame.name],exercise.id+': '+frame.name);
+ }
+});

@@ -47,5 +47,26 @@ public static class PresentationText
         ["Rövidebb, összeillő program: a beállított időhöz kevés megfelelő gyakorlat érhető el."] = "WorkoutUi238",
         ["Feküdj le vagy ülj megtámasztva. Engedd el fokozatosan az izmaid feszülését, és lélegezz természetesen. Ha elkalandozik a figyelmed, finoman térj vissza a légzésedhez."] = "WorkoutUi239",
     };
-    public static string Known(string value) => AppLocalization.IsEnglish && Keys.TryGetValue(value,out var key) ? AppLocalization.Text(key) : value;
+    private const string LegacyPlanNote = "Régi, testtájilag nem illeszkedő terv biztonsági frissítése.";
+
+    public static string Known(string value)
+    {
+        if(!AppLocalization.IsEnglish)return value;
+        if(Keys.TryGetValue(value,out var key))return AppLocalization.Text(key);
+        if(value.EndsWith(LegacyPlanNote,StringComparison.Ordinal))
+        {
+            var prefix=value[..^LegacyPlanNote.Length].Trim();
+            return (Known(prefix)+" "+AppLocalization.Text("PlanLegacyRefresh")).Trim();
+        }
+        return value;
+    }
+
+    // Convert display labels back to the stable Hungarian equipment values used by planning.
+    public static string EquipmentStorageValue(string value)
+    {
+        foreach(var pair in Keys.Where(p=>p.Value is "WorkoutUi208" or "WorkoutUi209" or "WorkoutUi210" or "WorkoutUi211" or "WorkoutUi212" or "WorkoutUi213" or "WorkoutUi214" or "WorkoutUi215" or "WorkoutUi216" or "WorkoutUi217" or "WorkoutUi218" or "WorkoutUi219" or "EquipmentStairs" or "EquipmentMassageBall"))
+            if(string.Equals(value,pair.Key,StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(value,AppLocalization.TextFor("en",pair.Value),StringComparison.OrdinalIgnoreCase))return pair.Key;
+        return value;
+    }
 }

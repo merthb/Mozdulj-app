@@ -96,7 +96,7 @@ public sealed class AppState
                 {
                     // NEVER overwrite a damaged history with an empty new profile.
                     throw new InvalidDataException(AppLocalization.Text("Validation004") +
-                        "Ne távolítsd el az alkalmazást! Próbálj teljes JSON mentést visszaállítani.",recoveryException);
+                        AppLocalization.Text("DataRecoveryInstruction"),recoveryException);
                 }
             }
         }
@@ -163,6 +163,9 @@ public sealed class AppState
         try { await SaveAsync(); }
         catch { Data.ApplicationLanguage = previous; throw; }
         AppLocalization.Apply(language);
+#if ANDROID
+        Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.RefreshChannelLanguage(language);
+#endif
     }
 
     private void RequireSetup()

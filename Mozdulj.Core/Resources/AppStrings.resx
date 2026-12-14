@@ -737,4 +737,15 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ProfileNotificationSettings" xml:space="preserve"><value>Értesítések</value></data>
   <data name="WorkoutSwapAction" xml:space="preserve"><value>Csere</value></data>
   <data name="ProfileLegacyAudio" xml:space="preserve"><value>Korábbi saját hangfájl</value></data>
+  <data name="MusicSettingsUnavailable" xml:space="preserve"><value>Az Android beállításai nem érhetők el.</value></data>
+  <data name="MusicUnknownTrack" xml:space="preserve"><value>Ismeretlen szám</value></data>
+  <data name="MusicNotInstalled" xml:space="preserve"><value>A YouTube Music nincs telepítve.</value></data>
+  <data name="MusicInvalidPlaylist" xml:space="preserve"><value>Nem érvényes YouTube Music-lejátszási lista.</value></data>
+  <data name="MusicNoWindow" xml:space="preserve"><value>Nincs aktív Android-ablak.</value></data>
+  <data name="MusicInvalidPlaylistId" xml:space="preserve"><value>Hiányzó vagy érvénytelen YouTube Music-listaazonosító.</value></data>
+  <data name="DataRecoveryInstruction" xml:space="preserve"><value>Ne távolítsd el az alkalmazást! Próbálj teljes JSON mentést visszaállítani.</value></data>
+  <data name="PlanLegacyRefresh" xml:space="preserve"><value>Régi, testtájilag nem illeszkedő terv biztonsági frissítése.</value></data>
+  <data name="BackupSignatureMismatch" xml:space="preserve"><value>A mentés HMAC-aláírása nem egyezik a jelenlegi telepítés kulcsával.</value></data>
+  <data name="BackupNotOriginal" xml:space="preserve"><value>A fájl nem eredeti, hitelesített Mozdulj! teljes mentés formátumú.</value></data>
+  <data name="ExerciseMissing" xml:space="preserve"><value>A gyakorlat nem létezik.</value></data>
 </root>

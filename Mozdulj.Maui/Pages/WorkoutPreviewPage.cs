@@ -148,8 +148,8 @@ public sealed class WorkoutPreviewPage : ContentPage
                 down.IsEnabled = AdjacentItem(it, 1) != null;
                 up.Opacity = up.IsEnabled ? 1 : 0.3;
                 down.Opacity = down.IsEnabled ? 1 : 0.3;
-                SemanticProperties.SetDescription(up, it.Name + AppLocalization.Text("WorkoutUi198"));
-                SemanticProperties.SetDescription(down, it.Name + AppLocalization.Text("WorkoutUi199"));
+                SemanticProperties.SetDescription(up, (_state.FindWorkoutExercise(it.ExerciseId)?.DisplayName ?? it.Name) + AppLocalization.Text("WorkoutUi198"));
+                SemanticProperties.SetDescription(down, (_state.FindWorkoutExercise(it.ExerciseId)?.DisplayName ?? it.Name) + AppLocalization.Text("WorkoutUi199"));
                 up.Clicked += async (_, _) => await MoveOneStepAsync(it, -1);
                 down.Clicked += async (_, _) => await MoveOneStepAsync(it, 1);
                 arrows.Children.Add(up);

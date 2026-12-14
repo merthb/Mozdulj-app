@@ -77,7 +77,7 @@ public sealed class ExerciseEditorPage : ContentPage
             AddTimeRow(new TimeTarget {Code="all",Seconds=seconds});
         foreach (var target in _draft.RepTargets) AddRepRow(target);
         _estimate.Text = _draft.EstimatedSeconds.ToString();
-        _equipment.Text = string.Join(", ",_draft.Equipment);
+        _equipment.Text = string.Join(", ",_draft.Equipment.Select(PresentationText.Known));
         _summary.Text = _draft.Summary; _position.Text = _draft.StartingPosition;
         _steps.Text = string.Join("\n",_draft.Steps); _mistakes.Text=string.Join("\n",_draft.CommonMistakes);
         _safety.Text = _draft.SafetyNote;
@@ -332,7 +332,7 @@ public sealed class ExerciseEditorPage : ContentPage
         _draft.RepTargets=targets;
         _draft.EstimatedSeconds=int.TryParse(_estimate.Text,out var estimated)?estimated:0;
         if(timeTargets is not null)_draft.EstimatedSeconds=Math.Max(_draft.EstimatedSeconds,_draft.TargetSeconds!.Value);
-        _draft.Equipment=Csv(_equipment.Text);
+        _draft.Equipment=Csv(_equipment.Text).Select(PresentationText.EquipmentStorageValue).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         _draft.Summary=_summary.Text?.Trim()??"";
         _draft.StartingPosition=_position.Text?.Trim()??"";
         _draft.Steps=Lines(_steps.Text);

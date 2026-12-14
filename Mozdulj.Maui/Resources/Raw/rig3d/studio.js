@@ -273,7 +273,7 @@ function applyPhaseBodyCopy(){
 function updatePhaseControls(){
  if(!pose)return;
  const n=pose.frames.length;
- $('phaseLabel').textContent=pose.frames[frameIndex].name||('Fázis '+(frameIndex+1));
+ $('phaseLabel').textContent=window.rigText(pose.frames[frameIndex].name||('Fázis '+(frameIndex+1)));
  $('phaseProgress').textContent=(frameIndex+1)+' / '+n;
  $('phasePrev').disabled=frameIndex===0;
  $('phaseNext').disabled=frameIndex>=n-1;
@@ -947,7 +947,7 @@ function connect(){try{studio=MozduljRig.shaded3D(canvas);setPreset('stand');}ca
  $('phaseName').addEventListener('input',e=>{
    if(!pose)return;
    stopPreview();beginGesture($('phaseName'));current().name=e.target.value.slice(0,64);
-   $('phaseLabel').textContent=current().name||('Fázis '+(frameIndex+1));syncTimeline();
+   $('phaseLabel').textContent=window.rigText(current().name||('Fázis '+(frameIndex+1)));syncTimeline();
  });
 
  document.addEventListener('keydown',e=>{
