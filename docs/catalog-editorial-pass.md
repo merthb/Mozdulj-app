@@ -226,3 +226,7 @@ Restored full overhead arm elevation (2.8 rad) in both half sun salutations afte
 ## v62 — seated and supine paths
 
 Rebuilt 7 active models: oldalso-torzsnyujtas-ulve, user-yoga-ulo-oldalso-torzsnyujtas-ketoldali, sukhasana-oldalhajlas, csipokorzes-allva, user-yoga-magas-kitores-ketoldali, user-yoga-fekvo-karterpesztes-mellkasnyitassal, user-yoga-fekvo-teljestest-nyujtozas. 44 endpoints and 2164 preview sample occurrences pass actual engine checks, plus workout guide samples. Incremental audit 184/269 pass, 85 outstanding; corrected 13 intended timed holds in audit only. Seated bend range reduced, standing foot clearance increased 1–1.5 cm, exact hand and floor contact, anatomy and visual review unverified. All non-pose fields and active IDs retained; archive untouched. Rejected candidates not committed; CI pending.
+
+## v63 — foot clearance and arm reach
+
+Updated csipoemeles-labbal-szeken, falnal-csusztatott-felguggolas, anjaneyasana-karokkal, parsvottanasana, virabhadrasana-i-karok, purvottanasana-keszul, ardha-pincha-mayurasana, user-yoga-magas-plank-rovid-ideig, user-yoga-fekvo-oldalso-nyujtozas-felholdban-ketoldali. Adjusted ankle pitch and foot targets, brought overhead hand targets within reach in the supine crescent, raised the dolphin hip target and used a seven-frame shoulder arc for both standing raises. The incremental geometry audit now covers 193 passing models out of 269. Only active rig frames and the catalog version changed. Floor and support contact, anatomical accuracy and on-device appearance still require visual review.

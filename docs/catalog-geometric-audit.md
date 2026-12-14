@@ -1,6 +1,6 @@
-# Catalog geometric audit — v62
+# Catalog geometric audit — v63
 
-184/269 pass; 85/269 outstanding (incremental update of v61 full audit; repaired paths rechecked). No anatomical or contact certification. Corrected 13 false positives: these timed holds intentionally stay in the target pose until interval ends: vallovi-lazitas-torolkozovel, mellkasnyitas-allva, gyermekpoz, torolkozos-mellkasnyitas, szfinxpoz, ulo-elorehajlas-jogapanttal, baddha-konasana-allo, upavistha-konasana-szek, user-yoga-sphinx-poz-konyoktamasszal, user-yoga-botpoz-eloretolt-sarokkal, user-yoga-ulo-szeles-terpesz-hatmegnyujtassal, user-yoga-ulo-elorehajlas-hajlitott-terddel, hidtartas-egyesitett. This is classification, not a model change.
+193/269 pass; 76/269 outstanding (incremental update of v61 full audit; repaired paths rechecked). No anatomical or contact certification. v62 corrected 13 false positives: these timed holds intentionally stay in the target pose until interval ends: vallovi-lazitas-torolkozovel, mellkasnyitas-allva, gyermekpoz, torolkozos-mellkasnyitas, szfinxpoz, ulo-elorehajlas-jogapanttal, baddha-konasana-allo, upavistha-konasana-szek, user-yoga-sphinx-poz-konyoktamasszal, user-yoga-botpoz-eloretolt-sarokkal, user-yoga-ulo-szeles-terpesz-hatmegnyujtassal, user-yoga-ulo-elorehajlas-hajlitott-terddel, hidtartas-egyesitett. This is classification, not a model change.
 
 | Exercise ID | Findings |
 |---|---|
@@ -17,13 +17,11 @@
 | csipohajlito-nyujtas-terdelve | preview:body:thigh-right/torso; geometry; left:unassigned; right:unassigned |
 | kagylonyitas-oldalfekvesben | preview:body:torso/upperArm-right; geometry; left:unassigned; right:unassigned |
 | oldalfekvo-labemeles | preview:body:torso/upperArm-right; geometry; left:unassigned; right:unassigned |
-| csipoemeles-labbal-szeken | geometry; all:guide geometry |
 | szekrol-felallas | geometry; all:guide geometry |
 | mini-kitores-tamaszkodva | preview:thighleft-6@chair0-ülőlap; geometry; left:unassigned; right:unassigned |
 | lepcsore-fellepes | preview:footright-6@step0; geometry; left:unassigned; right:unassigned |
 | oldalso-fellepes | preview:footright-6@step0; geometry; left:unassigned; right:unassigned |
 | gumiszalagos-terdnyujtas | geometry; left:unassigned; right:unassigned |
-| falnal-csusztatott-felguggolas | geometry; all:guide geometry |
 | labujjak-szetterpesztese | preview:representation; geometry; all:blocked; incomplete all |
 | tandem-allas | geometry |
 | bokamunka-gumiszalaggal | preview:representation; geometry; left:unassigned; right:unassigned |
@@ -39,10 +37,8 @@
 | hengeres-farizom-lazitas | preview:body:thigh-left/torso; geometry; all:blocked; incomplete all |
 | kimelo-elorehajlas-szeken | geometry; all:guide geometry |
 | ardha-uttanasana | geometry; all:guide geometry |
-| anjaneyasana-karokkal | geometry; all:guide geometry |
 | viparita-virabhadrasana | geometry; all:guide geometry |
 | utthita-parsvakonasana | geometry; all:guide geometry |
-| parsvottanasana | geometry; all:guide geometry |
 | parighasana | geometry; all:guide geometry |
 | parsva-balasana | geometry; all:guide geometry |
 | anahatasana | preview:empty; geometry |
@@ -61,9 +57,6 @@
 | vrksasana-labujj | preview:body:thigh-right/torso; geometry; all:blocked; incomplete all |
 | utthita-hasta-padangusthasana-szek | preview:body:thigh-right/torso; geometry; all:blocked; incomplete all |
 | adho-mukha-svanasana-szek | geometry; all:guide geometry |
-| virabhadrasana-i-karok | geometry; all:guide geometry |
-| purvottanasana-keszul | geometry; all:guide geometry |
-| ardha-pincha-mayurasana | geometry; all:guide geometry |
 | vajrasana-parnaval | preview:empty; geometry |
 | virasana-parnaval | preview:empty; geometry |
 | agnistambhasana-kimelo | preview:empty; geometry |
@@ -73,7 +66,6 @@
 | savasana-oldalra-fordulva | preview:empty; geometry |
 | user-yoga-sastartas-karokkal-es-terdhajlitassal | preview:body:hand-left/hand-right; geometry; all:blocked; incomplete all |
 | user-yoga-planktartas-terdtamasszal | geometry; all:guide geometry |
-| user-yoga-magas-plank-rovid-ideig | geometry; all:guide geometry |
 | user-yoga-delfinpoz-alkaros-tamaszban | preview:body:thigh-left/torso; geometry; all:blocked; incomplete all |
 | user-yoga-hatso-asztaltartas-hajlitott-terddel | preview:body:foot-right/shin-left; geometry; all:blocked; incomplete all |
 | user-yoga-fekvo-ket-terd-mellkashoz | geometry; all:guide geometry |
@@ -86,6 +78,5 @@
 | user-yoga-repulo-harcos-fal-mellett | geometry; right:guide geometry; left:guide geometry |
 | user-yoga-fekvo-terd-mellkashoz-ketoldali | geometry; right:guide geometry; left:guide geometry |
 | user-yoga-gyermekpoz-oldalso-kezsetaval | geometry; right:guide geometry; left:guide geometry |
-| user-yoga-fekvo-oldalso-nyujtozas-felholdban-ketoldali | geometry; right:guide geometry; left:guide geometry |
 | user-yoga-harcos-i-rovid-terpeszben-ketoldali | geometry; right:guide geometry; left:guide geometry |
 | user-yoga-haromszogpoz-ketoldali | geometry; right:guide geometry; left:guide geometry |
