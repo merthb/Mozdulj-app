@@ -78,10 +78,14 @@ internal static class WorkoutDayRegression
                 "Completion is valid for original exercise day.");
             Require(!WorkoutDay.CanResolveItem(data,workout,item,today),
                 "Completion must not consume the next day's XP allowance.");
-            Require(WorkoutDay.CanContinueOpenSession(startedOn,today,leftPlayer:false,backgrounded:true,recovery:false),
-                "Backgrounded standard session stays paused and retains its original day.");
-            Require(!WorkoutDay.CanContinueOpenSession(startedOn,today,leftPlayer:false,backgrounded:true,recovery:true),
-                "Interrupted relaxation cannot resume on the next day.");
+            Require(!WorkoutDay.CanContinueOpenSession(startedOn,today,leftPlayer:false,backgrounded:true),
+                "Background-paused session cannot resume on the next exercise day.");
+            Require(WorkoutDay.CanContinueOpenSession(startedOn,startedOn,leftPlayer:false,backgrounded:true),
+                "Background-paused standard session can resume on the original exercise day.");
+            var evening=WorkoutDay.For(data,new DateTime(2026,12,31,22,56,0));
+            var morning=WorkoutDay.For(data,new DateTime(2027,1,1,8,0,0));
+            Require(!WorkoutDay.CanContinueOpenSession(evening,morning,leftPlayer:false,backgrounded:true),
+                "An overnight background pause cannot carry yesterday's exercise into the morning.");
             Require(!WorkoutDay.CanContinueOpenSession(startedOn,today,leftPlayer:true),
                 "Explicitly left player cannot resume on the next day.");
             var restored=JsonSerializer.Deserialize<LocalData>(JsonSerializer.Serialize(data,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
