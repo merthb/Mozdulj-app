@@ -795,4 +795,7 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="RelaxationDuration" xml:space="preserve"><value>{0} · folyamatos relaxáció</value></data>
   <data name="GuidedAudioError" xml:space="preserve"><value>A vezetett hanganyag nem indítható el</value></data>
   <data name="GuidedAudioErrorHelp" xml:space="preserve"><value>Próbáld újra, vagy válassz saját zenét a Hangok és értesítések beállításokban.</value></data>
+  <data name="NoRelatedFocus" xml:space="preserve"><value>Nincs további elérhető kapcsolódó testtáj.</value></data>
+  <data name="WorkoutTargetMinutes" xml:space="preserve"><value>Célidő: {0} perc</value></data>
+  <data name="WorkoutCountOnly" xml:space="preserve"><value>{0} gyakorlat</value></data>
 </root>

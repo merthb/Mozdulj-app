@@ -13,6 +13,9 @@ public static class RecoveryRoutine
     public const string GuidedAuthor = "Székesvári Melinda";
     public const string GuidedAsset = "audio/vezetett_relaxacio_szekesvari_melinda.m4a";
 
+    // A recovery session is continuous in all audio modes and languages.
+    public static bool CanPause(Workout workout) => workout.Kind!="recovery";
+
     public static bool IsGuided(Workout workout) => workout.Kind=="recovery" &&
         workout.Items.Count==1 && workout.Items[0].TargetSeconds==GuidedSeconds;
     public static int DurationFor(UserPreferences prefs,string? language) =>

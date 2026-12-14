@@ -24,19 +24,25 @@ public sealed class PlanGenerator
         var usedToday = new HashSet<string>(StringComparer.Ordinal);
         var usedAreas = new HashSet<string>(StringComparer.Ordinal);
         var recent=Recent(history,today,catalog);
+        var preferredAreas=RegionTaxonomy.NormalizeFocus(prefs.FocusRegions);
         var plan=new DailyPlan { Date=today.ToString("yyyy-MM-dd"),CatalogVersion=catalog.CatalogVersion };
         for(var slot=1;slot<=3;slot++)
         {
-            var options=WorkoutFocus.Areas
+            // Feasible main areas first; bounded catalog-size preference so date/history
+            // can vary today's selection instead of always choosing the largest area.
+            var options=WorkoutFocus.Areas.Where(a=>eligible.Any(e=>e.Phase=="main" && WorkoutFocus.Matches(e,a)))
                 .OrderBy(x=>usedAreas.Contains(x))
-                .ThenByDescending(x=>prefs.FocusRegions.Contains(x))
-                .ThenByDescending(x=>eligible.Count(e=>e.Phase=="main" && WorkoutFocus.Matches(e,x)))
-                .ThenBy(x=>HashString($"{today.DayNumber}/{prefs.UserId}/{slot}/{x}")).ToArray();
+                .ThenByDescending(x=>preferredAreas.Contains(x))
+                .ThenByDescending(x=>
+                    Math.Min(8,eligible.Count(e=>e.Phase=="main" && WorkoutFocus.Matches(e,x)))*0.5
+                    - Math.Min(8,eligible.Count(e=>e.Phase=="main" && WorkoutFocus.Matches(e,x) && recent.Contains(e.Id)))*0.75
+                    + (HashString($"{today.DayNumber}/{prefs.UserId}/{slot}/{x}")%1000)/100.0)
+                .ToArray();
             Workout? best=null;
             foreach(var primary in options)
             {
                 var related=WorkoutFocus.Related(primary).OrderBy(x=>usedAreas.Contains(x))
-                    .ThenByDescending(x=>prefs.FocusRegions.Contains(x)).ToArray();
+                    .ThenByDescending(x=>preferredAreas.Contains(x)).ToArray();
                 var sets=new List<string[]> { new[]{primary} };
                 sets.AddRange(related.Select(x=>new[]{primary,x}));
                 for(var i=0;i<related.Length;i++)
@@ -47,7 +53,10 @@ public sealed class PlanGenerator
                     {
                         var candidate=ComposeFocus(catalog,prefs,eligible,slot,focus,[],favorites,recent,usedToday,today);
                         // Prefer distinct primary focus, with a coherent near-target plan.
-                        if(best is null || candidate.EstimatedSeconds>best.EstimatedSeconds) best=candidate;
+                        if(best is null || Math.Abs(candidate.EstimatedSeconds-candidate.TargetMinutes*60)
+                            < Math.Abs(best.EstimatedSeconds-best.TargetMinutes*60)) best=candidate;
+                        // Avoid expanding a good single-area programme just to use all
+                        // three optional focus areas.
                         if(candidate.EstimatedSeconds>=candidate.TargetMinutes*60*.83)
                         {
                             best=candidate;
@@ -257,7 +266,10 @@ public sealed class PlanGenerator
             var uncovered=mains.Where(m=>!Anatomy.Supports(selection,m)).ToList();
             var enough=selection.Count>=minimum && uncovered.Count==0;
             if(enough && selection.Sum(x=>x.EstimatedSeconds)>=budget-25) break;
+            var usedSeconds=selection.Sum(x=>x.EstimatedSeconds);
             var pool=candidates.Where(e=>selection.All(s=>s.Id!=e.Id) &&
+                usedSeconds+e.EstimatedSeconds<=maxEdgeSeconds &&
+                (!enough || usedSeconds+e.EstimatedSeconds<=budget+30) &&
                 (uncovered.Count==0 || uncovered.Any(m=>Anatomy.Supports(e,m)))).ToList();
             if(pool.Count==0)
             {
@@ -284,6 +296,20 @@ public sealed class PlanGenerator
             if(selection.Count>=8) break;
         }
         return mains.All(m=>Anatomy.Supports(selection,m)) && selection.Count>=minimum ? selection : null;
+    }
+
+    public static IReadOnlyList<string> AvailablePrimaryAreas(ExerciseCatalog catalog,UserPreferences prefs)
+    {
+        var eligible=Eligible(catalog,prefs);
+        return WorkoutFocus.Areas.Where(area=>eligible.Any(e=>e.Phase=="main" && WorkoutFocus.Matches(e,area) &&
+            eligible.Any(w=>w.Phase=="warmup" && Anatomy.Supports(w,e)) &&
+            eligible.Any(c=>c.Phase=="cooldown" && Anatomy.Supports(c,e)))).ToArray();
+    }
+
+    public static IReadOnlyList<string> AvailableRelatedAreas(ExerciseCatalog catalog,UserPreferences prefs,string primary)
+    {
+        var eligible=Eligible(catalog,prefs);
+        return WorkoutFocus.Related(primary).Where(a=>eligible.Any(e=>WorkoutFocus.Matches(e,a))).ToArray();
     }
 
     private static List<Exercise> Eligible(ExerciseCatalog catalog,UserPreferences prefs) =>

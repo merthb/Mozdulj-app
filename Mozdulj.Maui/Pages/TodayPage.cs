@@ -129,11 +129,17 @@ public sealed class TodayPage : ContentPage
         var focus=WorkoutFocus.Display(w);
         var action=UI.Button(w.Status=="completed"?AppLocalization.Text("View"):AppLocalization.Text("TaskList"),false);
         action.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutPreviewPage(_state,w));
-        var card=UI.Card(UI.Label(AppLocalization.Format("Minutes",w.TargetMinutes),17,true,foreground),
+        var card=UI.Card(UI.Label(AppLocalization.Format("WorkoutTargetMinutes",w.TargetMinutes),14,true,foreground),
             UI.Label(AppLocalization.Format("EstimatedMinutes",Math.Ceiling(w.EstimatedSeconds/60.0)),30,true,foreground),
             UI.Label(string.IsNullOrEmpty(focus)?PresentationText.Known(w.Title):focus,20,true,foreground),
-            UI.Label(AppLocalization.Format("WorkoutCount",w.Items.Count,Math.Ceiling(w.EstimatedSeconds/60.0))+" · "+status,13,color:foreground),
+            UI.Label(AppLocalization.Format("WorkoutCountOnly",w.Items.Count)+" · "+status,13,color:foreground),
             action);
+        if(w.Status=="planned" && w.Items.All(i=>i.Status=="pending"))
+        {
+            var change=UI.Button(AppLocalization.Text("ChangeWorkoutFocus"),false);
+            change.Clicked+=async (_,_)=>await Navigation.PushAsync(new WorkoutFocusPage(_state,w));
+            if(card.Content is VerticalStackLayout stack)stack.Children.Add(change);
+        }
         card.BackgroundColor=Color.FromArgb(colors[paletteIndex]);
         var left=new SwipeGestureRecognizer{Direction=SwipeDirection.Left};
         var right=new SwipeGestureRecognizer{Direction=SwipeDirection.Right};

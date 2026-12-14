@@ -109,6 +109,9 @@ Assert(Anatomy.Supports(new Exercise{Regions=["csípő"]},new Exercise{Regions=[
     "A csípő és farizom összetartozó régió");
 var today=new DateOnly(2026,11,9);
 var generator=new PlanGenerator();
+Assert(!RecoveryRoutine.CanPause(RecoveryRoutine.Create(today)) &&
+       !RecoveryRoutine.CanPause(RecoveryRoutine.Create(today,true)) &&
+       RecoveryRoutine.CanPause(new Workout()),"Csak a normál edzés szüneteltethető");
 Assert(WorkoutFocus.Related("neck").Contains("fej") && WorkoutFocus.Related("neck").Contains("shoulder"),"A nyak kapcsolódó testtájai");
 Assert(!WorkoutFocus.Valid(["neck","knee"]),"Távoli területek nem egy fókusz");
 Assert(ExerciseDemand.IsDemanding("user-yoga-magas-plank-rovid-ideig") && !ExerciseDemand.IsDemanding("oldalso-nyakdontes"),"A terhelésjelzés nem általános nehézségi szűrő");
@@ -137,6 +140,28 @@ foreach(var minutes in new[]{5,10,15,20,30})
 var prefs15=new UserPreferences{WorkoutMinutes=15,MaximumDifficulty=2,
     AvailableEquipment=["jógamatrac","szék","fal","gumiszalag","miniband"]};
 var plan15=generator.Generate(catalog,prefs15,[],[],today);
+var firstFocus=PlanGenerator.AvailablePrimaryAreas(catalog,prefs15);
+Assert(firstFocus.All(a=>WorkoutFocus.Areas.Contains(a)),"Csak ismert és elérhető fő testtáj jelenik meg");
+Assert(PlanGenerator.AvailableRelatedAreas(catalog,prefs15,"neck").All(a=>WorkoutFocus.Related("neck").Contains(a)),
+    "A kapcsolódó választás anatómiailag korlátozott");
+var demandOrder=new WorkoutCustomization();
+for(var dayOffset=0;dayOffset<8;dayOffset++)
+{
+    var generated=generator.Generate(catalog,prefs15,[],[],today.AddDays(dayOffset));
+    foreach(var w in generated.Workouts)
+    {
+        Assert(WorkoutCoherence.IsReadyToStart(catalog,w),"Több nap: csak érvényes fókuszú terv indulhat");
+        Assert(w.Items.Select(i=>i.ExerciseId).Distinct().Count()==w.Items.Count,"Több nap: nincs ismétlődő gyakorlat");
+        foreach(var item in w.Items.Where(i=>!i.IsRequired))
+        {
+            var original=catalog.Exercises.First(e=>e.Id==item.ExerciseId);
+            var options=demandOrder.Alternatives(catalog,prefs15,w,item,[]);
+            Assert(options.All(e=>e.Phase==item.Phase && e.Equipment.All(prefs15.AvailableEquipment.Contains) &&
+                RegionTaxonomy.AreaIds(e.Regions).ToHashSet().SetEquals(RegionTaxonomy.AreaIds(original.Regions))),
+                "Több nap: minden csere fázis-, testtáj- és eszközhelyes");
+        }
+    }
+}
 Assert(plan15.Workouts.All(w=>w.Items.Count(x=>x.Phase=="warmup")>=2 &&
     w.Items.Count(x=>x.Phase=="cooldown")>=2),"15 perchez legalább 2–2 kísérőfeladat");
 // A required main exercise stays present; everything else may be replaced to match it.

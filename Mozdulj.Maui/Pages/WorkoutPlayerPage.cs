@@ -123,15 +123,19 @@ public sealed class WorkoutPlayerPage : ContentPage
         content.Children.Add(_nextGuideBlock);
         content.Children.Add(new BoxView { HeightRequest=24, Color=Colors.Transparent });
         _action.Clicked+=async (_,_)=>await FinishCurrentAsync(false);
-        _pause.Clicked+=async (_,_)=>{_paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
+        _pause.Clicked+=async (_,_)=>{
+            if(!RecoveryRoutine.CanPause(_workout) || _busy || _finished || !_pageActive)return;
+            _paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
             _audio.SetPaused(_paused);RefreshGuide();await _state.SaveAsync();};
         var skip=UI.Button(AppLocalization.Text("WorkoutUi107"),false);
         skip.Clicked+=async (_,_)=>await FinishCurrentAsync(true);
         var stop=UI.Button(workout.Kind=="recovery" ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("WorkoutUi161"),false);
         stop.Clicked+=async (_,_)=>await LeaveAsync();
         content.Children.Add(_action);
-        _pause.IsVisible=workout.Kind!="recovery";
-        content.Children.Add(_pause);
+        // No recovery pause control in the visual or accessibility tree.
+        _pause.IsVisible=RecoveryRoutine.CanPause(workout);
+        _pause.IsEnabled=RecoveryRoutine.CanPause(workout);
+        if(RecoveryRoutine.CanPause(workout))content.Children.Add(_pause);
         _skip=skip;
         skip.IsVisible = workout.Kind != "recovery";
         content.Children.Add(skip);

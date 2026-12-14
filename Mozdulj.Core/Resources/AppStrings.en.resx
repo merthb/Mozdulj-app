@@ -795,4 +795,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="RelaxationDuration" xml:space="preserve"><value>{0} · continuous relaxation</value></data>
   <data name="GuidedAudioError" xml:space="preserve"><value>Guided audio could not start</value></data>
   <data name="GuidedAudioErrorHelp" xml:space="preserve"><value>Try again or choose your own music in Sounds and notifications.</value></data>
+  <data name="NoRelatedFocus" xml:space="preserve"><value>No additional related area is available.</value></data>
+  <data name="WorkoutTargetMinutes" xml:space="preserve"><value>Target: {0} min</value></data>
+  <data name="WorkoutCountOnly" xml:space="preserve"><value>{0} exercises</value></data>
 </root>

@@ -421,6 +421,12 @@ public sealed class AppState
             e.Equipment.All(p.AvailableEquipment.Contains)).ToList();
     }
 
+    public IReadOnlyList<string> AvailablePrimaryFocusAreas(Workout workout) =>
+        PlanGenerator.AvailablePrimaryAreas(Catalog,PreferencesForWorkout(workout));
+
+    public IReadOnlyList<string> AvailableRelatedFocusAreas(Workout workout,string primary) =>
+        PlanGenerator.AvailableRelatedAreas(Catalog,PreferencesForWorkout(workout),primary);
+
     public async Task RecomposeWorkoutWithFocusAsync(Workout workout,IReadOnlyList<string> focus)
     {
         var day=WorkoutDay.Today;
