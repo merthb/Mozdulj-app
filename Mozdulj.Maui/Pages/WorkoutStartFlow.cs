@@ -25,10 +25,21 @@ internal static class WorkoutStartFlow
 
     public static async Task OpenPlayerAsync(Page page,AppState state,Workout workout,bool replay=false)
     {
-        if(!replay && !WorkoutDay.CanPlay(state.Data,workout,state.Today))return;
+        if(!replay && !WorkoutDay.CanPlay(state.Data,workout,state.Today))
+        {
+            await page.DisplayAlertAsync(AppLocalization.Text("WorkoutDayEnded"),AppLocalization.Text("WorkoutDayEndedHint"),AppLocalization.Text("OK"));
+            return;
+        }
         var origin=page.Navigation;
         if(origin.ModalStack.Count>0)return;
-        var player=new WorkoutPlayerPage(state,workout,replay,origin);
-        await origin.PushModalAsync(player,animated:true);
+        try
+        {
+            var player=new WorkoutPlayerPage(state,workout,replay,origin);
+            await origin.PushModalAsync(player,animated:true);
+        }
+        catch(Exception ex)
+        {
+            await page.DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
+        }
     }
 }

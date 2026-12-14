@@ -1,5 +1,6 @@
 using Mozdulj.Core;
 using Mozdulj.Maui.Services;
+using Microsoft.Maui.Dispatching;
 namespace Mozdulj.Maui.Pages;
 
 public sealed class TodayPage : ContentPage
@@ -9,25 +10,57 @@ public sealed class TodayPage : ContentPage
     private string? _shownDate;
     private int _selectedSlot;
     private int _lastPreference;
+    private readonly IDispatcherTimer _dayTimer;
+    private DateOnly? _displayDay;
+    private bool _visible,_refreshing;
     private readonly VerticalStackLayout _dailyCard = new() { Spacing=8 };
     public TodayPage(AppState state)
     {
         _state = state;
         UI.Setup(this, AppLocalization.Text("Today"));
         Content = new ScrollView { Content = _content };
+        _dayTimer=Dispatcher.CreateTimer();
+        _dayTimer.Interval=TimeSpan.FromSeconds(5);
+        _dayTimer.Tick+=async (_,_)=>{
+            // Never open a new reward day while a previous day's player is in a modal.
+            if(_visible && !_refreshing && Navigation.ModalStack.Count==0 && _displayDay!=_state.Today)
+                await RefreshTodayAsync();
+        };
     }
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        try { await _state.GetTodayAsync(); Draw(); }
+        _visible=true;
+        _dayTimer.Start();
+        await RefreshTodayAsync();
+    }
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _visible=false;
+        _dayTimer.Stop();
+    }
+    private async Task RefreshTodayAsync()
+    {
+        if(_refreshing || !_visible)return;
+        _refreshing=true;
+        _displayDay=_state.Today;
+        try
+        {
+            var plan=await _state.GetTodayAsync();
+            if(!_visible)return;
+            if(plan.Date!=_state.Today.ToString("yyyy-MM-dd"))return;
+            Draw(plan);
+        }
         catch (WorkoutUnavailableException ex)
         {
+            if(!_visible || _displayDay!=_state.Today)return;
             _content.Children.Clear();
             _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname),25,true));
             _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("TodayError"),20,true),
                 UI.Label(ex.Message),UI.Label(AppLocalization.Text("TodayErrorHelp"),13,color:UI.Muted)));
             var retry=UI.Button(AppLocalization.Text("RetryDailyWorkout"),false);
-            retry.Clicked+=(_,_)=>OnAppearing();
+            retry.Clicked+=async (_,_)=>await RefreshTodayAsync();
             _content.Children.Add(retry);
             var preferences=UI.Button(AppLocalization.Text("ProfileWorkoutSettings"),false);
             preferences.Clicked+=async (_,_)=>await Navigation.PushModalAsync(new NavigationPage(new ProfileEditPage(_state,true))
@@ -51,17 +84,21 @@ public sealed class TodayPage : ContentPage
         }
         catch (Exception ex)
         {
+            if(!_visible || _displayDay!=_state.Today)return;
             _content.Children.Clear();
             _content.Children.Add(UI.Label(AppLocalization.Text("TodayError"), 20, true));
             _content.Children.Add(UI.Label(ex.Message));
             _content.Children.Add(UI.Label(AppLocalization.Text("TodayErrorHelp")));
+            var retry=UI.Button(AppLocalization.Text("RetryDailyWorkout"),false);
+            retry.Clicked+=async (_,_)=>await RefreshTodayAsync();
+            _content.Children.Add(retry);
         }
+        finally { _refreshing=false; }
     }
-    private void Draw()
+    private void Draw(DailyPlan plan)
     {
         _content.Children.Clear();
-        var today = _state.Today;
-        var plan = _state.Data.Plans.First(x => x.Date == today.ToString("yyyy-MM-dd"));
+        var today = DateOnly.ParseExact(plan.Date,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);
         _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname),25,true));
         DrawRewardHeader(today);
         if(!FirstUseGuide.Dismissed)

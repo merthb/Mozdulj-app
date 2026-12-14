@@ -287,6 +287,7 @@ public sealed class AppState
                 var snapshot=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
                     ? Data.DeferredTodayPreferences : Preferences;
                 var safer=_generator.Generate(Catalog,snapshot,EffectiveFavoriteIds,Data.Completions,today);
+                var previous=existing.Workouts.ToList();
                 foreach(var old in invalid)
                 {
                     var index=existing.Workouts.IndexOf(old);
@@ -295,7 +296,8 @@ public sealed class AppState
                         replacement.PlanningNote=(replacement.PlanningNote+" Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").Trim();
                     existing.Workouts[index]=replacement;
                 }
-                await SaveAsync();
+                try { await SaveAsync(); }
+                catch { existing.Workouts=previous; throw; }
             }
             return existing;
         }
@@ -303,7 +305,8 @@ public sealed class AppState
             ? Data.DeferredTodayPreferences : Preferences;
         var plan = _generator.Generate(Catalog, effective, EffectiveFavoriteIds, Data.Completions, today);
         Data.Plans.Add(plan);
-        await SaveAsync();
+        try { await SaveAsync(); }
+        catch { Data.Plans.Remove(plan); throw; }
         return plan;
     }
 

@@ -48,6 +48,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool _paused;
     private bool _finished;
     private bool _busy;
+    private bool _tickRunning;
     private bool _leaving;
     private Window? _lifecycleWindow;
     private bool _interruptedByBackground;
@@ -96,7 +97,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         NavigationPage.SetHasNavigationBar(this,false);
         _timer=Dispatcher.CreateTimer();
         _timer.Interval=TimeSpan.FromSeconds(1);
-        _timer.Tick+=async (_,_)=>await OnTickAsync();
+        _timer.Tick+=async (_,_)=>await SafeTickAsync();
         if (workout.Kind == "recovery" && workout.Status == "in_progress")
             RecoveryRoutine.Restart(workout);
         _index=Math.Clamp(workout.CurrentIndex,0,Math.Max(0,workout.Items.Count-1));
@@ -488,6 +489,30 @@ public sealed class WorkoutPlayerPage : ContentPage
             _expired=false;
             await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
         }
+    }
+
+    private async Task SafeTickAsync()
+    {
+        if(_tickRunning)return;
+        _tickRunning=true;
+        try { await OnTickAsync(); }
+        catch(Exception ex)
+        {
+            _paused=true;_timer.Stop();StopSessionAudio();
+            _pause.Text=AppLocalization.Text("WorkoutUi159");
+            if(!_finished && _workout.Kind=="recovery")
+            {
+                _interruptedByBackground=true;
+                RecoveryRoutine.Restart(_workout);
+            }
+            RefreshGuide();
+            if(_pageActive && !_standardBackgrounded)
+            {
+                await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
+                if(_interruptedByBackground)OnWindowResumed(this,EventArgs.Empty);
+            }
+        }
+        finally { _tickRunning=false; }
     }
 
     private async Task OnTickAsync()
