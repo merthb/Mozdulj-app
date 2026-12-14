@@ -557,7 +557,7 @@ public sealed class AppState
             throw new InvalidOperationException(AppLocalization.Text("TimeCompleteAll"));
         if (item.Status == "completed" || Data.Completions.Any(x => x.ItemId == item.Id))
         {
-            if(finalize && workout.CurrentIndex==workout.Items.Count-1 &&
+            if(finalize && workout.Items.Count>0 && workout.CurrentIndex==workout.Items.Count-1 &&
                 ReferenceEquals(workout.Items[workout.CurrentIndex],item))
                 await FinishWorkoutOnDayAsync(workout,day);
             return 0;
