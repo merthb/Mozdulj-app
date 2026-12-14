@@ -1,6 +1,6 @@
 namespace Mozdulj.Core;
 
-/// <summary>First editorial pass on approved v66 movements. This is a relative
+/// <summary>Editorial classification of approved v66 movements. This is a relative
 /// planning cue, never a difficulty limit, a diagnosis or a safety certification.
 /// Catalog descriptions and stored identifiers remain untouched.</summary>
 public static class ExerciseDemand
@@ -15,7 +15,6 @@ public static class ExerciseDemand
         ["gumiszalagos-torzsellenallas"]="DemandControl",
         ["bird-dog-tartas"]="DemandControl",
         ["csipoemeles-labbal-szeken"]="DemandStrength",
-        ["oldalso-fellepes"]="DemandControl",
         ["utkatasana"]="DemandStrength",
         ["utkata-konasana"]="DemandStrength",
         ["ardha-chandrasana-fal"]="DemandControl",
@@ -36,7 +35,17 @@ public static class ExerciseDemand
         ["user-yoga-oldalso-plank-ketoldali-terdtamasszal"]="DemandStrength",
         ["parivrtta-utkatasana"]="DemandControl",
         ["user-yoga-haromszogpoz-ketoldali"]="DemandControl",
+        ["fapoz-tamasz-mellett"]="DemandControl",
+        ["utthita-hasta-padangusthasana-szek"]="DemandControl",
+        ["utkata-konasana-karok"]="DemandStrength",
+        ["user-yoga-szektartas-fal-elott"]="DemandStrength",
+        ["lefele-nezo-kutya-modositva"]="DemandStrength",
+        ["virabhadrasana-i-karok"]="DemandStrength",
+        ["virabhadrasana-ii-karok"]="DemandStrength",
+        ["user-yoga-harcos-ii-ketoldali"]="DemandStrength",
+        ["user-yoga-harcos-i-rovid-terpeszben-ketoldali"]="DemandStrength",
     };
+    public static IReadOnlyCollection<string> MarkedIds => Reasons.Keys;
     public static bool IsDemanding(string id)=>Reasons.ContainsKey(id);
     public static string Label(string id)=>Reasons.TryGetValue(id,out var reason)
         ? AppLocalization.Text(reason) : "";

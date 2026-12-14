@@ -12,6 +12,19 @@ internal static class DailyWorkoutRegression
         var rng=new Random(28122026);
         var completed=new List<CompletionRecord>();
         var compared=0;
+        Require(ExerciseDemand.MarkedIds.All(definitions.ContainsKey),
+            "Every editorial demand marker points to an active catalog exercise.");
+        Require(ExerciseDemand.IsDemanding("fapoz-tamasz-mellett") &&
+            ExerciseDemand.IsDemanding("user-yoga-fapoz-ketoldali"),
+            "Comparable single-leg balance variants use consistent cues.");
+        Require(ExerciseDemand.IsDemanding("utkata-konasana") &&
+            ExerciseDemand.IsDemanding("utkata-konasana-karok"),
+            "Comparable loaded squat variants use consistent cues.");
+        Require(!ExerciseDemand.IsDemanding("oldalso-nyakdontes") &&
+            !ExerciseDemand.IsDemanding("lepcsore-fellepes") &&
+            !ExerciseDemand.IsDemanding("oldalso-fellepes") &&
+            !ExerciseDemand.IsDemanding("legzogyakorlat-ulve"),
+            "Simple movements and relaxation are not marked merely for their old difficulty or category.");
         var noEligible=new UserPreferences{ExcludedExercises=catalog.Exercises.Select(e=>e.Id).ToList(),
             AvailableEquipment=allEquipment.ToList()};
         bool unavailable=false;
