@@ -20,8 +20,38 @@ internal static class WorkoutDayRegression
         Require(!WorkoutDay.ValidBoundary(-1)&&!WorkoutDay.ValidBoundary(181)&&WorkoutDay.ValidBoundary(0)&&WorkoutDay.ValidBoundary(180),"Boundary validation.");
         var copy=JsonSerializer.Deserialize<LocalData>(JsonSerializer.Serialize(d,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
         Require(copy.Preferences.DayBoundaryMinutes==180,"Backup roundtrip.");
+        ResolveOnlyCurrentExerciseOnItsOwnDay();
         RestoreDoesNotShareLivePlans();
         Console.WriteLine("PASS configurable exercise day and same-day-only playback");
+    }
+    static void ResolveOnlyCurrentExerciseOnItsOwnDay()
+    {
+        var before=new DateTime(2026,12,31,23,59,59);
+        var item=new WorkoutItem{Id="last",Status="pending"};
+        var other=new WorkoutItem{Id="other",Status="pending"};
+        var workout=new Workout{Status="in_progress",StartedLocalDate="2026-12-31",
+            PlaybackPhase="exercise",CurrentIndex=1,Items=[other,item]};
+        var data=new LocalData();
+        data.Plans.Add(new DailyPlan{Date="2026-12-31",Workouts=[workout]});
+        var day=WorkoutDay.For(data,before);
+        Require(WorkoutDay.CanResolveItem(data,workout,item,day),"Current exercise is resolvable before cutoff.");
+        Require(!WorkoutDay.CanResolveItem(data,workout,other,day),"Cannot resolve a different item.");
+        Require(!WorkoutDay.CanResolveItem(data,workout,new WorkoutItem{Id=item.Id},day),"Cannot resolve detached item.");
+        Require(!WorkoutDay.CanResolveItem(data,workout,item,WorkoutDay.For(data,before.AddSeconds(1))),
+            "Previous-day item cannot receive new-year credit.");
+        data.Preferences.DayBoundaryMinutes=90;
+        Require(WorkoutDay.CanResolveItem(data,workout,item,WorkoutDay.For(data,before.AddMinutes(90))),
+            "Custom cutoff retains previous exercise day until 01:30.");
+        Require(!WorkoutDay.CanResolveItem(data,workout,item,WorkoutDay.For(data,before.AddMinutes(90).AddSeconds(1))),
+            "Custom cutoff blocks previous-day resolution at 01:30.");
+        workout.PlaybackPhase="transition";
+        Require(!WorkoutDay.CanResolveItem(data,workout,item,day),"Transition cannot credit a pending exercise.");
+        workout.PlaybackPhase="exercise";
+        item.Status="completed";
+        Require(!WorkoutDay.CanResolveItem(data,workout,item,day),"Already completed item cannot be credited again.");
+        item.Status="pending";
+        workout.Status="partial";
+        Require(!WorkoutDay.CanResolveItem(data,workout,item,day),"Finalized workout cannot receive further credit.");
     }
     static void RestoreDoesNotShareLivePlans()
     {
