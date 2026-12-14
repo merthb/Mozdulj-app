@@ -550,56 +550,54 @@ public sealed class AppState
     public async Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false, DateOnly? sessionDay=null)
     {
         // An open player passes its original exercise day, even after midnight.
-        // Other callers remain limited to the currently available day.
         var day=sessionDay??Today;
-        if (!WorkoutDay.CanPlay(Data,workout,day))
+        if (!WorkoutDay.CanPlay(Data,workout,day) || workout.Status!="in_progress")
             throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
+        if(workout.PlaybackPhase!="exercise" || workout.CurrentIndex<0 ||
+            workout.CurrentIndex>=workout.Items.Count || !ReferenceEquals(workout.Items[workout.CurrentIndex],item) ||
+            item.Status is not ("pending" or "completed") || finalize!=(workout.CurrentIndex==workout.Items.Count-1))
+            throw new InvalidOperationException(AppLocalization.Text("Validation013"));
         if (!TimedTargets.CanComplete(workout,item) || (item.Measure=="time" && workout.RemainingSeconds!=0))
             throw new InvalidOperationException(AppLocalization.Text("TimeCompleteAll"));
-        if (item.Status == "completed" || Data.Completions.Any(x => x.ItemId == item.Id))
-        {
-            if(finalize && workout.Items.Count>0 && workout.CurrentIndex==workout.Items.Count-1 &&
-                ReferenceEquals(workout.Items[workout.CurrentIndex],item))
-                await FinishWorkoutOnDayAsync(workout,day);
-            return 0;
-        }
-        if(!WorkoutDay.CanResolveItem(Data,workout,item,day) ||
-            (finalize && workout.CurrentIndex!=workout.Items.Count-1))
+        if(workout.Kind=="recovery" && (!RecoveryRoutine.IsValid(workout) || !finalize))
             throw new InvalidOperationException(AppLocalization.Text("Validation013"));
-        // Guided relaxation earns no XP and no monthly active-day completion.
-        // Only FinishWorkoutAsync awards the recovery-day streak protection.
-        if (workout.Kind == "recovery")
+
+        int xp=0;
+        await WorkoutProgressTransaction.RunAsync(Data,workout,item,async ()=>
         {
-            if (!RecoveryRoutine.IsValid(workout) || !workout.Items.Contains(item) ||
-                workout.Status != "in_progress" || workout.RemainingSeconds != 0)
-                throw new InvalidOperationException(AppLocalization.Text("Validation013"));
-            item.Status = "completed";
+            // Recover an already recorded legacy item without granting it XP twice.
+            if(workout.Kind!="recovery" && item.Status!="completed" &&
+                !Data.Completions.Any(x=>x.ItemId==item.Id))
+            {
+                var date=day.ToString("yyyy-MM-dd");
+                var already=Data.Completions.Where(x=>x.LocalDate==date).Sum(x=>x.Xp);
+                xp=Math.Min(10,Math.Max(0,150-already));
+                var definition=FindWorkoutExercise(item.ExerciseId);
+                Data.Completions.Add(new CompletionRecord
+                {
+                    ItemId=item.Id,WorkoutId=workout.Id,ExerciseId=item.ExerciseId,
+                    LocalDate=date,Xp=xp,ActiveSeconds=item.ActiveSeconds,
+                    Regions=definition?.Regions.ToList()??[],
+                    Equipment=definition?.Equipment.ToList()??[],
+                    Category=definition?.Category??item.Category
+                });
+            }
+            item.Status="completed";
+            if(workout.Kind!="recovery")
+            {
+                Rewards.ApplyXpMilestones(Data);
+                Rewards.UnlockAchievements(Data,day);
+                var monthly=MonthlyChallengePlanner.EnsureMonth(Data,Catalog,day);
+                MonthlyChallengePlanner.UpdateAwards(Data,Catalog,monthly);
+            }
             if(finalize)await FinishWorkoutOnDayAsync(workout,day);
-            else await SaveAsync();
-            return 0;
-        }
-        item.Status = "completed";
-        var date = day.ToString("yyyy-MM-dd");
-        // Napi XP plafon: a rendszer ne ösztönözzön végtelen ismétlésre.
-        var already = Data.Completions.Where(x => x.LocalDate == date).Sum(x => x.Xp);
-        var xp = Math.Min(10, Math.Max(0, 150 - already));
-        var definition = FindWorkoutExercise(item.ExerciseId);
-        Data.Completions.Add(new CompletionRecord
-        {
-            ItemId = item.Id, WorkoutId = workout.Id, ExerciseId = item.ExerciseId,
-            LocalDate = date, Xp = xp, ActiveSeconds = item.ActiveSeconds,
-            Regions = definition?.Regions.ToList() ?? [],
-            Equipment = definition?.Equipment.ToList() ?? [],
-            Category = definition?.Category ?? item.Category
+            else
+            {
+                // Commit the resolved item, reward and next phase in the same file write.
+                WorkoutProgressTransaction.BeginTransition(workout,item);
+                await SaveAsync();
+            }
         });
-        // Exercises grant XP immediately, but not an active day while the plan
-        // remains resumable. Weekly and active-day monthly credit happens on finish.
-        Rewards.ApplyXpMilestones(Data);
-        Rewards.UnlockAchievements(Data, day);
-        var monthly = MonthlyChallengePlanner.EnsureMonth(Data, Catalog, day);
-        MonthlyChallengePlanner.UpdateAwards(Data, Catalog, monthly);
-        if(finalize)await FinishWorkoutOnDayAsync(workout,day);
-        else await SaveAsync();
         return xp;
     }
 
@@ -610,8 +608,11 @@ public sealed class AppState
         return PassRewards.SpendAndSaveAsync(Data,workout,item,last=>last?FinishWorkoutOnDayAsync(workout,day):SaveAsync());
     }
 
-    public Task FinishWorkoutAsync(Workout workout,DateOnly? sessionDay=null) =>
-        FinishWorkoutOnDayAsync(workout,sessionDay??Today);
+    public Task FinishWorkoutAsync(Workout workout,DateOnly? sessionDay=null)
+    {
+        var day=sessionDay??Today;
+        return WorkoutProgressTransaction.RunAsync(Data,workout,null,()=>FinishWorkoutOnDayAsync(workout,day));
+    }
 
     private async Task FinishWorkoutOnDayAsync(Workout workout,DateOnly finishedOn)
     {

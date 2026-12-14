@@ -593,9 +593,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 await CompleteSessionAsync(alreadyFinalized:!_replay);
                 return;
             }
-            _workout.PlaybackPhase="transition";
-            _workout.RemainingSeconds=Math.Clamp(item.TransitionAfterSeconds,5,10);
-            await SaveSessionAsync();
+            // CompleteItemAsync already persisted the transition together with the XP.
             Refresh();
         }
         catch(Exception ex)
