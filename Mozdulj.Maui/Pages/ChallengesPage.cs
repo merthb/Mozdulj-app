@@ -35,8 +35,36 @@ public sealed class ChallengesPage : ContentPage
         var data=_state.Data;
         var xp=Rewards.TotalXp(data);
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi047"),25,true));
+        var passDetails=UI.Button(AppLocalization.Text("PassDetailsAction"),false);
+        passDetails.Clicked+=async (_,_)=>{
+            var counts=PassRewards.GetBreakdown(data);
+            var page=new ContentPage();
+            UI.Setup(page,AppLocalization.Text("PassDetailsAction"));
+            var body=UI.Stack();
+            body.Children.Add(UI.Label(AppLocalization.Format("PassBalance",counts.Balance),25,true,UI.Purple));
+            body.Children.Add(UI.Label(AppLocalization.Text("PassLifetimeHint"),13,color:UI.Muted));
+            foreach(var entry in new[]{("PassSourceStarter",counts.Starter),("PassSourceLevels",counts.Levels),
+                ("PassSourceBadges",counts.Badges),("PassSourceWeekly",counts.Weekly),("PassSourceMonthly",counts.Monthly)})
+                body.Children.Add(UI.Card(UI.Label(AppLocalization.Text(entry.Item1),15,true),
+                    UI.Label("+"+entry.Item2.ToString("N0"),18,true,UI.Purple)));
+            body.Children.Add(UI.Card(UI.Label(AppLocalization.Text("PassSourceSpent"),15,true),
+                UI.Label("−"+counts.Spent.ToString("N0"),18,true)));
+            var paid=(data.RewardProgress?.PassSpentItemIds??[]).ToHashSet();
+            var known=data.Plans.SelectMany(plan=>plan.Workouts.SelectMany(w=>w.Items
+                .Where(i=>paid.Contains(i.Id)).Select(i=>(plan.Date,Item:i))))
+                .DistinctBy(x=>x.Item.Id).OrderByDescending(x=>x.Date).Take(20).ToArray();
+            if(known.Length>0)
+            {
+                body.Children.Add(UI.Label(AppLocalization.Text("PassKnownSkips"),18,true));
+                foreach(var entry in known)
+                    body.Children.Add(UI.Card(UI.Label(PresentationText.Known(entry.Item.Name),15,true),
+                        UI.Label(entry.Date+" · −1 Pass",13,color:UI.Muted)));
+            }
+            page.Content=new ScrollView{Content=body};
+            await Navigation.PushAsync(page);
+        };
         _content.Children.Add(UI.Card(UI.Label(AppLocalization.Format("PassBalance",PassRewards.Balance(data)),20,true,UI.Purple),
-            UI.Label(AppLocalization.Text("PassRewardInfo"),13,color:UI.Muted)));
+            UI.Label(AppLocalization.Text("PassRewardInfo"),13,color:UI.Muted),passDetails));
         var weekly=WeeklyGoalTracker.Evaluate(data,today);
         if(weekly.Enabled)_content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Format("SettingsUi109", weekly.ActiveDays, weekly.TargetDays),18,true),

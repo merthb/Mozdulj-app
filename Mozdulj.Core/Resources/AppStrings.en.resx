@@ -907,4 +907,21 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ExerciseDisabledHint" xml:space="preserve"><value>Disabled exercise: it will not appear in newly generated workouts.</value></data>
   <data name="ExerciseAnatomyDetails" xml:space="preserve"><value>Affected body areas and parts</value></data>
   <data name="JournalProtected" xml:space="preserve"><value>Streak protection</value></data>
+  <data name="EditorBasics" xml:space="preserve"><value>Basic information</value></data>
+  <data name="EditorExecution" xml:space="preserve"><value>Execution</value></data>
+  <data name="EditorDescription" xml:space="preserve"><value>Description and safety</value></data>
+  <data name="EditorAnimation" xml:space="preserve"><value>Animation</value></data>
+  <data name="EditorStep" xml:space="preserve"><value>{0}/{1} · {2}</value></data>
+  <data name="EditorPrevious" xml:space="preserve"><value>Back</value></data>
+  <data name="EditorNext" xml:space="preserve"><value>Next</value></data>
+  <data name="EditorAnimationOptional" xml:space="preserve"><value>The 3D illustration is optional and can be added later.</value></data>
+  <data name="PassDetailsAction" xml:space="preserve"><value>Pass balance details</value></data>
+  <data name="PassLifetimeHint" xml:space="preserve"><value>Lifetime credits and spending. Exact dates of some older rewards are not available.</value></data>
+  <data name="PassSourceStarter" xml:space="preserve"><value>Starting balance</value></data>
+  <data name="PassSourceLevels" xml:space="preserve"><value>Level-ups</value></data>
+  <data name="PassSourceBadges" xml:space="preserve"><value>Badges</value></data>
+  <data name="PassSourceWeekly" xml:space="preserve"><value>Weekly goals</value></data>
+  <data name="PassSourceMonthly" xml:space="preserve"><value>Monthly challenges</value></data>
+  <data name="PassSourceSpent" xml:space="preserve"><value>Spent</value></data>
+  <data name="PassKnownSkips" xml:space="preserve"><value>Recent known skips</value></data>
 </root>

@@ -22,7 +22,12 @@ public static class PassRewards
         var parts=id.Split(':',3);
         return parts.Length>=2 && (parts[1] is "active-days" or "region" or "variety") ? parts[1] : id;
     }
-    public static long TotalEarned(LocalData data)
+    public sealed record Breakdown(long Starter,long Levels,long Badges,long Weekly,long Monthly,long Spent)
+    {
+        public long Earned=>Starter+Levels+Badges+Weekly+Monthly;
+        public long Balance=>Math.Max(0,Earned-Spent);
+    }
+    public static Breakdown GetBreakdown(LocalData data)
     {
         var badges=(data.UnlockedBadgeIds??[]).Distinct().Sum(id=>(long)BadgeReward(id));
         var weekly=(data.WeeklyGoalAwards??[]).Where(a=>!string.IsNullOrWhiteSpace(a.WeekMonday))
@@ -30,10 +35,11 @@ public static class PassRewards
         var monthly=(data.MonthlyGoalAwards??[]).Where(a=>!string.IsNullOrWhiteSpace(a.EarnedMonth))
             .GroupBy(a=>(a.EarnedMonth,Slot:MonthlySlot(a.GoalId)))
             .Sum(g=>Enumerable.Range(1,Math.Clamp(g.Max(a=>a.HighestTier),0,3)).Sum(t=>(long)MonthlyTierReward(t)));
-        return StarterPasses + (Rewards.Level(data)-1)*PerLevel + badges + weekly + monthly;
+        return new(StarterPasses,(Rewards.Level(data)-1)*PerLevel,badges,weekly,monthly,
+            (data.RewardProgress?.PassSpentItemIds??[]).Distinct().LongCount());
     }
-    public static long Balance(LocalData data)=>Math.Max(0,TotalEarned(data)-
-        (data.RewardProgress?.PassSpentItemIds??[]).Distinct().LongCount());
+    public static long TotalEarned(LocalData data)=>GetBreakdown(data).Earned;
+    public static long Balance(LocalData data)=>GetBreakdown(data).Balance;
     public static bool IsPaidSkip(LocalData data,WorkoutItem item)=>item.Status=="skipped" &&
         (data.RewardProgress?.PassSpentItemIds?.Contains(item.Id)??false);
     public static bool IsFullyResolved(LocalData data,Workout workout)=>workout.Kind=="standard" &&

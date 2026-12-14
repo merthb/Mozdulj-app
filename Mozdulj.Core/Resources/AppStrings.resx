@@ -907,4 +907,21 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ExerciseDisabledHint" xml:space="preserve"><value>Kikapcsolt gyakorlat: nem kerül bele az új, automatikusan összeállított edzésekbe.</value></data>
   <data name="ExerciseAnatomyDetails" xml:space="preserve"><value>Érintett testtájak és testrészek</value></data>
   <data name="JournalProtected" xml:space="preserve"><value>Sorozatvédelem</value></data>
+  <data name="EditorBasics" xml:space="preserve"><value>Alapadatok</value></data>
+  <data name="EditorExecution" xml:space="preserve"><value>Végrehajtás</value></data>
+  <data name="EditorDescription" xml:space="preserve"><value>Leírás és biztonság</value></data>
+  <data name="EditorAnimation" xml:space="preserve"><value>Animáció</value></data>
+  <data name="EditorStep" xml:space="preserve"><value>{0}/{1} · {2}</value></data>
+  <data name="EditorPrevious" xml:space="preserve"><value>Vissza</value></data>
+  <data name="EditorNext" xml:space="preserve"><value>Tovább</value></data>
+  <data name="EditorAnimationOptional" xml:space="preserve"><value>A 3D ábra opcionális, később is elkészítheted.</value></data>
+  <data name="PassDetailsAction" xml:space="preserve"><value>Pass-egyenleg részletei</value></data>
+  <data name="PassLifetimeHint" xml:space="preserve"><value>Az összes eddigi jóváírás és felhasználás. A régebbi jutalmak pontos dátuma nem minden esetben ismert.</value></data>
+  <data name="PassSourceStarter" xml:space="preserve"><value>Kezdőkészlet</value></data>
+  <data name="PassSourceLevels" xml:space="preserve"><value>Szintlépések</value></data>
+  <data name="PassSourceBadges" xml:space="preserve"><value>Jelvények</value></data>
+  <data name="PassSourceWeekly" xml:space="preserve"><value>Heti célok</value></data>
+  <data name="PassSourceMonthly" xml:space="preserve"><value>Havi kihívások</value></data>
+  <data name="PassSourceSpent" xml:space="preserve"><value>Felhasználás</value></data>
+  <data name="PassKnownSkips" xml:space="preserve"><value>Legutóbbi ismert kihagyások</value></data>
 </root>
