@@ -15,6 +15,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Workout _workout;
     private readonly SessionRewardSnapshot _rewardStart;
     private readonly bool _replay;
+    private readonly INavigation _originNavigation;
     private Task SaveSessionAsync()=>_replay?Task.CompletedTask:_state.SaveAsync();
     private readonly IDispatcherTimer _timer;
     private readonly Label _headline=UI.Label("",26,true);
@@ -69,24 +70,19 @@ public sealed class WorkoutPlayerPage : ContentPage
         _audio.Stop();
     }
 
-    public WorkoutPlayerPage(AppState state,Workout workout,bool replay=false)
+    public WorkoutPlayerPage(AppState state,Workout workout,bool replay=false,INavigation? originNavigation=null)
     {
         _state=state;_workout=workout;
         if(replay && (workout.Kind!="recovery" || !RecoveryRoutine.IsValid(workout) ||
             workout.Status!="planned" || state.Data.Plans.Any(x=>x.RecoveryWorkout?.Id==workout.Id)))
             throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         _replay=replay;
+        _originNavigation=originNavigation??Navigation;
         _rewardStart=SessionRewardSnapshot.Capture(state.Data);
         UI.Setup(this,AppLocalization.Text("WorkoutUi157"));
-        {
-            // The default NavigationPage arrow can pop the page without calling
-            // OnBackButtonPressed on Android. Route every visible back action
-            // through the same explicit confirmation instead.
-            NavigationPage.SetHasBackButton(this, false);
-            var exitToolbar = new ToolbarItem { Text = AppLocalization.Text("WorkoutUi158"), Order = ToolbarItemOrder.Primary };
-            exitToolbar.Clicked += async (_, _) => await LeaveAsync();
-            ToolbarItems.Add(exitToolbar);
-        }
+        // The modal covers all five main tabs; all exit paths use the
+        // visible finish button or the same hardware-back confirmation.
+        NavigationPage.SetHasNavigationBar(this,false);
         _timer=Dispatcher.CreateTimer();
         _timer.Interval=TimeSpan.FromSeconds(1);
         _timer.Tick+=async (_,_)=>await OnTickAsync();
@@ -245,7 +241,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                         await SaveSessionAsync();
                         await DisplayAlertAsync(AppLocalization.Text("GuidedAudioError"),
                             AppLocalization.Text("GuidedAudioErrorHelp"),AppLocalization.Text("OK"));
-                        await Navigation.PopAsync();
+                        await _originNavigation.PopModalAsync();
                         return;
                     }
                 }
@@ -343,7 +339,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             await DisplayAlertAsync(AppLocalization.Text("WorkoutUi166"),
                 AppLocalization.Text("WorkoutUi167"),
                 AppLocalization.Text("OK"));
-            await Navigation.PopAsync();
+            await _originNavigation.PopModalAsync();
         }
         catch { _leaving = false; }
     }
@@ -372,7 +368,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _paused=true;_timer.Stop();StopSessionAudio();
                 RecoveryRoutine.Restart(_workout);
                 await SaveSessionAsync();
-                await Navigation.PopAsync();
+                await _originNavigation.PopModalAsync();
                 return;
             }
             // Standard playback must not count the time spent deciding.
@@ -388,7 +384,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             {
                 _timer.Stop();StopSessionAudio();
                 await SaveSessionAsync();
-                await Navigation.PopAsync();
+                await _originNavigation.PopModalAsync();
             }
             else if(choice==close)
             {
@@ -425,12 +421,12 @@ public sealed class WorkoutPlayerPage : ContentPage
         _finished=true;
         RefreshGuide();
         DeviceDisplay.Current.KeepScreenOn=false;
-        var navigation=Navigation;
         var result=new WorkoutResultPage(_state,_workout,async ()=>{
-            await navigation.PopModalAsync();
-            await navigation.PopToRootAsync();
+            await _originNavigation.PopModalAsync();
+            await _originNavigation.PopModalAsync();
+            await _originNavigation.PopToRootAsync();
         },_rewardStart,_replay);
-        await navigation.PushModalAsync(result,animated:true);
+        await _originNavigation.PushModalAsync(result,animated:true);
     }
 
     private async Task OnTickAsync()

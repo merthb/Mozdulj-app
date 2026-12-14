@@ -16,6 +16,14 @@ internal static class WorkoutStartFlow
                 AppLocalization.Text("WorkoutUi153"),AppLocalization.Text("OK"));
             return;
         }
-        await page.Navigation.PushAsync(new WorkoutPlayerPage(state,workout));
+        await OpenPlayerAsync(page,state,workout);
+    }
+
+    public static async Task OpenPlayerAsync(Page page,AppState state,Workout workout,bool replay=false)
+    {
+        var origin=page.Navigation;
+        if(origin.ModalStack.Count>0)return;
+        var player=new WorkoutPlayerPage(state,workout,replay,origin);
+        await origin.PushModalAsync(player,animated:true);
     }
 }

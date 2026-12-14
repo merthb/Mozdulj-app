@@ -927,4 +927,14 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ReplayRelaxation" xml:space="preserve"><value>Relaxáció újra</value></data>
   <data name="ReplayRelaxationHint" xml:space="preserve"><value>A mai relaxáció már teljesítve. Újra bármikor elvégezheted, további jutalom nélkül.</value></data>
   <data name="ReplayRelaxationDone" xml:space="preserve"><value>Szántál még egy kis időt magadra.</value></data>
+  <data name="GuideTitle" xml:space="preserve"><value>Gyors útmutató</value></data>
+  <data name="GuideSubtitle" xml:space="preserve"><value>Edzés, pihenés és jutalmak</value></data>
+  <data name="GuideChoice" xml:space="preserve"><value>Válassz a három időtartam közül. Egy edzés is elég a mai aktivitáshoz.</value></data>
+  <data name="GuideCustomize" xml:space="preserve"><value>Az edzés előtt ingyen cserélhetsz gyakorlatot vagy módosíthatod a sorrendet.</value></data>
+  <data name="GuidePass" xml:space="preserve"><value>Jelvényekért, célokért és szintlépésekért Pass jár. Edzés közben 1 Pass egy kihagyás; megállni mindig ingyenes.</value></data>
+  <data name="GuideDismiss" xml:space="preserve"><value>Értem, ne mutasd újra</value></data>
+  <data name="RetryDailyWorkout" xml:space="preserve"><value>Újrapróbálás</value></data>
+  <data name="BackupLastSaved" xml:space="preserve"><value>Utolsó igazolt mentés: {0}</value></data>
+  <data name="BackupNoConfirmedDate" xml:space="preserve"><value>Ezen a készüléken még nincs rögzített mentési időpont.</value></data>
+  <data name="BackupAudioReminder" xml:space="preserve"><value>A saját zenefájlok nem részei a JSON-mentésnek. Őrizd meg őket külön, hogy visszaállítás után újra kiválaszthasd.</value></data>
 </root>

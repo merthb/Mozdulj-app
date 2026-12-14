@@ -26,6 +26,13 @@ public sealed class TodayPage : ContentPage
             _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname),25,true));
             _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("TodayError"),20,true),
                 UI.Label(ex.Message),UI.Label(AppLocalization.Text("TodayErrorHelp"),13,color:UI.Muted)));
+            var retry=UI.Button(AppLocalization.Text("RetryDailyWorkout"),false);
+            retry.Clicked+=(_,_)=>OnAppearing();
+            _content.Children.Add(retry);
+            var preferences=UI.Button(AppLocalization.Text("ProfileWorkoutSettings"),false);
+            preferences.Clicked+=async (_,_)=>await Navigation.PushModalAsync(new NavigationPage(new ProfileEditPage(_state,true))
+                {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
+            _content.Children.Add(preferences);
             var existing=_state.Data.Plans.FirstOrDefault(p=>p.Date==WorkoutDay.Today.ToString("yyyy-MM-dd"));
             // An unavailable new offer must not hide sessions that are already started or completed.
             var retained=existing?.Workouts.Where(w=>w.Status!="planned" ||
@@ -52,6 +59,14 @@ public sealed class TodayPage : ContentPage
         var plan = _state.Data.Plans.First(x => x.Date == today.ToString("yyyy-MM-dd"));
         _content.Children.Add(UI.Label(ProfileNickname.Greeting(_state.Preferences.Nickname),25,true));
         DrawRewardHeader(today);
+        if(!FirstUseGuide.Dismissed)
+        {
+            var tips=FirstUseGuide.Create();
+            var dismiss=UI.Button(AppLocalization.Text("GuideDismiss"),false);
+            dismiss.Clicked+=(_,_)=>{FirstUseGuide.Dismiss();_content.Children.Remove(tips);};
+            if(tips.Content is VerticalStackLayout guideBody)guideBody.Children.Add(dismiss);
+            _content.Children.Add(tips);
+        }
         _content.Children.Add(UI.Label(AppLocalization.Text(ActiveDayRules.IsActive(_state.Data,today)?
             "HomeAlreadyActive":"HomeWorkoutPrompt"),18,true));
         _content.Children.Add(UI.Label(AppLocalization.Text("HomeChoiceHint"),13,color:UI.Muted));
@@ -170,7 +185,7 @@ public sealed class TodayPage : ContentPage
                 {
                     var guided=RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
                     var fresh=RecoveryRoutine.CreateReplay(recovery,WorkoutDay.Today,guided);
-                    await Navigation.PushAsync(new WorkoutPlayerPage(_state,fresh,replay:true));
+                    await WorkoutStartFlow.OpenPlayerAsync(this,_state,fresh,replay:true);
                 }
                 catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
                 finally{replay.IsEnabled=true;}

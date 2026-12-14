@@ -31,7 +31,8 @@ public sealed class ProfilePage : ContentPage
             new ColumnDefinition { Width=GridLength.Auto } }};
         var title = UI.Label(AppLocalization.Text("Profile"),25,true);
         title.VerticalOptions=LayoutOptions.Center;
-        var language=UI.Button(AppLocalization.IsEnglish ? "🇬🇧 ▾" : "🇭🇺 ▾",false);
+        var language=UI.Button(AppLocalization.IsEnglish ? "🇬🇧 English ▾" : "🇭🇺 Magyar ▾",false);
+        language.FontSize=13;language.Padding=new Thickness(8,6);
         language.MinimumWidthRequest=52;
         SemanticProperties.SetDescription(language,AppLocalization.Text("Language"));
         language.Clicked+=async (_,_) =>
@@ -78,6 +79,7 @@ public sealed class ProfilePage : ContentPage
         AddMenu("Appearance","◐",AppLocalization.Text(UI.IsDark?"Dark":"Light")+(UI.HighContrast?" · "+AppLocalization.Text("Contrast"):""),()=>new ProfilePage(_state,"Appearance"));
         AddMenu("ProfileBackupMenu","▣",AppLocalization.Text("ProfileBackupSubtitle"),()=>new ProfilePage(_state,"ProfileBackupMenu"));
         AddMenu("ProfileAppData","ⓘ",AppLocalization.Text("ProfileAppDataSubtitle"),()=>new ProfilePage(_state,"ProfileAppData"));
+        AddMenu("GuideTitle","?",AppLocalization.Text("GuideSubtitle"),FirstUseGuide.CreatePage);
     }
 
     private void AddMenu(string title,string icon,string subtitle,Func<Page> create)
@@ -242,6 +244,13 @@ public sealed class ProfilePage : ContentPage
         _content.Children.Add(UI.Label(AppLocalization.Text("LibraryBackupInfo"),13,color:UI.Muted));
         _content.Children.Add(UI.Label(AppLocalization.Text("BackupHeading"),20,true));
         _content.Children.Add(UI.Label(AppLocalization.Text("BackupInfo"),13,color:UI.Muted));
+        var lastSaved=Preferences.Default.Get("last_confirmed_backup_utc","");
+        var label=DateTimeOffset.TryParse(lastSaved,System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.RoundtripKind,out var timestamp)
+            ? AppLocalization.Format("BackupLastSaved",timestamp.ToLocalTime().ToString("g",AppLocalization.Culture))
+            : AppLocalization.Text("BackupNoConfirmedDate");
+        _content.Children.Add(UI.Card(UI.Label(label,14,true),
+            UI.Label(AppLocalization.Text("BackupAudioReminder"),13,color:UI.Muted)));
         var backup=UI.Button(AppLocalization.Text("ExportBackup"),false);
         backup.Clicked+=async (_,_)=>
         {
@@ -252,7 +261,12 @@ public sealed class ProfilePage : ContentPage
                 if(Platform.CurrentActivity is not MainActivity activity)
                     throw new InvalidOperationException(AppLocalization.Text("FileSaveUnavailable"));
                 var saved=await activity.SaveCatalogAsAsync("mozdulj-teljes-mentes.json",bytes);
-                if(saved)await DisplayAlertAsync(AppLocalization.Text("BackupDone"),AppLocalization.Text("BackupContents"),AppLocalization.Text("OK"));
+                if(saved)
+                {
+                    Preferences.Default.Set("last_confirmed_backup_utc",DateTimeOffset.UtcNow.ToString("O",System.Globalization.CultureInfo.InvariantCulture));
+                    await DisplayAlertAsync(AppLocalization.Text("BackupDone"),AppLocalization.Text("BackupContents"),AppLocalization.Text("OK"));
+                    Draw();
+                }
 #else
                 var path=Path.Combine(FileSystem.CacheDirectory,"mozdulj-teljes-mentes.json");
                 await File.WriteAllBytesAsync(path,bytes);
