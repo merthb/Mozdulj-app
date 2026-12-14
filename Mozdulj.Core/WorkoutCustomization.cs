@@ -26,7 +26,7 @@ public sealed class WorkoutCustomization
                 && (workout.FocusAreaIds is not { Count: > 0 } focus ||
                     (WorkoutFocus.Includes(x,focus) && focus.Where(a=>WorkoutFocus.Matches(original,a)).All(a=>WorkoutFocus.Matches(x,a))))
                 && CoherentAfterSwap(catalog,workout,item,x))
-            .OrderBy(x => ExerciseDemand.IsDemanding(original.Id) && ExerciseDemand.IsDemanding(x.Id))
+            .OrderBy(x => ExerciseDemand.IsDemanding(original) && ExerciseDemand.IsDemanding(x))
             .ThenByDescending(x => x.Category == item.Category)
             .ThenByDescending(x =>
                 x.Regions.Intersect(catalog.Exercises.FirstOrDefault(e => e.Id == item.ExerciseId)?.Regions ?? [])

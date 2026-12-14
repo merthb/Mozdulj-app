@@ -683,9 +683,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             _phaseSummary.Text=phaseName+" · "+AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count);
             SemanticProperties.SetDescription(_progress,AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count));
         }
-        if(_workout.Kind!="recovery" && ExerciseDemand.IsDemanding(upcoming.ExerciseId))
-            _meta.Text+="\n◆ "+ExerciseDemand.Label(upcoming.ExerciseId);
         var requiredEquipment=_workout.Kind=="recovery" ? null : _state.FindWorkoutExercise(upcoming.ExerciseId);
+        if(ExerciseDemand.IsDemanding(requiredEquipment))
+            _meta.Text+="\n◆ "+ExerciseDemand.Label(requiredEquipment);
         _equipmentCue.Text=requiredEquipment?.Equipment.Count>0
             ? AppLocalization.Text("WorkoutUi180") + requiredEquipment.EquipmentLabel : "";
         _equipmentCue.IsVisible=!string.IsNullOrWhiteSpace(_equipmentCue.Text) && (transition||preparing||!_paused);

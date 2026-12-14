@@ -82,8 +82,8 @@ public sealed class ExerciseDetailPage : ContentPage
         }
         else
             _content.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi045"),13,color:UI.Muted));
-        if(ExerciseDemand.IsDemanding(e.Id))
-            _content.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(e.Id),14,true,color:UI.Purple));
+        if(ExerciseDemand.IsDemanding(e))
+            _content.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(e),14,true,color:UI.Purple));
         _content.Children.Add(UI.Label(localized.Summary,16));
         _content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("WorkoutUi048"),17,true),
             UI.Label(localized.StartingPosition,15)));

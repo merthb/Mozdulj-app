@@ -35,6 +35,8 @@ public sealed class Exercise
     public List<string> Tags { get; set; } = [];
     public List<string> Equipment { get; set; } = [];
     public int Difficulty { get; set; } = 1;
+    // Optional self-assessed cue for own exercises; old signed backups omit null.
+    public string? DemandCue { get; set; }
     public string Phase { get; set; } = "main"; // warmup/main/cooldown
     public string Measure { get; set; } = "reps"; // reps/time
     public int? TargetSeconds { get; set; }

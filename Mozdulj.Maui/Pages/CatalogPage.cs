@@ -417,8 +417,8 @@ public sealed class CatalogPage : ContentPage
             UI.Label($"{PresentationText.Known(exercise.Category)} · {exercise.RegionAreaLabel}",12,color:UI.Muted),
             UI.Label($"{(row.BuiltIn?AppLocalization.Text("WorkoutUi017"):AppLocalization.Text("WorkoutUi018"))} · {StatusText(row.Status)} · {exercise.TargetLabel}",11,color:UI.Teal)
         }};
-        if(row.BuiltIn && ExerciseDemand.IsDemanding(exercise.Id))
-            description.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(exercise.Id),12,true,color:UI.Purple));
+        if(ExerciseDemand.IsDemanding(exercise))
+            description.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(exercise),12,true,color:UI.Purple));
         if(!row.BuiltIn) description.Children.Add(UI.Label(AppLocalization.Text("OwnExerciseUnreviewed"),12,color:UI.Muted));
         layout.Children.Add(description);
         // Tap anywhere on the card surface to open details. Secondary icon actions

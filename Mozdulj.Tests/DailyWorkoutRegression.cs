@@ -25,6 +25,15 @@ internal static class DailyWorkoutRegression
             !ExerciseDemand.IsDemanding("oldalso-fellepes") &&
             !ExerciseDemand.IsDemanding("legzogyakorlat-ulve"),
             "Simple movements and relaxation are not marked merely for their old difficulty or category.");
+        var own=new Exercise{Id="test-own-demand",Difficulty=3};
+        Require(!ExerciseDemand.IsDemanding(own),"Legacy difficulty alone does not mark own exercises.");
+        own.DemandCue=ExerciseDemand.Control;
+        var copy=ExerciseLibraryRules.Clone(own);
+        Require(ExerciseDemand.IsDemanding(copy) && copy.DemandCue==ExerciseDemand.Control &&
+            !string.IsNullOrWhiteSpace(ExerciseDemand.Label(copy)),"Own demand cue survives serialization.");
+        copy.DemandCue=null;
+        Require(!ExerciseDemand.IsDemanding(copy) && !ExerciseDemand.ValidCue("advanced"),
+            "Optional own cues use the supported vocabulary only.");
         var noEligible=new UserPreferences{ExcludedExercises=catalog.Exercises.Select(e=>e.Id).ToList(),
             AvailableEquipment=allEquipment.ToList()};
         bool unavailable=false;

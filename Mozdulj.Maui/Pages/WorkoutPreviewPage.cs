@@ -146,9 +146,9 @@ public sealed class WorkoutPreviewPage : ContentPage
                 "warmup" => AppLocalization.Text("WorkoutUi064"), "main" => AppLocalization.Text("WorkoutUi065"), "cooldown" => AppLocalization.Text("WorkoutUi066"), "recovery" => AppLocalization.Text("WorkoutUi146"), _ => AppLocalization.Text("WorkoutUi147")
             };
             heading.Children.Add(UI.Label($"{PresentationText.Known(it.Category)} · {it.TargetLabel} {(it.Status == "completed" ? "✓" : "")}", 13, color:UI.Muted));
-            if(ExerciseDemand.IsDemanding(it.ExerciseId))
-                heading.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(it.ExerciseId),13,true,color:UI.Purple));
             var exerciseDefinition = _state.FindWorkoutExercise(it.ExerciseId);
+            if(ExerciseDemand.IsDemanding(exerciseDefinition))
+                heading.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(exerciseDefinition),13,true,color:UI.Purple));
             if (exerciseDefinition?.Equipment.Count > 0)
                 heading.Children.Add(UI.Label(AppLocalization.Text("WorkoutUi148") + exerciseDefinition.EquipmentLabel, 13, true, color:UI.Purple));
             var tap = new TapGestureRecognizer();

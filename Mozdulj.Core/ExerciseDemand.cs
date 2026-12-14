@@ -45,6 +45,19 @@ public static class ExerciseDemand
         ["user-yoga-harcos-ii-ketoldali"]="DemandStrength",
         ["user-yoga-harcos-i-rovid-terpeszben-ketoldali"]="DemandStrength",
     };
+    public const string Strength="strength";
+    public const string Control="control";
+    public static bool ValidCue(string? cue)=>cue is null or Strength or Control;
+    // Editorial markers take precedence; approved definitions stay immutable.
+    public static string Label(Exercise? exercise)=>exercise is null?"":Reasons.TryGetValue(exercise.Id,out var reason)
+        ?AppLocalization.Text(reason):exercise.DemandCue switch
+        {
+            Strength=>AppLocalization.Text("DemandStrength"),
+            Control=>AppLocalization.Text("DemandControl"),
+            _=>""
+        };
+    public static bool IsDemanding(Exercise? exercise)=>exercise is not null &&
+        (Reasons.ContainsKey(exercise.Id) || exercise.DemandCue is Strength or Control);
     public static IReadOnlyCollection<string> MarkedIds => Reasons.Keys;
     public static bool IsDemanding(string id)=>Reasons.ContainsKey(id);
     public static string Label(string id)=>Reasons.TryGetValue(id,out var reason)

@@ -937,4 +937,8 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="BackupLastSaved" xml:space="preserve"><value>Utolsó igazolt mentés: {0}</value></data>
   <data name="BackupNoConfirmedDate" xml:space="preserve"><value>Ezen a készüléken még nincs rögzített mentési időpont.</value></data>
   <data name="BackupAudioReminder" xml:space="preserve"><value>A saját zenefájlok nem részei a JSON-mentésnek. Őrizd meg őket külön, hogy visszaállítás után újra kiválaszthasd.</value></data>
+  <data name="DemandCueTitle" xml:space="preserve"><value>Terhelésjelölés (opcionális)</value></data>
+  <data name="DemandCueNone" xml:space="preserve"><value>Nincs külön jelölés</value></data>
+  <data name="DemandCueHint" xml:space="preserve"><value>Csak akkor jelöld, ha a mozdulat nagyobb erőnlétet vagy mozgáskontrollt igényel. Ez tájékoztatás, nem nehézségi fokozat.</value></data>
+  <data name="InvalidDemandCue" xml:space="preserve"><value>Ismeretlen terhelésjelölés.</value></data>
 </root>

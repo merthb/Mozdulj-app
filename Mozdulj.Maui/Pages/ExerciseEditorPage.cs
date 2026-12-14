@@ -17,7 +17,7 @@ public sealed class ExerciseEditorPage : ContentPage
     private readonly VerticalStackLayout _detailChoices = new() { Spacing = 6 };
     private readonly Label _areaSummary = UI.Label("", 13, color:UI.Muted);
     private readonly Picker _phase = new() { Title = AppLocalization.Text("WorkoutUi055") };
-    private readonly Picker _difficulty = new() { Title = AppLocalization.Text("Difficulty") };
+    private readonly Picker _demand=new(){Title=AppLocalization.Text("DemandCueTitle")};
     private readonly Picker _measure = new() { Title = AppLocalization.Text("WorkoutUi056") };
     private readonly VerticalStackLayout _timeRows = new() { Spacing = 8 };
     private readonly List<(Picker Direction, Entry Count, View Row)> _timeInputs = [];
@@ -63,9 +63,7 @@ public sealed class ExerciseEditorPage : ContentPage
         UI.Setup(this,current is null ? AppLocalization.Text("WorkoutUi062") : AppLocalization.Text("WorkoutUi063"));
         foreach (var c in ExerciseLibraryRules.Categories) _category.Items.Add(PresentationText.Known(c));
         foreach (var p in new[] { AppLocalization.Text("WorkoutUi064"), AppLocalization.Text("WorkoutUi065"), AppLocalization.Text("WorkoutUi066") }) _phase.Items.Add(p);
-        // Retain legacy numeric values for export compatibility, but no longer
-        // ask the user to judge their own fitness level.
-        foreach (var d in new[] { AppLocalization.Text("Beginner"), AppLocalization.Text("Intermediate"), AppLocalization.Text("Advanced") }) _difficulty.Items.Add(d);
+        foreach(var key in new[]{"DemandCueNone","DemandStrength","DemandControl"})_demand.Items.Add(AppLocalization.Text(key));
         _measure.Items.Add(AppLocalization.Text("WorkoutUi067")); _measure.Items.Add(AppLocalization.Text("WorkoutUi068"));
         _name.Text = _draft.Name;
         _category.SelectedIndex = Array.IndexOf(ExerciseLibraryRules.Categories,_draft.Category);
@@ -73,7 +71,7 @@ public sealed class ExerciseEditorPage : ContentPage
         _legacyDetails.AddRange(_draft.Regions.Where(r=>!RegionTaxonomy.IsDetail(r)));
         _areas.AddRange(RegionTaxonomy.AreaIds(_details));
         _phase.SelectedIndex = Array.IndexOf(ExerciseLibraryRules.Phases,_draft.Phase);
-        _difficulty.SelectedIndex = Math.Clamp(_draft.Difficulty-1,0,2);
+        _demand.SelectedIndex=_draft.DemandCue switch{ExerciseDemand.Strength=>1,ExerciseDemand.Control=>2,_=>0};
         _measure.SelectedIndex = _draft.Measure=="time"?1:0;
         if (_draft.TimeTargets is {Count:>0} timeTargets)
             foreach(var target in timeTargets) AddTimeRow(target);
@@ -160,6 +158,8 @@ public sealed class ExerciseEditorPage : ContentPage
         RefreshDetails();
         EndSection();
         _content.Children.Add(Field(AppLocalization.Text("WorkoutUi072"),_phase));
+        _content.Children.Add(Field(AppLocalization.Text("DemandCueTitle"),_demand));
+        _content.Children.Add(UI.Label(AppLocalization.Text("DemandCueHint"),13,color:UI.Muted));
         _content.Children.Add(Field(AppLocalization.Text("WorkoutUi074"),_measure));
         _timePanel.Children.Add(UI.Label(AppLocalization.Text("TimeTargets"),15,true));
         _timePanel.Children.Add(UI.Label(AppLocalization.Text("TimeTargetsHelp"),12,color:UI.Muted));
@@ -378,7 +378,8 @@ public sealed class ExerciseEditorPage : ContentPage
         _draft.Regions = _details.ToList();
         _draft.RegionGroups = new(StringComparer.OrdinalIgnoreCase);
         _draft.Phase=(_phase.SelectedIndex>=0 && _phase.SelectedIndex<3)?ExerciseLibraryRules.Phases[_phase.SelectedIndex]:"";
-        _draft.Difficulty=_difficulty.SelectedIndex+1;
+        // Keep the legacy difficulty value untouched; the cue is independent.
+        _draft.DemandCue=_demand.SelectedIndex switch{1=>ExerciseDemand.Strength,2=>ExerciseDemand.Control,_=>null};
         _draft.Measure=_measure.SelectedIndex==1?"time":"reps";
         _draft.TimeTargets=timeTargets;
         _draft.TargetSeconds=timeTargets?.Sum(t=>t.Seconds);

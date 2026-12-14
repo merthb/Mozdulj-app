@@ -937,4 +937,8 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="BackupLastSaved" xml:space="preserve"><value>Last confirmed backup: {0}</value></data>
   <data name="BackupNoConfirmedDate" xml:space="preserve"><value>No confirmed backup date recorded on this device.</value></data>
   <data name="BackupAudioReminder" xml:space="preserve"><value>Your own audio files are not included in the JSON backup. Keep them separately so you can select them again after restoring.</value></data>
+  <data name="DemandCueTitle" xml:space="preserve"><value>Demand cue (optional)</value></data>
+  <data name="DemandCueNone" xml:space="preserve"><value>No special cue</value></data>
+  <data name="DemandCueHint" xml:space="preserve"><value>Mark only movements requiring greater strength or movement control. This is a cue, not a difficulty level.</value></data>
+  <data name="InvalidDemandCue" xml:space="preserve"><value>Unknown demand cue.</value></data>
 </root>
