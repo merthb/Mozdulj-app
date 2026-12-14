@@ -51,13 +51,35 @@ public sealed class ChallengesPage : ContentPage
             var card=new VerticalStackLayout {Spacing=8};
             card.Children.Add(UI.Label($"{goal.Icon} {ChallengePresentation.GoalTitle(goal)}",18,true));
             card.Children.Add(UI.Label($"{progress.Current} / {goal.Target} {ChallengePresentation.GoalUnit(goal)}",14,color:UI.Muted));
-            card.Children.Add(new ProgressBar { Progress=Math.Clamp(progress.Current/(double)goal.Target,0,1),ProgressColor=UI.Purple });
+            var meter=new GraphicsView{HeightRequest=24,Drawable=new ChallengeMilestoneBar(
+                goal.Target,progress.Current,goal.TierThresholds,progress.EarnedTier)};
+            SemanticProperties.SetDescription(meter,$"{progress.Current} / {goal.Target}");
+            card.Children.Add(meter);
             for(int i=0;i<goal.TierThresholds.Count;i++)
             {
                 var hit=progress.EarnedTier>=i+1;
                 card.Children.Add(UI.Label($"{(hit?"✓ ":"")}{tierLabels[i]} · {goal.TierThresholds[i]} {ChallengePresentation.GoalUnit(goal)} · {AppLocalization.Format("PassReward",PassRewards.MonthlyTierReward(i+1))}",13,hit,hit?UI.Teal:UI.Muted));
             }
+            var nextIndex=progress.EarnedTier;
+            if(nextIndex<goal.TierThresholds.Count)
+            {
+                var remaining=Math.Max(0,goal.TierThresholds[nextIndex]-progress.Current);
+                card.Children.Add(UI.Label(AppLocalization.Format("NextChallengeReward",remaining,ChallengePresentation.GoalUnit(goal),
+                    PassRewards.MonthlyTierReward(nextIndex+1)),13,true,UI.Purple));
+            }
+            else card.Children.Add(UI.Label(AppLocalization.Text("ChallengeAllTiers"),13,true,UI.Teal));
             _content.Children.Add(UI.Card(card));
+        }
+        var closeBadges=Rewards.AchievementProgresses(data,today).Where(x=>!x.Earned&&x.Current>0)
+            .OrderByDescending(x=>x.Current/(double)x.Target).Take(2).ToArray();
+        if(closeBadges.Length>0)
+        {
+            _content.Children.Add(UI.Label(AppLocalization.Text("NearlyThereBadges"),18,true));
+            foreach(var entry in closeBadges)
+                _content.Children.Add(UI.Card(UI.Label(entry.Badge.Icon+" "+ChallengePresentation.BadgeTitle(entry.Badge),15,true),
+                    UI.Label(AppLocalization.Format("BadgeProgress",entry.Current,entry.Target)+" · "+
+                        AppLocalization.Format("PassReward",PassRewards.BadgeReward(entry.Badge.Id)),13,color:UI.Muted),
+                    new ProgressBar{Progress=entry.Current/(double)entry.Target,ProgressColor=UI.Purple}));
         }
         var badges=UI.Button(AppLocalization.Format("OpenBadgeCollection",
             Rewards.Achievements.Count(a=>data.UnlockedBadgeIds.Contains(a.Id)),Rewards.Achievements.Count()),false);
@@ -73,18 +95,28 @@ public sealed class ChallengesPage : ContentPage
             {
                 var entries=progress.Where(x=>x.Group==group).OrderByDescending(x=>x.Earned).ToArray();
                 body.Children.Add(UI.Label(AppLocalization.Text("BadgeGroup"+group),18,true));
-                foreach(var entry in entries)
+                var grid=new Grid{ColumnSpacing=8,RowSpacing=8,ColumnDefinitions={
+                    new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Star}}};
+                for(int i=0;i<entries.Length;i++)
                 {
+                    if(i%2==0)grid.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+                    var entry=entries[i];
                     var badge=entry.Badge;
                     var status=entry.Earned?AppLocalization.Text("SettingsUi055"):
                         AppLocalization.Format("BadgeProgress",entry.Current,entry.Target);
-                    var card=UI.Card(UI.Label(badge.Icon+" "+ChallengePresentation.BadgeTitle(badge),16,true),
-                        UI.Label(ChallengePresentation.BadgeDescription(badge),13,color:UI.Muted),
-                        UI.Label(status+" · "+AppLocalization.Format("PassReward",PassRewards.BadgeReward(badge.Id)),13,true,entry.Earned?UI.Teal:UI.Purple));
-                    if(!entry.Earned && card.Content is VerticalStackLayout stack)
+                    var button=UI.Button((entry.Earned?badge.Icon:"🔒")+"\n"+ChallengePresentation.BadgeTitle(badge),false);
+                    button.FontSize=14;button.MinimumHeightRequest=76;button.Padding=new Thickness(5,8);
+                    SemanticProperties.SetDescription(button,ChallengePresentation.BadgeTitle(badge)+" · "+status);
+                    button.Clicked+=async (_,_)=>await page.DisplayAlertAsync(badge.Icon+" "+ChallengePresentation.BadgeTitle(badge),
+                        ChallengePresentation.BadgeDescription(badge)+"\n\n"+status+"\n"+
+                        AppLocalization.Format("PassReward",PassRewards.BadgeReward(badge.Id)),AppLocalization.Text("OK"));
+                    var bodyCard=UI.Card(button,UI.Label(status,12,true,entry.Earned?UI.Teal:UI.Muted));
+                    bodyCard.Padding=new Thickness(6);
+                    if(!entry.Earned && bodyCard.Content is VerticalStackLayout stack)
                         stack.Children.Add(new ProgressBar{Progress=entry.Current/(double)entry.Target,ProgressColor=UI.Purple});
-                    body.Children.Add(card);
+                    grid.Add(bodyCard,i%2,i/2);
                 }
+                body.Children.Add(grid);
             }
             page.Content=new ScrollView{Content=body};
             await Navigation.PushAsync(page);

@@ -439,9 +439,9 @@
   <data name="SettingsUi048" xml:space="preserve"><value>A full relaxation session can preserve your streak on a rest day.</value></data>
   <data name="SettingsUi049" xml:space="preserve"><value>Reach new levels and keep your streak alive!</value></data>
   <data name="SettingsUi050" xml:space="preserve"><value>The three monthly challenges adapt to your habits; goals stay fixed during the month.</value></data>
-  <data name="SettingsUi051" xml:space="preserve"><value>🌱 Beginner</value></data>
-  <data name="SettingsUi052" xml:space="preserve"><value>✦ Intermediate</value></data>
-  <data name="SettingsUi053" xml:space="preserve"><value>♛ Advanced</value></data>
+  <data name="SettingsUi051" xml:space="preserve"><value>🥉 Bronze</value></data>
+  <data name="SettingsUi052" xml:space="preserve"><value>🥈 Silver</value></data>
+  <data name="SettingsUi053" xml:space="preserve"><value>🥇 Gold</value></data>
   <data name="SettingsUi054" xml:space="preserve"><value>Permanent badges</value></data>
   <data name="SettingsUi055" xml:space="preserve"><value>✓ Earned</value></data>
   <data name="SettingsUi056" xml:space="preserve"><value>Not yet earned</value></data>
@@ -890,4 +890,18 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="SessionPassEarned" xml:space="preserve"><value>🎟 +{0:N0} Passes earned</value></data>
   <data name="SessionPassSpent" xml:space="preserve"><value>Passes used: {0:N0}</value></data>
   <data name="SessionLevelReached" xml:space="preserve"><value>⭐ You reached level {0}!</value></data>
+  <data name="HomeAlreadyActive" xml:space="preserve"><value>You've already made time for yourself today!</value></data>
+  <data name="HomeChoiceHint" xml:space="preserve"><value>Choose a workout – there is no need to do all three.</value></data>
+  <data name="HomeCancelled" xml:space="preserve"><value>Ended</value></data>
+  <data name="RewardStreak" xml:space="preserve"><value>Streak</value></data>
+  <data name="RewardFreeze" xml:space="preserve"><value>Protection</value></data>
+  <data name="RewardPass" xml:space="preserve"><value>Passes</value></data>
+  <data name="RewardXp" xml:space="preserve"><value>XP and levels</value></data>
+  <data name="RewardStreakHelp" xml:space="preserve"><value>Your series of active days. Full relaxation and streak protection can preserve it, but do not increase the count.</value></data>
+  <data name="RewardFreezeHelp" xml:space="preserve"><value>Automatically protects a missed day if you have a streak to preserve. Earn more protection at XP milestones.</value></data>
+  <data name="RewardXpHelp" xml:space="preserve"><value>Completed exercises earn XP. Each level requires more XP and earns one Pass.</value></data>
+  <data name="HomeLevelProgress" xml:space="preserve"><value>Level {0} · {1:N0} / {2:N0} XP</value></data>
+  <data name="NextChallengeReward" xml:space="preserve"><value>{0} {1} to the next +{2} Pass reward.</value></data>
+  <data name="ChallengeAllTiers" xml:space="preserve"><value>All tiers achieved!</value></data>
+  <data name="NearlyThereBadges" xml:space="preserve"><value>Badges within reach</value></data>
 </root>

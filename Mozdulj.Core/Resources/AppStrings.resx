@@ -439,9 +439,9 @@
   <data name="SettingsUi048" xml:space="preserve"><value>Egy teljes relaxációval a pihenőnap is beleszámíthat a sorozatodba.</value></data>
   <data name="SettingsUi049" xml:space="preserve"><value>Gyűjts újabb szinteket és tartsd életben a sorozatod!</value></data>
   <data name="SettingsUi050" xml:space="preserve"><value>A három havi kihívás a saját szokásaidhoz igazodik; a célok a hónap során változatlanok.</value></data>
-  <data name="SettingsUi051" xml:space="preserve"><value>🌱 Kezdő</value></data>
-  <data name="SettingsUi052" xml:space="preserve"><value>✦ Középhaladó</value></data>
-  <data name="SettingsUi053" xml:space="preserve"><value>♛ Haladó</value></data>
+  <data name="SettingsUi051" xml:space="preserve"><value>🥉 Bronz</value></data>
+  <data name="SettingsUi052" xml:space="preserve"><value>🥈 Ezüst</value></data>
+  <data name="SettingsUi053" xml:space="preserve"><value>🥇 Arany</value></data>
   <data name="SettingsUi054" xml:space="preserve"><value>Állandó jelvények</value></data>
   <data name="SettingsUi055" xml:space="preserve"><value>✓ Megszerezve</value></data>
   <data name="SettingsUi056" xml:space="preserve"><value>Még feloldható</value></data>
@@ -890,4 +890,18 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="SessionPassEarned" xml:space="preserve"><value>🎟 +{0:N0} megszerzett Pass</value></data>
   <data name="SessionPassSpent" xml:space="preserve"><value>Felhasznált Pass: {0:N0}</value></data>
   <data name="SessionLevelReached" xml:space="preserve"><value>⭐ Elérted a(z) {0}. szintet!</value></data>
+  <data name="HomeAlreadyActive" xml:space="preserve"><value>Ma már tettél magadért!</value></data>
+  <data name="HomeChoiceHint" xml:space="preserve"><value>Válassz egy edzést – nem kell mindhármat elvégezned.</value></data>
+  <data name="HomeCancelled" xml:space="preserve"><value>Lezárva</value></data>
+  <data name="RewardStreak" xml:space="preserve"><value>Sorozat</value></data>
+  <data name="RewardFreeze" xml:space="preserve"><value>Védelem</value></data>
+  <data name="RewardPass" xml:space="preserve"><value>Pass</value></data>
+  <data name="RewardXp" xml:space="preserve"><value>XP és szintek</value></data>
+  <data name="RewardStreakHelp" xml:space="preserve"><value>Az aktív napok sorozata. A teljes relaxáció és a sorozatvédelem megőrizheti, de nem növeli a számlálót.</value></data>
+  <data name="RewardFreezeHelp" xml:space="preserve"><value>Egy kimaradt napot védhet meg automatikusan, ha van megőrizhető sorozatod. XP-mérföldköveknél kapsz új védelmet.</value></data>
+  <data name="RewardXpHelp" xml:space="preserve"><value>Az elvégzett gyakorlatokért XP jár. Minden szinthez több új XP kell, és minden szintlépés egy Pass-t ad.</value></data>
+  <data name="HomeLevelProgress" xml:space="preserve"><value>{0}. szint · {1:N0} / {2:N0} XP</value></data>
+  <data name="NextChallengeReward" xml:space="preserve"><value>Még {0} {1} a következő +{2} Pass jutalomig.</value></data>
+  <data name="ChallengeAllTiers" xml:space="preserve"><value>Minden fokozat teljesítve!</value></data>
+  <data name="NearlyThereBadges" xml:space="preserve"><value>Közeledő jelvények</value></data>
 </root>
