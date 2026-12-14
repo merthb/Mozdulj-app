@@ -798,4 +798,6 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="NoRelatedFocus" xml:space="preserve"><value>Nincs további elérhető kapcsolódó testtáj.</value></data>
   <data name="WorkoutTargetMinutes" xml:space="preserve"><value>Célidő: {0} perc</value></data>
   <data name="WorkoutCountOnly" xml:space="preserve"><value>{0} gyakorlat</value></data>
+  <data name="PhaseSummary" xml:space="preserve"><value>{0} gyakorlat · kb. {1}</value></data>
+  <data name="WorkoutProgressCount" xml:space="preserve"><value>{0}/{1} gyakorlat lezárva</value></data>
 </root>

@@ -9,13 +9,18 @@ public sealed class WorkoutPreviewPage : ContentPage
     private readonly Workout _workout;
     private readonly VerticalStackLayout _content = UI.Stack();
     private readonly ScrollView _scrollView = new();
+    private readonly VerticalStackLayout _footer=new(){Padding=new Thickness(16,6,16,12),Spacing=4};
     private bool _reordering;
     public WorkoutPreviewPage(AppState state, Workout workout)
     {
         _state = state; _workout = workout;
         UI.Setup(this, AppLocalization.Text("WorkoutUi125"));
         _scrollView.Content = _content;
-        Content = _scrollView;
+        var layout=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},
+            new RowDefinition{Height=GridLength.Auto}}};
+        layout.Add(_scrollView,0,0);
+        layout.Add(_footer,0,1);
+        Content=layout;
     }
     protected override void OnAppearing()
     {
@@ -26,11 +31,14 @@ public sealed class WorkoutPreviewPage : ContentPage
     private void Draw()
     {
         _content.Children.Clear();
+        _footer.Children.Clear();
+        _footer.IsVisible=false;
         var focusTitle=WorkoutFocus.Display(_workout);
         _content.Children.Add(UI.Label(_workout.Kind=="recovery"
             ? RecoveryRoutine.DisplayTitle(_workout,_state.Preferences,_state.Data.ApplicationLanguage)
             : string.IsNullOrEmpty(focusTitle)?PresentationText.Known(_workout.Title):focusTitle,25,true));
-        _content.Children.Add(UI.Label(_workout.Kind == "recovery" ? AppLocalization.Format("RelaxationDuration",RecoveryRoutine.DisplayDuration(_workout.EstimatedSeconds)) : AppLocalization.Format("WorkoutUi250", _workout.Items.Count, _workout.TargetMinutes>0?_workout.TargetMinutes:_state.Preferences.WorkoutMinutes, Math.Ceiling(_workout.EstimatedSeconds/60.0)), 14, color:UI.Muted));
+        if(_workout.Kind=="recovery")
+            _content.Children.Add(UI.Label(AppLocalization.Format("RelaxationDuration",RecoveryRoutine.DisplayDuration(_workout.EstimatedSeconds)),20,true,UI.Purple));
         if (_workout.Kind == "recovery")
         {
             // Egyetlen rövid blokk: az instrukció csak itt szerepel, nem három helyen.
@@ -43,7 +51,12 @@ public sealed class WorkoutPreviewPage : ContentPage
         }
         else
         {
-            _content.Children.Add(UI.Label(AppLocalization.Format("WorkoutUi251", _workout.Items.Count(x=>x.Phase=="warmup"), _workout.Items.Count(x=>x.Phase=="main"), _workout.Items.Count(x=>x.Phase=="cooldown")),14,true));
+            var equipment=_workout.Items.SelectMany(i=>_state.FindWorkoutExercise(i.ExerciseId)?.Equipment??[])
+                .Distinct().Select(PresentationText.Known).ToArray();
+            _content.Children.Add(UI.Card(
+                UI.Label(AppLocalization.Format("EstimatedMinutes",Math.Ceiling(_workout.EstimatedSeconds/60.0)),26,true,UI.Purple),
+                UI.Label(AppLocalization.Format("WorkoutCountOnly",_workout.Items.Count),14,color:UI.Muted),
+                UI.Label(AppLocalization.Text("WorkoutUi148")+(equipment.Length==0?AppLocalization.Text("WorkoutUi200"):string.Join(", ",equipment)),14)));
             if(!string.IsNullOrWhiteSpace(_workout.PlanningNote))
                 _content.Children.Add(UI.Card(UI.Label(PresentationText.Known(_workout.PlanningNote),13,color:UI.Muted)));
             _content.Children.Add(UI.Label(_workout.Status == "planned"
@@ -84,6 +97,9 @@ public sealed class WorkoutPreviewPage : ContentPage
             {
                 _content.Children.Add(UI.Label(phase switch
                 {"warmup"=>AppLocalization.Text("WorkoutUi140"),"main"=>AppLocalization.Text("WorkoutUi141"),"cooldown"=>AppLocalization.Text("WorkoutUi142"),"recovery"=>AppLocalization.Text("WorkoutUi143"),_=>AppLocalization.Text("WorkoutUi144")},19,true));
+                var block=_workout.Items.Where(x=>x.Phase==phase).ToArray();
+                _content.Children.Add(UI.Label(AppLocalization.Format("PhaseSummary",block.Length,
+                    UI.FormatSeconds(block.Sum(x=>x.EstimatedSeconds+x.TransitionAfterSeconds))),13,color:UI.Muted));
                 previousPhase=phase;
             }
             // Separate tap buttons work reliably inside the Android ScrollView.
@@ -128,7 +144,7 @@ public sealed class WorkoutPreviewPage : ContentPage
             {
                 "warmup" => AppLocalization.Text("WorkoutUi064"), "main" => AppLocalization.Text("WorkoutUi065"), "cooldown" => AppLocalization.Text("WorkoutUi066"), "recovery" => AppLocalization.Text("WorkoutUi146"), _ => AppLocalization.Text("WorkoutUi147")
             };
-            heading.Children.Add(UI.Label($"{phaseLabel} · {PresentationText.Known(it.Category)} · {it.TargetLabel} {(it.Status == "completed" ? "✓" : "")}", 13, color:UI.Muted));
+            heading.Children.Add(UI.Label($"{PresentationText.Known(it.Category)} · {it.TargetLabel} {(it.Status == "completed" ? "✓" : "")}", 13, color:UI.Muted));
             if(ExerciseDemand.IsDemanding(it.ExerciseId))
                 heading.Children.Add(UI.Label("◆ "+ExerciseDemand.Label(it.ExerciseId),13,true,color:UI.Purple));
             var exerciseDefinition = _state.FindWorkoutExercise(it.ExerciseId);
@@ -169,7 +185,8 @@ public sealed class WorkoutPreviewPage : ContentPage
                 }
                 await Navigation.PushAsync(new WorkoutPlayerPage(_state,_workout));
             };
-            _content.Children.Add(start);
+            _footer.IsVisible=true;
+            _footer.Children.Add(start);
         }
     }
 

@@ -219,6 +219,7 @@ public sealed class PlanGenerator
                     var workout=new Workout {Slot=slot,Theme=theme,Title=title,Description=description,TargetMinutes=prefs.WorkoutMinutes,
                         MaximumDifficulty=prefs.MaximumDifficulty, TransitionSeconds=gap,
                         AvailableEquipmentAtGeneration=prefs.AvailableEquipment.ToList()};
+                    all=WorkoutOrdering.Optimize(all);
                     for(var i=0;i<all.Count;i++)
                     {
                         var e=all[i];

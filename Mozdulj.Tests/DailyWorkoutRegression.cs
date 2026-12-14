@@ -12,6 +12,18 @@ internal static class DailyWorkoutRegression
         var rng=new Random(28122026);
         var completed=new List<CompletionRecord>();
         var compared=0;
+        var stand=new Exercise{Id="stand",Phase="warmup",StartingPosition="Állj egyenesen."};
+        var floor=new Exercise{Id="floor",Phase="warmup",StartingPosition="Feküdj hanyatt."};
+        var stand2=new Exercise{Id="stand2",Phase="warmup",StartingPosition="Állj terpeszben."};
+        var main=new Exercise{Id="main",Phase="main",StartingPosition="Feküdj hanyatt."};
+        var originalOrder=new[]{stand,floor,stand2,main};
+        var optimized=WorkoutOrdering.Optimize(originalOrder);
+        Require(WorkoutOrdering.Cost(optimized)<WorkoutOrdering.Cost(originalOrder),"Avoidable position changes are reduced.");
+        Require(optimized.Select(e=>e.Phase).SequenceEqual(originalOrder.Select(e=>e.Phase)) &&
+            optimized.Select(e=>e.Id).ToHashSet().SetEquals(originalOrder.Select(e=>e.Id)),
+            "Ordering preserves phases and exercise identities.");
+        Require(WorkoutOrdering.Optimize(originalOrder).Select(e=>e.Id).SequenceEqual(optimized.Select(e=>e.Id)),
+            "Ordering is deterministic.");
         Require(!RecoveryRoutine.CanPause(RecoveryRoutine.Create(today)) &&
                 !RecoveryRoutine.CanPause(RecoveryRoutine.Create(today,true)) &&
                 RecoveryRoutine.CanPause(new Workout()),"Recovery never pauses, standard workout can pause.");
@@ -42,6 +54,11 @@ internal static class DailyWorkoutRegression
                     WorkoutFocus.CoversFocus(catalog,w.Items,focus),"Selected anatomical focus is actually covered.");
                 Require(WorkoutCoherence.IsReadyToStart(catalog,w),"Warmup, main and cooldown are coherent.");
                 Require(w.Items.Select(i=>i.ExerciseId).Distinct().Count()==w.Items.Count,"No duplicate exercises.");
+                var order=w.Items.Select(i=>definitions[i.ExerciseId]).ToList();
+                var optimizedAgain=WorkoutOrdering.Optimize(order);
+                Require(WorkoutOrdering.Cost(optimizedAgain)<=WorkoutOrdering.Cost(order) &&
+                    optimizedAgain.Select(e=>e.Phase).SequenceEqual(order.Select(e=>e.Phase)),
+                    "Ordering never increases transition cost or crosses blocks.");
                 Require(w.EstimatedSeconds<=w.TargetMinutes*60+Math.Max(40,w.TargetMinutes*6),"Duration tolerance.");
                 Require(w.Items.All(i=>definitions[i.ExerciseId].Equipment.All(prefs.AvailableEquipment.Contains) &&
                     !ExerciseConsolidation.IsExcluded(definitions[i.ExerciseId],prefs.ExcludedExercises)),
