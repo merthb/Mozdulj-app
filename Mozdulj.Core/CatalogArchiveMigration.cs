@@ -5,6 +5,7 @@ namespace Mozdulj.Core;
 public static class CatalogArchiveMigration
 {
     public const int Version = 49;
+    public const int ReadOnlyVersion = 66;
 
     public static Dictionary<string,string> Aliases(ExerciseCatalog catalog) =>
         catalog.Exercises.SelectMany(e=>(e.Supersedes ?? []).Select(id=>(id,e.Id)))
@@ -24,6 +25,12 @@ public static class CatalogArchiveMigration
         {
             data.BuiltInContentOverrides.Clear();
             data.AppliedBuiltInCatalogVersion=Version;
+            if(existingUser) data.CatalogUpgradeNoticePending=true;
+            changed=true;
+        }
+        if(catalog.CatalogVersion>=ReadOnlyVersion && data.BuiltInContentOverrides.Count>0)
+        {
+            data.BuiltInContentOverrides.Clear();
             if(existingUser) data.CatalogUpgradeNoticePending=true;
             changed=true;
         }
@@ -50,7 +57,7 @@ public static class CatalogArchiveMigration
         bool discarded=false;
         if(package.BuiltInContentOverrides is not null)
         {
-            if(package.BuiltInCatalogVersion<Version)
+            if(catalog.CatalogVersion>=ReadOnlyVersion || package.BuiltInCatalogVersion<Version)
             {
                 discarded=package.BuiltInContentOverrides.Count>0;
                 package.BuiltInContentOverrides.Clear();

@@ -40,7 +40,7 @@ public static class CatalogCodec
                 !allowed.Contains(e.Category) || e.Regions == null || e.Regions.Count == 0 ||
                 e.Regions.Any(string.IsNullOrWhiteSpace) || e.Difficulty is < 1 or > 3 ||
                 e.EstimatedSeconds < 5 || e.Phase is not ("warmup" or "main" or "cooldown") ||
-                e.Equipment == null || e.Steps == null || e.Steps.Count < 3 ||
+                e.Equipment == null || e.Steps == null || e.Steps.Count < 2 ||
                 e.Steps.Any(string.IsNullOrWhiteSpace) || string.IsNullOrWhiteSpace(e.StartingPosition) ||
                 string.IsNullOrWhiteSpace(e.SafetyNote))
                 throw new InvalidDataException(AppLocalization.Format("Validation120", e.Id));

@@ -412,7 +412,7 @@ if(shoulder is not null)
 var savedNovember=JsonSerializer.Deserialize<LocalData>(JsonSerializer.Serialize(adaptive,CatalogCodec.JsonOptions), CatalogCodec.JsonOptions)!;
 Assert(savedNovember.MonthlyChallenges.Count==3 && savedNovember.MonthlyGoalAwards.Count>0,
     "Havi célok és megszerzett jelvények JSON-ban megmaradnak");
-// v0.11 – locally editable built-in editorial content, protected metadata, offline upgrades.
+// Approved built-in content is immutable; legacy backups remain readable.
 Assert(catalog.Exercises.All(x => !JsonSerializer.Serialize(x,CatalogCodec.JsonOptions)
     .Contains("yogaInspired",StringComparison.OrdinalIgnoreCase)),
     "Jógaeredet flag nincs az új gyakorlatmodellben vagy a katalógusban");
@@ -425,8 +425,8 @@ BuiltInContentRules.Validate(patch,catalog);
 var locallyEdited=new LocalData {BuiltInContentOverrides=[patch]};
 var updatedCatalog=ExerciseLibraryRules.BuildEffectiveCatalog(catalog,locallyEdited);
 var changed=updatedCatalog.Exercises.Single(x=>x.Id==original.Id);
-Assert(changed.Summary==patch.Summary && changed.Steps.SequenceEqual(patch.Steps),
-    "Helyi szövegkorrektúra az aktív katalógusban megjelenik");
+Assert(changed.Summary==original.Summary && changed.Steps.SequenceEqual(original.Steps),
+    "A helyi felülírás nem módosíthatja a jóváhagyott alapgyakorlatot");
 Assert(changed.Id==original.Id && changed.Name==original.Name && changed.Category==original.Category &&
     changed.Regions.SequenceEqual(original.Regions) && changed.Phase==original.Phase &&
     changed.Measure==original.Measure && changed.Equipment.SequenceEqual(original.Equipment) &&
@@ -440,11 +440,12 @@ Assert(resetCatalog.Exercises.Single(x=>x.Id==original.Id).Summary==original.Sum
 locallyEdited.BuiltInContentOverrides.Add(patch);
 var v11Pkg=new ExerciseLibraryPackage{BuiltInCatalogVersion=catalog.CatalogVersion,
     BuiltInSnapshot=catalog.Exercises, BuiltInContentOverrides=[patch]};
+Assert(CatalogArchiveMigration.UpgradePackage(catalog,v11Pkg),"Korábbi korrektúra eltávolítása importkor");
 ExerciseLibraryRules.ValidateLibraryPackage(v11Pkg,catalog);
 var exportedPackage=JsonSerializer.Deserialize<ExerciseLibraryPackage>(
     JsonSerializer.Serialize(v11Pkg,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
-Assert(exportedPackage.BuiltInContentOverrides.Single().Summary==patch.Summary,
-    "A katalógus export/import megtartja az alapgyakorlat korrektúráját");
+Assert(exportedPackage.BuiltInContentOverrides.Count==0,
+    "A katalógus export/import nem állítja vissza a felülírást");
 var oldPacket=new ExerciseLibraryPackage{Format="mozdulj.library.v1",SchemaVersion=1,
     BuiltInSnapshot=catalog.Exercises, BuiltInCatalogVersion=catalog.CatalogVersion};
 ExerciseLibraryRules.ValidateLibraryPackage(oldPacket,catalog);
@@ -459,9 +460,9 @@ Assert(legacyData.SchemaVersion==LocalDataMigrations.CurrentVersion && legacyDat
 legacyData.BuiltInContentOverrides.Add(patch);
 var completeBackup=LocalBackupCodec.Export(legacyData,Enumerable.Repeat((byte)7,32).ToArray());
 var imported=LocalBackupCodec.Import(System.Text.Encoding.UTF8.GetString(completeBackup),catalog,Enumerable.Repeat((byte)7,32).ToArray());
-Assert(imported.SchemaVersion==LocalDataMigrations.CurrentVersion && imported.BuiltInContentOverrides.Count==1 &&
+Assert(imported.SchemaVersion==LocalDataMigrations.CurrentVersion && imported.BuiltInContentOverrides.Count==0 &&
     imported.RewardProgress.LifetimeXp==1000 && imported.FavoriteIds.SequenceEqual(legacyData.FavoriteIds),
-    "Teljes offline JSON mentés és visszaállítás megőrzi a korrektúrákat és a haladást");
+    "Teljes offline JSON mentés visszaállítása megőrzi a haladást, de nem a gyári felülírást");
 // v0.19: User-edited JSON must never award streak, XP or freeze tokens.
 var signingKey=Enumerable.Repeat((byte)7,32).ToArray();
 var changedKey=Enumerable.Repeat((byte)9,32).ToArray();
@@ -487,7 +488,7 @@ Assert(reinstalled.Preferences.UserId==legacyData.Preferences.UserId &&
        reinstalled.Completions.Single().ItemId=="keep" &&
        reinstalled.RewardProgress.LifetimeXp==1000 &&
        reinstalled.FavoriteIds.SequenceEqual(legacyData.FavoriteIds) &&
-       reinstalled.BuiltInContentOverrides.Count==1,
+       reinstalled.BuiltInContentOverrides.Count==0,
     "Újratelepítés után a régi mentés adatainak helyreállítása megőrzi a profilt és a haladást");
 var newlySigned=LocalBackupCodec.Export(reinstalled,changedKey);
 var newlyVerified=LocalBackupCodec.Import(
@@ -522,7 +523,7 @@ testLeg.Frames[0].FootPitch["right"]=2f;
 try { Rig3DValidator.Validate(testLeg); throw new Exception("TEST FAIL: irreális lábfejállást engedett"); }
 catch(InvalidDataException) {Console.WriteLine("PASS túlzott lábfejdőlés elutasítva");}
 Assert(catalog.ResetContentOverridesOnUpgrade.Count==0,
-    "Új APK önmagában nem dobja el a felhasználó korábbi korrektúráit");
+    "A jóváhagyott katalógus állandó írásvédelme nem egyedi reset-listát használ");
 
 // v0.18: first install cannot create plans or monthly targets before explicit setup.
 var firstRun = new LocalData();

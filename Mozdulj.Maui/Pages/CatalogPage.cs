@@ -442,18 +442,13 @@ public sealed class CatalogPage : ContentPage
             catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("WorkoutUi030"),ex.Message,AppLocalization.Text("OK"));}
         };
         actions.Children.Add(favorite);
-        // 3. Edit, or built-in text/3D illustration correction.
-        var edit=SmallAction("✎",row.BuiltIn?AppLocalization.Text("WorkoutUi033"):AppLocalization.Text("WorkoutUi034"));
-        edit.Clicked+=async (_,_)=>
+        if(!row.BuiltIn)
         {
-            if(row.BuiltIn)
-                await Navigation.PushModalAsync(new NavigationPage(new BuiltInContentEditorPage(_state,exercise.Id))
-                    {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
-            else
-                await Navigation.PushModalAsync(new NavigationPage(new ExerciseEditorPage(_state,exercise))
-                    {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
-        };
-        actions.Children.Add(edit);
+            var edit=SmallAction("✎",AppLocalization.Text("WorkoutUi034"));
+            edit.Clicked+=async (_,_)=>await Navigation.PushModalAsync(new NavigationPage(new ExerciseEditorPage(_state,exercise))
+                {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
+            actions.Children.Add(edit);
+        }
         // Only custom items have an extra archive action. Destructive actions
         // remain explicit and never share the main card tap gesture.
         if(!row.BuiltIn)

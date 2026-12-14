@@ -17,20 +17,15 @@ public sealed class AppState
     public ExerciseCatalog BuiltInCatalog => _baseCatalog;
     public ExerciseCatalog Catalog { get; private set; } = new();
     public IReadOnlyList<UserExerciseEntry> CustomExercises => Data.UserExercises;
-    // Index patches once per enumeration, rather than scanning all patches for
-    // every built-in exercise. Keep user edits live without persisting a stale cache.
     public IEnumerable<(Exercise Exercise, bool BuiltIn, string Status)> LibraryItems
     {
         get
         {
-            var patches = Data.BuiltInContentOverrides.GroupBy(x=>x.ExerciseId,StringComparer.Ordinal)
-                .ToDictionary(x=>x.Key,x=>x.First(),StringComparer.Ordinal);
             var disabled = Data.DisabledBuiltInIds.ToHashSet(StringComparer.Ordinal);
             var hidden = ExerciseConsolidation.HiddenIds(_baseCatalog,Data);
             foreach(var exercise in _baseCatalog.Exercises.Where(e=>!hidden.Contains(e.Id)))
             {
-                patches.TryGetValue(exercise.Id,out var patch);
-                yield return (patch is null ? exercise : BuiltInContentRules.Apply(exercise,patch),true,
+                yield return (exercise,true,
                     disabled.Contains(exercise.Id) ? LibraryStatuses.Disabled : LibraryStatuses.Active);
             }
             foreach(var entry in Data.UserExercises.Where(x=>x.Status!=LibraryStatuses.Archived))
@@ -63,7 +58,9 @@ public sealed class AppState
                 active = CatalogCodec.Parse(await File.ReadAllTextAsync(CatalogPath));
         }
         catch (Exception) { /* Hibás aktív fájlnál a beépített verzióra állunk vissza. */ }
-        if (active == null || bundledVersion > active.CatalogVersion)
+        if (active == null || bundledVersion > active.CatalogVersion ||
+            (bundledVersion >= CatalogArchiveMigration.ReadOnlyVersion &&
+             active.CatalogVersion != bundledVersion))
         {
             active = CatalogCodec.Parse(bundledJson);
             await AtomicWriteAsync(CatalogPath, bundledJson);
@@ -612,52 +609,14 @@ public sealed class AppState
         }
     }
 
-    public bool HasBuiltInContentOverride(string id) =>
-        Data.BuiltInContentOverrides.Any(x=>x.ExerciseId==id);
-
-    public Exercise GetBuiltInEffective(string id)
-    {
-        var canonical=_baseCatalog.Exercises.FirstOrDefault(x=>x.Id==id)
-            ?? throw new InvalidOperationException("Nincs ilyen alapgyakorlat.");
-        return BuiltInContentRules.Apply(canonical,
-            Data.BuiltInContentOverrides.FirstOrDefault(x=>x.ExerciseId==id));
-    }
-
-    /// <summary>Only an editorial patch is accepted: cannot modify protected planning metadata.</summary>
-    public async Task SaveBuiltInContentAsync(BuiltInContentOverride patch)
-    {
-        BuiltInContentRules.Validate(patch,_baseCatalog);
-        var canonical=_baseCatalog.Exercises.First(x=>x.Id==patch.ExerciseId);
-        var clean=new BuiltInContentOverride
-        {
-            ExerciseId=patch.ExerciseId,BaseRevision=canonical.Revision,
-            Summary=patch.Summary,StartingPosition=patch.StartingPosition,
-            Steps=patch.Steps.ToList(),CommonMistakes=patch.CommonMistakes.ToList(),
-            SafetyNote=patch.SafetyNote,Pose=BuiltInContentRules.ClonePose(patch.Pose),
-            ModifiedAtUtc=DateTimeOffset.UtcNow
-        };
-        await ChangeLibraryAsync(() =>
-        {
-            Data.BuiltInContentOverrides.RemoveAll(x=>x.ExerciseId==clean.ExerciseId);
-            Data.BuiltInContentOverrides.Add(clean);
-        },[clean.ExerciseId],rebuildPlans:false);
-    }
-
     /// <summary>
     /// Saves only the 3D pose, preserving all existing text, metadata and the
     /// current status. Used when editing directly from the catalog 3D viewer.
     /// </summary>
     public async Task SaveExercisePoseAsync(string exerciseId, MotionPose pose)
     {
-        if (_baseCatalog.Exercises.Any(x => x.Id == exerciseId))
-        {
-            // Build an editorial override from the latest effective version,
-            // so the pose-only edit cannot overwrite an older text revision.
-            var patch = BuiltInContentRules.FromExercise(GetBuiltInEffective(exerciseId));
-            patch.Pose = BuiltInContentRules.ClonePose(pose);
-            await SaveBuiltInContentAsync(patch);
-            return;
-        }
+        if (_baseCatalog.Exercises.Any(x => x.Id == exerciseId) || _archivedExercises.ContainsKey(exerciseId))
+            throw new InvalidOperationException(AppLocalization.IsEnglish ? "Built-in exercises are read-only." : "Az alapgyakorlatok nem szerkeszthetők.");
 
         var existing = Data.UserExercises.FirstOrDefault(x =>
             x.Exercise.Id == exerciseId && x.Status != LibraryStatuses.Archived)
@@ -665,14 +624,6 @@ public sealed class AppState
         var draft = ExerciseLibraryRules.Clone(existing.Exercise);
         draft.Pose = BuiltInContentRules.ClonePose(pose);
         await SaveCustomExerciseAsync(draft, existing.Status);
-    }
-
-    public Task ResetBuiltInContentAsync(string id)
-    {
-        if(!_baseCatalog.Exercises.Any(x=>x.Id==id))
-            throw new InvalidOperationException("Nincs ilyen alapgyakorlat.");
-        return ChangeLibraryAsync(() =>
-            Data.BuiltInContentOverrides.RemoveAll(x=>x.ExerciseId==id),[id],rebuildPlans:false);
     }
 
     // The 256-bit key is generated on-device and stored by Android KeyStore-backed
@@ -899,8 +850,6 @@ public sealed class AppState
             throw new InvalidDataException(AppLocalization.IsEnglish ? "The imported library contains unsupported body parts." : "Az importált gyakorlattár nem támogatott testrészeket tartalmaz.");
         var previous=Catalog.Exercises.Count;
         var affected=Data.UserExercises.Select(e=>e.Exercise.Id)
-            .Concat(Data.BuiltInContentOverrides.Select(x=>x.ExerciseId))
-            .Concat(package.BuiltInContentOverrides.Select(x=>x.ExerciseId))
             .Concat(package.UserExercises.Select(x=>x.Exercise.Id))
             .Concat(Data.DisabledBuiltInIds).Concat(package.DisabledBuiltInIds).ToHashSet(StringComparer.Ordinal);
         await ChangeLibraryAsync(() =>
@@ -934,17 +883,7 @@ public sealed class AppState
                 Data.DisabledBuiltInIds=package.DisabledBuiltInIds.ToList();
             else
                 Data.DisabledBuiltInIds=Data.DisabledBuiltInIds.Union(package.DisabledBuiltInIds).ToList();
-            if(mode=="replace") Data.BuiltInContentOverrides.Clear();
-            foreach(var edit in package.BuiltInContentOverrides)
-            {
-                var old=Data.BuiltInContentOverrides.FirstOrDefault(x=>x.ExerciseId==edit.ExerciseId);
-                if(old is null) Data.BuiltInContentOverrides.Add(edit);
-                else if(mode!="append")
-                {
-                    Data.BuiltInContentOverrides.Remove(old);
-                    Data.BuiltInContentOverrides.Add(edit);
-                }
-            }
+            Data.BuiltInContentOverrides.Clear();
         },affected);
         return(previous,Catalog.Exercises.Count);
     }
@@ -957,7 +896,7 @@ public sealed class AppState
             BuiltInCatalogVersion=_baseCatalog.CatalogVersion,
             BuiltInSnapshot=_baseCatalog.Exercises,
             DisabledBuiltInIds=Data.DisabledBuiltInIds.ToList(),
-            BuiltInContentOverrides=Data.BuiltInContentOverrides.ToList(),
+            BuiltInContentOverrides=[],
             UserExercises=Data.UserExercises.Select(x=>new UserExerciseEntry
             {
                 Exercise=ExerciseLibraryRules.Clone(x.Exercise),Status=x.Status,

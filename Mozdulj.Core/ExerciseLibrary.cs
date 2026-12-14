@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Mozdulj.Core;
 
-/// <summary>Canonical built-in metadata stays immutable; editorial content may have a local overlay.</summary>
+/// <summary>Built-in definitions are read-only; legacy overlays are retained only for backup compatibility.</summary>
 public static class LibraryStatuses
 {
     public const string Draft = "draft";
@@ -122,8 +122,11 @@ public static class ExerciseLibraryRules
             var checkedValue = ValidateForActivation(item);
             if (!checkedValue.IsValid) throw new InvalidDataException(AppLocalization.Text("Validation063") + item.Id);
         }
-        var overlays=local.BuiltInContentOverrides.ToDictionary(x=>x.ExerciseId,StringComparer.Ordinal);
-        foreach(var edit in local.BuiltInContentOverrides) BuiltInContentRules.Validate(edit,baseCatalog);
+        // Legacy overlays must never affect the approved bundled catalog, even before migration.
+        var overlays = baseCatalog.CatalogVersion >= CatalogArchiveMigration.ReadOnlyVersion
+            ? new Dictionary<string,BuiltInContentOverride>(StringComparer.Ordinal)
+            : local.BuiltInContentOverrides.ToDictionary(x=>x.ExerciseId,StringComparer.Ordinal);
+        foreach(var edit in overlays.Values) BuiltInContentRules.Validate(edit,baseCatalog);
         var hidden = ExerciseConsolidation.HiddenIds(baseCatalog, local);
         return new ExerciseCatalog
         {
@@ -152,6 +155,9 @@ public static class ExerciseLibraryRules
             throw new InvalidDataException(AppLocalization.Text("Validation067"));
         if (p.SchemaVersion == 1 && p.BuiltInContentOverrides is {Count: > 0})
             throw new InvalidDataException(AppLocalization.Text("Validation068"));
+        if (installedBase.CatalogVersion >= CatalogArchiveMigration.ReadOnlyVersion &&
+            p.BuiltInContentOverrides is { Count: > 0 })
+            throw new InvalidDataException(AppLocalization.IsEnglish ? "Built-in exercises are read-only." : "Az alapgyakorlatok nem szerkeszthetők.");
         var patchIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var patch in p.BuiltInContentOverrides ?? [])
         {

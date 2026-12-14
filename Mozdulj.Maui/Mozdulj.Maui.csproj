@@ -18,7 +18,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <ProjectReference Include="..\Mozdulj.Core\Mozdulj.Core.csproj" />
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="0.70" Color="#6B4EC8" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="0.70" Color="#6540CA" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F8F6FC" BaseSize="128,128" />
     <!-- Real image assets: no dependency on Android's Unicode symbol font. -->
     <MauiImage Include="Resources\Images\exercise_toggle_on.svg" BaseSize="20,20" />

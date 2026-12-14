@@ -27,15 +27,12 @@ public sealed class ExerciseDetailPage : ContentPage
         _content.Children.Add(UI.Label((AppLocalization.IsEnglish ? "Body areas: " : "Testtájak: ") + e.RegionAreaLabel, 14, true));
         _content.Children.Add(UI.Label((AppLocalization.IsEnglish ? "Detailed body parts: " : "Részletes testrészek: ") + e.RegionLabel, 13, color:UI.Muted));
         // Editing is deliberately absent from workout previews and workout playback.
-        if (_fromCatalog)
+        if (_fromCatalog && isCustom)
         {
-            var isBuiltIn = _state.BuiltInCatalog.Exercises.Any(x => x.Id == e.Id);
             var edit = UI.Button(AppLocalization.Text("WorkoutUi043"), false);
             edit.Clicked += async (_,_) =>
             {
-                if (isBuiltIn) await Navigation.PushModalAsync(new NavigationPage(new BuiltInContentEditorPage(_state,e.Id))
-                    {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
-                else await Navigation.PushModalAsync(new NavigationPage(new ExerciseEditorPage(_state,e))
+                await Navigation.PushModalAsync(new NavigationPage(new ExerciseEditorPage(_state,e))
                     {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
             };
             _content.Children.Add(edit);
@@ -49,7 +46,7 @@ public sealed class ExerciseDetailPage : ContentPage
                 // and workout playback keep the viewer strictly read-only.
                 Func<Task>? edit3d = null;
                 Func<MotionPose>? refreshedPose = null;
-                if (_fromCatalog)
+                if (_fromCatalog && isCustom)
                 {
                     edit3d = async () =>
                     {

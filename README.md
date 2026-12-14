@@ -369,3 +369,7 @@ A sikeres CI-fordítás nem helyettesíti az eszközön történő tesztelést: 
 ---
 
 **Mozdulj! — néhány perc tudatos mozgás, a saját tempódban.**
+
+### Jóváhagyott alapgyakorlattár (v66)
+
+A 269 beépített gyakorlat magyar és angol neve, leírása és szemléltető 3D modellje a jóváhagyott v65 HTML alapján került a kiadásba. A gyári tartalom nem szerkeszthető, a gyakorlatok ki- és bekapcsolhatók, kedvencként jelölhetők; a saját gyakorlatok szerkesztése változatlan. A korábbi gyári szöveg- és pózfelülírások frissítéskor és visszaállításkor eldobásra kerülnek, a saját gyakorlatok és előzmények megmaradnak. A felhasználói jóváhagyás nem jelent klinikai minősítést.

@@ -86,7 +86,9 @@ internal static class ExerciseConsolidationRegression
             migrating.Preferences.ExcludedExercises.SequenceEqual(new[]{newId}) &&
             migrating.Completions.Single().ExerciseId==oldId && migrating.Completions.Single().Xp==20,"migration preserves history and resets overrides");
         migrating.BuiltInContentOverrides.Add(new(){ExerciseId=newId});
-        Check(!CatalogArchiveMigration.Apply(installed,migrating,true) && migrating.BuiltInContentOverrides.Count==1,"one-time reset");
+        Check(CatalogArchiveMigration.Apply(installed,migrating,true) && migrating.BuiltInContentOverrides.Count==0,"read-only migration also discards edits from newer backups");
+        Check(!CatalogArchiveMigration.Apply(installed,migrating,true),"read-only migration idempotent");
+        ApprovedCatalogRegression.Run(installed);
         var combined=installed.Exercises.Where(e=>e.Supersedes is {Count:2}).ToList();
         Check(combined.Count>=7,"bundled consolidated pairs");
         Check(combined.Count(e=>e.TimeTargets is null)>=4,"bundled equivalent exercises");
