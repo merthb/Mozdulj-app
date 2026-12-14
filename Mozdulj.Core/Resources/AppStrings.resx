@@ -904,4 +904,7 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="NextChallengeReward" xml:space="preserve"><value>Még {0} {1} a következő +{2} Pass jutalomig.</value></data>
   <data name="ChallengeAllTiers" xml:space="preserve"><value>Minden fokozat teljesítve!</value></data>
   <data name="NearlyThereBadges" xml:space="preserve"><value>Közeledő jelvények</value></data>
+  <data name="ExerciseDisabledHint" xml:space="preserve"><value>Kikapcsolt gyakorlat: nem kerül bele az új, automatikusan összeállított edzésekbe.</value></data>
+  <data name="ExerciseAnatomyDetails" xml:space="preserve"><value>Érintett testtájak és testrészek</value></data>
+  <data name="JournalProtected" xml:space="preserve"><value>Sorozatvédelem</value></data>
 </root>

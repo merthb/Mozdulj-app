@@ -42,6 +42,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool _leaving;
     private Window? _lifecycleWindow;
     private bool _interruptedByBackground;
+    private bool _standardBackgrounded;
     private long _recoveryStartTicks;
     private readonly Button _guideToggle=UI.Button(AppLocalization.IsEnglish?"Show 3D guide":"3D útmutató megjelenítése",false);
     private readonly VerticalStackLayout _guideHost=new(){IsVisible=false,Spacing=4};
@@ -158,6 +159,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         _pause.Clicked+=async (_,_)=>{
             if(!RecoveryRoutine.CanPause(_workout) || _busy || _leaving || _finished || !_pageActive)return;
             _paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
+            if(!_paused)_timer.Start();
             _audio.SetPaused(_paused);RefreshGuide();await _state.SaveAsync();};
         var skip=UI.Button(AppLocalization.Text("PassSkipAction"),false);
         skip.Clicked+=async (_,_)=>await FinishCurrentAsync(true);
@@ -191,6 +193,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _pageActive=true;
         if (_lifecycleWindow != Window)
         {
             if (_lifecycleWindow is not null)
@@ -216,10 +219,10 @@ public sealed class WorkoutPlayerPage : ContentPage
                 await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
                 return;
             }
+            if(!_pageActive || _standardBackgrounded || _interruptedByBackground || _finished)return;
             _paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi156");
             DeviceDisplay.Current.KeepScreenOn=true;
-            _pageActive=true;
             if (_workout.Kind == "recovery" && _state.Preferences.RelaxationMusicEnabled)
             {
                 var preferences = _state.Preferences;
@@ -291,8 +294,17 @@ public sealed class WorkoutPlayerPage : ContentPage
     {
         // Leaving the app during recovery also interrupts the continuous block.
         // The next entry must start from 10:00, even when Android kept this page alive.
-        if (_workout.Kind != "recovery" || _finished ||
-            _workout.Status != "in_progress") return;
+        if(_finished || _workout.Status!="in_progress")return;
+        if(_workout.Kind!="recovery")
+        {
+            _standardBackgrounded=true;
+            _paused=true;
+            _pause.Text=AppLocalization.Text("WorkoutUi159");
+            _timer.Stop();RefreshGuide();StopSessionAudio();
+            DeviceDisplay.Current.KeepScreenOn=false;
+            _ = _state.SaveAsync();
+            return;
+        }
         _interruptedByBackground = true;
         _paused = true;
         _timer.Stop();
@@ -305,6 +317,18 @@ public sealed class WorkoutPlayerPage : ContentPage
 
     private async void OnWindowResumed(object? sender, EventArgs e)
     {
+        if(_standardBackgrounded)
+        {
+            _standardBackgrounded=false;
+            if(_pageActive && !_finished)
+            {
+                _paused=true;
+                _pause.Text=AppLocalization.Text("WorkoutUi159");
+                DeviceDisplay.Current.KeepScreenOn=true;
+                _timer.Start();RefreshGuide();
+            }
+            return;
+        }
         if (!_interruptedByBackground || _leaving) return;
         _interruptedByBackground = false;
         _leaving = true;
@@ -367,7 +391,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             }
             else
             {
-                _paused=wasPaused;
+                _paused=wasPaused || _standardBackgrounded;
                 _audio.SetPaused(_paused);
                 RefreshGuide();
             }
@@ -398,7 +422,7 @@ public sealed class WorkoutPlayerPage : ContentPage
 
     private async Task OnTickAsync()
     {
-        if(_busy||_paused||_finished||_workout.Items.Count==0) return;
+        if(_busy||_paused||_finished||!_pageActive||_standardBackgrounded||_workout.Items.Count==0) return;
         var preparing=_workout.PlaybackPhase=="preparation";
         if(!preparing) _workout.ActiveSeconds++;
         if(!preparing && _workout.PlaybackPhase != "transition") _workout.Items[_index].ActiveSeconds++;

@@ -904,4 +904,7 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="NextChallengeReward" xml:space="preserve"><value>{0} {1} to the next +{2} Pass reward.</value></data>
   <data name="ChallengeAllTiers" xml:space="preserve"><value>All tiers achieved!</value></data>
   <data name="NearlyThereBadges" xml:space="preserve"><value>Badges within reach</value></data>
+  <data name="ExerciseDisabledHint" xml:space="preserve"><value>Disabled exercise: it will not appear in newly generated workouts.</value></data>
+  <data name="ExerciseAnatomyDetails" xml:space="preserve"><value>Affected body areas and parts</value></data>
+  <data name="JournalProtected" xml:space="preserve"><value>Streak protection</value></data>
 </root>

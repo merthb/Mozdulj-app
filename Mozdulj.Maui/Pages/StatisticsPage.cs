@@ -48,7 +48,9 @@ public sealed class StatisticsPage : ContentPage
         Grid.SetColumn(next,2); header.Children.Add(next);
         _content.Children.Add(header);
         var tracked = values.Where(x => x.Date <= WorkoutDay.Today).ToArray();
-        var activeDays = tracked.Count(x => x.CompletedWorkouts > 0 || x.PartialWorkouts > 0);
+        var activeDates=ActiveDayRules.Dates(_state.Data);
+        var protectedDates=(_state.Data.RewardProgress?.ProtectedDates??[]).ToHashSet();
+        var activeDays=tracked.Count(x=>activeDates.Contains(x.Date.ToString("yyyy-MM-dd")));
         int xp = tracked.Sum(x=>x.Xp);
         int tasks = tracked.Sum(x=>x.CompletedExercises);
         int workouts = tracked.Sum(x=>x.CompletedWorkouts);
@@ -74,12 +76,12 @@ public sealed class StatisticsPage : ContentPage
             calendar.Add(name,i,0);
         }
         var offset=((int)first.DayOfWeek+6)%7;
-        var activeDates=ActiveDayRules.Dates(_state.Data);
         foreach(var day in values)
         {
             var index=offset+day.Date.Day-1;
             var active=activeDates.Contains(day.Date.ToString("yyyy-MM-dd"));
             var recovery=day.RecoveryCompleted;
+            var protection=protectedDates.Contains(day.Date.ToString("yyyy-MM-dd"));
             var future=day.Date>WorkoutDay.Today;
             var selected=day.Date==_selected;
             var button=UI.Button(day.Date.Day.ToString(),active);
@@ -91,14 +93,17 @@ public sealed class StatisticsPage : ContentPage
             else if(!active){button.BackgroundColor=UI.CardColor;button.TextColor=UI.Ink;}
             if(active)button.Text+=" ✓";
             if(recovery)button.Text+=" ·";
+            if(protection)button.Text+=" ◇";
             if(future){button.IsEnabled=false;button.Opacity=.45;}
             SemanticProperties.SetDescription(button,day.Date.ToString("D",AppLocalization.Culture)+" · "+
-                (active?AppLocalization.Text("JournalActive"):"")+(recovery?" "+AppLocalization.Text("JournalRecovery"):""));
+                (active?AppLocalization.Text("JournalActive"):"")+(recovery?" "+AppLocalization.Text("JournalRecovery"):"")+
+                (protection?" "+AppLocalization.Text("JournalProtected"):""));
             button.Clicked+=(_,_)=>{_selected=day.Date;Draw();};
             calendar.Add(button,index%7,1+index/7);
         }
         _content.Children.Insert(2,UI.Card(calendar,
-            UI.Label("✓ "+AppLocalization.Text("JournalActive")+"    · "+AppLocalization.Text("JournalRecovery"),12,color:UI.Muted)));
+            UI.Label("✓ "+AppLocalization.Text("JournalActive")+"    · "+AppLocalization.Text("JournalRecovery")+
+                "    ◇ "+AppLocalization.Text("JournalProtected"),12,color:UI.Muted)));
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi061"),19,true));
         foreach (var item in tracked.Where(x=>x.Date==_selected))
         {
@@ -114,7 +119,9 @@ public sealed class StatisticsPage : ContentPage
                 UI.Label(sub,14),
                 UI.Label(AppLocalization.Format("SettingsUi117", time) + (item.PartialWorkouts>0 ? AppLocalization.Format("SettingsUi118", item.PartialWorkouts) : ""),13,color:UI.Muted),
                 item.RecoveryCompleted ? UI.Label(AppLocalization.Text("SettingsUi065"),13,color:UI.Teal)
-                    : UI.Label("",1)));
+                    : UI.Label("",1),
+                new Label{Text="◇ "+AppLocalization.Text("JournalProtected"),TextColor=UI.Purple,FontSize=13,
+                    IsVisible=protectedDates.Contains(item.Date.ToString("yyyy-MM-dd"))}));
         }
     }
     private static string Duration(int seconds) =>
