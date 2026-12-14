@@ -21,11 +21,15 @@ public static class WorkoutHistoryMerge
     {
         var paid=(restored.RewardProgress.PassSpentItemIds??[]).ToHashSet();
         var completed=restored.Completions.Select(c=>c.ItemId).ToHashSet();
-        foreach(var plan in current.Plans)
+        foreach(var livePlan in current.Plans)
         {
-            var target=restored.Plans.FirstOrDefault(p=>p.Date==plan.Date);
+            var target=restored.Plans.FirstOrDefault(p=>p.Date==livePlan.Date);
+            if(ReferenceEquals(target,livePlan))continue;
+            // Every adopted workout (including missing slots and recovery) must be
+            // detached from the live data before later restore normalization.
+            var plan=System.Text.Json.JsonSerializer.Deserialize<DailyPlan>(
+                System.Text.Json.JsonSerializer.Serialize(livePlan,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
             if(target is null){restored.Plans.Add(plan);continue;}
-            if(ReferenceEquals(target,plan))continue;
             foreach(var workout in plan.Workouts)
             {
                 var idx=target.Workouts.FindIndex(w=>w.Id==workout.Id);
