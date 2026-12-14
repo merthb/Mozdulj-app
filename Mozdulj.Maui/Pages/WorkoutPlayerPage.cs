@@ -19,7 +19,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool _expired;
     private bool _leftPlayer;
     private bool DayExpired=>!WorkoutDay.CanContinueOpenSession(_sessionDay,_state.Today,
-        _leftPlayer,_standardBackgrounded || _interruptedByBackground,_workout.Kind=="recovery");
+        _leftPlayer,_standardBackgrounded || _interruptedByBackground || _resumePaused);
     private readonly INavigation _originNavigation;
     private Task SaveSessionAsync()=>_replay?Task.CompletedTask:_state.SaveAsync();
     private readonly IDispatcherTimer _timer;
@@ -225,7 +225,13 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         if (!_finished)
         {
-            if(DayExpired){await ExpireAsync();return;}
+            if(DayExpired)
+            {
+                if(_busy || _leaving)_timer.Start();
+                else await ExpireAsync();
+                return;
+            }
+            if(_interruptedByBackground){OnWindowResumed(this,EventArgs.Empty);return;}
             _leftPlayer=false;
             // Some platforms deliver Appearing instead of a separate Resumed event.
             // Retain the explicit pause even if the foreground event order differs.
@@ -283,7 +289,8 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _recoveryStartTicks=Stopwatch.GetTimestamp();
             _paused=_resumePaused && RecoveryRoutine.CanPause(_workout);
             _pause.Text=AppLocalization.Text(_paused?"WorkoutUi159":"WorkoutUi156");
-            if(!_paused)_timer.Start();
+            // Keep checking the cutoff even while a background-induced pause is visible.
+            _timer.Start();
             Refresh();
             RefreshGuide();
         }
@@ -309,7 +316,10 @@ public sealed class WorkoutPlayerPage : ContentPage
         // Android back navigation or an unexpected page disappearance must not
         // leave an interrupted 10-minute recovery available for continuation.
         if(!_finished && _workout.Kind=="recovery" && _workout.Status=="in_progress")
+        {
+            _interruptedByBackground=true;
             RecoveryRoutine.Restart(_workout);
+        }
         if(!_finished) _= SaveSessionAsync();
     }
 
@@ -356,7 +366,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _paused=true;
                 _pause.Text=AppLocalization.Text("WorkoutUi159");
                 DeviceDisplay.Current.KeepScreenOn=true;
-                _timer.Stop();Refresh();RefreshGuide();
+                _timer.Start();Refresh();RefreshGuide();
             }
             return;
         }
