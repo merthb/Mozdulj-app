@@ -5,6 +5,9 @@ internal static class WorkoutDayRegression
 {
     public static void Run()
     {
+        var options=WorkoutDay.BoundaryOptions().ToArray();
+        Require(options.Length==181 && options.First()==0 && options.Last()==180 &&
+            options.All(x=>WorkoutDay.ValidBoundary(x)),"UI choices include every minute from 00:00 to 03:00 only.");
         var midnight=new DateTime(2026,12,15,0,0,0);
         var d=new LocalData();
         var previous=new Workout{Status="in_progress",StartedLocalDate="2026-12-14"};

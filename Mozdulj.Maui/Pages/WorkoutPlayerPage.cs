@@ -15,6 +15,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Workout _workout;
     private readonly SessionRewardSnapshot _rewardStart;
     private readonly bool _replay;
+    private readonly string _recoverySource;
     private readonly DateOnly _sessionDay;
     private bool _expired;
     private bool _leftPlayer;
@@ -79,9 +80,14 @@ public sealed class WorkoutPlayerPage : ContentPage
         _audio.Stop();
     }
 
-    public WorkoutPlayerPage(AppState state,Workout workout,bool replay=false,INavigation? originNavigation=null)
+    public WorkoutPlayerPage(AppState state,Workout workout,bool replay=false,INavigation? originNavigation=null,string? recoverySource=null)
     {
         _state=state;_workout=workout;
+        _recoverySource=workout.Kind=="recovery"
+            ? RelaxationAudioReferences.SessionSource(state.Preferences,state.Data.ApplicationLanguage,recoverySource)
+            : RelaxationAudioReferences.None;
+        if(workout.Kind=="recovery" && RecoveryRoutine.IsGuided(workout)!=(_recoverySource==RelaxationAudioReferences.BuiltIn))
+            throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         _sessionDay=state.Today;
         if(replay && (workout.Kind!="recovery" || !RecoveryRoutine.IsValid(workout) ||
             workout.Status!="planned" || state.Data.Plans.Any(x=>x.RecoveryWorkout?.Id==workout.Id)))
@@ -250,10 +256,10 @@ public sealed class WorkoutPlayerPage : ContentPage
             _paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi156");
             DeviceDisplay.Current.KeepScreenOn=true;
-            if (_workout.Kind == "recovery" && _state.Preferences.RelaxationMusicEnabled)
+            if (_workout.Kind == "recovery" && _recoverySource!=RelaxationAudioReferences.None)
             {
                 var preferences = _state.Preferences;
-                var source = RelaxationAudioReferences.PlaybackSource(preferences,_state.Data.ApplicationLanguage);
+                var source = _recoverySource;
                 if (source == RelaxationAudioReferences.BuiltIn)
                 {
                     var started=await _audio.StartRelaxationAsync(useBuiltIn:true);

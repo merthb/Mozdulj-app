@@ -25,6 +25,27 @@ public static class RelaxationAudioReferences
         return EffectiveSource(p)==Custom ? Custom : BuiltIn;
     }
 
+    /// <summary>Choices for one session, independent of the saved default.
+    /// English never receives Hungarian guided audio; the local list is not mutated.</summary>
+    public static IReadOnlyList<string> SessionSources(UserPreferences p,string? language)
+    {
+        var sources=new List<string>();
+        if(AppLanguage.Effective(language)=="hu")sources.Add(BuiltIn);
+        if(HasLocalSelection(p))sources.Add(Custom);
+        sources.Add(None);
+        var preferred=PlaybackSource(p,language);
+        if(sources.Remove(preferred))sources.Insert(0,preferred);
+        return sources;
+    }
+
+    public static string SessionSource(UserPreferences p,string? language,string? selected=null)
+    {
+        if(selected is null)return PlaybackSource(p,language);
+        if(!SessionSources(p,language).Contains(selected))
+            throw new InvalidOperationException(AppLocalization.Text("Validation014"));
+        return selected;
+    }
+
     private static readonly HashSet<string> SupportedExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac" };
 

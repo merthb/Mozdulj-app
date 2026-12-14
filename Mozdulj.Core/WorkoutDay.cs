@@ -4,6 +4,7 @@ namespace Mozdulj.Core;
 public static class WorkoutDay
 {
     public const int MaximumBoundaryMinutes=180;
+    public static IEnumerable<int> BoundaryOptions()=>Enumerable.Range(0,MaximumBoundaryMinutes+1);
     public static bool ValidBoundary(int? minutes)=>minutes is null or >=0 and <=MaximumBoundaryMinutes;
     public static DateOnly FromLocal(DateTime localTime,int boundaryMinutes=0) =>
         DateOnly.FromDateTime(localTime.AddMinutes(-Math.Clamp(boundaryMinutes,0,MaximumBoundaryMinutes)));

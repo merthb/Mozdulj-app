@@ -113,6 +113,18 @@ internal static class AudioRestoreRegression
                 "English can use local tracks even with a Hungarian built-in preference.");
             Require(RelaxationAudioReferences.PlaybackSource(youtube,"hu")==RelaxationAudioReferences.BuiltIn,
                 "Language changes do not replace the stored Hungarian source preference.");
+            youtube.RelaxationMusicSource=RelaxationAudioReferences.Custom;
+            Require(RelaxationAudioReferences.SessionSources(youtube,"hu").SequenceEqual(
+                new[]{RelaxationAudioReferences.Custom,RelaxationAudioReferences.BuiltIn,RelaxationAudioReferences.None}),
+                "Existing local list does not hide guided relaxation.");
+            Require(RelaxationAudioReferences.SessionSource(youtube,"hu",RelaxationAudioReferences.BuiltIn)==RelaxationAudioReferences.BuiltIn &&
+                youtube.RelaxationPlaylist.Single().FileName==existing &&
+                youtube.RelaxationMusicSource==RelaxationAudioReferences.Custom,
+                "Choosing guided for one session leaves the default and playlist intact.");
+            Require(!RelaxationAudioReferences.SessionSources(youtube,"en").Contains(RelaxationAudioReferences.BuiltIn),
+                "English never exposes Hungarian guided audio.");
+            Require(RelaxationAudioReferences.SessionSource(youtube,"hu",RelaxationAudioReferences.None)==RelaxationAudioReferences.None,
+                "Silence is always selectable without changing saved preferences.");
             Require(RelaxationAudioReferences.ResolvePath(directory, "../../private.txt") is null &&
                     RelaxationAudioReferences.ResolvePath(directory, "other.mp3") is null &&
                     !RelaxationAudioReferences.IsAvailable(directory, "relax-user-empty.wav"),

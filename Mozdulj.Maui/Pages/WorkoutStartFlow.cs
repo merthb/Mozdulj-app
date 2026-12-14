@@ -6,7 +6,7 @@ namespace Mozdulj.Maui.Pages;
 /// <summary>One validation path for starting from Today or the workout preview.</summary>
 internal static class WorkoutStartFlow
 {
-    public static async Task StartAsync(Page page,AppState state,Workout workout)
+    public static async Task StartAsync(Page page,AppState state,Workout workout,string? recoverySource=null)
     {
         if(!WorkoutDay.CanPlay(state.Data,workout,state.Today))
         {
@@ -20,10 +20,10 @@ internal static class WorkoutStartFlow
                 AppLocalization.Text("WorkoutUi153"),AppLocalization.Text("OK"));
             return;
         }
-        await OpenPlayerAsync(page,state,workout);
+        await OpenPlayerAsync(page,state,workout,recoverySource:recoverySource);
     }
 
-    public static async Task OpenPlayerAsync(Page page,AppState state,Workout workout,bool replay=false)
+    public static async Task OpenPlayerAsync(Page page,AppState state,Workout workout,bool replay=false,string? recoverySource=null)
     {
         if(!replay && !WorkoutDay.CanPlay(state.Data,workout,state.Today))
         {
@@ -34,7 +34,7 @@ internal static class WorkoutStartFlow
         if(origin.ModalStack.Count>0)return;
         try
         {
-            var player=new WorkoutPlayerPage(state,workout,replay,origin);
+            var player=new WorkoutPlayerPage(state,workout,replay,origin,recoverySource);
             await origin.PushModalAsync(player,animated:true);
         }
         catch(Exception ex)

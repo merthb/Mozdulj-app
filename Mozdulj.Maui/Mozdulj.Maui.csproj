@@ -10,7 +10,7 @@
     <ApplicationTitle>Mozdulj!</ApplicationTitle>
     <ApplicationId>hu.mozdulj.preview</ApplicationId>
     <ApplicationDisplayVersion>1.0.0-beta.8</ApplicationDisplayVersion>
-    <ApplicationVersion>41</ApplicationVersion>
+    <ApplicationVersion>42</ApplicationVersion>
     <!-- On-device sideload requires a SIGNED APK; Google Play uses AAB. -->
     <AndroidPackageFormats Condition="'$(Configuration)'=='Release'">apk</AndroidPackageFormats>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>

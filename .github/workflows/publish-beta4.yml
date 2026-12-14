@@ -47,7 +47,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          if grep -q '<ApplicationDisplayVersion>1.0.0-beta.8</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj && grep -q '<ApplicationVersion>41</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj; then
+          if grep -q '<ApplicationDisplayVersion>1.0.0-beta.8</ApplicationDisplayVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj && grep -q '<ApplicationVersion>42</ApplicationVersion>' Mozdulj.Maui/Mozdulj.Maui.csproj; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           else
             echo 'publish=false' >> "$GITHUB_OUTPUT"
@@ -66,63 +66,65 @@ jobs:
           mv "${apks[0]}" "dist/Mozdulj-$TAG.apk"
           sha256sum "dist/Mozdulj-$TAG.apk"
 
-      - name: Publish beta.8 and supersede beta.7 only after verification
+      - name: Update the existing beta.8 release with build 42
         if: steps.version.outputs.publish == 'true'
         shell: bash
+        env:
+          ORIGINAL_SHA: c54c46e027b13460af57a77bf9b88dd463ef23e8
         run: |
           set -euo pipefail
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release already exists; preserving the published artifact."
-            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease
-          else
-          if existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null)"; then
-            [[ "$existing" == "$SIGNED_SHA" ]] || { echo "::error::Existing tag points to a different commit"; exit 1; }
+          # Never publish a stale master build or create a beta.9 release.
+          master_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')"
+          [[ "$master_sha" == "$SIGNED_SHA" ]]
+          tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha')"
+          [[ "$tag_sha" == "$ORIGINAL_SHA" || "$tag_sha" == "$SIGNED_SHA" ]]
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease,isDraft,body,assets > old-release.json
+          jq -e '.isPrerelease and (.isDraft | not)' old-release.json
+          # Upload the new file before removing the old one; unique filename
+          # avoids stale cached downloads and makes the Android version code clear.
+          apk="Mozdulj-$TAG-build42.apk"
+          mv "dist/Mozdulj-$TAG.apk" "dist/$apk"
+          digest="$(sha256sum "dist/$apk" | cut -d' ' -f1)"
+          release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" > assets.json
+          if ! jq -e --arg apk "$apk" 'any(.[]; .name==$apk)' assets.json >/dev/null; then
+            gh release upload "$TAG" "dist/$apk" --repo "$GITHUB_REPOSITORY"
           fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" > assets.json
+          jq -e --arg apk "$apk" --arg digest "sha256:$digest" 'any(.[]; .name==$apk and .state=="uploaded" and .size>0 and .digest==$digest)' assets.json
+          # Advance the existing lightweight tag to the exact signed-build source.
+          # The original commit stays in master history. No force-push.
+          if [[ "$tag_sha" != "$SIGNED_SHA" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$SIGNED_SHA" -F force=false >/dev/null
+          fi
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha')" == "$SIGNED_SHA" ]]
           cat > release-notes.md <<'NOTES'
-          ## Mozdulj! – 1.0.0-beta.8
+          ## Mozdulj! – 1.0.0-beta.8 (javított kiadás)
 
-          Android 7.0+ · verziókód: **41** · alapkatalógus: **v66 (269 gyakorlat)**.
+          Android 7.0+ · verziókód: **42** · alapkatalógus: **v66 (269 gyakorlat)**.
 
-          ### Javítások a beta.7-hez képest
-          - A profilcsempék koppintásra megnyithatók natív gombokkal.
-          - A gyakorlattár teljes kereső- és szűrőpanelje összecsukható.
-          - Az adatlapon a végrehajtás a kiinduló helyzetet követi, a fontos tudnivalók előtt.
+          ### Javítások a korábbi beta.8-hoz (41-es build) képest
+          - Napváltási időpont csak 00:00–03:00 között választható.
+          - Relaxáció előtt választható vezetett hanganyag, saját lista vagy csend; a saját lista és alapértelmezés megmarad.
+          - A főmenü egysoros feliratainak automatikus méretezése.
+          - A gyakorlat-szerkesztő alsó gombjainak elrendezési javítása.
 
-          ### Korábbi újdonságok
-          - Három lapozható, 10/15/20 perces napi edzés, testtájfókusz, kért gyakorlatok, javított csere és sorrendezés.
-          - Kompakt profil, becenév, opcionális heti cél és másolható alkalmazásadatok.
-          - Állítható 00:00–03:00 napváltás, kezdőnaphoz kötött jóváírás; háttérben szünetelő vagy megszakított edzés csak ugyanazon edzésnapon folytatható.
-          - Pass, XP, streak, szintek, heti és havi jutalmak, részletes napló.
-          - Magyar vezetett relaxáció Székesvári Melindával (10:29), helyi zene vagy csend. A relaxáció megszakításkor elölről indul.
-          - Mentési és visszaállítási javítások, rendszeres edzésállapot-mentés, regressziós tesztek.
-          - Magyar és angol felület, 269 írásvédett alapgyakorlat, saját gyakorlatok és animált 3D útmutató.
+          ### Korábbi beta.8 javítások
+          - Megnyitható profilcsempék, összecsukható kereső és szűrők, rendezett gyakorlati leírás.
+          - Napi 10/15/20 perces edzések, állítható fókusz, Pass rendszer, XP, streak, opcionális heti cél és havi kihívások.
+          - Magyar/angol felület, 269 írásvédett alapgyakorlat, saját gyakorlatok és animált 3D útmutató.
 
           ### Frissítés
-          Készíts teljes adatmentést, majd a letöltött APK-t telepítsd a meglévő alkalmazásra. Ne távolítsd el előtte. Az alkalmazásazonosító és aláírás egyezése szükséges. A verziókód 41, a beta.7 kódja 40.
-
-          Android béta, sikeres, aláírás-ellenőrzött master buildből. Készülékes ellenőrzés még szükséges; az iOS port külön fejlesztés.
+          A megjelenített verzió változatlan (1.0.0-beta.8), az Android-verziókód 41-ről 42-re emelkedett. Készíts adatmentést, majd az új APK-t telepítsd a meglévő alkalmazásra; ne távolítsd el előtte. Ez aláírt Android béta, a készülékes ellenőrzés még szükséges.
 
           ### English summary
-          Three daily workouts, adjustable focus and day cutoff, redesigned profile, optional weekly goals, Pass rewards, improved playback persistence and Hungarian guided relaxation. Back up your data before updating. Android pre-release.
+          Corrected cutoff picker, per-session relaxation audio selection, single-line tab fitting, and exercise editor footer. Same beta.8 release, Android version code 42.
           NOTES
-          gh release create "$TAG" "dist/Mozdulj-$TAG.apk" \
-            --repo "$GITHUB_REPOSITORY" --target "$SIGNED_SHA" \
-            --title "Mozdulj! 1.0.0-beta.8" --prerelease --notes-file release-notes.md
+          printf '\nBuild commit: `%s`\n' "$SIGNED_SHA" >> release-notes.md
+          printf 'APK SHA-256: `%s`\n' "$digest" >> release-notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Mozdulj! 1.0.0-beta.8" --prerelease --notes-file release-notes.md
+          # Only after successful upload, verification and metadata update.
+          if jq -e --arg old "Mozdulj-$TAG.apk" 'any(.[]; .name==$old)' assets.json >/dev/null; then
+            gh release delete-asset "$TAG" "Mozdulj-$TAG.apk" --repo "$GITHUB_REPOSITORY" --yes
           fi
-
-      - name: Verify published beta.8 and remove superseded beta.7 release
-        if: steps.version.outputs.publish == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Never remove the previous download until the replacement exists,
-          # points at the verified build and has the expected nonempty APK.
-          tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha')"
-          [[ "$tag_sha" == "$SIGNED_SHA" ]]
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease,isDraft > published.json
-          jq -e --arg apk "Mozdulj-$TAG.apk" '.isPrerelease and (.isDraft | not) and any(.assets[]; .name == $apk and .size > 0)' published.json
-          if gh release view v1.0.0-beta.7 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            # Deliberately keep the old git tag and source history.
-            gh release delete v1.0.0-beta.7 --repo "$GITHUB_REPOSITORY" --yes
-          fi
-          cat published.json
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease

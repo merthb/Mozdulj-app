@@ -7,14 +7,15 @@ public sealed class WorkoutPreviewPage : ContentPage
 {
     private readonly AppState _state;
     private readonly Workout _workout;
+    private readonly string? _recoverySource;
     private readonly VerticalStackLayout _content = UI.Stack();
     private readonly ScrollView _scrollView = new();
     private readonly VerticalStackLayout _footer=new(){Padding=new Thickness(16,6,16,12),Spacing=4};
     private bool _reordering;
     private bool _editing;
-    public WorkoutPreviewPage(AppState state, Workout workout)
+    public WorkoutPreviewPage(AppState state, Workout workout,string? recoverySource=null)
     {
-        _state = state; _workout = workout;
+        _state = state; _workout = workout; _recoverySource=recoverySource;
         UI.Setup(this, AppLocalization.Text("WorkoutUi125"));
         _scrollView.Content = _content;
         var layout=new Grid{RowDefinitions={new RowDefinition{Height=GridLength.Star},
@@ -188,7 +189,7 @@ public sealed class WorkoutPreviewPage : ContentPage
             {
                 if(!start.IsEnabled)return;
                 start.IsEnabled=false;
-                try{await WorkoutStartFlow.StartAsync(this,_state,_workout);}
+                try{await WorkoutStartFlow.StartAsync(this,_state,_workout,_recoverySource);}
                 finally{start.IsEnabled=true;}
             };
             _footer.IsVisible=true;

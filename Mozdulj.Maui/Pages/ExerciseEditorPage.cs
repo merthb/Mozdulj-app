@@ -296,11 +296,19 @@ public sealed class ExerciseEditorPage : ContentPage
         var actions=new Grid{ColumnSpacing=8,ColumnDefinitions={
             new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Star}}};
         actions.Add(saveDraft,0,0);actions.Add(cancel,1,0);
-        var buttons=new VerticalStackLayout {Spacing=6,Children={navigation,activate,actions}};
-        var layout=new Grid {RowDefinitions={new RowDefinition{Height=GridLength.Star},new RowDefinition{Height=GridLength.Auto}}};
-        var scroll=new ScrollView{Content=_content};layout.Add(scroll,0,0);
-        var footer=new Border {BackgroundColor=UI.Background,Padding=new Thickness(18,8,18,16),Content=buttons};
-        layout.Add(footer,0,1);Content=layout;
+        // Use the same non-overlaid native controls as the profile editor.
+        // The footer is a direct sibling of the bounded ScrollView, not a Border
+        // containing a second layout. Keep system navigation/keyboard insets out
+        // of the touchable region on edge-to-edge Android.
+        var footer=new VerticalStackLayout {Spacing=6,Padding=new Thickness(18,8,18,12),
+            BackgroundColor=UI.CardColor,InputTransparent=false,ZIndex=2,
+            Children={navigation,activate,actions}};
+        var layout=new Grid {RowDefinitions={new RowDefinition{Height=GridLength.Star},new RowDefinition{Height=GridLength.Auto}},
+            SafeAreaEdges=Microsoft.Maui.SafeAreaEdges.All};
+        var scroll=new ScrollView{Content=_content,VerticalOptions=LayoutOptions.Fill};
+        layout.Add(scroll,0,0);
+        layout.Add(footer,0,1);
+        Content=layout;
         int step=0;
         var names=new[]{"EditorBasics","EditorExecution","EditorDescription","EditorAnimation"};
         void ShowStep(int index)
@@ -314,8 +322,8 @@ public sealed class ExerciseEditorPage : ContentPage
             _=scroll.ScrollToAsync(0,0,false);
         }
         _showStep=ShowStep;
-        previous.Clicked+=(_,_)=>ShowStep(step-1);
-        next.Clicked+=(_,_)=>ShowStep(step+1);
+        previous.Clicked+=(_,_)=>{if(!_saving && !_leaving)ShowStep(step-1);};
+        next.Clicked+=(_,_)=>{if(!_saving && !_leaving)ShowStep(step+1);};
         ShowStep(_open3dImmediately?3:0);
         UpdateFigureInfo();
     }

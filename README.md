@@ -14,9 +14,15 @@ Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe
 
 **[Letölthető aláírt Android APK-k és kiadási megjegyzések](https://github.com/merthb/Mozdulj-app/releases)**
 
-A beta.8 Android-verziókódja **41** (a beta.7 kódja 40). A beta.8 javítókiadás a beta.7 Release helyére kerül; az előző Git-tag megmarad. A kiadás a sikeres, aláírás-ellenőrzött master build után automatikusan jelenik meg a Releases oldalon. Az alkalmazásazonosító változatlan: `hu.mozdulj.preview`.
+A beta.8 javított Android-verziókódja **42** (a korábbi beta.8 kódja 41). A megjelenített verzió továbbra is 1.0.0-beta.8; a meglévő Release APK-ja frissül. A kiadás a sikeres, aláírás-ellenőrzött master build után automatikusan jelenik meg a Releases oldalon. Az alkalmazásazonosító változatlan: `hu.mozdulj.preview`.
 
-**A beta.8 javításai:**
+**A beta.8 javításai (42-es build):**
+
+- A napváltási választó kizárólag 00:00–03:00 közötti percpontokat kínál.
+- Relaxáció előtt alkalmanként választható vezetett hanganyag (magyarul), saját lista vagy csend, a lista és alapértelmezés megőrzésével.
+- A főmenü egysoros, méretezett feliratai és a gyakorlatszerkesztő alsó vezérlősávja javítva.
+
+**A korábbi beta.8 javításai (41-es build):**
 
 - A profilbeállítások csempéi valódi natív gombokkal nyithatók meg.
 - A gyakorlattár teljes kereső- és szűrőpanelje összecsukható, alapértelmezetten csukott; a keresési feltételek megmaradnak.
@@ -235,7 +241,7 @@ A modellekhez geometriai ellenőrzések tartoznak, ugyanakkor **a 3D ábrák sze
 
 A napi edzésektől elkülönítve minden nap elérhető egy regeneráló program. Akkor is használható, ha a napi edzések nem állíthatók össze.
 
-- **Magyar nyelven** az alapértelmezett hanganyag Székesvári Melinda vezetett relaxációja (10:29), offline, egyszeri lejátszással.
+- **Magyar nyelven** elérhető Székesvári Melinda vezetett relaxációja (10:29), offline, egyszeri lejátszással. A Ma oldalon alkalmanként választható a vezetett hanganyag, meglévő saját lista vagy csend; a választás nem írja felül a profilbeállításokat.
 - **Angol nyelven** csak saját, helyi hangfájlok választhatók; ezek hiányában a relaxáció csendben is elvégezhető.
 - Saját zenével vagy csendben a relaxáció 10:00 hosszúságú. A helyi lejátszási lista rendezhető, bővíthető és törölhető.
 - A relaxáció nem szüneteltethető, nem tekerhető és nem tartalmaz kihagyható feladatokat. Kilépéskor, háttérbe helyezéskor vagy alkalmazásbezáráskor a teljes időtartamot újra kell kezdeni. A megszakítás nélkül futó relaxáció átnyúlhat a napváltáson.
@@ -260,6 +266,8 @@ A YouTube Music integráció megszűnt. A korábbi ilyen forrásbeállítások a
 A már elvégzett gyakorlatok után járó XP ettől függetlenül rögzülhet, de a napi aktivitás és a heti cél csak a gyakorlatsor lezárása után frissül.
 
 ### Éjjeli baglyoknak is megfelelő napváltás
+
+A választó csak a 00:00–03:00 tartomány 181 percpontját jeleníti meg; ezen kívüli időpont nem választható.
 
 A napváltás a **Profil → Edzésbeállítások** alatt 00:00 és 03:00 között állítható, alapértelmezetten éjfélkor történik. Az előtérben futó edzést nem szakítja meg: az XP, a teljesítés, a streak és a kihívások jóváírása a kezdés edzésnapjához tartozik. A háttérben szünetelő, félretett vagy bezárással megszakított edzés a következő edzésnapon már nem folytatható; az addigi XP megmarad. A már megnyitott edzésnap nem nyitható vissza a határ későbbre állításával.
 
@@ -354,7 +362,7 @@ A 3D megjelenítő az alkalmazásba csomagolt **HTML/JavaScript/WebGL** felület
 | Alkalmazás neve | Mozdulj! |
 | Forrásverzió | **1.0.0-beta.8** |
 | Közzétett kiadások | [GitHub Releases](https://github.com/merthb/Mozdulj-app/releases) |
-| Android kiadási verzió | **1.0.0-beta.8** · verziókód: **41** |
+| Android kiadási verzió | **1.0.0-beta.8** · verziókód: **42** |
 | Alapkatalógus | v66 · 269 gyakorlat |
 | Android alkalmazásazonosító | `hu.mozdulj.preview` |
 | Célkeretrendszer | `net10.0-android` |
