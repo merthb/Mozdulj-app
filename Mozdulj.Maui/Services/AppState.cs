@@ -189,7 +189,7 @@ public sealed class AppState
             throw new InvalidOperationException(AppLocalization.Text("Validation006"));
         if (chosen is null || !new[]{5,10,15,20,30}.Contains(chosen.WorkoutMinutes) ||
             chosen.MaximumDifficulty is < 1 or > 3 || chosen.TransitionSeconds is < 5 or > 10 ||
-            chosen.WeeklyTargetDays is < 1 or > 7)
+            chosen.WeeklyTargetDays is < 0 or > 7)
             throw new ArgumentException(AppLocalization.Text("Validation007"),nameof(chosen));
         if (chosen.FocusRegions is null || chosen.PreferredCategories is null ||
             chosen.AvailableEquipment is null || chosen.ExcludedExercises is null)
@@ -339,7 +339,7 @@ public sealed class AppState
         RequireSetup();
         if (chosen.WorkoutMinutes is not (5 or 10 or 15 or 20 or 30) ||
             chosen.MaximumDifficulty is < 1 or > 3 || chosen.TransitionSeconds is < 5 or > 10 ||
-            chosen.WeeklyTargetDays is < 1 or > 7 ||
+            chosen.WeeklyTargetDays is < 0 or > 7 ||
             chosen.DailyReminderHour is < 0 or > 23 || chosen.DailyReminderMinute is < 0 or > 59)
             throw new ArgumentException(AppLocalization.Text("Validation010"),nameof(chosen));
         var oldJson=JsonSerializer.Serialize(Data,CatalogCodec.JsonOptions);

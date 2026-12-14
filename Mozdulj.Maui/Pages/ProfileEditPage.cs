@@ -57,13 +57,15 @@ public sealed class ProfileEditPage : ContentPage
         body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi007"),13,color:UI.Muted));
         foreach(var n in DurationOptions) _minutes.Items.Add(AppLocalization.Format("Minutes", n));
         _minutes.SelectedIndex=Math.Max(0,Array.IndexOf(DurationOptions,WorkoutFocus.PreferredMinutes(p.WorkoutMinutes)));
+        _weeklyDays.Items.Add(AppLocalization.Text("NoWeeklyGoal"));
         for(var n=1;n<=7;n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
-        _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays-1,0,6);
+        _weeklyDays.SelectedIndex=Math.Clamp(p.WeeklyTargetDays,0,7);
         if (workoutSection) body.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("DailyMovement"),19,true),
             SettingRow(AppLocalization.Text("PreferredDuration"),_minutes),
             UI.Label(AppLocalization.Text("PreferredDurationHint"),12,color:UI.Muted),
-            SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays)
+            SettingRow(AppLocalization.Text("WeeklyMovement"),_weeklyDays),
+            UI.Label(AppLocalization.Text("OptionalWeeklyGoalHint"),12,color:UI.Muted)
         ));
         if (!workoutSection)
         {
@@ -330,7 +332,7 @@ public sealed class ProfileEditPage : ContentPage
             {
             _draft.WorkoutMinutes=DurationOptions[Math.Max(0,_minutes.SelectedIndex)];
             // Difficulty and transition length no longer filter or determine the daily offers.
-            _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex+1,1,7);
+            _draft.WeeklyTargetDays=Math.Clamp(_weeklyDays.SelectedIndex,0,7);
             }
             else
             {
@@ -354,7 +356,8 @@ public sealed class ProfileEditPage : ContentPage
             bool planningChanged = !SameSelection(previous.FocusRegions,_draft.FocusRegions) ||
                 !SameSelection(previous.PreferredCategories,_draft.PreferredCategories) ||
                 !SameSelection(previous.AvailableEquipment,_draft.AvailableEquipment);
-            bool monthlyRelevant=planningChanged || previous.WeeklyTargetDays!=_draft.WeeklyTargetDays;
+            // Toggling a motivational weekly goal must not prompt to replace existing monthly challenges.
+            bool monthlyRelevant=planningChanged;
             bool applyToday=false,refreshMonth=false;
             if(planningChanged)
                 applyToday=await DisplayAlertAsync(AppLocalization.Text("SettingsUi032"),

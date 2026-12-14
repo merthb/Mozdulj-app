@@ -48,7 +48,7 @@ public sealed class ChallengesPage : ContentPage
             UI.Label(AppLocalization.Text("SettingsUi049"),12,color:UI.Muted)));
 
         var weekly=WeeklyGoalTracker.Evaluate(data,today);
-        _content.Children.Add(UI.Card(
+        if(weekly.Enabled)_content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Format("SettingsUi109", weekly.ActiveDays, weekly.TargetDays),18,true),
             new ProgressBar{Progress=Math.Clamp(weekly.ActiveDays/(double)weekly.TargetDays,0,1),ProgressColor=UI.Teal},
             UI.Label(weekly.Message,13,color:UI.Muted)));

@@ -56,7 +56,9 @@ public sealed class StatisticsPage : ContentPage
             UI.Label(AppLocalization.Format("SettingsUi112", tasks,xp),15),
             UI.Label(AppLocalization.Format("SettingsUi113", Duration(seconds), unknownTime ? AppLocalization.Text("SettingsUi102") : ""),14,color:UI.Muted),
             UI.Label(AppLocalization.Format("SettingsUi114", tracked.Count(x=>x.RecoveryCompleted)),13,color:UI.Teal),
-            UI.Label(AppLocalization.Format("SettingsUi115", weeklyAwards),14,true,color:UI.Purple)));
+            new Label{Text=AppLocalization.Format("SettingsUi115",weeklyAwards),FontSize=14,
+                FontAttributes=FontAttributes.Bold,TextColor=UI.Purple,
+                IsVisible=_state.Preferences.WeeklyTargetDays>0 || weeklyAwards>0}));
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi061"),19,true));
         foreach (var item in tracked.Reverse())
         {

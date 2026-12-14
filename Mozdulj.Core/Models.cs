@@ -117,7 +117,8 @@ public sealed class UserPreferences
     public int WorkoutMinutes { get; set; } = 10;
     public int TransitionSeconds { get; set; } = 7;
     public int MaximumDifficulty { get; set; } = 1;
-    public int WeeklyTargetDays { get; set; } = 4;
+    /// <summary>Optional motivational goal: zero is disabled, 1–7 active days is enabled.</summary>
+    public int WeeklyTargetDays { get; set; } = 0;
     /// <summary>Optional daily local notification, user opt-in.</summary>
     public bool DailyReminderEnabled { get; set; }
     public int DailyReminderHour { get; set; } = 19;

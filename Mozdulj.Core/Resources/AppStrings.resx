@@ -809,4 +809,6 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="SelectGroup" xml:space="preserve"><value>Mind</value></data>
   <data name="ProfileAppDataCopied" xml:space="preserve"><value>Az alkalmazásadatok a vágólapra kerültek.</value></data>
   <data name="GuidedAudioDurationHint" xml:space="preserve"><value>Vezetett relaxáció: 10:29. Saját zenével vagy csendben: 10:00.</value></data>
+  <data name="NoWeeklyGoal" xml:space="preserve"><value>Nincs heti cél</value></data>
+  <data name="OptionalWeeklyGoalHint" xml:space="preserve"><value>Opcionális motiváció. Kikapcsolva is ugyanúgy edzhetsz, gyűjthetsz XP-t és teljesítheted a kihívásokat.</value></data>
 </root>

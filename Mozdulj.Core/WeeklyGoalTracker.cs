@@ -1,7 +1,10 @@
 namespace Mozdulj.Core;
 
 public sealed record WeeklyGoalStatus(DateOnly Monday, int TargetDays, int ActiveDays,
-    int DaysRemaining, bool Met, string Message);
+    int DaysRemaining, bool Met, string Message)
+{
+    public bool Enabled => TargetDays>0;
+}
 
 public sealed class WeeklyGoalAward
 {
@@ -18,7 +21,7 @@ public static class WeeklyGoalTracker
     {
         var progress=Evaluate(data,day);
         var monday=progress.Monday.ToString("yyyy-MM-dd");
-        if(!progress.Met || data.WeeklyGoalAwards.Any(x=>x.WeekMonday==monday)) return false;
+        if(!progress.Enabled || !progress.Met || data.WeeklyGoalAwards.Any(x=>x.WeekMonday==monday)) return false;
         data.WeeklyGoalAwards.Add(new WeeklyGoalAward
         {
             WeekMonday=monday,
@@ -38,8 +41,9 @@ public static class WeeklyGoalTracker
         var sunday=monday.AddDays(6);
         var active=ActiveDayRules.Dates(data).Count(d=>DateOnly.TryParse(d,out var date) &&
             date>=monday && date<=sunday && date<=day);
-        var target=Math.Clamp(data.Preferences.WeeklyTargetDays,1,7);
+        var target=Math.Clamp(data.Preferences.WeeklyTargetDays,0,7);
         int remaining=Math.Max(0,sunday.DayNumber-day.DayNumber+1);
+        if(target==0)return new WeeklyGoalStatus(monday,0,active,remaining,false,"");
         string message=active>=target ? AppLocalization.Text("SettingsUi097")
             : AppLocalization.Format("SettingsUi120", target-active);
         return new WeeklyGoalStatus(monday,target,active,remaining,active>=target,message);

@@ -56,7 +56,11 @@ public static class MonthlyChallengePlanner
         var month = new MonthlyChallengeSet { Year = day.Year, Month = day.Month };
 
         var activeKey = "";
-        var activeBase = Math.Clamp((int)Math.Round(data.Preferences.WeeklyTargetDays * 2.5), 6, 14);
+        // Weekly targets are optional. Without one, retain the established
+        // four-day starting baseline for monthly challenges and their adaptation.
+        var weeklyBaseline=data.Preferences.WeeklyTargetDays>0
+            ? Math.Clamp(data.Preferences.WeeklyTargetDays,1,7) : 4;
+        var activeBase = Math.Clamp((int)Math.Round(weeklyBaseline * 2.5), 6, 14);
         month.Goals.Add(NewGoal("active-days", MonthlyChallengeKinds.ActiveDays, activeKey,
             "📅", "Mozgásnapok", "aktív nap", activeBase, 4,
             Math.Min(21, DateTime.DaysInMonth(day.Year, day.Month) - 3), previous, data, catalog));
@@ -70,7 +74,7 @@ public static class MonthlyChallengePlanner
         if (regions.Length > 0)
         {
             var region = regions[(day.Year * 12 + day.Month - 1) % regions.Length];
-            var baseGoal = Math.Clamp(data.Preferences.WeeklyTargetDays * 3 + 3, 6, 20);
+            var baseGoal = Math.Clamp(weeklyBaseline * 3 + 3, 6, 20);
             month.Goals.Add(NewGoal("region", MonthlyChallengeKinds.RegionExercises, region,
                 "🎯", $"{RegionTaxonomy.FindArea(region)!.Hungarian} fókusz", "különböző gyakorlat", baseGoal, 4, 30,
                 previous, data, catalog));

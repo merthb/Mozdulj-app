@@ -62,7 +62,7 @@ public sealed class TodayPage : ContentPage
             UI.Label(AppLocalization.Format("MonthlyActive", Rewards.ActiveDays(_state.Data,today.Year,today.Month)), 13, color:UI.Muted)
         ));
         var weekly=WeeklyGoalTracker.Evaluate(_state.Data,today);
-        _content.Children.Add(UI.Card(
+        if(weekly.Enabled)_content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Format("WeeklyProgress", weekly.ActiveDays, weekly.TargetDays),17,true),
             new ProgressBar{Progress=Math.Clamp(weekly.ActiveDays/(double)weekly.TargetDays,0,1),ProgressColor=UI.Teal},
             UI.Label(weekly.Message,13,color:UI.Muted)));

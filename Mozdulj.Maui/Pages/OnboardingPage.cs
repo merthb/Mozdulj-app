@@ -78,14 +78,16 @@ public sealed class OnboardingPage : ContentPage
 
         foreach (var value in Durations) _minutes.Items.Add(AppLocalization.Format("Minutes", value));
         _minutes.SelectedIndex = Math.Max(0, Array.IndexOf(Durations, WorkoutFocus.PreferredMinutes(pref.WorkoutMinutes)));
+        _weeklyDays.Items.Add(AppLocalization.Text("NoWeeklyGoal"));
         for (var n = 1; n <= 7; n++) _weeklyDays.Items.Add(AppLocalization.Format("DaysPerWeek", n));
-        _weeklyDays.SelectedIndex = Math.Clamp(pref.WeeklyTargetDays - 1, 0, 6);
+        _weeklyDays.SelectedIndex = Math.Clamp(pref.WeeklyTargetDays, 0, 7);
 
         content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Text("DailyMovement"), 19, true),
             Labeled(AppLocalization.Text("PreferredDuration"), _minutes),
             UI.Label(AppLocalization.Text("PreferredDurationHint"),13,color:UI.Muted),
-            Labeled(AppLocalization.Text("WeeklyMovement"), _weeklyDays)));
+            Labeled(AppLocalization.Text("WeeklyMovement"), _weeklyDays),
+            UI.Label(AppLocalization.Text("OptionalWeeklyGoalHint"),13,color:UI.Muted)));
 
         content.Children.Add(UI.Card(UI.Label(AppLocalization.Text("FocusAreas"), 19, true),
             UI.Label(AppLocalization.Text("FocusInfo"), 13, color:UI.Muted),
@@ -143,7 +145,7 @@ public sealed class OnboardingPage : ContentPage
         {
             _draft.WorkoutMinutes = Durations[Math.Max(0, _minutes.SelectedIndex)];
 
-            _draft.WeeklyTargetDays = Math.Clamp(_weeklyDays.SelectedIndex + 1, 1, 7);
+            _draft.WeeklyTargetDays = Math.Clamp(_weeklyDays.SelectedIndex, 0, 7);
             await _state.CompleteInitialSetupAsync(_draft);
             if (Window != null) Window.Page = new RootTabs(_state);
         }
