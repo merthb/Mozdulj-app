@@ -1,28 +1,37 @@
-# Mozdulj! 💜
+# Mozdulj!
 
-**Személyre szabható, magyar nyelvű, offline használható napi tornaalkalmazás Androidra.**
+<img src="Mozdulj.Maui/Resources/Splash/splash.svg" alt="Mozdulj! logó" width="96" height="96">
+
+**Személyre szabható, magyar és angol nyelvű, offline használható napi tornaalkalmazás Androidra.**
 
 A Mozdulj! célja, hogy a rendszeres mozgás könnyen beilleszthető legyen a hétköznapokba. Rövid, az egyéni igényekhez igazodó gyakorlatsorokat állít össze, végigvezet a feladatokon, segít követni a fejlődést, és a pihenőnapokat is a fenntartható mozgásrutin részének tekinti.
 
-Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe veszi a rendelkezésre álló időt, a kívánt nehézséget, a fókuszba helyezett testtájakat, a kedvelt mozgásformákat és az otthon elérhető eszközöket. A felhasználó a gyakorlatokat megismerheti, személyre szabhatja és saját gyakorlatokkal bővítheti.
+Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe veszi a rendelkezésre álló időt, a kívánt nehézséget, a fókuszba helyezett testtájakat, a kedvelt mozgásformákat és az otthon elérhető eszközöket. A felhasználó a gyakorlatokat megismerheti, a napi terveket személyre szabhatja, és a gyakorlattárat saját gyakorlatokkal bővítheti.
 
-> **Platform:** Android · **Technológia:** .NET 10 / .NET MAUI · **Legfrissebb béta:** 1.0.0-beta.4 · **Felület nyelve:** magyar
+> **Platform:** Android · **Technológia:** .NET 10 / .NET MAUI · **Aktuális tesztverzió:** 1.0.0-beta.5 · **Felület nyelve:** magyar / English
 
-## Aktuális kiadás: Mozdulj! 1.0.0-beta.4
+## Aktuális tesztverzió: Mozdulj! 1.0.0-beta.5
 
-**[Legfrissebb Android APK – v1.0.0-beta.4](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.4)**
+**[Aláírt Android APK – GitHub Actions, build #57](https://github.com/merthb/Mozdulj-app/actions/runs/49305135526)** · [Korábbi nyilvános kiadások](https://github.com/merthb/Mozdulj-app/releases)
 
-A legfrissebb béta telepíthető, **aláírt APK**-t tartalmaz. Az Androidon megjelenő verzió `1.0.0-beta.4`, a belső verziókód **36**; a kiadás a sikeres [#51-es GitHub Actions build](https://github.com/merthb/Mozdulj-app/actions/runs/43289438234) alapjaira épül. A témaváltási hibát és az értesítések működését készüléken is ellenőriztük.
+A master ágon elérhető béta Android-verziója `1.0.0-beta.5`, belső verziókódja **37**. A sikeres #57-es GitHub Actions futás aláírt, ellenőrzött APK-t készített a [#25-ös összevont fejlesztésből](https://github.com/merthb/Mozdulj-app/pull/25). A letöltéshez a futás **Artifacts** részében válaszd a `Mozdulj-signed-apk-57` csomagot, és bontsd ki a ZIP-ből az APK-t. Az artifact letöltéséhez GitHub-bejelentkezés szükséges lehet, és a csomag 90 nap után lejár.
 
-**A jelenlegi változat főbb újdonságai:**
-- Világos és grafitszürke sötét téma, **külön kapcsolható magas kontraszttal**; a témaváltás nem zárja be az alkalmazást.
-- A felület követi az Android rendszerbetűméretét; a gyakorlattár kártyái a hosszú nevekkel és a gombokkal együtt méreteződnek.
-- A teljes mentés visszaállításakor a személyes relaxációs listában csak az **elérhető, olvasható saját zenék** maradnak meg; a beépített, saját és YouTube Music-forrás külön választható.
-- Az értesítési engedélyt a profil mentésekor az alkalmazás ellenőrzi/kéri; a napi emlékeztető az Android energiatakarékos, **nem percre pontos** időzítésével érkezik.
+A beta.5 jelenleg tesztverzió, még nem önálló GitHub Release; a legutóbbi közzétett kiadás a [beta.4](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.4).
 
-**Frissítés:** töltsd le a Release oldalán a `Mozdulj-v1.0.0-beta.4.apk` fájlt, és telepítsd a meglévő alkalmazásra. **Ne távolítsd el előtte:** azonos alkalmazásazonosító és aláírás mellett az adatok megmaradhatnak. Frissítés előtt készíts teljes adatmentést a Profilban. A telefon kérheti az ismeretlen alkalmazások telepítésének engedélyezését.
+**A beta.5 főbb újdonságai:**
 
-A béta továbbra is tesztváltozat; az alkalmazás fő funkciói offline működnek, a YouTube Music használata viszont külső online szolgáltatástól függ.
+- Magyar és angol felület, alkalmazáson belüli nyelvválasztással.
+- **269 jóváhagyott, kétnyelvű alapgyakorlat** (v66), részletes útmutatókkal és önálló 3D modellekkel.
+- Az alapgyakorlatok tartalma írásvédett; saját gyakorlatok továbbra is létrehozhatók és szerkeszthetők.
+- Összevont kétoldali gyakorlatok, irányonkénti idő- és ismétléscélok, egységesített testtájbesorolás.
+- Megújult 3D szerkesztő, kompakt vezérlés, visszavonás/újraalkalmazás, pózsablonok, menthető piszkozatok és geometriai ellenőrzések.
+- Animált 3D útmutató a gyakorlatok megtekintésekor és a gyakorlás során, ahol a modell és az irány ezt lehetővé teszi.
+- Új alkalmazásikon, indítóképernyő és Android értesítési ikon.
+- A korábbi világos/sötét és magas kontrasztú témák, helyi zene, adatmentés és napi emlékeztető továbbra is elérhető.
+
+**Frissítés:** a letöltött APK-t telepítsd a meglévő alkalmazásra. **Ne távolítsd el előtte:** azonos alkalmazásazonosító és aláírás mellett a helyi adatok megmaradhatnak. Frissítés előtt készíts teljes adatmentést a Profilban. A telefon kérheti az ismeretlen alkalmazások telepítésének engedélyezését.
+
+A beta.5 automatikus buildje sikeres; a készülékes regressziós tesztelés még folyamatban van. A fő funkciók offline működnek, a YouTube Music külső online szolgáltatástól függ.
 
 ## Mire használható?
 
@@ -37,23 +46,27 @@ A Mozdulj! elsősorban az önálló, otthoni gyakorlást támogatja. A gyakorlat
 
 ## Az alkalmazás fő részei
 
-Az alsó navigáció öt területre osztja a funkciókat:
+Az Androidon felül elhelyezett navigáció öt területre osztja a funkciókat:
 
 | Menüpont | Feladata |
 | --- | --- |
 | **Ma** | A napi három gyakorlatsor, a regenerációs lehetőség és az aktuális haladás áttekintése. |
-| **Tár** | A gyakorlatok keresése, szűrése, megtekintése, személyre szabása és szerkesztése. |
+| **Tár** | A gyakorlatok keresése, szűrése, megtekintése, ki-/bekapcsolása és saját gyakorlatok szerkesztése. |
 | **Célok** | Heti célok, XP, szintek, mozgássorozat, havi kihívások és jelvények. |
 | **Napló** | Korábbi edzések és regenerációk, aktív napok, mozgásidő és havi összesítések. |
-| **Profil** | Edzésbeállítások, személyes preferenciák, eszközök, értesítések és adatmentés. |
+| **Profil** | Nyelv, megjelenés, edzésbeállítások, személyes preferenciák, eszközök, értesítések és adatmentés. |
 
 ## 1. Első indítás és személyre szabás
 
-Az első használatkor az alkalmazás bekéri a mozgástervezéshez szükséges alapbeállításokat. A napi tervek és a havi célok ezek mentése után állnak össze. A beállítások később a Profilban módosíthatók.
+Az első használatkor az alkalmazás magyar vagy angol nyelvválasztót jelenít meg, majd bekéri a mozgástervezéshez szükséges alapbeállításokat. A napi tervek és a havi célok ezek mentése után állnak össze. A beállítások később a Profilban módosíthatók.
+
+### Nyelv
+
+A **Profil → Nyelv** részen bármikor váltható a magyar és az angol felület. A nyelvválasztás független a telefon rendszernyelvétől, és frissítéskor megmarad. A korábbi, kizárólag magyar változatból frissítve a magyar marad az alapértelmezett nyelv. A gyári gyakorlatnevek, leírások, kategóriák, testtájak, eszközök és a 3D útmutató feliratai a kiválasztott nyelven jelennek meg.
 
 ### Megjelenés és akadálymentesség
 
-A **Profil → Megjelenés** részen világos vagy grafitszürke sötét téma választható, és mindkettőhöz külön **magas kontraszt** kapcsolható. A választás az alkalmazás újraindításakor is megmarad. A natív felületek követik a készülék betűméret-beállítását; nagy betűknél a legtöbb központi vezérlő automatikusan több helyet kaphat.
+A **Profil → Megjelenés** részen világos vagy grafitszürke sötét téma választható, és mindkettőhöz külön **magas kontraszt** kapcsolható. A választás az alkalmazás újraindításakor is megmarad. A natív felületek követik a készülék betűméret-beállítását; nagy betűknél a legtöbb központi vezérlő automatikusan több helyet kaphat. A navigáció feliratai a rendelkezésre álló helyhez igazodnak.
 
 ### Állítható paraméterek
 
@@ -71,7 +84,7 @@ A **Profil → Megjelenés** részen világos vagy grafitszürke sötét téma v
 
 A többszörös választások **kompakt, kijelölhető gombokkal** működnek. Ugyanarra az elemre újra koppintva a kijelölés megszüntethető. A testtájak csoportosított választóban szerepelnek: **Felsőtest**, **Alsótest**, valamint önálló **Teljes test** lehetőség. A csoportokon belüli „Mind” vezérlővel egyszerre több elem is kijelölhető.
 
-A besorolás alapelve, hogy a derék, a has és a mellkas a felsőtesthez; a medence, a csípő, az ágyék és a lábak az alsótesthez tartoznak. A gyakorlatoknál egyedi testtáj is megadható, de az új testtájhoz kötelező csoportot rendelni.
+A besorolás alapelve, hogy a derék, a has és a mellkas a felsőtesthez; a medence, a csípő, az ágyék és a lábak az alsótesthez tartoznak. A gyakorlatokhoz a rögzített, kétnyelvű testtájlistából választhatók fő testtájak és részletes testrészek; szabad szöveges új testtáj nem vehető fel.
 
 Ha egy profilbeállítás az edzéstervet is érinti, az alkalmazás felajánlja, hogy a még el nem kezdett napi tervekre rögtön, vagy csak a következő naptól legyen hatással. A már elkezdett vagy lezárt gyakorlatsorokat nem írja felül automatikusan. A folyamatban lévő havi kihívások újratervezéséről külön lehet dönteni.
 
@@ -90,7 +103,7 @@ A tervek nem véletlenszerű gyakorlatlisták. A tervező figyelembe veszi több
 - a mozgásfázisok egymásra épülését és a célzott testtájak kapcsolatát;
 - a korábban elvégzett feladatokat, hogy a gyakorlás változatos maradjon;
 - a kedvenceket és a kifejezetten kért gyakorlatokat;
-- a jobb és bal oldalra külön végzendő mozgások kiegyensúlyozását.
+- a több irányban, illetve mindkét oldalon végzendő mozgások céljait.
 
 ### Bemelegítés, fő rész, levezetés
 
@@ -114,7 +127,7 @@ A kihagyható gyakorlatok száma az időkerettől függ:
 | 15–20 perc | 2 |
 | 30 perc | 3 |
 
-A jobb és bal oldalra külön végzendő gyakorlatok párként működnek: **közvetlenül egymás mellett maradnak, átrendezéskor együtt mozognak**, és az eltávolításuk két feladatnak számít. Az adott blokk legelső vagy legutolsó lehetséges helyén a megfelelő nyíl inaktív. Sorrendváltás után a lista igyekszik megőrizni a görgetési pozícióját. Kötelező gyakorlat nem hagyható ki. A módosítás nem bonthatja meg a szükséges bemelegítést, fő részt vagy levezetést.
+A korábban külön jobb és bal oldali alapgyakorlatok összevont, önálló elemekként szerepelnek. Az irányonként megadott idő- vagy ismétléscélokat a lejátszó egymás után kezeli; az összevont gyakorlat egyetlen feladatnak számít a cserénél, átrendezésnél és kihagyásnál. Az adott blokk legelső vagy legutolsó lehetséges helyén a megfelelő nyíl inaktív. Sorrendváltás után a lista igyekszik megőrizni a görgetési pozícióját. Kötelező gyakorlat nem hagyható ki. A módosítás nem bonthatja meg a szükséges bemelegítést, fő részt vagy levezetést.
 
 A szerkesztés és átrendezés csak **az edzés elindítása előtt** érhető el. A már folyamatban lévő terv megőrződik, nem alakul át váratlanul.
 
@@ -131,7 +144,7 @@ Az edzés megszakítható és később folytatható. A lezárás különösen fo
 
 Az edzéslejátszó feladata, hogy a telefon folyamatos figyelése nélkül is követhető legyen a gyakorlás.
 
-- **Időzített és ismétlésszám-alapú gyakorlatokat** is kezel.
+- **Időzített és ismétlésszám-alapú gyakorlatokat** is kezel, irányonkénti célokkal és az oldalak közötti váltással.
 - Az első gyakorlat előtt rövid felkészülési visszaszámlálást ad.
 - A visszaszámláló **3, 2 és 1 másodpercnél** hangjelzést ad, a **0. másodpercnél** eltérő záróhang szól.
 - A gyakorlatok közötti **átvezetési idő** a profilban állítható.
@@ -139,18 +152,19 @@ Az edzéslejátszó feladata, hogy a telefon folyamatos figyelése nélkül is k
 - Ha a következő feladathoz eszköz szükséges, a felület azt **kiemelten jelzi**.
 - Az edzés **szüneteltethető**, a félbehagyott állapot menthető és folytatható.
 - Az elvégzett feladatok, az aktívan eltöltött idő és a pontok bekerülnek a helyi előzményekbe.
+- A gyakorlatokhoz tartozó 3D útmutató követheti az időzítést és a kiválasztott mozgásirányt; ha egy útvonal nem játszható le a geometriai ellenőrzések mellett, állókép jelenik meg.
 
 A gyakorlatsor egyes feladatainál és a részletes leírásban is látható, hogy az adott mozgáshoz milyen eszköz szükséges. Ha nincs szükség külön felszerelésre, ezt az alkalmazás külön jelzi.
 
 ## 4. Gyakorlattár
 
-Az alkalmazás **294 gyakorlatból álló beépített katalógussal** rendelkezik. A gyűjtemény általános átmozgató, mobilizáló, nyújtó, erősítő, egyensúlyfejlesztő, légző és jógából ismert mozdulatokat is tartalmaz.
+Az alkalmazás **269 jóváhagyott alapgyakorlatból álló v66-os katalógussal** rendelkezik. Mindegyik gyakorlat magyar és angol leírást, valamint saját szemléltető 3D modellt kapott. Az összevonások során kivont 50 régi definíció külön archívumban marad a történeti adatok kompatibilitásához, nem jelenik meg választható alapgyakorlatként. A gyűjtemény általános átmozgató, mobilizáló, nyújtó, erősítő, egyensúlyfejlesztő, légző és jógából ismert mozdulatokat is tartalmaz.
 
 ### Keresés és szűrés
 
 A Tár nézetben lehetőség van:
 
-- név vagy testtáj szerinti keresésre;
+- magyar vagy angol név, illetve testtáj szerinti keresésre;
 - mozgástípus és érintett testtáj szerinti szűrésre;
 - **összes**, **alap** és **saját** gyakorlat közötti gyors váltásra;
 - piszkozatok és kikapcsolt gyakorlatok megjelenítésére;
@@ -165,12 +179,12 @@ A gyakorlatoknál elérhető a:
 - **bekapcsolás és kikapcsolás**, egyértelmű feliratú kapcsológombokkal;
 - **kedvencnek jelölés** és a kedvencjelölés eltávolítása;
 - **részletes megtekintés**;
-- **szerkesztés** és saját gyakorlat létrehozása;
+- **saját gyakorlat szerkesztése** és új saját gyakorlat létrehozása;
 - saját gyakorlatok **piszkozatként mentése, aktiválása és archiválása**.
 
 A kikapcsolt vagy még nem aktív gyakorlatok nem vesznek részt a szokásos automatikus edzéstervezésben. A korábbi teljesítések archiváláskor is megmaradnak.
 
-A beépített gyakorlatok szöveges és ábrás tartalma személyes korrekciókkal módosítható, miközben a tervezéshez szükséges alapvető besorolási adatok védettek. A saját gyakorlatoknál szélesebb körű szerkesztés lehetséges.
+A beépített gyakorlatok teljes tartalma **írásvédett**: a név, a leírás, a besorolás, a célok és a 3D modell sem módosítható, és az alapgyakorlat nem törölhető. A felhasználó ki- és bekapcsolhatja, kedvencként jelölheti és megtekintheti őket. A saját gyakorlatok teljes szerkesztési lehetősége megmaradt.
 
 ### Mit tartalmaz egy gyakorlat adatlapja?
 
@@ -183,13 +197,13 @@ A beépített gyakorlatok szöveges és ábrás tartalma személyes korrekciókk
 - **gyakori hibák** és biztonsági tudnivalók;
 - megtekinthető, adott esetben többfázisú **3D mozgásábra**.
 
-A **gyakorlat általános szerkesztése** az adatlapról indítható, ha a felhasználó **a gyakorlattárból** nyitotta meg. A **3D ábra szerkesztése** közvetlenül a **3D megtekintő „✎ Szerkesztés” gombjával** érhető el, ugyancsak csak a gyakorlattárból indított nézetnél. Gyakorlatsorból és edzés közben megnyitva a leírás és a 3D ábra kizárólag megtekinthető.
+A **saját gyakorlatok** általános szerkesztése a gyakorlattárból megnyitott adatlapról indítható. A saját 3D ábra közvetlenül a 3D megtekintő „✎ Szerkesztés” gombjával is módosítható. Az alapgyakorlatok, valamint a gyakorlatsorból és edzés közben megnyitott gyakorlatok csak megtekinthetők.
 
 ### Saját gyakorlatok
 
 Új gyakorlat rögzítésekor többek között megadható a neve, típusa, testtájai, nehézsége, edzésfázisa, eszközigénye, idő- vagy ismétléscélja, leírása és biztonsági megjegyzése. Hiányos adatokkal **piszkozat** menthető, de automatikus tervezéshez csak a megfelelően kitöltött, aktív gyakorlatok használhatók.
 
-Új, korábban nem ismert testtáj megadásakor kötelező kiválasztani a **Felsőtest** vagy **Alsótest** csoportot. A **Teljes test** önálló fókuszválasztó, nem harmadik besorolási kategória új testtájakhoz.
+A saját gyakorlat szövege magyarul és angolul is megadható, a két nyelv között a szerkesztőben lehet váltani. Legalább az egyik nyelven szükséges név és végrehajtási leírás; hiányzó fordításnál a másik nyelv szövege jelenik meg. A testtájak a rögzített fő- és részletes listából választhatók. A 3D ábra opcionális; a saját gyakorlatokat az alkalmazás nem tekinti szakmailag felülvizsgáltnak.
 
 ## 5. 3D mozgásábrák és pózszerkesztő
 
@@ -201,13 +215,22 @@ A katalógusban a legtöbb mozgásos gyakorlat **három szemléltető fázissal*
 2. **Mozdulat** – az elmozdulás vagy a gyakorlat hangsúlyos szakasza.
 3. **Visszatérés** – a kiinduló vagy nyugalmi helyzet felé történő mozgás.
 
-A tartott, statikus pózoknál egyetlen helyzet is elegendő lehet. A fázisok váltása segíti a mozgás megértését, de nem jelent minden esetben folyamatos, élethű animációt.
+A tartott, statikus pózoknál egyetlen helyzet is elegendő lehet. A fázisok manuálisan léptethetők, és ellenőrzött átmenetekkel animált előnézet is lejátszható. Többirányú mozgásokhoz külön fázisútvonalak, statikus kitartásokhoz megfelelő álló pózok tartozhatnak. Ez nem jelent minden esetben folyamatos, élethű animációt.
 
 ### A 3D szerkesztő lehetőségei
 
-A 3D szerkesztőben külön állítható a fej, a törzs, a karok és a lábak helyzete, a kamera és az eszközök megjelenítése. A mozgásfázisok szerkeszthetők, új fázis adható hozzájuk, és a pózok menthetők. A szalagoknál külön kezelhetők a **két fogási pont**, valamint a szalag vezetéséhez vagy nyújtási irányához tartozó **harmadik pont**. A jógapánt, a gumiszalag és a miniband külön eszköztípusok.
+A 3D szerkesztő kizárólag saját gyakorlatoknál használható. A modell közvetlenül, testpontok húzásával és az ízületi paramétereket szabályozó csúszkákkal alakítható. A kamera és a modell vezérlése elkülönül.
 
-A 3D szerkesztőből **mindig oda lehet visszatérni, ahonnan megnyitották**. A gyakorlattárból megnyitott 3D megtekintő „✎ Szerkesztés” gombja közvetlenül a 3D szerkesztőt nyitja meg. Mentés után a módosított modell azonnal rögzül, a leírás változatlan marad, és a megtekintő frissített ábrája jelenik meg. A **Mentés** és a **Mégse** is a 3D megtekintőre visz vissza. Ha viszont a 3D szerkesztő a **teljes gyakorlatszerkesztőből** nyílt, oda tér vissza, és a 3D módosítása a teljes gyakorlat mentésével véglegesíthető.
+- Kompakt alapvezérlés, szükség szerint megnyitható haladó beállításokkal.
+- Fej, törzs, medence, lapocka, karok, lábak és finomabb ízületi mozgások szabályozása.
+- Pózsablonok, fázisok hozzáadása és másolása, átmeneti időzítés, kitartás és mozgásirány megadása.
+- Többlépéses visszavonás és újraalkalmazás, valamint megszakított szerkesztéshez visszaállítható piszkozat.
+- Testpontok és eszközök rögzítése, többpontos szalagvezetés (akár négy rögzítési pont), ütközés- és elérési korlátok figyelembevétele.
+- Animált előnézet, geometriai ellenőrzés és fázisok összehasonlítása.
+
+A jógapánt, a gumiszalag és a miniband külön eszköztípusok.
+
+A 3D szerkesztőből **mindig oda lehet visszatérni, ahonnan megnyitották**. A saját gyakorlat gyakorlattárból megnyitott 3D megtekintőjének „✎ Szerkesztés” gombja közvetlenül a 3D szerkesztőt nyitja meg. Mentés után a módosított modell azonnal rögzül, a leírás változatlan marad, és a megtekintő frissített ábrája jelenik meg. A **Mentés** és a **Mégse** is a 3D megtekintőre visz vissza. Ha viszont a 3D szerkesztő a **teljes gyakorlatszerkesztőből** nyílt, oda tér vissza, és a 3D módosítása a teljes gyakorlat mentésével véglegesíthető.
 
 A modellekhez geometriai ellenőrzések tartoznak, ugyanakkor **a 3D ábrák szemléltető jellegűek, nem minden póz szakmailag hitelesített**. Egyes apró csukló-, kéz-, boka- vagy lábujjmozgások korlátozott pontossággal ábrázolhatók. A pontos kivitelezésnél mindig a szöveges leírás az elsődleges, és fájdalmat okozó mozdulatot nem szabad erőltetni.
 
@@ -290,7 +313,7 @@ A régebbi, időmérést nem tartalmazó eredményeknél a program nem állít b
 
 A napi emlékeztető **opcionális Android-értesítés**, amelynek időpontja a Profilban módosítható. Célja, hogy figyelmeztessen, ha az aktuális edzésnapon a mozgássorozatot még sem edzéssel, sem megfelelő regenerációval nem sikerült előrevinni vagy megvédeni.
 
-Az értesítéshez a telefon rendszerengedélye szükséges; ennek meglétét a bekapcsolt emlékeztető beállításainak mentésekor az alkalmazás ellenőrzi, szükség esetén engedélyt kér. A kézbesítés **nem percre pontos**: az Android energiatakarékossági és értesítési beállításai késést okozhatnak.
+Az értesítés a Mozdulj! új logójának monokróm jelét használja, a szöveg és az értesítési csatorna neve a választott alkalmazásnyelvhez igazodik. Az értesítéshez a telefon rendszerengedélye szükséges; ennek meglétét a bekapcsolt emlékeztető beállításainak mentésekor az alkalmazás ellenőrzi, szükség esetén engedélyt kér. A kézbesítés **nem percre pontos**: az Android energiatakarékossági és értesítési beállításai késést okozhatnak.
 
 Az időzítő hangjelzései és a relaxációs zene egymástól függetlenül kapcsolhatók. A hangjelzések célja, hogy gyakorlás közben ne kelljen folyamatosan a képernyőt nézni.
 
@@ -301,7 +324,7 @@ A Mozdulj! **offline szemléletű alkalmazás**: a gyakorlattár, az edzésterve
 ### Mit tárol az alkalmazás?
 
 - személyes edzésbeállítások és választott eszközök;
-- beépített gyakorlatokhoz tartozó személyes módosítások;
+- választott alkalmazásnyelv és megjelenési beállítások;
 - saját gyakorlatok, piszkozatok és aktiválási állapotok;
 - kedvencek és kikapcsolt gyakorlatok;
 - napi tervek és folyamatban lévő edzések állapota;
@@ -314,7 +337,7 @@ A Mozdulj! **offline szemléletű alkalmazás**: a gyakorlattár, az edzésterve
 A Profil oldalon két külön műveletcsoport található:
 
 1. **Gyakorlattár importálása/exportálása (JSON):** a gyakorlatok és kapcsolódó állapotok átadása. Importáláskor választható az újak hozzáadása, az összefésülés vagy a saját lista cseréje.
-2. **Teljes adatmentés és visszaállítás (JSON):** profil, kedvencek, előzmények, eredmények, saját gyakorlatok és személyes javítások mentése.
+2. **Teljes adatmentés és visszaállítás (JSON):** profil, nyelv, kedvencek, előzmények, eredmények, saját gyakorlatok és aktiválási állapotok mentése.
 
 A teljes mentés haladási adatai **helyi kulccsal hitelesítettek**. Normál visszaállításkor az alkalmazás ellenőrzi az eredeti telepítés kulcsával készített HMAC-aláírást; a mentés utólagos módosítása vagy más telepítés kulcsa ilyenkor hibát okoz.
 
@@ -322,7 +345,7 @@ A teljes mentés haladási adatai **helyi kulccsal hitelesítettek**. Normál vi
 
 A személyes relaxációs hangfájlok **nem tárolódnak a teljes JSON-mentésben**, csak a fájlhivatkozásaik. Visszaállításkor a program ellenőrzi, hogy ezek léteznek és olvashatók-e; a hiányzó fájlok **nem kerülnek vissza a lejátszási listába**, és erről visszajelzést ad. Újratelepítés után a hiányzó saját hangfájlokat ismét ki kell választani. A mentésfájlt eredeti formájában is őrizd meg.
 
-A rendszer verziózott adatstruktúrát és migrációs lépéseket használ, és törekszik arra, hogy frissítéskor a meglévő személyes beállítások, korrekciók és edzéstörténet megmaradjanak. Az alkalmazás frissítéséhez ugyanaz az Android-alkalmazásazonosító és megfelelő aláírás szükséges.
+A rendszer verziózott adatstruktúrát és migrációs lépéseket használ. A v66-os katalógusra frissítéskor a gyári gyakorlatok korábbi egyéni szöveg- és pózfelülírásai eldobásra kerülnek, erről az alkalmazás tájékoztatást ad. Régi mentés vagy gyakorlattár importálása sem írhatja felül a jóváhagyott alapgyakorlatokat. A saját gyakorlatok, kedvencek, kikapcsolt állapotok, előzmények és eredmények megőrzését a migráció kezeli; az összevont elemekhez kapcsolódó régi azonosítók átvezethetők. Az alkalmazás frissítéséhez ugyanaz az Android-alkalmazásazonosító és megfelelő aláírás szükséges.
 
 ## 12. Technikai felépítés
 
@@ -341,19 +364,30 @@ A 3D megjelenítő az alkalmazásba csomagolt **HTML/JavaScript/WebGL** felület
 | Tulajdonság | Érték |
 | --- | --- |
 | Alkalmazás neve | Mozdulj! |
-| GitHub-kiadás | **1.0.0-beta.4** · [`v1.0.0-beta.4`](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.4) |
-| Android APK | **1.0.0-beta.4** · verziókód: **36** |
+| Aktuális master tesztverzió | **1.0.0-beta.5** · [aláírt build #57](https://github.com/merthb/Mozdulj-app/actions/runs/49305135526) |
+| Legutóbbi GitHub Release | [`v1.0.0-beta.4`](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.4) |
+| Android APK | **1.0.0-beta.5** · verziókód: **37** |
+| Alapkatalógus | v66 · 269 gyakorlat |
 | Android alkalmazásazonosító | `hu.mozdulj.preview` |
 | Célkeretrendszer | `net10.0-android` |
 | Minimum Android API | 24 (Android 7.0) |
-| Felhasználói felület | Magyar |
+| Felhasználói felület | Magyar / English |
 | Elsődleges működés | Offline, helyi adattárolással |
 
 ### Fejlesztés és futtatás
 
 A forrás Visual Studióban, telepített **.NET 10 SDK**, **.NET MAUI** és **Android workload** mellett nyitható meg és fordítható. Az Android-alkalmazáshoz megfelelő Android SDK, emulátor vagy csatlakoztatott készülék szükséges.
 
-A projekt forráscsomagja **nem azonos egy kész, aláírt és telepíthető APK-val**. A `master` ágra érkező commitok után a **GitHub Actions automatikusan épít és ellenőrzi az aláírt Android APK-t**, amely a sikeres futás `Artifacts` részében található. Az aktuális **1.0.0-beta.4** APK-ja a **GitHub Release** oldalról is letölthető, a workflow-artifact lejáratától függetlenül.
+A projekt forráscsomagja **nem azonos egy kész, aláírt és telepíthető APK-val**. A `master` ágra érkező commitok után a **GitHub Actions automatikusan épít és ellenőrzi az aláírt Android APK-t**, amely a sikeres futás `Artifacts` részében található. A beta.5 tesztcsomag az Actions felületéről tölthető le; a korábbi beta.4 önálló GitHub Release-ként is elérhető.
+
+A fejlesztői ágakon a CI futtatja a JavaScript 3D regressziós teszteket, a célzott Core regressziókat és az Android-fordítást. Helyben a megfelelő SDK és Node.js mellett:
+
+```bash
+node --test Mozdulj.Tests/rig-editor.test.cjs
+dotnet run --project Mozdulj.Tests/Mozdulj.Tests.csproj --configuration Release -- --backup-recovery-only
+```
+
+Az iOS-port külön, még nem kész fejlesztés ([#18](https://github.com/merthb/Mozdulj-app/issues/18), [#19](https://github.com/merthb/Mozdulj-app/pull/19)); a master jelenleg Androidot céloz.
 
 A sikeres CI-fordítás nem helyettesíti az eszközön történő tesztelést: a zene, a relaxáció megszakítás utáni újrakezdése, a kijelző ébren tartása, az értesítések, a gombos sorrendváltás, a 3D nézet és a különböző Android-verziók továbbra is készülékes ellenőrzést igényelnek.
 
@@ -369,7 +403,3 @@ A sikeres CI-fordítás nem helyettesíti az eszközön történő tesztelést: 
 ---
 
 **Mozdulj! — néhány perc tudatos mozgás, a saját tempódban.**
-
-### Jóváhagyott alapgyakorlattár (v66)
-
-A 269 beépített gyakorlat magyar és angol neve, leírása és szemléltető 3D modellje a jóváhagyott v65 HTML alapján került a kiadásba. A gyári tartalom nem szerkeszthető, a gyakorlatok ki- és bekapcsolhatók, kedvencként jelölhetők; a saját gyakorlatok szerkesztése változatlan. A korábbi gyári szöveg- és pózfelülírások frissítéskor és visszaállításkor eldobásra kerülnek, a saját gyakorlatok és előzmények megmaradnak. A felhasználói jóváhagyás nem jelent klinikai minősítést.
