@@ -27,12 +27,12 @@ public static class WorkoutDay
         return data.Plans.Any(p=>p.Date==key && (p.Workouts.Any(w=>ReferenceEquals(w,workout)) ||
             ReferenceEquals(p.RecoveryWorkout,workout)));
     }
-    /// <summary>An open standard player retains its start day, even while backgrounded.
-    /// Leaving the player (or backgrounding recovery) is an interruption, not a pause.
+    /// <summary>Only a foreground session can cross the exercise-day boundary.
+    /// A background pause or an explicit exit may resume on the original day only.
     /// A new player after process death is separately guarded by CanPlay.</summary>
     public static bool CanContinueOpenSession(DateOnly startedOn,DateOnly today,bool leftPlayer,
-        bool backgrounded=false,bool recovery=false) =>
-        startedOn==today || (!leftPlayer && !(backgrounded && recovery));
+        bool backgrounded=false) =>
+        startedOn==today || (!leftPlayer && !backgrounded);
 
     /// <summary>Only the current pending exercise of a live, same-day session may be resolved.</summary>
     public static bool CanResolveItem(LocalData data,Workout workout,WorkoutItem item,DateOnly day) =>
