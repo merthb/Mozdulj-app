@@ -20,6 +20,10 @@ public sealed class Rig3DFrame
     public string Name { get; set; } = "";
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Direction { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NewSetup { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public float? ToeSpread { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? PhaseType { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -203,13 +207,13 @@ public sealed class Rig3DCamera
 public static class Rig3DValidator
 {
     private static readonly HashSet<string> EquipmentTypes =
-        ["mat", "band", "dumbbell", "chair", "ball", "roller", "miniband", "strap", "towel", "block", "wall", "step", "softBall", "balancePad"];
+        ["mat", "band", "dumbbell", "chair", "ball", "roller", "miniband", "strap", "towel", "block", "wall", "step", "softBall", "massageBall", "balancePad"];
     private static readonly HashSet<string> BandAttachments =
         ["leftHand", "rightHand", "leftAnkle", "rightAnkle", "leftKnee", "rightKnee",
          "leftToe", "rightToe", "floorLeft", "floorRight", "fixed"];
     private static readonly HashSet<string> BandRoutes =
         ["auto", "direct", "front", "back", "left", "right"];
-    private static readonly HashSet<string> PositionableTypes = ["chair","ball","softBall","roller","wall","step","block","balancePad"];
+    private static readonly HashSet<string> PositionableTypes = ["chair","ball","softBall","massageBall","roller","wall","step","block","balancePad"];
     private static readonly HashSet<string> LockKeys = ["root", "leftHand", "rightHand", "leftFoot", "rightFoot", "leftKnee", "rightKnee", "leftElbow", "rightElbow"];
     private static readonly HashSet<string> LinkKeys = ["leftHand","rightHand","leftFoot","rightFoot"];
     public static void Validate(Rig3DPose rig)
@@ -220,6 +224,8 @@ public static class Rig3DValidator
         var equipmentIdentities=new Dictionary<string,string>(StringComparer.Ordinal);
         foreach(var f in rig.Frames)
         {
+            if(f.ToeSpread is float spread && (!float.IsFinite(spread) || spread < 0 || spread > 1))
+                throw new InvalidDataException(AppLocalization.Text("Validation106"));
             if(f.Direction is not null && !RepetitionDirections.Options.Any(d=>d.Id==f.Direction))
                 throw new InvalidDataException(AppLocalization.Text("RigInvalidPhaseDirection"));
             if((f.PhaseType is not null && f.PhaseType is not ("start" or "movement" or "hold")) ||

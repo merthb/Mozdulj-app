@@ -40,7 +40,8 @@ function fitHingeFloor(a,solution,side,minY=.075){
 }
 
 const MAX_PHASES=16;
-const PROP_POSITIONS={chair:[0,.30,-.14],ball:[0,.36,.20],softBall:[0,.36,.20],roller:[0,.18,-.20],wall:[0,1,-.62],step:[0,.13,.48],block:[0,.09,.23],balancePad:[0,.04,.3]};
+const MASSAGE_RADIUS=.04;
+const PROP_POSITIONS={massageBall:[0,MASSAGE_RADIUS,.4],chair:[0,.30,-.14],ball:[0,.36,.20],softBall:[0,.36,.20],roller:[0,.18,-.20],wall:[0,1,-.62],step:[0,.13,.48],block:[0,.09,.23],balancePad:[0,.04,.3]};
 function propPosition(prop){return prop.position||PROP_POSITIONS[prop.type];}
 function propYaw(prop){return prop.yaw||0;}
 function propTransform(prop,local){return add(propPosition(prop),rotY(local,propYaw(prop)));}
@@ -397,6 +398,7 @@ function handGeometry(wrist,forward,thumbDirection,side,curl){
 }
 function gripPoint(j,side){return j.handDetails?.[side]?.grip||j.hands[side];}
 function validArticulation(frame){
+ if(frame.toeSpread!=null&&(!Number.isFinite(frame.toeSpread)||frame.toeSpread<0||frame.toeSpread>1))return false;
  return Object.entries(ARTICULATION_LIMITS).every(([key,limit])=>frame[key]==null||(Number.isFinite(frame[key])&&Math.abs(frame[key])<=limit+1e-6));
 }
 function articulationAxes(frame){
@@ -530,6 +532,16 @@ function joints(frame){
   if(j.toeArticulated[side]){
     const distal=add(mul(toeDirection,Math.cos(toeBend)),mul(j.footAxes[side].up,Math.sin(toeBend)));
     j.toes[side]=add(j.toeJoints[side],mul(distal,.06));
+  }
+  if(frame.toeSpread!=null){
+    j.digits??={};
+    const axis=norm(sub(j.toes[side],j.toeJoints[side]));
+    j.digits[side]=[.063,.061,.056,.05,.044].map((length,i)=>{
+      const offset=s*(i-2),angle=offset*.24*frame.toeSpread;
+      const start=add(j.toeJoints[side],mul(transverse,.023*offset));
+      const end=add(start,mul(add(mul(axis,Math.cos(angle)),mul(transverse,Math.sin(angle))),length));
+      return {start,end,radius:.012-i*.0009};
+    });
   }
   // Wrist flexion and forearm pronation/supination change the hand orientation
   // but never move the elbow or stretch either arm segment.
@@ -752,7 +764,26 @@ function previewPlan(frames,loop=false,check=Collision3D.previewTransition){
    append({kind:'hold',from:i,to:i,samples:[cloneFrame(frames[i])]},timing.hold);
    const to=i+1<frames.length?i+1:loop&&frames.length>1?0:null;
    if(to===null)continue;
-   const result=check(frames[i],frames[to]);
+   // A change of supporting side can require getting up and repositioning.
+   // Hold the checked end pose, then cut to the separately checked setup.
+   const next=frames[to],current=frames[i];
+   if(next.newSetup===true && ['left','right'].includes(next.direction) &&
+      current.direction===(next.direction==='left'?'right':'left')){
+     for(const pose of [current,next]){
+       if(joints(pose).clamped.length||Collision3D.report(pose).count)
+         return {ok:false,issue:'setup',from:i,to};
+     }
+     // Complete the current repetition before switching sides, just like
+     // the loop in the single-direction workout guide.
+     let first=i;
+     while(first>0 && frames[first-1].direction===current.direction)first--;
+     const back=check(current,frames[first]);
+     if(!back.ok)return {ok:false,issue:back.issue,from:i,to:first};
+     append({kind:'move',from:i,to:first,samples:back.samples},timing.transition);
+     append({kind:'hold',from:first,to:first,samples:[cloneFrame(frames[first])]},.6);
+     continue;
+   }
+   const result=check(current,next);
    if(!result.ok)return {ok:false,issue:result.issue,from:i,to};
    append({kind:'move',from:i,to,samples:result.samples},timing.transition);
  }
@@ -1016,6 +1047,7 @@ const Collision3D=(()=>{
        chain('foot'+side,j.feet[side],j.toeJoints[side],.041);
        chain('toe'+side,j.toeJoints[side],j.toes[side],.026);
      }else chain('foot'+side,j.feet[side],j.toes[side],.041);
+     j.digits?.[side].forEach(({start,end,radius},i)=>chain('digit'+side+i,start,end,radius));
      point('palm'+side,j.hands[side],.039);
      const detail=j.handDetails?.[side];
      if(detail){
@@ -1039,6 +1071,7 @@ const Collision3D=(()=>{
        out.push({id:id+'-ülőlap',type:'box',centre,half:[.43,.075,.42],yaw});
        out.push({id:id+'-háttámla',type:'box',centre:propTransform(q,[0,.32,-.33]),half:[.43,.35,.07],yaw});
      }
+     if(q.type==='massageBall')out.push({id,type:'sphere',centre,radius:MASSAGE_RADIUS});
      if(q.type==='ball'||q.type==='softBall')out.push({id,type:'sphere',centre,radius:.34});
    }
    return out;
@@ -2026,6 +2059,7 @@ function shaded3D(canvas){
       for(let x of [-.35,.35])for(let z of [-.26,.26])limb(world([x,-.03,z]),world([x,-.27,z]),.035,'equip');
     }
     const sizes={step:[.43,.13,.28],block:[.22,.09,.14],ball:[.34,.34,.34],softBall:[.34,.34,.34],roller:[.28,.14,.14],balancePad:[.27,.04,.21]};
+    if(type==='massageBall')ell(centre,Array(3).fill(MASSAGE_RADIUS),'equip');
     if(sizes[type])shape(centre,sizes[type]);
   }
   if(type==='mat'){drawM(model([0,.008,.12],[.52,0,0],[0,.022,0],[0,0,1.42]),'mat');}
@@ -2084,7 +2118,14 @@ function shaded3D(canvas){
     for(const finger of [...detail.fingers,detail.thumb])poly(finger,.010,'skin');
   }else {limb(hand,j.palms[side],.046,'skin');limb(hand,j.thumbs[side],.018,'skin');}
   ell(hip,[.11,.11,.11],'leggings');limb(hip,knee,.13,'leggings');ell(knee,[.109,.108,.105],'leggings');limb(knee,foot,.092,'leggings');
-  if(j.toeArticulated[side]){
+  if(j.digits?.[side]){
+    const {right,up,forward}=j.footAxes[side];
+    drawM(model(add(foot,mul(forward,.054)),mul(right,.063),mul(up,.05),mul(forward,.091)),'skin');
+    for(const {start,end,radius} of j.digits[side]){
+      limb(start,end,radius,'skin');
+      ell(end,[radius,radius,radius],'skin');
+    }
+  }else if(j.toeArticulated[side]){
     limb(foot,j.toeJoints[side],.067,'shoes');
     limb(j.toeJoints[side],j.toes[side],.026,'shoes');
     ell(j.toes[side],[.047,.026,.035],'shoes');

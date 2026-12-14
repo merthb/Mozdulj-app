@@ -82,13 +82,19 @@ if(!File.Exists(catalogPath)) throw new FileNotFoundException(catalogPath);
 var catalog=CatalogCodec.Parse(File.ReadAllText(catalogPath));
 Assert(catalog.Exercises.Count==269,"A 269 aktív alapgyakorlat elérhető");
 Assert(catalog.SchemaVersion==3 && catalog.CatalogVersion>=49,"v3 katalógusséma, v49+ tartalom");
-Assert(catalog.Exercises.All(x=>x.Pose.Rig3D is {Frames.Count: >= 1}),"294 önálló WebGL Rig3D póz");
+Assert(catalog.Exercises.All(x=>x.Pose.Rig3D is {Frames.Count: >= 1}),"269 önálló WebGL Rig3D póz");
 Assert(catalog.Exercises.All(x=>x.Pose.Frames.Count==0),"A régi 2D testpontok kikerültek a beépített katalógusból");
 var catalogJson=File.ReadAllText(catalogPath);
 Assert(!catalogJson.Contains("imageBase64",StringComparison.OrdinalIgnoreCase),"Nincs beágyazott képfájl");
 Assert(catalogJson.Length < 2_500_000,"Képek nélküli offline katalógus");
 var roundtrip=CatalogCodec.Parse(JsonSerializer.Serialize(catalog,CatalogCodec.JsonOptions));
 Assert(roundtrip.Exercises.Count==269,"Katalógus export/import JSON-körút");
+var toeFrames=roundtrip.Exercises.Single(e=>e.Id=="labujjak-szetterpesztese").Pose.Rig3D!.Frames;
+Assert(toeFrames.First().ToeSpread==0 && toeFrames.Any(f=>f.ToeSpread==1),"Lábujjterpesztés megmarad exportáláskor");
+Assert(roundtrip.Exercises.Single(e=>e.Id=="lepcsore-fellepes").Pose.Rig3D!.Frames.Count(f=>f.NewSetup)==2,
+    "Mindkét fellépési irány külön kiinduló helyzete megmarad");
+Assert(roundtrip.Exercises.Single(e=>e.Id=="puha-labda-gorditese-talp-alatt").Pose.Rig3D!.Frames.All(f=>f.Equipment.Any(q=>q.Type=="massageBall")),
+    "A masszázslabda külön eszköz marad");
 var broken=JsonSerializer.Deserialize<ExerciseCatalog>(JsonSerializer.Serialize(catalog,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
 broken.Exercises[0].Pose.Rig3D!.Frames[0].Hands.Remove("left");
 try { CatalogCodec.Validate(broken);throw new Exception("TEST FAIL: hiányzó 3D csontcélpont elfogadva"); }

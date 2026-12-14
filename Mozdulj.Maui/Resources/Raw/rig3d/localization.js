@@ -446,6 +446,7 @@ const dictionary={
   "Kézisúlyzó – kézhez rögzítve": "Dumbbell – attached to hand",
   "Szék": "Chair",
   "Fitball": "Exercise ball",
+  "Masszázslabda": "Massage ball",
   "SMR-henger": "Foam roller",
   "Fal / támaszfelület": "Wall / support surface",
   "Fellépő": "Step",

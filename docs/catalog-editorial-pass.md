@@ -236,3 +236,9 @@ Updated csipoemeles-labbal-szeken, falnal-csusztatott-felguggolas, anjaneyasana-
 Revised 64 active rigs. The regression groups in Mozdulj.Tests/rig-editor.test.cjs list 31 looping, 25 held and 8 static exercises. Changes include alternating dead bug and knee raises, shoulder arcs in warrior and triangle poses, seated and supine movements, kneeling supports, and separate band release and attachment frames for side changes. Only the catalog version and active rig frames changed in the data. A full audit found 257 passing and 12 outstanding.
 
 Visual review is still needed. Check forearm, hand, knee and prop contact in particular. The current renderer draws both dumbbells even for unilateral work. Ankle bands use ankle attachments instead of forefoot attachments during side changes. Some timed poses illustrate one side while the instructions cue a manual change halfway through. Breathing and small finger movements are illustrative.
+
+## v65 — final 12 geometric corrections
+
+Rebuilt the side-lying group, kneeling hip stretch, forward and lateral step-ups, toe spread, massage ball roll, supported triangles and thread-the-needle. The active IDs, exercise text, targets and archive are unchanged. All 269 active rigs now pass the sampled geometry audit.
+
+Opposite-side setups marked with newSetup complete the current direction's loop and pause before switching to the next checked starting pose. This avoids depicting an invented roll or a step moving through the body. The workout guide still filters the requested direction. Optional toeSpread animates five toes per foot. The new massageBall has a 4 cm radius in rendering and collision detection, preserving both existing large ball types.

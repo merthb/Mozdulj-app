@@ -1662,3 +1662,57 @@ test('v64 static guides and previews pass every sampled pose',()=>verifyCatalogP
  'nadi-sodhana-kenyelmes',
  'savasana-oldalra-fordulva'
 ],'static'));
+
+test('v65 remaining catalog paths and assigned side guides pass every sample',()=>verifyCatalogPaths([
+ 'nyitott-konyv-oldalfekvesben',
+ 'oldalso-alkartamasz-terden',
+ 'csipohajlito-nyujtas-terdelve',
+ 'kagylonyitas-oldalfekvesben',
+ 'oldalfekvo-labemeles',
+ 'lepcsore-fellepes',
+ 'oldalso-fellepes',
+ 'labujjak-szetterpesztese',
+ 'puha-labda-gorditese-talp-alatt',
+ 'haromszogpoz-konnyitett',
+ 'parsva-balasana',
+ 'utthita-trikonasana-szek'
+],'loop'));
+
+test('toe fan spreads five digits on each foot while the ankles stay planted',()=>{
+ const rig=loadRig(),chair=rig.baseFrame('chair');
+ const closed=rig.joints({...chair,toeSpread:0}),open=rig.joints({...chair,toeSpread:1});
+ assert.deepEqual(open.feet,closed.feet);
+ assert.equal(rig.joints(chair).digits,undefined);
+ assert.equal(rig.validArticulation({...chair,toeSpread:1.1}),false);
+ for(const side of ['left','right']){
+  const width=j=>Math.abs(j.digits[side][0].end[0]-j.digits[side][4].end[0]);
+  assert.equal(open.digits[side].length,5);
+  assert.ok(width(open)>width(closed)+.04);
+ }
+});
+
+test('massage ball is foot-sized, unlike the existing seated exercise balls',()=>{
+ const rig=loadRig(),frame=rig.baseFrame('chair');
+ frame.equipment=['massageBall','ball','softBall'].map(type=>({type}));
+ const spheres=rig.Collision.solids(frame).filter(x=>x.type==='sphere');
+ assert.deepEqual(Array.from(spheres,s=>s.radius),[.04,.34,.34]);
+ assert.equal(spheres[0].centre[1],spheres[0].radius);
+});
+
+test('step guides lead with the assigned foot, bring both feet up and return before changing setup',()=>{
+ const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
+ for(const id of ['lepcsore-fellepes','oldalso-fellepes']){
+  const frames=catalog.exercises.find(e=>e.id===id).pose.rig3D.frames;
+  const preview=rig.previewPlan(frames,true);
+  assert.ok(preview.ok);
+  for(const d of ['left','right']){
+   const side=frames.filter(x=>x.direction===d),other=d==='left'?'right':'left';
+   assert.ok(side[1].feet[d][1]>.3 && side[1].feet[other][1]<.1);
+   const top=side[4],centre=top.equipment[0].position;
+   for(const foot of Object.values(top.feet)){
+    assert.ok(foot[1]>.32 && Math.abs(foot[0]-centre[0])<.43 && Math.abs(foot[2]-centre[2])<.28);
+   }
+   assert.ok(preview.segments.some(s=>s.kind==='move'&&s.from===frames.indexOf(side.at(-1))&&s.to===frames.indexOf(side[0])));
+  }
+ }
+});
