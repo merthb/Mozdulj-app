@@ -237,7 +237,7 @@
   <data name="WorkoutUi109" xml:space="preserve"><value>Kötelező gyakorlatok</value></data>
   <data name="WorkoutUi110" xml:space="preserve"><value>Tervezd meg a saját gyakorlatsorodat</value></data>
   <data name="WorkoutUi111" xml:space="preserve"><value>Válassz gyakorlatokat, amelyeknek mindenképp szerepelniük kell!</value></data>
-  <data name="WorkoutUi112" xml:space="preserve"><value>A csillaggal megjelölt gyakorlatok garantáltan bekerülnek a még el nem kezdett gyakorlatsorba. A program a többi feladatot köréjük rendezi úgy, hogy a bemelegítés, a edzés és a levezetés sorrendje megmaradjon.</value></data>
+  <data name="WorkoutUi112" xml:space="preserve"><value>A csillaggal megjelölt gyakorlatok garantáltan bekerülnek a még el nem kezdett gyakorlatsorba. A program a többi feladatot köréjük rendezi úgy, hogy a bemelegítés, az edzés és a levezetés sorrendje megmaradjon.</value></data>
   <data name="WorkoutUi113" xml:space="preserve"><value>Gyakorlat keresése</value></data>
   <data name="WorkoutUi114" xml:space="preserve"><value>Edzésfázis szűrése</value></data>
   <data name="WorkoutUi115" xml:space="preserve"><value>Minden fázis</value></data>
