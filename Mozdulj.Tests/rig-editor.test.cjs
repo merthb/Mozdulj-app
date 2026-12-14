@@ -1539,14 +1539,126 @@ test('v61 rebuilt paths and directional guides pass every sampled pose',()=>{
 });
 
 
-function verifyCatalogPaths(ids){
+function verifyCatalogPaths(ids, expected){
  const rig=loadRig(),catalog=JSON.parse(fs.readFileSync(path.join(root,'../exercises.catalog.json'),'utf8'));
  for(const id of ids){
- const e=catalog.exercises.find(x=>x.id===id),p=e.pose.rig3D,reps=e.measure==='reps';
- const check=f=>{assert.equal(rig.Collision.report(f).count,0,id);assert.equal(rig.joints(f).clamped.length,0,id);};
- rig.checkPose(p);const plan=rig.previewPlan(p.frames,true);assert.ok(plan.ok,id);[...p.frames,...plan.segments.flatMap(s=>s.samples)].forEach(check);
- const targets=reps?e.repTargets:e.timeTargets;for(const d of targets?.length?targets.map(t=>t.code):['all']){const g=rig.workoutGuidePlan(p.frames,d,reps);assert.ok(['static','loop','hold'].includes(g.kind),id);if(d==='all'&&p.frames.length>1)assert.equal(g.kind,'loop',id);g.plan?.segments.flatMap(s=>s.samples).forEach(check);}
+  const e=catalog.exercises.find(x=>x.id===id),p=e.pose.rig3D,reps=e.measure==='reps';
+  const check=f=>{
+   assert.equal(rig.Collision.report(f).count,0,id);
+   assert.equal(rig.joints(f).clamped.length,0,id);
+  };
+  rig.checkPose(p);
+  const plan=rig.previewPlan(p.frames,true);
+  assert.ok(plan.ok,id);
+  p.frames.forEach(check);
+  for(const segment of plan.segments)segment.samples.forEach(check);
+  const targets=reps?e.repTargets:e.timeTargets;
+  for(const d of targets?.length?targets.map(t=>t.code):['all']){
+   const g=rig.workoutGuidePlan(p.frames,d,reps);
+   assert.equal(g.kind,expected,id+' '+d);
+   if(expected==='static')assert.equal(p.frames.length,1,id);
+   else for(const segment of g.plan.segments)segment.samples.forEach(check);
+  }
  }
 }
-test('v62 rebuilt seated and supine paths pass every sampled pose',()=>verifyCatalogPaths(["oldalso-torzsnyujtas-ulve","user-yoga-ulo-oldalso-torzsnyujtas-ketoldali","sukhasana-oldalhajlas","csipokorzes-allva","user-yoga-magas-kitores-ketoldali","user-yoga-fekvo-karterpesztes-mellkasnyitassal","user-yoga-fekvo-teljestest-nyujtozas"]));
-test('v63 support and reach paths pass every sampled pose',()=>verifyCatalogPaths(["csipoemeles-labbal-szeken","falnal-csusztatott-felguggolas","anjaneyasana-karokkal","parsvottanasana","virabhadrasana-i-karok","purvottanasana-keszul","ardha-pincha-mayurasana","user-yoga-magas-plank-rovid-ideig","user-yoga-fekvo-oldalso-nyujtozas-felholdban-ketoldali"]));
+test('v62 rebuilt seated and supine paths pass every sampled pose',()=>{
+ verifyCatalogPaths([
+  'oldalso-torzsnyujtas-ulve',
+  'sukhasana-oldalhajlas',
+  'csipokorzes-allva',
+  'user-yoga-fekvo-karterpesztes-mellkasnyitassal',
+  'user-yoga-fekvo-teljestest-nyujtozas'
+ ],'loop');
+ verifyCatalogPaths([
+  'user-yoga-ulo-oldalso-torzsnyujtas-ketoldali',
+  'user-yoga-magas-kitores-ketoldali'
+ ],'hold');
+});
+test('v63 support and reach paths pass every sampled pose',()=>{
+ verifyCatalogPaths([
+  'csipoemeles-labbal-szeken',
+  'falnal-csusztatott-felguggolas',
+  'anjaneyasana-karokkal',
+  'parsvottanasana',
+  'virabhadrasana-i-karok',
+  'purvottanasana-keszul',
+  'ardha-pincha-mayurasana',
+  'user-yoga-magas-plank-rovid-ideig'
+ ],'loop');
+ verifyCatalogPaths([
+  'user-yoga-fekvo-oldalso-nyujtozas-felholdban-ketoldali'
+ ],'hold');
+});
+
+test('v64 loop guides and previews pass every sampled pose',()=>verifyCatalogPaths([
+ 'smr-hengeres-hati-mobilizalas',
+ 'terdhuzas-mellkashoz-hanyatt',
+ 'gumiszalagos-evezes-ulve',
+ 'egykezes-evezes-tamaszkodva',
+ 'dead-bug-kar-lab-valtassal',
+ 'ulo-terdemeles',
+ 'gumiszalagos-torzsellenallas',
+ 'szekrol-felallas',
+ 'mini-kitores-tamaszkodva',
+ 'gumiszalagos-terdnyujtas',
+ 'bokamunka-gumiszalaggal',
+ 'oldaliranyu-bokaerosites-szalaggal',
+ 'csuklohajlitas-konnyu-sullyal',
+ 'karok-atolelese-mellkas-elott',
+ 'harcos-i-rovid-tartassal',
+ 'hengeres-farizom-lazitas',
+ 'viparita-virabhadrasana',
+ 'utthita-parsvakonasana',
+ 'parighasana',
+ 'gomukhasana-karok',
+ 'ardha-chandrasana-fal',
+ 'ardha-hanumanasana',
+ 'virabhadrasana-iii-fal',
+ 'utthita-parsvottanasana-szek',
+ 'vrksasana-labujj',
+ 'utthita-hasta-padangusthasana-szek',
+ 'pavanamuktasana-fel',
+ 'ardha-dhanurasana',
+ 'user-yoga-sastartas-karokkal-es-terdhajlitassal',
+ 'user-yoga-allo-felhold-karemellessel-es-oldalsulyponttal',
+ 'user-yoga-fekvo-combkozelites-kilegzessel'
+],'loop'));
+
+test('v64 hold guides and previews pass every sampled pose',()=>verifyCatalogPaths([
+ 'alkartamasz-terden',
+ 'lefele-nezo-kutya-modositva',
+ 'hidpoz-jogablokkal',
+ 'terdelo-piheno-jogablokkal',
+ 'kimelo-elorehajlas-szeken',
+ 'ardha-uttanasana',
+ 'ananda-balasana',
+ 'falnal-lefele-kutya',
+ 'uttanasana-terdhajlitva',
+ 'prasarita-padottanasana',
+ 'malasana-szekkel',
+ 'adho-mukha-svanasana-szek',
+ 'user-yoga-planktartas-terdtamasszal',
+ 'user-yoga-delfinpoz-alkaros-tamaszban',
+ 'user-yoga-hatso-asztaltartas-hajlitott-terddel',
+ 'user-yoga-fekvo-ket-terd-mellkashoz',
+ 'user-yoga-gyermekpoz-terdek-kozott-pihenve',
+ 'user-yoga-szeles-terdu-gyermekpoz',
+ 'user-yoga-terdelo-hosules-parnaval',
+ 'user-yoga-alkartamaszos-falnal-vallnyujtas',
+ 'user-yoga-repulo-harcos-fal-mellett',
+ 'user-yoga-fekvo-terd-mellkashoz-ketoldali',
+ 'user-yoga-gyermekpoz-oldalso-kezsetaval',
+ 'user-yoga-harcos-i-rovid-terpeszben-ketoldali',
+ 'user-yoga-haromszogpoz-ketoldali'
+],'hold'));
+
+test('v64 static guides and previews pass every sampled pose',()=>verifyCatalogPaths([
+ 'tandem-allas',
+ 'anahatasana',
+ 'viparita-karani',
+ 'vajrasana-parnaval',
+ 'virasana-parnaval',
+ 'agnistambhasana-kimelo',
+ 'nadi-sodhana-kenyelmes',
+ 'savasana-oldalra-fordulva'
+],'static'));

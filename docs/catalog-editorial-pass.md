@@ -230,3 +230,9 @@ Rebuilt 7 active models: oldalso-torzsnyujtas-ulve, user-yoga-ulo-oldalso-torzsn
 ## v63 — foot clearance and arm reach
 
 Updated csipoemeles-labbal-szeken, falnal-csusztatott-felguggolas, anjaneyasana-karokkal, parsvottanasana, virabhadrasana-i-karok, purvottanasana-keszul, ardha-pincha-mayurasana, user-yoga-magas-plank-rovid-ideig, user-yoga-fekvo-oldalso-nyujtozas-felholdban-ketoldali. Adjusted ankle pitch and foot targets, brought overhead hand targets within reach in the supine crescent, raised the dolphin hip target and used a seven-frame shoulder arc for both standing raises. The incremental geometry audit now covers 193 passing models out of 269. Only active rig frames and the catalog version changed. Floor and support contact, anatomical accuracy and on-device appearance still require visual review.
+
+## v64 — directional playback, supported poses and timed holds
+
+Revised 64 active rigs. The regression groups in Mozdulj.Tests/rig-editor.test.cjs list 31 looping, 25 held and 8 static exercises. Changes include alternating dead bug and knee raises, shoulder arcs in warrior and triangle poses, seated and supine movements, kneeling supports, and separate band release and attachment frames for side changes. Only the catalog version and active rig frames changed in the data. A full audit found 257 passing and 12 outstanding.
+
+Visual review is still needed. Check forearm, hand, knee and prop contact in particular. The current renderer draws both dumbbells even for unilateral work. Ankle bands use ankle attachments instead of forefoot attachments during side changes. Some timed poses illustrate one side while the instructions cue a manual change halfway through. Breathing and small finger movements are illustrative.
