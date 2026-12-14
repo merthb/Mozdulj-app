@@ -78,8 +78,18 @@ internal static class WorkoutDayRegression
                 "Completion is valid for original exercise day.");
             Require(!WorkoutDay.CanResolveItem(data,workout,item,today),
                 "Completion must not consume the next day's XP allowance.");
-            Require(!WorkoutDay.CanContinueOpenSession(startedOn,today,true),
-                "Interrupted player cannot resume on the next day.");
+            Require(WorkoutDay.CanContinueOpenSession(startedOn,today,leftPlayer:false,backgrounded:true,recovery:false),
+                "Backgrounded standard session stays paused and retains its original day.");
+            Require(!WorkoutDay.CanContinueOpenSession(startedOn,today,leftPlayer:false,backgrounded:true,recovery:true),
+                "Interrupted relaxation cannot resume on the next day.");
+            Require(!WorkoutDay.CanContinueOpenSession(startedOn,today,leftPlayer:true),
+                "Explicitly left player cannot resume on the next day.");
+            var restored=JsonSerializer.Deserialize<LocalData>(JsonSerializer.Serialize(data,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
+            var savedWorkout=restored.Plans.Single().Workouts.Single();
+            Require(WorkoutDay.CanPlay(restored,savedWorkout,startedOn),
+                "Process restart on original exercise day can reopen saved standard progress.");
+            Require(!WorkoutDay.CanPlay(restored,savedWorkout,today),
+                "Process restart on a new exercise day cannot reopen saved standard progress.");
             Require(!WorkoutDay.CanPlay(data,workout,today),
                 "Old offer cannot be reopened.");
             Require(WorkoutDay.CanContinueOpenSession(startedOn,startedOn,true),
