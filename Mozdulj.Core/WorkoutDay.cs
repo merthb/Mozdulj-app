@@ -27,4 +27,10 @@ public static class WorkoutDay
         return data.Plans.Any(p=>p.Date==key && (p.Workouts.Any(w=>ReferenceEquals(w,workout)) ||
             ReferenceEquals(p.RecoveryWorkout,workout)));
     }
+    /// <summary>Only the current pending exercise of a live, same-day session may be resolved.</summary>
+    public static bool CanResolveItem(LocalData data,Workout workout,WorkoutItem item,DateOnly day) =>
+        CanPlay(data,workout,day) && workout.Status=="in_progress" &&
+        workout.PlaybackPhase=="exercise" && item.Status=="pending" &&
+        workout.CurrentIndex>=0 && workout.CurrentIndex<workout.Items.Count &&
+        ReferenceEquals(workout.Items[workout.CurrentIndex],item);
 }
