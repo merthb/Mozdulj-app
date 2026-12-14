@@ -53,6 +53,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool _interruptedByBackground;
     private bool _standardBackgrounded;
     private bool _resumePaused;
+    private const int CheckpointIntervalSeconds=10;
     private long _recoveryStartTicks;
     private readonly Button _guideToggle=UI.Button(AppLocalization.IsEnglish?"Show 3D guide":"3D útmutató megjelenítése",false);
     private readonly VerticalStackLayout _guideHost=new(){IsVisible=false,Spacing=4};
@@ -226,6 +227,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         {
             if(DayExpired){await ExpireAsync();return;}
             _leftPlayer=false;
+            // Some platforms deliver Appearing instead of a separate Resumed event.
+            // Retain the explicit pause even if the foreground event order differs.
+            if(_resumePaused && RecoveryRoutine.CanPause(_workout))_standardBackgrounded=false;
             if (string.IsNullOrWhiteSpace(_workout.StartedLocalDate))
                 _workout.StartedLocalDate = _sessionDay.ToString("yyyy-MM-dd");
             try { await SaveSessionAsync(); }
@@ -521,6 +525,24 @@ public sealed class WorkoutPlayerPage : ContentPage
             Refresh();
         }
         else if(_guideOpen) RefreshGuide();
+
+        // The OS may terminate a process without delivering Stopped/Disappearing.
+        // Keep a recent standard-session checkpoint as well as lifecycle saves.
+        if(!preparing && RecoveryRoutine.CanPause(_workout) && !_finished && !_busy &&
+            !_paused && _pageActive && !_standardBackgrounded && _workout.ActiveSeconds>0 &&
+            _workout.ActiveSeconds%CheckpointIntervalSeconds==0)
+        {
+            _busy=true;
+            try { await SaveSessionAsync(); }
+            catch(Exception ex)
+            {
+                _paused=true;_timer.Stop();_audio.SetPaused(true);
+                _pause.Text=AppLocalization.Text("WorkoutUi159");RefreshGuide();
+                if(_pageActive && !_standardBackgrounded)
+                    await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
+            }
+            finally { _busy=false; }
+        }
     }
     private async Task FinishCurrentAsync(bool skip)
     {
