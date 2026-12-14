@@ -63,15 +63,27 @@ public sealed class ChallengesPage : ContentPage
             var page=new ContentPage();
             UI.Setup(page,AppLocalization.Text("SettingsUi054"));
             var body=UI.Stack();
-        body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi054"),19,true));
-        foreach(var achievement in Rewards.Achievements.OrderByDescending(a=>data.UnlockedBadgeIds.Contains(a.Id)))
-        {
-            bool unlocked=data.UnlockedBadgeIds.Contains(achievement.Id);
-            body.Children.Add(UI.Card(
-                UI.Label($"{achievement.Icon} {ChallengePresentation.BadgeTitle(achievement)}",16,true),
-                UI.Label(ChallengePresentation.BadgeDescription(achievement),12,color:UI.Muted),
-                UI.Label(unlocked?AppLocalization.Text("SettingsUi055"):AppLocalization.Text("SettingsUi056"),12,unlocked,unlocked?UI.Teal:UI.Muted)));
-        }
+            var progress=Rewards.AchievementProgresses(data,today);
+            body.Children.Add(UI.Label(AppLocalization.Format("OpenBadgeCollection",
+                progress.Count(x=>x.Earned),progress.Count),22,true));
+            body.Children.Add(UI.Label(AppLocalization.Text("BadgeCollectionHint"),13,color:UI.Muted));
+            foreach(var group in new[]{"Movement","Consistency","Variety","Recovery"})
+            {
+                var entries=progress.Where(x=>x.Group==group).OrderByDescending(x=>x.Earned).ToArray();
+                body.Children.Add(UI.Label(AppLocalization.Text("BadgeGroup"+group),18,true));
+                foreach(var entry in entries)
+                {
+                    var badge=entry.Badge;
+                    var status=entry.Earned?AppLocalization.Text("SettingsUi055"):
+                        AppLocalization.Format("BadgeProgress",entry.Current,entry.Target);
+                    var card=UI.Card(UI.Label(badge.Icon+" "+ChallengePresentation.BadgeTitle(badge),16,true),
+                        UI.Label(ChallengePresentation.BadgeDescription(badge),13,color:UI.Muted),
+                        UI.Label(status,13,true,entry.Earned?UI.Teal:UI.Purple));
+                    if(!entry.Earned && card.Content is VerticalStackLayout stack)
+                        stack.Children.Add(new ProgressBar{Progress=entry.Current/(double)entry.Target,ProgressColor=UI.Purple});
+                    body.Children.Add(card);
+                }
+            }
             page.Content=new ScrollView{Content=body};
             await Navigation.PushAsync(page);
         };

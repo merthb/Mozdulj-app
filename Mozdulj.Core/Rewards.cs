@@ -1,6 +1,7 @@
 namespace Mozdulj.Core;
 
 public sealed record Achievement(string Id, string Icon, string Title, string Description);
+public sealed record AchievementProgress(Achievement Badge,string Group,int Current,int Target,bool Earned);
 
 /// <summary>
 /// XP is a lifetime, monotonically increasing score. Only consumable freeze *tokens*
@@ -31,8 +32,21 @@ public static class Rewards
         new("regular", "📅", "Szokásépítő", "Mozogj 15 különböző napon."),
         new("endurance", "🔥", "Kitartó", "Érj el 7 aktív napból álló sorozatot."),
         new("hundred", "🏅", "Száz mozdulat", "Teljesíts 100 gyakorlatot."),
-        new("recovery", "🌿", "A pihenés mestere", "Fejezz be egy teljes 10 perces regenerációt."),
-        new("balance", "⚖️", "Egyensúlyban", "Teljesíts 5 regeneráló alkalmat.")
+        new("recovery", "🌿", "A pihenés mestere", "Fejezz be egy teljes regeneráló relaxációt."),
+        new("balance", "⚖️", "Egyensúlyban", "Teljesíts 5 regeneráló alkalmat."),
+        new("first-workout", "🎉", "Megcsináltam!", "Fejezz be egy teljes edzést."),
+        new("ten-workout-days", "🌟", "Tíz teljes edzésnap", "Fejezz be teljes edzést 10 különböző napon."),
+        new("active-30", "🌼", "Virágzó szokás", "Gyűjts 30 aktív napot."),
+        new("active-60", "🌳", "Erős gyökerek", "Gyűjts 60 aktív napot."),
+        new("active-100", "💎", "Száz aktív nap", "Gyűjts 100 aktív napot."),
+        new("weeks-4", "🗓️", "Hétről hétre", "Mozogj 4 különböző naptári héten."),
+        new("weeks-12", "🍀", "Tartós szokás", "Mozogj 12 különböző naptári héten."),
+        new("explore-50", "🗺️", "Kíváncsi felfedező", "Próbálj ki 50 különböző gyakorlatot."),
+        new("explore-100", "🌈", "A változatosság öröme", "Próbálj ki 100 különböző gyakorlatot."),
+        new("all-durations", "⏱️", "Minden időkeretben", "Fejezz be egy-egy 10, 15 és 20 perces célidővel készült edzést."),
+        new("recovery-15", "🌙", "Idő magamra", "Fejezz be relaxációt 15 különböző napon."),
+        new("recovery-30", "🪷", "Belső nyugalom", "Fejezz be relaxációt 30 különböző napon."),
+        new("balanced-weeks-5", "☯️", "Harmóniában", "Öt különböző héten legyen aktív és egy másik napon relaxációs alkalmad.")
     ];
 
     /// <summary>Whole-life XP never decreases. long replaces int to avoid ordinary level caps.</summary>
@@ -180,27 +194,69 @@ public static class Rewards
         return missing.Count;
     }
 
-    /// <summary>Permanent achievement awards, independent of spent freeze tokens.</summary>
+    /// <summary>Read-only lifetime badge progress. No goals depend on a weekly target,
+    /// extra sessions on the same day, or spending protection tokens.</summary>
+    public static IReadOnlyList<AchievementProgress> AchievementProgresses(LocalData data,DateOnly today)
+    {
+        static DateOnly? Parse(string s)=>DateOnly.TryParse(s,out var d)?d:null;
+        static DateOnly Week(DateOnly d)=>d.AddDays(-((int)d.DayOfWeek+6)%7);
+        var active=ActiveDayRules.Dates(data).Select(Parse).OfType<DateOnly>().Where(d=>d<=today).ToHashSet();
+        var rested=data.RecoveryDates.Select(Parse).OfType<DateOnly>().Where(d=>d<=today).ToHashSet();
+        var weeks=active.Select(Week).Distinct().Count();
+        var restByWeek=rested.ToLookup(Week);
+        var balancedWeeks=active.GroupBy(Week).Count(g=>restByWeek[g.Key].Any(r=>g.Any(d=>d!=r)));
+        var full=data.Plans.SelectMany(p=>p.Workouts.Where(w=>w.Kind=="standard" &&
+            w.Status=="completed" && w.Items.Count>0 && w.Items.All(i=>i.Status=="completed"))
+            .Select(w=>(Date:Parse(string.IsNullOrWhiteSpace(w.FinishedLocalDate)?
+                (string.IsNullOrWhiteSpace(w.StartedLocalDate)?p.Date:w.StartedLocalDate):w.FinishedLocalDate),
+                w.TargetMinutes))).Where(x=>x.Date.HasValue && x.Date.Value<=today).ToList();
+        var fullDays=full.Select(x=>x.Date).Distinct().Count();
+        var durations=full.Select(x=>x.TargetMinutes).Where(m=>m is 10 or 15 or 20).Distinct().Count();
+        var count=data.Completions.Count;
+        var unique=data.Completions.Select(x=>x.ExerciseId).Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct().Count();
+        var days=active.Count;
+        var recovery=rested.Count;
+        var streak=CurrentStreak(data,today);
+        var existing=(data.UnlockedBadgeIds??[]).ToHashSet();
+        var metrics=new Dictionary<string,(string Group,int Current,int Target)>
+        {
+            ["first-step"]=("Movement",count,1),
+            ["explorer"]=("Variety",unique,10),
+            ["variety"]=("Variety",unique,30),
+            ["regular"]=("Consistency",days,15),
+            ["endurance"]=("Consistency",streak,7),
+            ["hundred"]=("Movement",count,100),
+            ["recovery"]=("Recovery",recovery,1),
+            ["balance"]=("Recovery",recovery,5),
+            ["first-workout"]=("Movement",fullDays,1),
+            ["ten-workout-days"]=("Movement",fullDays,10),
+            ["active-30"]=("Consistency",days,30),
+            ["active-60"]=("Consistency",days,60),
+            ["active-100"]=("Consistency",days,100),
+            ["weeks-4"]=("Consistency",weeks,4),
+            ["weeks-12"]=("Consistency",weeks,12),
+            ["explore-50"]=("Variety",unique,50),
+            ["explore-100"]=("Variety",unique,100),
+            ["all-durations"]=("Variety",durations,3),
+            ["recovery-15"]=("Recovery",recovery,15),
+            ["recovery-30"]=("Recovery",recovery,30),
+            ["balanced-weeks-5"]=("Recovery",balancedWeeks,5)
+        };
+        return Achievements.Select(b=>{
+            var m=metrics[b.Id];
+            var earned=existing.Contains(b.Id);
+            return new AchievementProgress(b,m.Group,earned?m.Target:Math.Min(m.Current,m.Target),m.Target,earned);
+        }).ToArray();
+    }
+
+    /// <summary>Permanent achievement awards, independent of spent freeze tokens.
+    /// Existing IDs are preserved and new achievements can be earned from saved history.</summary>
     public static IReadOnlyList<Achievement> UnlockAchievements(LocalData data, DateOnly today)
     {
         data.UnlockedBadgeIds ??= [];
-        var existing = data.UnlockedBadgeIds.ToHashSet();
-        var unique = data.Completions.Select(x => x.ExerciseId).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().Count();
-        var days = ActiveDayRules.Dates(data).Count;
-        var count = data.Completions.Count;
-        var eligible = new Dictionary<string, bool>
-        {
-            ["first-step"] = count >= 1,
-            ["explorer"] = unique >= 10,
-            ["variety"] = unique >= 30,
-            ["regular"] = days >= 15,
-            ["endurance"] = CurrentStreak(data, today) >= 7,
-            ["hundred"] = count >= 100,
-            ["recovery"] = data.RecoveryDates.Count >= 1,
-            ["balance"] = data.RecoveryDates.Distinct().Count() >= 5
-        };
-        var earned = Achievements.Where(x => eligible.GetValueOrDefault(x.Id) && !existing.Contains(x.Id)).ToArray();
-        data.UnlockedBadgeIds.AddRange(earned.Select(x => x.Id));
+        var earned=AchievementProgresses(data,today).Where(x=>!x.Earned && x.Current>=x.Target)
+            .Select(x=>x.Badge).ToArray();
+        data.UnlockedBadgeIds.AddRange(earned.Select(x=>x.Id));
         return earned;
     }
 }

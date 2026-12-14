@@ -29,6 +29,7 @@ if (args.Contains("--backup-recovery-only", StringComparer.Ordinal))
     AudioRestoreRegression.Run(installed);
     DailyWorkoutRegression.Run(installed);
     OptionalWeeklyGoalRegression.Run(installed);
+    AchievementRegression.Run();
     var oldKey = Enumerable.Repeat((byte)7, 32).ToArray();
     var newKey = Enumerable.Repeat((byte)9, 32).ToArray();
     var sample = new LocalData

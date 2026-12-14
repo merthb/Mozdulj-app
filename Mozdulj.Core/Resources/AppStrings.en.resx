@@ -842,4 +842,36 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ApplyTodayOnly" xml:space="preserve"><value>Include today's unstarted workouts</value></data>
   <data name="ApplyMonthOnly" xml:space="preserve"><value>From tomorrow + update monthly goals</value></data>
   <data name="ApplyTodayAndMonth" xml:space="preserve"><value>Today's unstarted workouts + monthly goals</value></data>
+  <data name="BadgeCollectionHint" xml:space="preserve"><value>Badges are permanent and have no deadline. Go at your own pace.</value></data>
+  <data name="BadgeGroupMovement" xml:space="preserve"><value>Movement</value></data>
+  <data name="BadgeGroupConsistency" xml:space="preserve"><value>Consistency</value></data>
+  <data name="BadgeGroupVariety" xml:space="preserve"><value>Discovery</value></data>
+  <data name="BadgeGroupRecovery" xml:space="preserve"><value>Rest and balance</value></data>
+  <data name="BadgeProgress" xml:space="preserve"><value>{0} / {1} completed</value></data>
+  <data name="BadgeNew0Title" xml:space="preserve"><value>I did it!</value></data>
+  <data name="BadgeNew0Description" xml:space="preserve"><value>Complete one full workout.</value></data>
+  <data name="BadgeNew1Title" xml:space="preserve"><value>Ten full workout days</value></data>
+  <data name="BadgeNew1Description" xml:space="preserve"><value>Complete a full workout on 10 different days.</value></data>
+  <data name="BadgeNew2Title" xml:space="preserve"><value>Growing habit</value></data>
+  <data name="BadgeNew2Description" xml:space="preserve"><value>Accumulate 30 active days.</value></data>
+  <data name="BadgeNew3Title" xml:space="preserve"><value>Strong roots</value></data>
+  <data name="BadgeNew3Description" xml:space="preserve"><value>Accumulate 60 active days.</value></data>
+  <data name="BadgeNew4Title" xml:space="preserve"><value>One hundred active days</value></data>
+  <data name="BadgeNew4Description" xml:space="preserve"><value>Accumulate 100 active days.</value></data>
+  <data name="BadgeNew5Title" xml:space="preserve"><value>Week by week</value></data>
+  <data name="BadgeNew5Description" xml:space="preserve"><value>Be active in 4 different calendar weeks.</value></data>
+  <data name="BadgeNew6Title" xml:space="preserve"><value>Lasting habit</value></data>
+  <data name="BadgeNew6Description" xml:space="preserve"><value>Be active in 12 different calendar weeks.</value></data>
+  <data name="BadgeNew7Title" xml:space="preserve"><value>Curious explorer</value></data>
+  <data name="BadgeNew7Description" xml:space="preserve"><value>Try 50 different exercises.</value></data>
+  <data name="BadgeNew8Title" xml:space="preserve"><value>Joy of variety</value></data>
+  <data name="BadgeNew8Description" xml:space="preserve"><value>Try 100 different exercises.</value></data>
+  <data name="BadgeNew9Title" xml:space="preserve"><value>Every time slot</value></data>
+  <data name="BadgeNew9Description" xml:space="preserve"><value>Complete a workout with each of the 10, 15 and 20 minute target durations.</value></data>
+  <data name="BadgeNew10Title" xml:space="preserve"><value>Time for myself</value></data>
+  <data name="BadgeNew10Description" xml:space="preserve"><value>Complete relaxation on 15 different days.</value></data>
+  <data name="BadgeNew11Title" xml:space="preserve"><value>Inner calm</value></data>
+  <data name="BadgeNew11Description" xml:space="preserve"><value>Complete relaxation on 30 different days.</value></data>
+  <data name="BadgeNew12Title" xml:space="preserve"><value>In harmony</value></data>
+  <data name="BadgeNew12Description" xml:space="preserve"><value>In 5 different weeks, be active and complete relaxation on a different day.</value></data>
 </root>

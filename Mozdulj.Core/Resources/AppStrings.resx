@@ -842,4 +842,36 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ApplyTodayOnly" xml:space="preserve"><value>Mai el nem kezdett edzések is</value></data>
   <data name="ApplyMonthOnly" xml:space="preserve"><value>Holnaptól + havi célok frissítése</value></data>
   <data name="ApplyTodayAndMonth" xml:space="preserve"><value>Mai edzések + havi célok frissítése</value></data>
+  <data name="BadgeCollectionHint" xml:space="preserve"><value>A jelvények megmaradnak, nincs határidejük. Haladj a saját tempódban.</value></data>
+  <data name="BadgeGroupMovement" xml:space="preserve"><value>Mozgás</value></data>
+  <data name="BadgeGroupConsistency" xml:space="preserve"><value>Rendszeresség</value></data>
+  <data name="BadgeGroupVariety" xml:space="preserve"><value>Felfedezés</value></data>
+  <data name="BadgeGroupRecovery" xml:space="preserve"><value>Pihenés és egyensúly</value></data>
+  <data name="BadgeProgress" xml:space="preserve"><value>{0} / {1} teljesítve</value></data>
+  <data name="BadgeNew0Title" xml:space="preserve"><value>Megcsináltam!</value></data>
+  <data name="BadgeNew0Description" xml:space="preserve"><value>Fejezz be egy teljes edzést.</value></data>
+  <data name="BadgeNew1Title" xml:space="preserve"><value>Tíz teljes edzésnap</value></data>
+  <data name="BadgeNew1Description" xml:space="preserve"><value>Fejezz be teljes edzést 10 különböző napon.</value></data>
+  <data name="BadgeNew2Title" xml:space="preserve"><value>Virágzó szokás</value></data>
+  <data name="BadgeNew2Description" xml:space="preserve"><value>Gyűjts 30 aktív napot.</value></data>
+  <data name="BadgeNew3Title" xml:space="preserve"><value>Erős gyökerek</value></data>
+  <data name="BadgeNew3Description" xml:space="preserve"><value>Gyűjts 60 aktív napot.</value></data>
+  <data name="BadgeNew4Title" xml:space="preserve"><value>Száz aktív nap</value></data>
+  <data name="BadgeNew4Description" xml:space="preserve"><value>Gyűjts 100 aktív napot.</value></data>
+  <data name="BadgeNew5Title" xml:space="preserve"><value>Hétről hétre</value></data>
+  <data name="BadgeNew5Description" xml:space="preserve"><value>Mozogj 4 különböző naptári héten.</value></data>
+  <data name="BadgeNew6Title" xml:space="preserve"><value>Tartós szokás</value></data>
+  <data name="BadgeNew6Description" xml:space="preserve"><value>Mozogj 12 különböző naptári héten.</value></data>
+  <data name="BadgeNew7Title" xml:space="preserve"><value>Kíváncsi felfedező</value></data>
+  <data name="BadgeNew7Description" xml:space="preserve"><value>Próbálj ki 50 különböző gyakorlatot.</value></data>
+  <data name="BadgeNew8Title" xml:space="preserve"><value>A változatosság öröme</value></data>
+  <data name="BadgeNew8Description" xml:space="preserve"><value>Próbálj ki 100 különböző gyakorlatot.</value></data>
+  <data name="BadgeNew9Title" xml:space="preserve"><value>Minden időkeretben</value></data>
+  <data name="BadgeNew9Description" xml:space="preserve"><value>Fejezz be egy-egy 10, 15 és 20 perces célidővel készült edzést.</value></data>
+  <data name="BadgeNew10Title" xml:space="preserve"><value>Idő magamra</value></data>
+  <data name="BadgeNew10Description" xml:space="preserve"><value>Fejezz be relaxációt 15 különböző napon.</value></data>
+  <data name="BadgeNew11Title" xml:space="preserve"><value>Belső nyugalom</value></data>
+  <data name="BadgeNew11Description" xml:space="preserve"><value>Fejezz be relaxációt 30 különböző napon.</value></data>
+  <data name="BadgeNew12Title" xml:space="preserve"><value>Harmóniában</value></data>
+  <data name="BadgeNew12Description" xml:space="preserve"><value>Öt különböző héten legyen aktív és egy másik napon relaxációs alkalmad.</value></data>
 </root>
