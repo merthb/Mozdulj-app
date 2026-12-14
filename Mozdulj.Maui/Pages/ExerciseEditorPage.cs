@@ -44,7 +44,10 @@ public sealed class ExerciseEditorPage : ContentPage
     private bool _opened3d;
     private readonly string _rigDraftKey, _rigSourceHash;
     private Action<int>? _showStep;
+    private Action? _refreshEstimate;
     private bool _saving;
+    private bool _leaving;
+    private readonly string _initialSignature;
 
     public ExerciseEditorPage(AppState state, Exercise? current = null, bool open3dImmediately=false)
     {
@@ -93,6 +96,48 @@ public sealed class ExerciseEditorPage : ContentPage
             _englishSafety.Text = en.SafetyNote;
         }
         Fill();
+        _initialSignature=Signature();
+        NavigationPage.SetHasNavigationBar(this,false);
+    }
+
+    private string Signature()=>JsonSerializer.Serialize(new
+    {
+        Name=_name.Text, EnglishName=_englishName.Text, Category=_category.SelectedIndex,
+        Areas=_areas.OrderBy(x=>x).ToArray(),Details=_details.OrderBy(x=>x).ToArray(),
+        Phase=_phase.SelectedIndex,Demand=_demand.SelectedIndex,Measure=_measure.SelectedIndex,
+        Time=_timeInputs.Select(r=>new{Direction=r.Direction.SelectedIndex,Count=r.Count.Text}).ToArray(),
+        Reps=_repInputs.Select(r=>new{Direction=r.Direction.SelectedIndex,Count=r.Count.Text}).ToArray(),
+        Estimate=_estimate.Text,Equipment=_equipment.Text,Summary=_summary.Text,Position=_position.Text,
+        Steps=_steps.Text,Mistakes=_mistakes.Text,Safety=_safety.Text,
+        EnglishSummary=_englishSummary.Text,EnglishPosition=_englishPosition.Text,EnglishSteps=_englishSteps.Text,
+        EnglishMistakes=_englishMistakes.Text,EnglishSafety=_englishSafety.Text,Pose=RigDraftStore.Fingerprint(_draft.Pose)
+    },CatalogCodec.JsonOptions);
+
+    protected override bool OnBackButtonPressed()
+    {
+        _=LeaveAsync();
+        return true;
+    }
+
+    private async Task LeaveAsync()
+    {
+        if(_saving||_leaving)return;
+        _leaving=true;
+        try
+        {
+            if(Signature()!=_initialSignature)
+            {
+                var save=AppLocalization.Text("WorkoutUi081");
+                var discard=AppLocalization.Text("EditorDiscardChanges");
+                var choice=await DisplayActionSheetAsync(AppLocalization.Text("EditorUnsavedChanges"),
+                    AppLocalization.Text("Cancel"),discard,save);
+                if(choice==save){await Save(LibraryStatuses.Draft);return;}
+                if(choice!=discard)return;
+                Rig3DEditorPage.ClearDraft(_rigDraftKey);
+            }
+            await Navigation.PopModalAsync();
+        }
+        finally{_leaving=false;}
     }
     protected override void OnAppearing()
     {
@@ -183,7 +228,22 @@ public sealed class ExerciseEditorPage : ContentPage
         }
         _measure.SelectedIndexChanged += (_,_)=>UpdateMeasureFields();
         UpdateMeasureFields();
-        _content.Children.Add(Field(AppLocalization.Text("WorkoutUi077"),_estimate));
+        var estimateField=Field(AppLocalization.Text("WorkoutUi077"),_estimate);
+        _content.Children.Add(estimateField);
+        var timedEstimate=UI.Label("",13,true,color:UI.Muted);
+        _content.Children.Add(timedEstimate);
+        void UpdateEstimate()
+        {
+            var timed=_measure.SelectedIndex==1;
+            estimateField.IsVisible=!timed;
+            timedEstimate.IsVisible=timed;
+            timedEstimate.Text=TryReadTimeTargets(out var targets)&&targets is {Count:>0}
+                ?AppLocalization.Format("EditorAutoEstimate",targets.Sum(t=>t.Seconds))
+                :AppLocalization.Text("EditorAutoEstimateHint");
+        }
+        _refreshEstimate=UpdateEstimate;
+        _measure.SelectedIndexChanged+=(_,_)=>UpdateEstimate();
+        UpdateEstimate();
         _content.Children.Add(Field(AppLocalization.Text("WorkoutUi078"),_equipment));
         EndSection();
         _content.Children.Add(UI.Label(AppLocalization.IsEnglish ? "Description and safety" : "Leírás és biztonság",20,true));
@@ -223,7 +283,7 @@ public sealed class ExerciseEditorPage : ContentPage
         var activate=UI.Button(AppLocalization.Text("WorkoutUi082"));
         activate.Clicked+=async (_,_)=> await Save(LibraryStatuses.Active);
         var cancel=UI.Button(AppLocalization.Text("Cancel"),false);
-        cancel.Clicked+=async (_,_)=> await Navigation.PopModalAsync();
+        cancel.Clicked+=async (_,_)=> await LeaveAsync();
         var stepLabel=UI.Label("",16,true,UI.Purple);
         var progress=new ProgressBar{ProgressColor=UI.Purple};
         _content.Children.Add(stepLabel);_content.Children.Add(progress);
@@ -309,7 +369,10 @@ public sealed class ExerciseEditorPage : ContentPage
         row.Add(remove,2,0);
         _timeInputs.Add((direction,seconds,row));
         _timeRows.Children.Add(row);
-        remove.Clicked+=(_,_)=>{_timeInputs.RemoveAll(x=>ReferenceEquals(x.Row,row));_timeRows.Children.Remove(row);};
+        seconds.TextChanged+=(_,_)=>_refreshEstimate?.Invoke();
+        direction.SelectedIndexChanged+=(_,_)=>_refreshEstimate?.Invoke();
+        remove.Clicked+=(_,_)=>{_timeInputs.RemoveAll(x=>ReferenceEquals(x.Row,row));_timeRows.Children.Remove(row);_refreshEstimate?.Invoke();};
+        _refreshEstimate?.Invoke();
     }
 
     private bool TryReadTimeTargets(out List<TimeTarget>? targets)
@@ -385,7 +448,7 @@ public sealed class ExerciseEditorPage : ContentPage
         _draft.TargetSeconds=timeTargets?.Sum(t=>t.Seconds);
         _draft.RepTargets=targets;
         _draft.EstimatedSeconds=int.TryParse(_estimate.Text,out var estimated)?estimated:0;
-        if(timeTargets is not null)_draft.EstimatedSeconds=Math.Max(_draft.EstimatedSeconds,_draft.TargetSeconds!.Value);
+        if(_draft.Measure=="time")_draft.EstimatedSeconds=_draft.TargetSeconds??0;
         _draft.Equipment=Csv(_equipment.Text).Select(PresentationText.EquipmentStorageValue).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         _draft.Summary=_summary.Text?.Trim()??"";
         _draft.StartingPosition=_position.Text?.Trim()??"";
@@ -426,7 +489,15 @@ public sealed class ExerciseEditorPage : ContentPage
         {
             var validation=ExerciseLibraryRules.ValidateForActivation(_draft);
             if(!validation.IsValid)
-            {_showStep?.Invoke(0);await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),string.Join("\n",validation.Errors),AppLocalization.Text("OK"));return;}
+            {
+                var step=!ExerciseLanguage.HasName(_draft)||!ExerciseLibraryRules.Categories.Contains(_draft.Category)||_draft.Regions.Count==0?0:
+                    !_draft.EstimatedSeconds.Equals(Math.Clamp(_draft.EstimatedSeconds,5,3600)) ||
+                    (_draft.Measure=="reps" && _draft.RepTargets.Count==0) ||
+                    (_draft.Measure=="time"&&!TimedTargets.IsValid(_draft.TargetSeconds,_draft.TimeTargets))?1:
+                    !ExerciseLanguage.HasInstructions(_draft)?2:3;
+                _showStep?.Invoke(step);
+                await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),string.Join("\n",validation.Errors),AppLocalization.Text("OK"));return;
+            }
         }
         _saving=true;
         try

@@ -948,4 +948,11 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="WorkoutDayEndedHint" xml:space="preserve"><value>A previous day's workout cannot be resumed. Your earned XP and rewards are kept.</value></data>
   <data name="ClearRequestedExercises" xml:space="preserve"><value>Clear selections</value></data>
   <data name="PlayerSafetyCue" xml:space="preserve"><value>Safety: </value></data>
+  <data name="EditorDiscardChanges" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="EditorUnsavedChanges" xml:space="preserve"><value>You have unsaved changes. What would you like to do?</value></data>
+  <data name="EditorAutoEstimate" xml:space="preserve"><value>Calculated duration: {0} sec</value></data>
+  <data name="EditorAutoEstimateHint" xml:space="preserve"><value>Enter the intervals; the total duration is calculated automatically.</value></data>
+  <data name="JournalSessions" xml:space="preserve"><value>Workouts on this day</value></data>
+  <data name="JournalUnfinished" xml:space="preserve"><value>Unfinished · past day</value></data>
+  <data name="JournalSessionRewards" xml:space="preserve"><value>{0} XP · {1} Passes used</value></data>
 </root>

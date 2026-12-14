@@ -124,8 +124,49 @@ public sealed class StatisticsPage : ContentPage
                     : UI.Label("",1),
                 new Label{Text="◇ "+AppLocalization.Text("JournalProtected"),TextColor=UI.Purple,FontSize=13,
                     IsVisible=protectedDates.Contains(item.Date.ToString("yyyy-MM-dd"))}));
+            DrawSessions(item.Date);
         }
     }
+    private void DrawSessions(DateOnly day)
+    {
+        var key=day.ToString("yyyy-MM-dd");
+        var data=_state.Data;
+        var sessions=data.Plans.SelectMany(p=>p.Workouts.Concat(p.RecoveryWorkout is null?
+            Enumerable.Empty<Workout>():new[]{p.RecoveryWorkout}).Select(w=>(Plan:p.Date,Workout:w)))
+            .Where(x=>(string.IsNullOrWhiteSpace(x.Workout.FinishedLocalDate)?
+                string.IsNullOrWhiteSpace(x.Workout.StartedLocalDate)?x.Plan:x.Workout.StartedLocalDate:
+                x.Workout.FinishedLocalDate)==key && x.Workout.Status!="planned")
+            .DistinctBy(x=>x.Workout.Id).ToArray();
+        if(sessions.Length==0)return;
+        _content.Children.Add(UI.Label(AppLocalization.Text("JournalSessions"),19,true));
+        foreach(var entry in sessions)
+        {
+            var workout=entry.Workout;
+            var recovery=workout.Kind=="recovery";
+            var title=recovery?RecoveryRoutine.DisplayTitle(workout,_state.Preferences,data.ApplicationLanguage):
+                WorkoutFocus.Display(workout);
+            if(string.IsNullOrWhiteSpace(title))title=PresentationText.Known(workout.Title);
+            var status=AppLocalization.Text(workout.Status switch{"completed"=>"Completed","partial"=>"Partial",
+                "cancelled"=>"HomeCancelled","in_progress" when day==_state.Today=>"Resume",_=>"JournalUnfinished"});
+            var xp=data.Completions.Where(c=>c.WorkoutId==workout.Id).Sum(c=>c.Xp);
+            var passes=workout.Items.Count(i=>PassRewards.IsPaidSkip(data,i));
+            var summary=recovery?RecoveryRoutine.DisplayDuration(workout.EstimatedSeconds):
+                AppLocalization.Format("Minutes",workout.TargetMinutes);
+            var details=new VerticalStackLayout{Spacing=5,IsVisible=false};
+            foreach(var exercise in workout.Items)
+            {
+                var marker=exercise.Status switch{"completed"=>"✓ ","skipped"=>"− ",_=>"○ "};
+                var name=_state.FindWorkoutExercise(exercise.ExerciseId)?.DisplayName??PresentationText.Known(exercise.Name);
+                details.Children.Add(UI.Label(marker+name,13,color:UI.Muted));
+            }
+            var toggle=UI.Button(AppLocalization.Text("HomeViewExercises")+" ▾",false);
+            toggle.Clicked+=(_,_)=>{details.IsVisible=!details.IsVisible;toggle.Text=AppLocalization.Text("HomeViewExercises")+(details.IsVisible?" ▴":" ▾");};
+            var card=UI.Card(UI.Label(title,16,true),UI.Label(summary+" · "+status,13,color:UI.Muted),
+                UI.Label(AppLocalization.Format("JournalSessionRewards",xp,passes),13),toggle,details);
+            _content.Children.Add(card);
+        }
+    }
+
     private static string Duration(int seconds) =>
         seconds <= 0 ? AppLocalization.Text("SettingsUi066") : AppLocalization.Format("SettingsUi119", seconds/60,seconds%60);
 }

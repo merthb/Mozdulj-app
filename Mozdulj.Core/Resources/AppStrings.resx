@@ -948,4 +948,11 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="WorkoutDayEndedHint" xml:space="preserve"><value>A korábbi nap edzése már nem folytatható. Az eddig jóváírt XP-d és jutalmaid megmaradnak.</value></data>
   <data name="ClearRequestedExercises" xml:space="preserve"><value>Kijelölések törlése</value></data>
   <data name="PlayerSafetyCue" xml:space="preserve"><value>Figyelj erre: </value></data>
+  <data name="EditorDiscardChanges" xml:space="preserve"><value>Módosítások elvetése</value></data>
+  <data name="EditorUnsavedChanges" xml:space="preserve"><value>Mentetlen módosításaid vannak. Mit szeretnél tenni?</value></data>
+  <data name="EditorAutoEstimate" xml:space="preserve"><value>Időtartam automatikusan: {0} mp</value></data>
+  <data name="EditorAutoEstimateHint" xml:space="preserve"><value>Add meg a szakaszok időtartamát; a teljes idő automatikusan számolódik.</value></data>
+  <data name="JournalSessions" xml:space="preserve"><value>Az adott nap edzései</value></data>
+  <data name="JournalUnfinished" xml:space="preserve"><value>Befejezetlen · lezárt nap</value></data>
+  <data name="JournalSessionRewards" xml:space="preserve"><value>{0} XP · {1} felhasznált Pass</value></data>
 </root>

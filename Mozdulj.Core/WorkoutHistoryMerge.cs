@@ -36,6 +36,9 @@ public static class WorkoutHistoryMerge
                 if(earlier.Id==workout.Id)
                 {
                     var other=ReferenceEquals(chosen,workout)?earlier:workout;
+                    // Do not mutate the still-live data if the restore subsequently fails.
+                    chosen=System.Text.Json.JsonSerializer.Deserialize<Workout>(
+                        System.Text.Json.JsonSerializer.Serialize(chosen,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
                     foreach(var item in chosen.Items)
                     {
                         var old=other.Items.FirstOrDefault(i=>i.Id==item.Id);

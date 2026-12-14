@@ -33,6 +33,11 @@ public sealed class TodayPage : ContentPage
             preferences.Clicked+=async (_,_)=>await Navigation.PushModalAsync(new NavigationPage(new ProfileEditPage(_state,true))
                 {BarBackgroundColor=UI.Background,BarTextColor=UI.Ink});
             _content.Children.Add(preferences);
+            var library=UI.Button(AppLocalization.Text("CatalogTab"),false);
+            library.Clicked+=(_,_)=>{
+                if(Parent is NavigationPage navigation && navigation.Parent is RootTabs tabs)tabs.CurrentPage=tabs.Children[1];
+            };
+            _content.Children.Add(library);
             var existing=_state.Data.Plans.FirstOrDefault(p=>p.Date==_state.Today.ToString("yyyy-MM-dd"));
             // An unavailable new offer must not hide sessions that are already started or completed.
             var retained=existing?.Workouts.Where(w=>w.Status!="planned" ||
@@ -61,11 +66,16 @@ public sealed class TodayPage : ContentPage
         DrawRewardHeader(today);
         if(!FirstUseGuide.Dismissed)
         {
-            var tips=FirstUseGuide.Create();
-            var dismiss=UI.Button(AppLocalization.Text("GuideDismiss"),false);
-            dismiss.Clicked+=(_,_)=>{FirstUseGuide.Dismiss();_content.Children.Remove(tips);};
-            if(tips.Content is VerticalStackLayout guideBody)guideBody.Children.Add(dismiss);
-            _content.Children.Add(tips);
+            var tip=new Grid{ColumnSpacing=6,ColumnDefinitions={
+                new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
+            var open=UI.SubtleAction("ⓘ "+AppLocalization.Text("GuideTitle"));
+            open.HorizontalOptions=LayoutOptions.Start;
+            open.Clicked+=async (_,_)=>await Navigation.PushAsync(FirstUseGuide.CreatePage());
+            var dismiss=UI.Button("×",false);
+            dismiss.MinimumWidthRequest=44;
+            SemanticProperties.SetDescription(dismiss,AppLocalization.Text("GuideDismiss"));
+            dismiss.Clicked+=(_,_)=>{FirstUseGuide.Dismiss();_content.Children.Remove(tip);};
+            tip.Add(open,0,0);tip.Add(dismiss,1,0);_content.Children.Add(tip);
         }
         _content.Children.Add(UI.Label(AppLocalization.Text(ActiveDayRules.IsActive(_state.Data,today)?
             "HomeAlreadyActive":"HomeWorkoutPrompt"),18,true));
@@ -214,9 +224,12 @@ public sealed class TodayPage : ContentPage
             int index=i;
             nav.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Star});
             var label=AppLocalization.Format("Minutes",workouts[i].TargetMinutes);
-            var button=UI.Button((i==_selectedSlot?"✓ ":"")+label,i==_selectedSlot);
+            var offer=workouts[i];
+            var mark=offer.Status switch{"completed"=>" ✓","in_progress"=>" ▷","partial"=>" ◐","cancelled"=>" ·",_=>""};
+            var button=UI.Button(label+mark,i==_selectedSlot);
             button.Padding=new Thickness(4,8);button.FontSize=13;
-            SemanticProperties.SetDescription(button,label+" · "+AppLocalization.Format("WorkoutPosition",i+1,workouts.Length));
+            SemanticProperties.SetDescription(button,label+" · "+AppLocalization.Format("WorkoutPosition",i+1,workouts.Length)+" · "+
+                AppLocalization.Text(offer.Status switch{"completed"=>"Completed","in_progress"=>"Resume","partial"=>"Partial","cancelled"=>"HomeCancelled",_=>"Available"}));
             button.Clicked+=(_,_)=>{_selectedSlot=index;ShowWorkout(plan);};
             nav.Add(button,i,0);
         }
