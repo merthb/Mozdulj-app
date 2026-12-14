@@ -111,7 +111,7 @@
   <data name="RestartRelaxation" xml:space="preserve"><value>↻ Relaxáció újrakezdése</value></data>
   <data name="TenMinuteRelaxation" xml:space="preserve"><value>🌿 10 perces teljes testes relaxáció</value></data>
   <data name="RecoveryDay" xml:space="preserve"><value>Regeneráló nap – test és elme pihenése</value></data>
-  <data name="RecoveryInfo" xml:space="preserve"><value>10 perc egybefüggő relaxáció · nincs szüneteltetés, korai kilépéskor újrakezdés · csak a végén védi meg a sorozatot</value></data>
+  <data name="RecoveryInfo" xml:space="preserve"><value>Egybefüggő relaxáció · nincs szüneteltetés, korai kilépéskor újrakezdés · csak a végén védi meg a sorozatot</value></data>
   <data name="Seconds" xml:space="preserve"><value>{0} másodperc</value></data>
   <data name="DaysPerWeek" xml:space="preserve"><value>{0} nap / hét</value></data>
   <data name="ActiveDays" xml:space="preserve"><value>{0} aktív nap</value></data>
@@ -251,9 +251,9 @@
   <data name="WorkoutUi123" xml:space="preserve"><value>Elérted a korlátot</value></data>
   <data name="WorkoutUi124" xml:space="preserve"><value>Nincs találat a szűrésben.</value></data>
   <data name="WorkoutUi125" xml:space="preserve"><value>Gyakorlatsor</value></data>
-  <data name="WorkoutUi126" xml:space="preserve"><value>10 perc · folyamatos relaxáció</value></data>
+  <data name="WorkoutUi126" xml:space="preserve"><value>Folyamatos relaxáció</value></data>
   <data name="WorkoutUi127" xml:space="preserve"><value>🌿 Ellazulás</value></data>
-  <data name="WorkoutUi128" xml:space="preserve"><value>10 perc után megőrzi a sorozatot · 0 XP</value></data>
+  <data name="WorkoutUi128" xml:space="preserve"><value>A teljes relaxáció után megőrzi a sorozatot · 0 XP</value></data>
   <data name="WorkoutUi129" xml:space="preserve"><value>Nem szüneteltethető. Ha idő előtt kilépsz, elölről kell kezdened.</value></data>
   <data name="WorkoutUi130" xml:space="preserve"><value>YouTube Music megnyitása</value></data>
   <data name="WorkoutUi131" xml:space="preserve"><value>A mentett lejátszási lista a YouTube Musicban nyílik meg. </value></data>
@@ -292,7 +292,7 @@
   <data name="WorkoutUi164" xml:space="preserve"><value>YouTube Music nem érhető el</value></data>
   <data name="WorkoutUi165" xml:space="preserve"><value>Ellenőrizd a YouTube Music telepítését és a Premium-beállítást a Profil oldalon.</value></data>
   <data name="WorkoutUi166" xml:space="preserve"><value>Relaxáció megszakadt</value></data>
-  <data name="WorkoutUi167" xml:space="preserve"><value>Az alkalmazás elhagyása megszakította a relaxációt. A következő alkalommal újraindul a teljes tíz perc.</value></data>
+  <data name="WorkoutUi167" xml:space="preserve"><value>Az alkalmazás elhagyása megszakította a relaxációt. A következő alkalommal a teljes relaxáció újraindul.</value></data>
   <data name="WorkoutUi168" xml:space="preserve"><value>Biztosan kilépsz a relaxációból?</value></data>
   <data name="WorkoutUi169" xml:space="preserve"><value>Leállítás</value></data>
   <data name="WorkoutUi170" xml:space="preserve"><value>A relaxáció nem szüneteltethető. Ha most kilépsz, a következő alkalommal elölről kell kezdened a teljes 10 percet. A mostani alkalom nem számít teljesítésnek.</value></data>
@@ -414,7 +414,7 @@
   <data name="SettingsUi023" xml:space="preserve"><value>A Mozdulj! csak a telepített alkalmazást tudja ellenőrizni. Az előfizetést neked kell megerősítened; a zene és a háttérlejátszás a YouTube Musicban működik.</value></data>
   <data name="SettingsUi024" xml:space="preserve"><value>Hangok és emlékeztető</value></data>
   <data name="SettingsUi025" xml:space="preserve"><value>Visszaszámlálás: jelzés az utolsó három másodpercben</value></data>
-  <data name="SettingsUi026" xml:space="preserve"><value>Nyugtató zene a regeneráló relaxációhoz</value></data>
+  <data name="SettingsUi026" xml:space="preserve"><value>Hanganyag a relaxációhoz</value></data>
   <data name="SettingsUi027" xml:space="preserve"><value>Napi streak-emlékeztető</value></data>
   <data name="SettingsUi028" xml:space="preserve"><value>Értesítés időpontja</value></data>
   <data name="SettingsUi029" xml:space="preserve"><value>Csak akkor jelez, ha aznap még nem volt mozgás vagy teljes regeneráció. Az értesítésekhez Android-engedély szükséges.</value></data>
@@ -789,4 +789,10 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="ClearLocalTracks" xml:space="preserve"><value>Saját lista törlése</value></data>
   <data name="DemandStrength" xml:space="preserve"><value>Nagyobb erőnlétet igényel</value></data>
   <data name="DemandControl" xml:space="preserve"><value>Nagyobb mozgáskontrollt igényel</value></data>
+  <data name="GuidedRelaxationTitle" xml:space="preserve"><value>Vezetett relaxáció</value></data>
+  <data name="RelaxationTitle" xml:space="preserve"><value>Relaxáció</value></data>
+  <data name="OpenRelaxation" xml:space="preserve"><value>Relaxáció megnyitása</value></data>
+  <data name="RelaxationDuration" xml:space="preserve"><value>{0} · folyamatos relaxáció</value></data>
+  <data name="GuidedAudioError" xml:space="preserve"><value>A vezetett hanganyag nem indítható el</value></data>
+  <data name="GuidedAudioErrorHelp" xml:space="preserve"><value>Próbáld újra, vagy válassz saját zenét a Hangok és értesítések beállításokban.</value></data>
 </root>

@@ -92,7 +92,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         _value.HorizontalTextAlignment=TextAlignment.Center;
         _meta.HorizontalTextAlignment=TextAlignment.Center;
         _guidance.HorizontalTextAlignment=TextAlignment.Center;
-        content.Children.Add(UI.Label(PresentationText.Known(workout.Title),15,true,color:UI.Muted));
+        content.Children.Add(UI.Label(workout.Kind=="recovery"
+            ? RecoveryRoutine.DisplayTitle(workout,_state.Preferences,_state.Data.ApplicationLanguage)
+            : PresentationText.Known(workout.Title),15,true,color:UI.Muted));
         content.Children.Add(_meta);
         content.Children.Add(new BoxView { HeightRequest=16, Color=Colors.Transparent });
         content.Children.Add(_headline);
@@ -167,20 +169,30 @@ public sealed class WorkoutPlayerPage : ContentPage
                 await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
                 return;
             }
-            _paused=false;
+            _paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi156");
             DeviceDisplay.Current.KeepScreenOn=true;
-            if (_workout.Kind == "recovery")
-                _recoveryStartTicks = Stopwatch.GetTimestamp();
             _pageActive=true;
-            _timer.Start();
-            RefreshGuide();
             if (_workout.Kind == "recovery" && _state.Preferences.RelaxationMusicEnabled)
             {
                 var preferences = _state.Preferences;
                 var source = RelaxationAudioReferences.PlaybackSource(preferences,_state.Data.ApplicationLanguage);
                 if (source == RelaxationAudioReferences.BuiltIn)
-                    await _audio.StartRelaxationAsync(useBuiltIn: true);
+                {
+                    var started=await _audio.StartRelaxationAsync(useBuiltIn:true);
+                    if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!="in_progress")
+                    { StopSessionAudio(); return; }
+                    if(!started)
+                    {
+                        RecoveryRoutine.Restart(_workout);
+                        DeviceDisplay.Current.KeepScreenOn=false;
+                        await _state.SaveAsync();
+                        await DisplayAlertAsync(AppLocalization.Text("GuidedAudioError"),
+                            AppLocalization.Text("GuidedAudioErrorHelp"),AppLocalization.Text("OK"));
+                        await Navigation.PopAsync();
+                        return;
+                    }
+                }
                 else if (source == RelaxationAudioReferences.Custom)
                 {
                     if ((preferences.RelaxationPlaylist?.Any(track =>
@@ -195,6 +207,14 @@ public sealed class WorkoutPlayerPage : ContentPage
                             AppLocalization.Text("OK"));
                 }
             }
+            if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!="in_progress")
+            { StopSessionAudio(); return; }
+            if(_workout.Kind=="recovery")
+                _recoveryStartTicks=Stopwatch.GetTimestamp();
+            _paused=false;
+            _timer.Start();
+            Refresh();
+            RefreshGuide();
         }
     }
     protected override void OnDisappearing()
@@ -298,10 +318,10 @@ public sealed class WorkoutPlayerPage : ContentPage
             // The uninterrupted recovery runs for ten actual minutes, even if
             // a UI timer callback arrives a little late.
             _workout.RemainingSeconds = _workout.Kind == "recovery" && _recoveryStartTicks != 0
-                ? Math.Max(0, RecoveryRoutine.TotalSeconds -
+                ? Math.Max(0, (_workout.Items[0].TargetSeconds??RecoveryRoutine.TotalSeconds) -
                     (int)Stopwatch.GetElapsedTime(_recoveryStartTicks).TotalSeconds)
                 : Math.Max(0, _workout.RemainingSeconds - 1);
-            if(_state.Preferences.CountdownSoundsEnabled)
+            if(_state.Preferences.CountdownSoundsEnabled && _workout.Kind!="recovery")
                 _audio.Countdown(_workout.RemainingSeconds);
             if(_workout.RemainingSeconds==0)
             {

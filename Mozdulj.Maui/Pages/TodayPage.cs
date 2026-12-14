@@ -73,15 +73,17 @@ public sealed class TodayPage : ContentPage
             ? AppLocalization.Text("ViewRecovery")
             : recovery?.Status == "in_progress"
                 ? AppLocalization.Text("RestartRelaxation")
-                : AppLocalization.Text("TenMinuteRelaxation"));
+                : AppLocalization.Text("OpenRelaxation"));
         recover.Clicked += async (_,_) =>
         {
             var workout = await _state.GetRecoveryWorkoutAsync();
             await Navigation.PushAsync(new WorkoutPreviewPage(_state, workout));
         };
         _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Text("RecoveryDay"), 19, true),
-            UI.Label(AppLocalization.Text("RecoveryInfo"), 13, color:UI.Muted),
+            UI.Label(RecoveryRoutine.DisplayTitle(recovery,_state.Preferences,_state.Data.ApplicationLanguage),19,true),
+            UI.Label(RecoveryRoutine.DisplayDuration(recovery?.Status=="completed" ? recovery.EstimatedSeconds :
+                RecoveryRoutine.DurationFor(_state.Preferences,_state.Data.ApplicationLanguage)),25,true,UI.Purple),
+            UI.Label(AppLocalization.Text("RecoveryInfo"),13,color:UI.Muted),
             // Folyamatban: a folytatás már a gombon szerepel, külön címke nem kell.
             // Befejezve: az eredmény visszajelzése maradjon látható.
             new Label { Text=recovery?.Status=="completed" ? recoveryStatus : "",

@@ -235,6 +235,19 @@ Assert(JsonSerializer.Deserialize<MotionPose>(JsonSerializer.Serialize(pose,Cata
     .Arrows.Count==1,"Testpontok és nyilak JSON-körútja működik");
 
 // v0.8.1 – egyetlen megszakítás nélküli tízperces relaxáció.
+var guidedRecovery=RecoveryRoutine.Create(today,true);
+Assert(RecoveryRoutine.IsValid(guidedRecovery) && guidedRecovery.EstimatedSeconds==629 &&
+    guidedRecovery.Items[0].TargetSeconds==629 && RecoveryRoutine.IsGuided(guidedRecovery),
+    "Vezetett relaxáció: teljes 628.475 mp hanganyag, felfelé kerekített időzítő");
+guidedRecovery.Status="in_progress";
+RecoveryRoutine.Restart(guidedRecovery);
+Assert(guidedRecovery.RemainingSeconds==629,"Vezetett relaxáció megszakítás után a teljes hanganyaggal indul");
+var guidedPrefs=new UserPreferences{RelaxationMusicEnabled=true,RelaxationMusicSource=RelaxationAudioReferences.BuiltIn};
+Assert(RecoveryRoutine.DurationFor(guidedPrefs,"hu")==629 && RecoveryRoutine.DurationFor(guidedPrefs,"en")==600,
+    "Magyar vezetett relaxáció és angol saját/csendes relaxáció eltérő időzítője");
+var guidedRoundTrip=JsonSerializer.Deserialize<Workout>(JsonSerializer.Serialize(guidedRecovery,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions);
+Assert(guidedRoundTrip is not null && RecoveryRoutine.IsValid(guidedRoundTrip) && RecoveryRoutine.IsGuided(guidedRoundTrip),
+    "A vezetett relaxáció időtartama mentésben megmarad");
 var recovery = RecoveryRoutine.Create(today);
 Assert(recovery.Kind == "recovery" && RecoveryRoutine.IsValid(recovery),
     "A regeneráló program külön, ellenőrzött workout");

@@ -111,7 +111,7 @@
   <data name="RestartRelaxation" xml:space="preserve"><value>↻ Restart relaxation</value></data>
   <data name="TenMinuteRelaxation" xml:space="preserve"><value>🌿 10-minute full-body relaxation</value></data>
   <data name="RecoveryDay" xml:space="preserve"><value>Recovery day – rest your body and mind</value></data>
-  <data name="RecoveryInfo" xml:space="preserve"><value>10 minutes of uninterrupted relaxation · no pause, restart if you leave early · protects your streak only on completion</value></data>
+  <data name="RecoveryInfo" xml:space="preserve"><value>Uninterrupted relaxation · no pause, restart if you leave early · protects your streak only on completion</value></data>
   <data name="Seconds" xml:space="preserve"><value>{0} sec</value></data>
   <data name="DaysPerWeek" xml:space="preserve"><value>{0} days / week</value></data>
   <data name="ActiveDays" xml:space="preserve"><value>{0} active days</value></data>
@@ -251,9 +251,9 @@
   <data name="WorkoutUi123" xml:space="preserve"><value>Limit reached</value></data>
   <data name="WorkoutUi124" xml:space="preserve"><value>No matching exercises.</value></data>
   <data name="WorkoutUi125" xml:space="preserve"><value>Workout</value></data>
-  <data name="WorkoutUi126" xml:space="preserve"><value>10 min · continuous relaxation</value></data>
+  <data name="WorkoutUi126" xml:space="preserve"><value>Continuous relaxation</value></data>
   <data name="WorkoutUi127" xml:space="preserve"><value>🌿 Relaxation</value></data>
-  <data name="WorkoutUi128" xml:space="preserve"><value>Preserves your streak after 10 minutes · 0 XP</value></data>
+  <data name="WorkoutUi128" xml:space="preserve"><value>Preserves your streak on completion · 0 XP</value></data>
   <data name="WorkoutUi129" xml:space="preserve"><value>Cannot be paused. If you leave early, you must restart.</value></data>
   <data name="WorkoutUi130" xml:space="preserve"><value>Open YouTube Music</value></data>
   <data name="WorkoutUi131" xml:space="preserve"><value>The saved playlist opens in YouTube Music. </value></data>
@@ -292,7 +292,7 @@
   <data name="WorkoutUi164" xml:space="preserve"><value>YouTube Music unavailable</value></data>
   <data name="WorkoutUi165" xml:space="preserve"><value>Check that YouTube Music is installed and the Premium setting in Profile.</value></data>
   <data name="WorkoutUi166" xml:space="preserve"><value>Relaxation interrupted</value></data>
-  <data name="WorkoutUi167" xml:space="preserve"><value>Leaving the app interrupted relaxation. The full ten minutes restart next time.</value></data>
+  <data name="WorkoutUi167" xml:space="preserve"><value>Leaving the app interrupted relaxation. The next session starts again from the beginning.</value></data>
   <data name="WorkoutUi168" xml:space="preserve"><value>Exit relaxation?</value></data>
   <data name="WorkoutUi169" xml:space="preserve"><value>Stop</value></data>
   <data name="WorkoutUi170" xml:space="preserve"><value>Relaxation cannot be paused. If you leave now, you must restart the full ten minutes next time. This session will not count as completed.</value></data>
@@ -414,7 +414,7 @@
   <data name="SettingsUi023" xml:space="preserve"><value>Mozdulj! can only check the installed app. You must confirm your subscription; music and background playback are handled by YouTube Music.</value></data>
   <data name="SettingsUi024" xml:space="preserve"><value>Sounds and reminder</value></data>
   <data name="SettingsUi025" xml:space="preserve"><value>Countdown: sound in the final three seconds</value></data>
-  <data name="SettingsUi026" xml:space="preserve"><value>Calming music for recovery relaxation</value></data>
+  <data name="SettingsUi026" xml:space="preserve"><value>Relaxation audio</value></data>
   <data name="SettingsUi027" xml:space="preserve"><value>Daily streak reminder</value></data>
   <data name="SettingsUi028" xml:space="preserve"><value>Notification time</value></data>
   <data name="SettingsUi029" xml:space="preserve"><value>Only reminds you if you have not exercised or completed recovery that day. Notification permission is required on Android.</value></data>
@@ -789,4 +789,10 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="ClearLocalTracks" xml:space="preserve"><value>Clear local playlist</value></data>
   <data name="DemandStrength" xml:space="preserve"><value>More physically demanding</value></data>
   <data name="DemandControl" xml:space="preserve"><value>Requires more movement control</value></data>
+  <data name="GuidedRelaxationTitle" xml:space="preserve"><value>Guided relaxation</value></data>
+  <data name="RelaxationTitle" xml:space="preserve"><value>Relaxation</value></data>
+  <data name="OpenRelaxation" xml:space="preserve"><value>Open relaxation</value></data>
+  <data name="RelaxationDuration" xml:space="preserve"><value>{0} · continuous relaxation</value></data>
+  <data name="GuidedAudioError" xml:space="preserve"><value>Guided audio could not start</value></data>
+  <data name="GuidedAudioErrorHelp" xml:space="preserve"><value>Try again or choose your own music in Sounds and notifications.</value></data>
 </root>

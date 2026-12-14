@@ -594,9 +594,10 @@ public sealed class AppState
     {
         var plan = await GetTodayAsync();
         var day = WorkoutDay.Today;
+        var guided=RecoveryRoutine.DurationFor(Preferences,Data.ApplicationLanguage)==RecoveryRoutine.GuidedSeconds;
         if (plan.RecoveryWorkout is null)
         {
-            plan.RecoveryWorkout = RecoveryRoutine.Create(day);
+            plan.RecoveryWorkout = RecoveryRoutine.Create(day,guided);
             await SaveAsync();
         }
         else if (!RecoveryRoutine.IsValid(plan.RecoveryWorkout))
@@ -606,6 +607,15 @@ public sealed class AppState
             if (migrated is null)
                 throw new InvalidDataException(AppLocalization.Text("Validation015"));
             plan.RecoveryWorkout = migrated;
+            await SaveAsync();
+        }
+        // Unfinished sessions follow the currently selected language/audio source.
+        // Completed sessions keep their original duration and earned credit.
+        if(plan.RecoveryWorkout.Status!="completed" && RecoveryRoutine.IsGuided(plan.RecoveryWorkout)!=guided)
+        {
+            var replacement=RecoveryRoutine.Create(day,guided);
+            replacement.Id=plan.RecoveryWorkout.Id;
+            plan.RecoveryWorkout=replacement;
             await SaveAsync();
         }
         // An earlier attempt that was interrupted or killed is never resumable.

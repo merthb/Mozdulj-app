@@ -93,7 +93,7 @@ public sealed class ProfileEditPage : ContentPage
             });
 
         var english=AppLocalization.IsEnglish;
-        if(!english) _relaxationSource.Items.Add(AppLocalization.Text("SettingsUi009"));
+        if(!english) _relaxationSource.Items.Add(AppLocalization.Text("GuidedRelaxationTitle")+" – "+RecoveryRoutine.GuidedAuthor);
         _relaxationSource.Items.Add(AppLocalization.Text("SettingsUi010"));
         _relaxationSource.SelectedIndex = english ? 0 :
             RelaxationAudioReferences.EffectiveSource(_draft) == RelaxationAudioReferences.Custom ? 1 : 0;

@@ -27,8 +27,10 @@ public sealed class WorkoutPreviewPage : ContentPage
     {
         _content.Children.Clear();
         var focusTitle=WorkoutFocus.Display(_workout);
-        _content.Children.Add(UI.Label(string.IsNullOrEmpty(focusTitle)?PresentationText.Known(_workout.Title):focusTitle,25,true));
-        _content.Children.Add(UI.Label(_workout.Kind == "recovery" ? AppLocalization.Text("WorkoutUi126") : AppLocalization.Format("WorkoutUi250", _workout.Items.Count, _workout.TargetMinutes>0?_workout.TargetMinutes:_state.Preferences.WorkoutMinutes, Math.Ceiling(_workout.EstimatedSeconds/60.0)), 14, color:UI.Muted));
+        _content.Children.Add(UI.Label(_workout.Kind=="recovery"
+            ? RecoveryRoutine.DisplayTitle(_workout,_state.Preferences,_state.Data.ApplicationLanguage)
+            : string.IsNullOrEmpty(focusTitle)?PresentationText.Known(_workout.Title):focusTitle,25,true));
+        _content.Children.Add(UI.Label(_workout.Kind == "recovery" ? AppLocalization.Format("RelaxationDuration",RecoveryRoutine.DisplayDuration(_workout.EstimatedSeconds)) : AppLocalization.Format("WorkoutUi250", _workout.Items.Count, _workout.TargetMinutes>0?_workout.TargetMinutes:_state.Preferences.WorkoutMinutes, Math.Ceiling(_workout.EstimatedSeconds/60.0)), 14, color:UI.Muted));
         if (_workout.Kind == "recovery")
         {
             // Egyetlen rövid blokk: az instrukció csak itt szerepel, nem három helyen.

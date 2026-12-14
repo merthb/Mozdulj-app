@@ -45,7 +45,8 @@ public sealed class WorkoutResultPage : ContentPage
         var title = UI.Label(resultText, 26, true);
         title.HorizontalTextAlignment = TextAlignment.Center;
         content.Children.Add(title);
-        var subtitle = UI.Label(PresentationText.Known(workout.Title) + AppLocalization.Text("WorkoutUi190"), 14, color:UI.Muted);
+        var subtitle = UI.Label((isRecovery ? RecoveryRoutine.DisplayTitle(workout,state.Preferences,state.Data.ApplicationLanguage)
+            : PresentationText.Known(workout.Title)) + AppLocalization.Text("WorkoutUi190"), 14, color:UI.Muted);
         subtitle.HorizontalTextAlignment = TextAlignment.Center;
         content.Children.Add(subtitle);
         if (isRecovery)
