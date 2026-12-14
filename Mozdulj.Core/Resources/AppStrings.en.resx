@@ -831,4 +831,15 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="CatalogOtherSources" xml:space="preserve"><value>Drafts / disabled</value></data>
   <data name="QuickStartDefaults" xml:space="preserve"><value>Start with defaults</value></data>
   <data name="QuickStartHint" xml:space="preserve"><value>10-minute landing card, no equipment or weekly goal. Customize later.</value></data>
+  <data name="PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
+  <data name="NextMonth" xml:space="preserve"><value>Next month</value></data>
+  <data name="JournalActive" xml:space="preserve"><value>Active day</value></data>
+  <data name="JournalRecovery" xml:space="preserve"><value>Relaxation</value></data>
+  <data name="OpenBadgeCollection" xml:space="preserve"><value>My badges · {0}/{1}</value></data>
+  <data name="RemainingRelaxationTime" xml:space="preserve"><value>time remaining</value></data>
+  <data name="ApplyPreferenceChanges" xml:space="preserve"><value>Which plans should use the new settings?</value></data>
+  <data name="ApplyFutureOnly" xml:space="preserve"><value>From tomorrow, keep monthly goals</value></data>
+  <data name="ApplyTodayOnly" xml:space="preserve"><value>Include today's unstarted workouts</value></data>
+  <data name="ApplyMonthOnly" xml:space="preserve"><value>From tomorrow + update monthly goals</value></data>
+  <data name="ApplyTodayAndMonth" xml:space="preserve"><value>Today's unstarted workouts + monthly goals</value></data>
 </root>

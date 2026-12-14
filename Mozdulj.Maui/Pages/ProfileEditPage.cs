@@ -357,16 +357,19 @@ public sealed class ProfileEditPage : ContentPage
                 !SameSelection(previous.PreferredCategories,_draft.PreferredCategories) ||
                 !SameSelection(previous.AvailableEquipment,_draft.AvailableEquipment);
             // Toggling a motivational weekly goal must not prompt to replace existing monthly challenges.
-            bool monthlyRelevant=planningChanged;
             bool applyToday=false,refreshMonth=false;
             if(planningChanged)
-                applyToday=await DisplayAlertAsync(AppLocalization.Text("SettingsUi032"),
-                    AppLocalization.Text("SettingsUi033"),
-                    AppLocalization.Text("SettingsUi034"), AppLocalization.Text("SettingsUi035"));
-            if(monthlyRelevant)
-                refreshMonth=await DisplayAlertAsync(AppLocalization.Text("SettingsUi036"),
-                    AppLocalization.Text("SettingsUi037"),
-                    AppLocalization.Text("SettingsUi038"), AppLocalization.Text("SettingsUi039"));
+            {
+                var tomorrow=AppLocalization.Text("ApplyFutureOnly");
+                var today=AppLocalization.Text("ApplyTodayOnly");
+                var month=AppLocalization.Text("ApplyMonthOnly");
+                var both=AppLocalization.Text("ApplyTodayAndMonth");
+                var choice=await DisplayActionSheetAsync(AppLocalization.Text("ApplyPreferenceChanges"),
+                    AppLocalization.Text("Cancel"),null,tomorrow,today,month,both);
+                if(choice!=tomorrow && choice!=today && choice!=month && choice!=both)return;
+                applyToday=choice==today||choice==both;
+                refreshMonth=choice==month||choice==both;
+            }
             await _state.UpdatePreferencesAsync(_draft,planningChanged ? applyToday : null,refreshMonth);
 #if ANDROID
             try

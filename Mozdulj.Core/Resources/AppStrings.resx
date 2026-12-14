@@ -831,4 +831,15 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="CatalogOtherSources" xml:space="preserve"><value>Piszkozatok / kikapcsolt</value></data>
   <data name="QuickStartDefaults" xml:space="preserve"><value>Indulás az alapbeállításokkal</value></data>
   <data name="QuickStartHint" xml:space="preserve"><value>10 perces kezdőkártya, eszköz nélkül, heti cél nélkül. Később mindent személyre szabhatsz.</value></data>
+  <data name="PreviousMonth" xml:space="preserve"><value>Előző hónap</value></data>
+  <data name="NextMonth" xml:space="preserve"><value>Következő hónap</value></data>
+  <data name="JournalActive" xml:space="preserve"><value>Aktív nap</value></data>
+  <data name="JournalRecovery" xml:space="preserve"><value>Relaxáció</value></data>
+  <data name="OpenBadgeCollection" xml:space="preserve"><value>Jelvényeim · {0}/{1}</value></data>
+  <data name="RemainingRelaxationTime" xml:space="preserve"><value>hátralévő idő</value></data>
+  <data name="ApplyPreferenceChanges" xml:space="preserve"><value>Mely tervekre alkalmazzuk az új beállításokat?</value></data>
+  <data name="ApplyFutureOnly" xml:space="preserve"><value>Holnaptól, a havi célok maradnak</value></data>
+  <data name="ApplyTodayOnly" xml:space="preserve"><value>Mai el nem kezdett edzések is</value></data>
+  <data name="ApplyMonthOnly" xml:space="preserve"><value>Holnaptól + havi célok frissítése</value></data>
+  <data name="ApplyTodayAndMonth" xml:space="preserve"><value>Mai edzések + havi célok frissítése</value></data>
 </root>

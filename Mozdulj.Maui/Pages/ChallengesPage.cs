@@ -35,18 +35,6 @@ public sealed class ChallengesPage : ContentPage
         var data=_state.Data;
         var xp=Rewards.TotalXp(data);
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi047"),25,true));
-        _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Format("SettingsUi104", Rewards.CurrentStreak(data,today)),25,true,UI.Purple),
-            UI.Label(AppLocalization.Format("SettingsUi105", Rewards.FreezeInventory(data), Rewards.MaximumFreezeInventory),17,true),
-            UI.Label(AppLocalization.Text("SettingsUi048"),12,color:UI.Muted)));
-        _content.Children.Add(UI.Card(
-            UI.Label(AppLocalization.Format("SettingsUi106", xp, Rewards.Level(data)),21,true),
-            new ProgressBar { Progress=Rewards.LevelFraction(data), ProgressColor=UI.Purple },
-            UI.Label(AppLocalization.Format("SettingsUi107", Rewards.NextLevelXp(data), Rewards.NextLevelXp(data)-xp),13,color:UI.Muted),
-            new ProgressBar { Progress=Rewards.FreezeFraction(data), ProgressColor=UI.Teal },
-            UI.Label(AppLocalization.Format("SettingsUi108", Rewards.NextFreezeXp(data)),13,color:UI.Muted),
-            UI.Label(AppLocalization.Text("SettingsUi049"),12,color:UI.Muted)));
-
         var weekly=WeeklyGoalTracker.Evaluate(data,today);
         if(weekly.Enabled)_content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Format("SettingsUi109", weekly.ActiveDays, weekly.TargetDays),18,true),
@@ -69,15 +57,41 @@ public sealed class ChallengesPage : ContentPage
             }
             _content.Children.Add(UI.Card(card));
         }
-        _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi054"),19,true));
-        foreach(var achievement in Rewards.Achievements)
+        var badges=UI.Button(AppLocalization.Format("OpenBadgeCollection",
+            Rewards.Achievements.Count(a=>data.UnlockedBadgeIds.Contains(a.Id)),Rewards.Achievements.Count()),false);
+        badges.Clicked+=async (_,_)=>{
+            var page=new ContentPage();
+            UI.Setup(page,AppLocalization.Text("SettingsUi054"));
+            var body=UI.Stack();
+        body.Children.Add(UI.Label(AppLocalization.Text("SettingsUi054"),19,true));
+        foreach(var achievement in Rewards.Achievements.OrderByDescending(a=>data.UnlockedBadgeIds.Contains(a.Id)))
         {
             bool unlocked=data.UnlockedBadgeIds.Contains(achievement.Id);
-            _content.Children.Add(UI.Card(
+            body.Children.Add(UI.Card(
                 UI.Label($"{achievement.Icon} {ChallengePresentation.BadgeTitle(achievement)}",16,true),
                 UI.Label(ChallengePresentation.BadgeDescription(achievement),12,color:UI.Muted),
                 UI.Label(unlocked?AppLocalization.Text("SettingsUi055"):AppLocalization.Text("SettingsUi056"),12,unlocked,unlocked?UI.Teal:UI.Muted)));
         }
+            page.Content=new ScrollView{Content=body};
+            await Navigation.PushAsync(page);
+        };
+        _content.Children.Add(badges);
+        var details=new VerticalStackLayout{Spacing=8,IsVisible=false};
+        details.Children.Add(UI.Card(
+            UI.Label(AppLocalization.Format("SettingsUi104", Rewards.CurrentStreak(data,today)),25,true,UI.Purple),
+            UI.Label(AppLocalization.Format("SettingsUi105", Rewards.FreezeInventory(data), Rewards.MaximumFreezeInventory),17,true),
+            UI.Label(AppLocalization.Text("SettingsUi048"),12,color:UI.Muted)));
+        details.Children.Add(UI.Card(
+            UI.Label(AppLocalization.Format("SettingsUi106", xp, Rewards.Level(data)),21,true),
+            new ProgressBar { Progress=Rewards.LevelFraction(data), ProgressColor=UI.Purple },
+            UI.Label(AppLocalization.Format("SettingsUi107", Rewards.NextLevelXp(data), Rewards.NextLevelXp(data)-xp),13,color:UI.Muted),
+            new ProgressBar { Progress=Rewards.FreezeFraction(data), ProgressColor=UI.Teal },
+            UI.Label(AppLocalization.Format("SettingsUi108", Rewards.NextFreezeXp(data)),13,color:UI.Muted),
+            UI.Label(AppLocalization.Text("SettingsUi049"),12,color:UI.Muted)));
+
+        var toggle=UI.Button(AppLocalization.Text("ShowProgressDetails"),false);
+        toggle.Clicked+=(_,_)=>{details.IsVisible=!details.IsVisible;toggle.Text=AppLocalization.Text(details.IsVisible?"HideProgressDetails":"ShowProgressDetails");};
+        _content.Children.Add(toggle);_content.Children.Add(details);
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi057"),18,true));
         foreach(var previous in data.MonthlyChallenges.Where(x=>x.Year<current.Year ||
             (x.Year==current.Year && x.Month<current.Month)).OrderByDescending(x=>x.Year).ThenByDescending(x=>x.Month).Take(6))

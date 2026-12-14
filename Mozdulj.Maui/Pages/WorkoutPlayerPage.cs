@@ -19,6 +19,8 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Label _meta=UI.Label("",14,color:UI.Muted);
     private readonly Label _phaseSummary=UI.Label("",14,true,UI.Purple);
     private readonly ProgressBar _progress=new(){ProgressColor=UI.Purple,BackgroundColor=UI.Lavender};
+    private readonly RelaxationRing _ring=new();
+    private readonly GraphicsView _ringView=new(){HeightRequest=218,WidthRequest=218,HorizontalOptions=LayoutOptions.Center};
     private readonly Label _guidance=UI.Label("",15,color:UI.Muted);
     private readonly WorkoutAudio _audio=new();
     private readonly Border _nextGuideBlock = new() { IsVisible=false, BackgroundColor=UI.Lavender,
@@ -107,13 +109,22 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         if(workout.Kind!="recovery")content.Children.Add(_meta);
         content.Children.Add(_headline);
-        content.Children.Add(_value);
-        content.Children.Add(_guidance);
         if(workout.Kind=="recovery")
         {
-            content.Children.Add(_progress);
+            _ringView.Drawable=_ring;
+            _ringView.InputTransparent=true;
+            var clock=new Grid{HeightRequest=220,HorizontalOptions=LayoutOptions.Fill};
+            clock.Children.Add(_ringView);
+            var center=new VerticalStackLayout{Spacing=2,HorizontalOptions=LayoutOptions.Center,
+                VerticalOptions=LayoutOptions.Center,Children={_value}};
+            var remaining=UI.Label(AppLocalization.Text("RemainingRelaxationTime"),13,color:UI.Muted);
+            remaining.HorizontalTextAlignment=TextAlignment.Center;
+            center.Children.Add(remaining);clock.Children.Add(center);
+            content.Children.Add(clock);
         }
-        else content.Children.Add(_equipmentCue);
+        else content.Children.Add(_value);
+        content.Children.Add(_guidance);
+        if(workout.Kind!="recovery")content.Children.Add(_equipmentCue);
         _guideToggle.Clicked+=(_,_)=>ToggleGuide();
         if(workout.Kind!="recovery")content.Children.Add(_guideToggle);
         _repGuidePicker.SelectedIndexChanged+=(_,_)=>{
@@ -573,7 +584,10 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guidance.IsVisible=_workout.Kind=="recovery" && !transition && !preparing;
         _guidance.Text=_workout.Kind=="recovery" ? AppLocalization.Text("RelaxationCalmPrompt") : item.Instruction;
         if(_workout.Kind=="recovery")
-            _progress.Progress=Math.Clamp(1-_workout.RemainingSeconds/(double)Math.Max(1,_workout.EstimatedSeconds),0,1);
+        {
+            _ring.Fraction=Math.Clamp(1-_workout.RemainingSeconds/(double)Math.Max(1,_workout.EstimatedSeconds),0,1);
+            _ringView.Invalidate();
+        }
         var upcoming = transition && _index+1<_workout.Items.Count ? _workout.Items[_index+1] : item;
         if(_workout.Kind!="recovery")
         {
