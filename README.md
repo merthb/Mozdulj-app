@@ -8,15 +8,21 @@ A Mozdulj! célja, hogy a rendszeres mozgás könnyen beilleszthető legyen a h�
 
 Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe veszi a napi edzések időkeretét, a fókuszba helyezett testtájakat, a kedvelt mozgásformákat és az otthon elérhető eszközöket. A felhasználó a gyakorlatokat megismerheti, a napi terveket személyre szabhatja, és a gyakorlattárat saját gyakorlatokkal bővítheti.
 
-> **Platform:** Android · **Technológia:** .NET 10 / .NET MAUI · **Forrásverzió:** 1.0.0-beta.7 · **Felület nyelve:** magyar / English
+> **Platform:** Android · **Technológia:** .NET 10 / .NET MAUI · **Forrásverzió:** 1.0.0-beta.8 · **Felület nyelve:** magyar / English
 
-## Mozdulj! 1.0.0-beta.7
+## Mozdulj! 1.0.0-beta.8
 
 **[Letölthető aláírt Android APK-k és kiadási megjegyzések](https://github.com/merthb/Mozdulj-app/releases)**
 
-A beta.7 Android-verziókódja **40** (a beta.6 kódja 39). A kiadás a sikeres, aláírás-ellenőrzött master build után automatikusan jelenik meg a Releases oldalon. Az alkalmazásazonosító változatlan: `hu.mozdulj.preview`.
+A beta.8 Android-verziókódja **41** (a beta.7 kódja 40). A beta.8 javítókiadás a beta.7 Release helyére kerül; az előző Git-tag megmarad. A kiadás a sikeres, aláírás-ellenőrzött master build után automatikusan jelenik meg a Releases oldalon. Az alkalmazásazonosító változatlan: `hu.mozdulj.preview`.
 
-**A beta.7 főbb újdonságai:**
+**A beta.8 javításai:**
+
+- A profilbeállítások csempéi valódi natív gombokkal nyithatók meg.
+- A gyakorlattár teljes kereső- és szűrőpanelje összecsukható, alapértelmezetten csukott; a keresési feltételek megmaradnak.
+- A gyakorlat adatlapján a kiinduló helyzetet a végrehajtás, majd a fontos tudnivalók követik.
+
+**A beta.7-től örökölt főbb újdonságok:**
 
 - Három lapozható napi ajánlat (10/15/20 perc), módosítható anatómiai fókusz, szigorú blokk- és testtájazonos csere, kért gyakorlatok.
 - Kompakt profil, külön beállítási aloldalak, opcionális becenév és heti cél, másolható alkalmazásadatok.
@@ -150,6 +156,8 @@ A gyakorlatsor egyes feladatainál és a részletes leírásban is látható, ho
 Az alkalmazás **269 jóváhagyott alapgyakorlatból álló v66-os katalógussal** rendelkezik. Mindegyik gyakorlat magyar és angol leírást, valamint saját szemléltető 3D modellt kapott. Az összevonások során kivont 50 régi definíció külön archívumban marad a történeti adatok kompatibilitásához, nem jelenik meg választható alapgyakorlatként. A gyűjtemény általános átmozgató, mobilizáló, nyújtó, erősítő, egyensúlyfejlesztő, légző és jógából ismert mozdulatokat is tartalmaz.
 
 ### Keresés és szűrés
+
+A kereső és minden szűrő közös, alapértelmezetten összecsukott panelen található. A „Keresés és szűrés” gomb jelzi az aktív feltételek számát; összecsukáskor a feltételek megmaradnak, a találatszám látható marad.
 
 A Tár nézetben lehetőség van:
 
@@ -344,9 +352,9 @@ A 3D megjelenítő az alkalmazásba csomagolt **HTML/JavaScript/WebGL** felület
 | Tulajdonság | Érték |
 | --- | --- |
 | Alkalmazás neve | Mozdulj! |
-| Forrásverzió | **1.0.0-beta.7** |
+| Forrásverzió | **1.0.0-beta.8** |
 | Közzétett kiadások | [GitHub Releases](https://github.com/merthb/Mozdulj-app/releases) |
-| Android kiadási verzió | **1.0.0-beta.7** · verziókód: **40** |
+| Android kiadási verzió | **1.0.0-beta.8** · verziókód: **41** |
 | Alapkatalógus | v66 · 269 gyakorlat |
 | Android alkalmazásazonosító | `hu.mozdulj.preview` |
 | Célkeretrendszer | `net10.0-android` |
