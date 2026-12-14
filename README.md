@@ -12,11 +12,11 @@ Az alkalmazás nem egyetlen, mindenkinek azonos edzéstervet kínál: figyelembe
 
 ## Aktuális tesztverzió: Mozdulj! 1.0.0-beta.5
 
-**[Aláírt Android APK – GitHub Actions, build #57](https://github.com/merthb/Mozdulj-app/actions/runs/49305135526)** · [Korábbi nyilvános kiadások](https://github.com/merthb/Mozdulj-app/releases)
+**[Aláírt Android APK letöltése](https://github.com/merthb/Mozdulj-app/releases/download/v1.0.0-beta.5/Mozdulj-v1.0.0-beta.5.apk)** · [Beta.5 Release és változáslista](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.5)
 
-A master ágon elérhető béta Android-verziója `1.0.0-beta.5`, belső verziókódja **37**. A sikeres #57-es GitHub Actions futás aláírt, ellenőrzött APK-t készített a [#25-ös összevont fejlesztésből](https://github.com/merthb/Mozdulj-app/pull/25). A letöltéshez a futás **Artifacts** részében válaszd a `Mozdulj-signed-apk-57` csomagot, és bontsd ki a ZIP-ből az APK-t. Az artifact letöltéséhez GitHub-bejelentkezés szükséges lehet, és a csomag 90 nap után lejár.
+A master ágon elérhető béta Android-verziója `1.0.0-beta.5`, belső verziókódja **37**. A sikeres #57-es GitHub Actions futás aláírt, ellenőrzött APK-t készített a [#25-ös összevont fejlesztésből](https://github.com/merthb/Mozdulj-app/pull/25). A kiadáshoz csatolt APK közvetlenül letölthető a fenti hivatkozásról. Az eredeti build artifactja az Actions futásban is elérhető a megőrzési időn belül.
 
-A beta.5 jelenleg tesztverzió, még nem önálló GitHub Release; a legutóbbi közzétett kiadás a [beta.4](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.4).
+A beta.5 közzétett [GitHub pre-release](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.5), közvetlenül letölthető aláírt APK-val. Továbbra is béta tesztverzió.
 
 **A beta.5 főbb újdonságai:**
 
@@ -365,7 +365,7 @@ A 3D megjelenítő az alkalmazásba csomagolt **HTML/JavaScript/WebGL** felület
 | --- | --- |
 | Alkalmazás neve | Mozdulj! |
 | Aktuális master tesztverzió | **1.0.0-beta.5** · [aláírt build #57](https://github.com/merthb/Mozdulj-app/actions/runs/49305135526) |
-| Legutóbbi GitHub Release | [`v1.0.0-beta.4`](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.4) |
+| Legutóbbi GitHub Release | [`v1.0.0-beta.5`](https://github.com/merthb/Mozdulj-app/releases/tag/v1.0.0-beta.5) |
 | Android APK | **1.0.0-beta.5** · verziókód: **37** |
 | Alapkatalógus | v66 · 269 gyakorlat |
 | Android alkalmazásazonosító | `hu.mozdulj.preview` |
@@ -378,7 +378,7 @@ A 3D megjelenítő az alkalmazásba csomagolt **HTML/JavaScript/WebGL** felület
 
 A forrás Visual Studióban, telepített **.NET 10 SDK**, **.NET MAUI** és **Android workload** mellett nyitható meg és fordítható. Az Android-alkalmazáshoz megfelelő Android SDK, emulátor vagy csatlakoztatott készülék szükséges.
 
-A projekt forráscsomagja **nem azonos egy kész, aláírt és telepíthető APK-val**. A `master` ágra érkező commitok után a **GitHub Actions automatikusan épít és ellenőrzi az aláírt Android APK-t**, amely a sikeres futás `Artifacts` részében található. A beta.5 tesztcsomag az Actions felületéről tölthető le; a korábbi beta.4 önálló GitHub Release-ként is elérhető.
+A projekt forráscsomagja **nem azonos egy kész, aláírt és telepíthető APK-val**. A `master` ágra érkező commitok után a **GitHub Actions automatikusan épít és ellenőrzi az aláírt Android APK-t**, amely a sikeres futás `Artifacts` részében található. A beta.5 aláírt APK-ja önálló GitHub Release-ként is elérhető, az Actions artifact lejáratától függetlenül.
 
 A fejlesztői ágakon a CI futtatja a JavaScript 3D regressziós teszteket, a célzott Core regressziókat és az Android-fordítást. Helyben a megfelelő SDK és Node.js mellett:
 
