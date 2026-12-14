@@ -78,7 +78,7 @@ const dictionary={
   "Krokodilpihenés – tartás":"Crocodile rest – hold",
   "Fekvő pillangó – kisebb terpesz":"Reclining butterfly – narrower position",
   "Karemelés oldalívben":"Raise arms in a sideways arc",
-  "Visszaengedés":"Lower back",
+  "Visszaengedés":"Lower back down",
   "Kéz előrecsúsztatása":"Slide hand forward",
   "Előre ringás":"Rock forward",
   "Középhelyzet":"Neutral position",

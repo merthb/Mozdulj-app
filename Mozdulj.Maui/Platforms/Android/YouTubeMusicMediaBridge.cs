@@ -6,6 +6,7 @@ using Android.OS;
 using Android.Provider;
 using Microsoft.Maui.ApplicationModel;
 using Mozdulj.Maui.Services;
+using Mozdulj.Core;
 
 namespace Mozdulj.Maui.Platforms.Android;
 
