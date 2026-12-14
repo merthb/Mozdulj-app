@@ -593,7 +593,8 @@ public sealed class AppState
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         }
         workout.FinishedLocalDate = WorkoutDay.Today.ToString("yyyy-MM-dd");
-        workout.Status = workout.Items.All(x => x.Status == "completed") ? "completed"
+        workout.Status = (workout.Kind=="recovery" ? workout.Items.All(x=>x.Status=="completed") :
+            PassRewards.IsFullyResolved(Data,workout)) ? "completed"
             : workout.Items.Any(x => x.Status == "completed") ? "partial" : "cancelled";
         var finishedOn = WorkoutDay.Today;
         if (workout.Kind == "recovery" && workout.Status == "completed")
@@ -784,6 +785,8 @@ public sealed class AppState
         restored.RewardProgress.LifetimeXp=Math.Max(restored.RewardProgress.LifetimeXp,Data.RewardProgress.LifetimeXp);
         restored.RewardProgress.ProcessedFreezeMilestones=Math.Max(
             restored.RewardProgress.ProcessedFreezeMilestones,Data.RewardProgress.ProcessedFreezeMilestones);
+        PassRewards.MergeHistory(restored,Data);
+        Rewards.UnlockAchievements(restored,WorkoutDay.Today);
         // Signature and catalog validation must finish before interpreting filesystem references.
         // Save the report only after a successful transaction.
         var audioCheck = RelaxationAudioReferences.Reconcile(

@@ -874,4 +874,11 @@ YouTube Music is not ready. Check the installed app and Premium setting in Profi
   <data name="BadgeNew11Description" xml:space="preserve"><value>Complete relaxation on 30 different days.</value></data>
   <data name="BadgeNew12Title" xml:space="preserve"><value>In harmony</value></data>
   <data name="BadgeNew12Description" xml:space="preserve"><value>In 5 different weeks, be active and complete relaxation on a different day.</value></data>
+  <data name="PassBalance" xml:space="preserve"><value>🎟 {0:N0} Passes</value></data>
+  <data name="PassReward" xml:space="preserve"><value>+{0} Pass</value></data>
+  <data name="PassSkipAction" xml:space="preserve"><value>Skip · 1 Pass</value></data>
+  <data name="PassSpend" xml:space="preserve"><value>Use Pass</value></data>
+  <data name="PassConfirm" xml:space="preserve"><value>Skipping costs 1 Pass. You will have {0:N0} left. No XP is awarded for the skipped exercise.</value></data>
+  <data name="PassEmpty" xml:space="preserve"><value>No Passes left. If the exercise is uncomfortable or painful, stop; ending the workout is always free.</value></data>
+  <data name="PassRewardInfo" xml:space="preserve"><value>Earn Passes from badges, weekly and monthly goals, and each level-up. Use one Pass to skip one exercise.</value></data>
 </root>

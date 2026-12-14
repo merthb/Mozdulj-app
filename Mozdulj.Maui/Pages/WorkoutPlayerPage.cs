@@ -33,6 +33,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Button _action=UI.Button(AppLocalization.Text("WorkoutUi155"));
     private readonly Button _pause=UI.Button(AppLocalization.Text("WorkoutUi156"),false);
     private Button? _skip;
+    private readonly Label _passBalance=UI.Label("",13,true,UI.Purple);
     private int _index;
     private bool _paused;
     private bool _finished;
@@ -106,6 +107,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         {
             content.Children.Add(_phaseSummary);
             content.Children.Add(_progress);
+            content.Children.Add(_passBalance);
         }
         if(workout.Kind!="recovery")content.Children.Add(_meta);
         content.Children.Add(_headline);
@@ -156,7 +158,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(!RecoveryRoutine.CanPause(_workout) || _busy || _finished || !_pageActive)return;
             _paused=!_paused;_pause.Text=_paused?AppLocalization.Text("WorkoutUi159"):AppLocalization.Text("WorkoutUi156");
             _audio.SetPaused(_paused);RefreshGuide();await _state.SaveAsync();};
-        var skip=UI.Button(AppLocalization.Text("WorkoutUi107"),false);
+        var skip=UI.Button(AppLocalization.Text("PassSkipAction"),false);
         skip.Clicked+=async (_,_)=>await FinishCurrentAsync(true);
         var stop=UI.SubtleAction(workout.Kind=="recovery" ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("WorkoutUi161"));
         stop.HorizontalOptions=LayoutOptions.Center;
@@ -409,7 +411,15 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(!skip && !TimedTargets.CanComplete(_workout,item)) return;
             if(skip)
             {
-                if(item.Status=="pending") item.Status="skipped";
+                if(PassRewards.Balance(_state.Data)<=0)
+                {
+                    await DisplayAlertAsync(AppLocalization.Text("PassSkipAction"),AppLocalization.Text("PassEmpty"),AppLocalization.Text("OK"));
+                    return;
+                }
+                var confirmed=await DisplayAlertAsync(AppLocalization.Text("PassSkipAction"),
+                    AppLocalization.Format("PassConfirm",PassRewards.Balance(_state.Data)-1),
+                    AppLocalization.Text("PassSpend"),AppLocalization.Text("Cancel"));
+                if(!confirmed || !PassRewards.TrySpend(_state.Data,_workout,item))return;
             }
             else await _state.CompleteItemAsync(_workout,item);
             if(_index+1 >= _workout.Items.Count)
@@ -637,7 +647,11 @@ public sealed class WorkoutPlayerPage : ContentPage
             }
         }
         _action.IsVisible=!transition && !preparing && item.Measure=="reps";
-        if(_skip is not null) _skip.IsVisible=_workout.Kind!="recovery" && !preparing && !transition;
+        if(_skip is not null)
+        {
+            _passBalance.Text=AppLocalization.Format("PassBalance",PassRewards.Balance(_state.Data));
+            _skip.IsVisible=_workout.Kind!="recovery" && !preparing && !transition;
+        }
         _action.Text=AppLocalization.Text("WorkoutDoneAction");
         RefreshGuide();
     }

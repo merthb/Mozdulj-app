@@ -9,8 +9,8 @@ public sealed record AchievementProgress(Achievement Badge,string Group,int Curr
 /// </summary>
 public static class Rewards
 {
-    public const int FirstLevelCost = 250;
-    public const int LevelCostStep = 50;
+    public const int FirstLevelCost = 750;
+    public const int LevelCostStep = 250;
     public const int FirstFreezeCost = 500;
     public const int FreezeCostStep = 100;
     public const int MaximumFreezeInventory = 3;
@@ -53,11 +53,11 @@ public static class Rewards
     public static long TotalXp(LocalData data) => Math.Max(data.RewardProgress?.LifetimeXp ?? 0L,
         data.Completions.Sum(x => (long)Math.Max(0, x.Xp)));
 
-    /// <summary>At level 1 the next level costs 250 XP; each subsequent costs 50 more.</summary>
+    /// <summary>At level 1 the next level costs 750 XP; each subsequent costs 250 more.</summary>
     public static long LevelThreshold(long completedTransitions)
     {
-        var amount = 250m * completedTransitions +
-            25m * completedTransitions * (completedTransitions - 1m);
+        var amount = (decimal)FirstLevelCost * completedTransitions +
+            (LevelCostStep / 2m) * completedTransitions * (completedTransitions - 1m);
         return amount >= long.MaxValue ? long.MaxValue : (long)amount;
     }
     private static long CompletedSteps(long xp, Func<long, long> threshold)
@@ -206,7 +206,7 @@ public static class Rewards
         var restByWeek=rested.ToLookup(Week);
         var balancedWeeks=active.GroupBy(Week).Count(g=>restByWeek[g.Key].Any(r=>g.Any(d=>d!=r)));
         var full=data.Plans.SelectMany(p=>p.Workouts.Where(w=>w.Kind=="standard" &&
-            w.Status=="completed" && w.Items.Count>0 && w.Items.All(i=>i.Status=="completed"))
+            w.Status=="completed" && PassRewards.IsFullyResolved(data,w))
             .Select(w=>(Date:Parse(string.IsNullOrWhiteSpace(w.FinishedLocalDate)?
                 (string.IsNullOrWhiteSpace(w.StartedLocalDate)?p.Date:w.StartedLocalDate):w.FinishedLocalDate),
                 w.TargetMinutes))).Where(x=>x.Date.HasValue && x.Date.Value<=today).ToList();

@@ -35,11 +35,11 @@ public sealed class WorkoutResultPage : ContentPage
         var isRecovery = workout.Kind == "recovery";
         var resultText = isRecovery
             ? finished == total ? AppLocalization.Text("WorkoutUi186") : AppLocalization.Text("WorkoutUi187")
-            : finished == total ? AppLocalization.Text("WorkoutUi188") : AppLocalization.Text("WorkoutUi189");
+            : workout.Status=="completed" ? AppLocalization.Text("WorkoutUi188") : AppLocalization.Text("WorkoutUi189");
         var content = UI.Stack();
         content.VerticalOptions = LayoutOptions.Center;
         content.Spacing = 14;
-        var icon = UI.Label(isRecovery ? "🌿" : finished == total ? "🏆" : "🌿", 52);
+        var icon = UI.Label(isRecovery ? "🌿" : workout.Status=="completed" ? "🏆" : "🌿", 52);
         icon.HorizontalTextAlignment = TextAlignment.Center;
         content.Children.Add(icon);
         var title = UI.Label(resultText, 26, true);
@@ -59,7 +59,8 @@ public sealed class WorkoutResultPage : ContentPage
             UI.Label(AppLocalization.Format("WorkoutUi255", finished, total) + (skipped > 0 ? AppLocalization.Format("WorkoutUi256", skipped) : ""), 17, true),
             new ProgressBar { Progress = total > 0 ? (double)finished / total : 0,
                 ProgressColor = UI.Purple, BackgroundColor = UI.Lavender },
-            UI.Label(AppLocalization.Format("WorkoutUi257", completedWorkoutsToday), 14, color:UI.Muted)));
+            UI.Label(AppLocalization.Format("WorkoutUi257", completedWorkoutsToday), 14, color:UI.Muted),
+            UI.Label(AppLocalization.Format("PassBalance",PassRewards.Balance(state.Data)),14,true,UI.Purple)));
         var details=UI.Card(
             UI.Label(AppLocalization.Text("WorkoutUi196"), 19, true),
             UI.Label(AppLocalization.Format("WorkoutUi258", Rewards.CurrentStreak(state.Data, today)), 15),

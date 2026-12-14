@@ -35,11 +35,13 @@ public sealed class ChallengesPage : ContentPage
         var data=_state.Data;
         var xp=Rewards.TotalXp(data);
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi047"),25,true));
+        _content.Children.Add(UI.Card(UI.Label(AppLocalization.Format("PassBalance",PassRewards.Balance(data)),20,true,UI.Purple),
+            UI.Label(AppLocalization.Text("PassRewardInfo"),13,color:UI.Muted)));
         var weekly=WeeklyGoalTracker.Evaluate(data,today);
         if(weekly.Enabled)_content.Children.Add(UI.Card(
             UI.Label(AppLocalization.Format("SettingsUi109", weekly.ActiveDays, weekly.TargetDays),18,true),
             new ProgressBar{Progress=Math.Clamp(weekly.ActiveDays/(double)weekly.TargetDays,0,1),ProgressColor=UI.Teal},
-            UI.Label(weekly.Message,13,color:UI.Muted)));
+            UI.Label(weekly.Message+" · "+AppLocalization.Format("PassReward",PassRewards.PerWeeklyGoal),13,color:UI.Muted)));
         _content.Children.Add(UI.Label($"{ChallengePresentation.Month(current.Month)} · {current.Year}",20,true));
         _content.Children.Add(UI.Label(AppLocalization.Text("SettingsUi050"),13,color:UI.Muted));
         string[] tierLabels = [AppLocalization.Text("SettingsUi051"), AppLocalization.Text("SettingsUi052"), AppLocalization.Text("SettingsUi053")];
@@ -53,7 +55,7 @@ public sealed class ChallengesPage : ContentPage
             for(int i=0;i<goal.TierThresholds.Count;i++)
             {
                 var hit=progress.EarnedTier>=i+1;
-                card.Children.Add(UI.Label($"{(hit?"✓ ":"")}{tierLabels[i]} · {goal.TierThresholds[i]} {ChallengePresentation.GoalUnit(goal)}",13,hit,hit?UI.Teal:UI.Muted));
+                card.Children.Add(UI.Label($"{(hit?"✓ ":"")}{tierLabels[i]} · {goal.TierThresholds[i]} {ChallengePresentation.GoalUnit(goal)} · {AppLocalization.Format("PassReward",PassRewards.MonthlyTierReward(i+1))}",13,hit,hit?UI.Teal:UI.Muted));
             }
             _content.Children.Add(UI.Card(card));
         }
@@ -78,7 +80,7 @@ public sealed class ChallengesPage : ContentPage
                         AppLocalization.Format("BadgeProgress",entry.Current,entry.Target);
                     var card=UI.Card(UI.Label(badge.Icon+" "+ChallengePresentation.BadgeTitle(badge),16,true),
                         UI.Label(ChallengePresentation.BadgeDescription(badge),13,color:UI.Muted),
-                        UI.Label(status,13,true,entry.Earned?UI.Teal:UI.Purple));
+                        UI.Label(status+" · "+AppLocalization.Format("PassReward",PassRewards.BadgeReward(badge.Id)),13,true,entry.Earned?UI.Teal:UI.Purple));
                     if(!entry.Earned && card.Content is VerticalStackLayout stack)
                         stack.Children.Add(new ProgressBar{Progress=entry.Current/(double)entry.Target,ProgressColor=UI.Purple});
                     body.Children.Add(card);

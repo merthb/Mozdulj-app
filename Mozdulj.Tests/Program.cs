@@ -30,6 +30,7 @@ if (args.Contains("--backup-recovery-only", StringComparer.Ordinal))
     DailyWorkoutRegression.Run(installed);
     OptionalWeeklyGoalRegression.Run(installed);
     AchievementRegression.Run();
+    PassRegression.Run();
     var oldKey = Enumerable.Repeat((byte)7, 32).ToArray();
     var newKey = Enumerable.Repeat((byte)9, 32).ToArray();
     var sample = new LocalData
@@ -345,7 +346,7 @@ Assert(Rewards.ApplyXpMilestones(rewardsData)==0 && Rewards.FreezeInventory(rewa
     "500 XP előtt nincs ingyen freeze");
 rewardsData.Completions.Add(new CompletionRecord { ItemId="new", WorkoutId="w2", ExerciseId="ex2",
     LocalDate="2026-11-07", Xp=1001 });
-Assert(Rewards.TotalXp(rewardsData)==1500 && Rewards.Level(rewardsData)==5,
+Assert(Rewards.TotalXp(rewardsData)==1500 && Rewards.Level(rewardsData)==2,
     "Élethosszig tartó XP és növekvő szintlépcsők");
 Assert(Rewards.ApplyXpMilestones(rewardsData)==2 && Rewards.FreezeInventory(rewardsData)==2,
     "500 és 1100 XP: két freeze feloldva");
@@ -391,9 +392,9 @@ Assert(relaxingBadges.Any(x=>x.Id=="recovery") && Rewards.TotalXp(rewardsData)==
     "A relaxáció jelvényt adhat, de XP-t nem");
 
 // v0.10 – increasing XP ladder, adaptive monthly challenges, snapshot stability.
-Assert(Rewards.LevelThreshold(1) == 250 && Rewards.LevelThreshold(2) == 550 &&
-       Rewards.LevelThreshold(3) == 900 && Rewards.LevelThreshold(4) == 1300,
-       "Szintközök 250, 300, 350, 400 XP: nincs rögzített felső szint");
+Assert(Rewards.LevelThreshold(1) == 750 && Rewards.LevelThreshold(2) == 1750 &&
+       Rewards.LevelThreshold(3) == 3000 && Rewards.LevelThreshold(4) == 4500,
+       "Szintközök 750, 1000, 1250, 1500 XP: nincs rögzített felső szint");
 Assert(Rewards.FreezeThreshold(1)==500 && Rewards.FreezeThreshold(2)==1100 &&
        Rewards.FreezeThreshold(3)==1800 && Rewards.FreezeThreshold(4)==2600,
        "A freeze checkpointok egyre távolabb vannak");

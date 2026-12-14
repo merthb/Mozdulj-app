@@ -56,6 +56,7 @@ public sealed class TodayPage : ContentPage
         var header=new Grid{ColumnSpacing=8,ColumnDefinitions={new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
         header.Add(greeting,0,0);header.Add(streak,1,0);
         _content.Children.Add(header);
+        _content.Children.Add(UI.Label(AppLocalization.Format("PassBalance",PassRewards.Balance(_state.Data)),13,true,UI.Purple));
         _content.Children.Add(UI.Label(AppLocalization.Text("HomeWorkoutPrompt"),18,true));
         var preferred=WorkoutFocus.PreferredMinutes(_state.Preferences.WorkoutMinutes);
         if(_shownDate!=plan.Date || _lastPreference!=preferred)

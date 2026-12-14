@@ -191,6 +191,8 @@ public sealed class RewardProgress
     public int AvailableFreezes { get; set; }
     /// <summary>Missed local dates protected by a consumed freeze, yyyy-MM-dd.</summary>
     public List<string> ProtectedDates { get; set; } = [];
+    // Null is omitted to preserve verification of pre-Pass signed backups.
+    public List<string>? PassSpentItemIds { get; set; }
 }
 public sealed class DailyPlan
 {

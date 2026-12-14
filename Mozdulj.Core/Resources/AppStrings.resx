@@ -874,4 +874,11 @@ A YouTube Music nincs használatra kész. Ellenőrizd a telepített alkalmazást
   <data name="BadgeNew11Description" xml:space="preserve"><value>Fejezz be relaxációt 30 különböző napon.</value></data>
   <data name="BadgeNew12Title" xml:space="preserve"><value>Harmóniában</value></data>
   <data name="BadgeNew12Description" xml:space="preserve"><value>Öt különböző héten legyen aktív és egy másik napon relaxációs alkalmad.</value></data>
+  <data name="PassBalance" xml:space="preserve"><value>🎟 {0:N0} Pass</value></data>
+  <data name="PassReward" xml:space="preserve"><value>+{0} Pass</value></data>
+  <data name="PassSkipAction" xml:space="preserve"><value>Kihagyás · 1 Pass</value></data>
+  <data name="PassSpend" xml:space="preserve"><value>Pass felhasználása</value></data>
+  <data name="PassConfirm" xml:space="preserve"><value>A gyakorlat kihagyása 1 Passba kerül. Utána {0:N0} Passod marad. A gyakorlatért nem jár XP.</value></data>
+  <data name="PassEmpty" xml:space="preserve"><value>Nincs Passod. Ha kellemetlen vagy fáj a gyakorlat, állj meg; az edzés megszakítása mindig ingyenes.</value></data>
+  <data name="PassRewardInfo" xml:space="preserve"><value>Jelvényekért, heti és havi célokért, valamint minden szintlépésért Pass jár. Egy Pass egy gyakorlat kihagyására használható.</value></data>
 </root>
