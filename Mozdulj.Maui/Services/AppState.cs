@@ -7,6 +7,7 @@ namespace Mozdulj.Maui.Services;
 public sealed class AppState
 {
     private readonly SemaphoreSlim _gate = new(1,1);
+    private readonly StateMutationGate _mutations = new();
     private readonly PlanGenerator _generator = new();
     private readonly WorkoutCustomization _customization = new();
     private string CatalogPath => Path.Combine(FileSystem.Current.AppDataDirectory, "exercises.catalog.json");
@@ -187,53 +188,55 @@ public sealed class AppState
         return Task.Run(()=>_generator.AvailableFocuses(catalog,prefs,workout,favorites,history,day));
     }
 
-    public async Task RecomposeWorkoutWithFocusAsync(Workout workout,IReadOnlyList<string> focus)
-    {
-        var day=Today;
-        var plan=Data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
-        if(plan is null || !plan.Workouts.Contains(workout))
-            throw new InvalidOperationException(AppLocalization.Text("Validation011"));
-        var revised=_generator.RecomposeWithFocus(Catalog,PreferencesForWorkout(workout),workout,focus,
-            EffectiveFavoriteIds,Data.Completions,day);
-        await WorkoutEditTransaction.RunAsync(workout, () =>
+    public Task RecomposeWorkoutWithFocusAsync(Workout workout,IReadOnlyList<string> focus) =>
+        _mutations.RunAsync(async () =>
         {
-            workout.Items=revised.Items;
-            workout.FocusAreaIds=revised.FocusAreaIds;
-            workout.Title=revised.Title;
-            workout.Description=revised.Description;
-            workout.Theme=revised.Theme;
-            workout.PlanningNote=revised.PlanningNote;
-            workout.TargetMinutes=revised.TargetMinutes;
-            workout.TransitionSeconds=revised.TransitionSeconds;
-            workout.MaximumDifficulty=revised.MaximumDifficulty;
-            workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
-            workout.ManuallyRemovedCount=0;
-            workout.CurrentIndex=0;
-            workout.RemainingSeconds=0;
-        }, () => SaveAsync());
-    }
+            var day=Today;
+            var plan=Data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
+            if(plan is null || !plan.Workouts.Contains(workout))
+                throw new InvalidOperationException(AppLocalization.Text("Validation011"));
+            var revised=_generator.RecomposeWithFocus(Catalog,PreferencesForWorkout(workout),workout,focus,
+                EffectiveFavoriteIds,Data.Completions,day);
+            await WorkoutEditTransaction.RunAsync(workout, () =>
+            {
+                workout.Items=revised.Items;
+                workout.FocusAreaIds=revised.FocusAreaIds;
+                workout.Title=revised.Title;
+                workout.Description=revised.Description;
+                workout.Theme=revised.Theme;
+                workout.PlanningNote=revised.PlanningNote;
+                workout.TargetMinutes=revised.TargetMinutes;
+                workout.TransitionSeconds=revised.TransitionSeconds;
+                workout.MaximumDifficulty=revised.MaximumDifficulty;
+                workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
+                workout.ManuallyRemovedCount=0;
+                workout.CurrentIndex=0;
+                workout.RemainingSeconds=0;
+            }, () => SaveAsync());
+        });
 
-    public async Task RecomposeWorkoutWithRequiredAsync(Workout workout, IReadOnlyCollection<string> ids)
-    {
-        var today=Today;
-        var plan=Data.Plans.FirstOrDefault(p=>p.Date==today.ToString("yyyy-MM-dd"));
-        if(plan is null || !plan.Workouts.Contains(workout))
-            throw new InvalidOperationException(AppLocalization.Text("Validation011"));
-        var revised=_generator.RecomposeWithRequired(Catalog, PreferencesForWorkout(workout), workout, ids,
-            EffectiveFavoriteIds, Data.Completions,today);
-        await WorkoutEditTransaction.RunAsync(workout, () =>
+    public Task RecomposeWorkoutWithRequiredAsync(Workout workout, IReadOnlyCollection<string> ids) =>
+        _mutations.RunAsync(async () =>
         {
-            workout.Items=revised.Items;
-            workout.PlanningNote=revised.PlanningNote;
-            workout.TargetMinutes=revised.TargetMinutes;
-            workout.MaximumDifficulty=revised.MaximumDifficulty;
-            workout.TransitionSeconds=revised.TransitionSeconds;
-            workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
-            workout.CurrentIndex=0;
-            workout.RemainingSeconds=0;
-            workout.ManuallyRemovedCount=0;
-        }, () => SaveAsync());
-    }
+            var today=Today;
+            var plan=Data.Plans.FirstOrDefault(p=>p.Date==today.ToString("yyyy-MM-dd"));
+            if(plan is null || !plan.Workouts.Contains(workout))
+                throw new InvalidOperationException(AppLocalization.Text("Validation011"));
+            var revised=_generator.RecomposeWithRequired(Catalog, PreferencesForWorkout(workout), workout, ids,
+                EffectiveFavoriteIds, Data.Completions,today);
+            await WorkoutEditTransaction.RunAsync(workout, () =>
+            {
+                workout.Items=revised.Items;
+                workout.PlanningNote=revised.PlanningNote;
+                workout.TargetMinutes=revised.TargetMinutes;
+                workout.MaximumDifficulty=revised.MaximumDifficulty;
+                workout.TransitionSeconds=revised.TransitionSeconds;
+                workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
+                workout.CurrentIndex=0;
+                workout.RemainingSeconds=0;
+                workout.ManuallyRemovedCount=0;
+            }, () => SaveAsync());
+        });
 
     public Exercise? FindExercise(string id) => Catalog.Exercises.FirstOrDefault(e => e.Id == id);
 
@@ -254,60 +257,67 @@ public sealed class AppState
     public IReadOnlyList<Exercise> GetReplacementCandidates(Workout workout, WorkoutItem item) =>
         _customization.Alternatives(Catalog, PreferencesForWorkout(workout), workout, item, EffectiveFavoriteIds);
 
-    public async Task ReplaceWorkoutItemAsync(Workout workout, WorkoutItem item, string newExerciseId)
-    {
-        var replacement = FindExercise(newExerciseId)
-            ?? throw new InvalidOperationException(AppLocalization.Text("Validation012"));
-        await WorkoutEditTransaction.RunAsync(workout, () =>
-            _customization.Replace(Catalog, PreferencesForWorkout(workout), workout, item, replacement, EffectiveFavoriteIds),
-            () => SaveAsync());
-    }
+    public Task ReplaceWorkoutItemAsync(Workout workout, WorkoutItem item, string newExerciseId) =>
+        _mutations.RunAsync(async () =>
+        {
+            var replacement = FindExercise(newExerciseId)
+                ?? throw new InvalidOperationException(AppLocalization.Text("Validation012"));
+            await WorkoutEditTransaction.RunAsync(workout, () =>
+                _customization.Replace(Catalog, PreferencesForWorkout(workout), workout, item, replacement, EffectiveFavoriteIds),
+                () => SaveAsync());
+        });
 
-    public async Task MoveWorkoutItemAsync(Workout workout, string itemId, string beforeId)
-    {
-        await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.MoveBefore(Catalog,workout,itemId,beforeId),
-            () => SaveAsync());
-    }
+    public Task MoveWorkoutItemAsync(Workout workout, string itemId, string beforeId) =>
+        _mutations.RunAsync(async () =>
+        {
+            await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.MoveBefore(Catalog,workout,itemId,beforeId),
+                () => SaveAsync());
+        });
 
-    public async Task<int> RemoveWorkoutItemAsync(Workout workout,WorkoutItem item)
-    {
-        return await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.Remove(Catalog,workout,item),
-            () => SaveAsync());
-    }
+    public Task<int> RemoveWorkoutItemAsync(Workout workout,WorkoutItem item) =>
+        _mutations.RunAsync(async () =>
+        {
+            return await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.Remove(Catalog,workout,item),
+                () => SaveAsync());
+        });
 
     public bool IsFavorite(string id) => EffectiveFavoriteIds.Contains(id);
 
-    public async Task ToggleFavoriteAsync(string id)
-    {
-        var previous = Data.FavoriteIds.ToList();
-        try
+    public Task ToggleFavoriteAsync(string id) =>
+        _mutations.RunAsync(async () =>
         {
-            ExerciseConsolidation.ToggleFavorite(Catalog,Data.FavoriteIds,id);
-            await SaveAsync();
-        }
-        catch { Data.FavoriteIds = previous; throw; }
-    }
+            var previous = Data.FavoriteIds.ToList();
+            try
+            {
+                ExerciseConsolidation.ToggleFavorite(Catalog,Data.FavoriteIds,id);
+                await SaveAsync();
+            }
+            catch { Data.FavoriteIds = previous; throw; }
+        });
 
-    public async Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false, DateOnly? sessionDay=null)
-    {
-        // An open player passes its original exercise day, even after midnight.
-        var day=sessionDay??Today;
-        return await WorkoutItemCompletion.CompleteAsync(Data, Catalog, workout, item, finalize, day,
-            FindWorkoutExercise, () => SaveAsync());
-    }
+    public Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false, DateOnly? sessionDay=null) =>
+        _mutations.RunAsync(async () =>
+        {
+            // An open player passes its original exercise day, even after midnight.
+            var day=sessionDay??Today;
+            return await WorkoutItemCompletion.CompleteAsync(Data, Catalog, workout, item, finalize, day,
+                FindWorkoutExercise, () => SaveAsync());
+        });
 
-    public Task<bool> SkipWorkoutItemAsync(Workout workout,WorkoutItem item,DateOnly? sessionDay=null)
-    {
-        var day=sessionDay??Today;
-        if(!WorkoutDay.CanResolveItem(Data,workout,item,day))return Task.FromResult(false);
-        return PassRewards.SpendAndSaveAsync(Data,workout,item,last=>last?FinishWorkoutOnDayAsync(workout,day):SaveAsync());
-    }
+    public Task<bool> SkipWorkoutItemAsync(Workout workout,WorkoutItem item,DateOnly? sessionDay=null) =>
+        _mutations.RunAsync(() =>
+        {
+            var day=sessionDay??Today;
+            if(!WorkoutDay.CanResolveItem(Data,workout,item,day))return Task.FromResult(false);
+            return PassRewards.SpendAndSaveAsync(Data,workout,item,last=>last?FinishWorkoutOnDayAsync(workout,day):SaveAsync());
+        });
 
-    public Task FinishWorkoutAsync(Workout workout,DateOnly? sessionDay=null)
-    {
-        var day=sessionDay??Today;
-        return WorkoutProgressTransaction.RunAsync(Data,workout,null,()=>FinishWorkoutOnDayAsync(workout,day));
-    }
+    public Task FinishWorkoutAsync(Workout workout,DateOnly? sessionDay=null) =>
+        _mutations.RunAsync(() =>
+        {
+            var day=sessionDay??Today;
+            return WorkoutProgressTransaction.RunAsync(Data,workout,null,()=>FinishWorkoutOnDayAsync(workout,day));
+        });
 
     private async Task FinishWorkoutOnDayAsync(Workout workout, DateOnly finishedOn)
     {
