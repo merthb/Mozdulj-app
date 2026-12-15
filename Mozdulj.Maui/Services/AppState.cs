@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Mozdulj.Core;
 
 namespace Mozdulj.Maui.Services;
@@ -36,35 +35,24 @@ public sealed class AppState
     public IReadOnlyList<Exercise> Exercises => Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn").ToList();
     public IReadOnlyCollection<string> EffectiveFavoriteIds => ExerciseConsolidation.ProjectIds(Catalog,Data.FavoriteIds);
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync() => _mutations.RunAsync(async () =>
     {
-        // A csomagolt fájl mindig rendelkezésre áll internet nélkül is.
-        var bundledJson = await _store.ReadBundledCatalogAsync();
-        // Read only the version marker from the embedded catalog on warm launches.
-        // The installed catalog has already been validated when it was saved;
-        // revalidate it on each launch, but avoid also deserializing the entire
-        // packaged copy unless this is a fresh install or a catalog upgrade.
-        using var packageDoc = JsonDocument.Parse(bundledJson);
-        var bundledVersion = packageDoc.RootElement.GetProperty("catalogVersion").GetInt32();
-        var active = await _store.LoadCatalogAsync(bundledJson,bundledVersion);
-        bool readFromBackup = false;
-        _baseCatalog = active;
-        if(active.CatalogVersion>=CatalogArchiveMigration.Version)
+        await _gate.WaitAsync();
+        try
         {
-            var archive=CatalogCodec.Parse(await _store.ReadBundledArchiveAsync());
-            _archivedExercises=archive.Exercises.ToDictionary(e=>e.Id,StringComparer.Ordinal);
-            if(!CatalogArchiveMigration.Aliases(active).Keys.ToHashSet(StringComparer.Ordinal).SetEquals(_archivedExercises.Keys))
-                throw new InvalidDataException("Catalog archive does not match active aliases.");
+            var initialized=await AppStateInitialization.LoadAsync(_store,_clock);
+            Data=initialized.Data;
+            _baseCatalog=initialized.BaseCatalog;
+            Catalog=initialized.Catalog;
+            _archivedExercises=initialized.ArchivedExercises;
+            AppLocalization.Apply(Data.ApplicationLanguage);
         }
-        (Data, readFromBackup) = await _store.LoadUserAsync(Data);
-        (Data, Catalog, var needsInitialSave) = UserStartupMigration.Apply(Data, _baseCatalog, bundledVersion,
-            _store.UserFileExists, readFromBackup);
-        if (needsInitialSave) await SaveAsync(readFromBackup);
+        finally { _gate.Release(); }
 #if ANDROID
         await Microsoft.Maui.ApplicationModel.MainThread.InvokeOnMainThreadAsync(() =>
             Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(Preferences));
 #endif
-    }
+    });
 
     public Task SetNicknameAsync(string? value) =>
         _mutations.RunAsync(async () =>
