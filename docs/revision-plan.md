@@ -94,3 +94,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Zero-second countdown retries no longer add active seconds; repetition timing remains unchanged.
 - Serialize recovery reset and persistence behind completion/rollback, preserving successfully committed completion and rejecting queued completion after interruption. Interrupted reset remains in memory on write failure and is retried on foreground entry.
 - Keep cutoff checking alive while progress is paused after persistence errors; retry failed expiry after its error dialog. Add six Core regression cases. Actual device lifecycle integration and CI remain pending.
+
+## Checkpoint — instruction refresh optimization
+
+- Confirmed combined CI for `a8541bc`: Android compilation successful, offline 3D 124/124, managed tests 112/112 (run 49582879459).
+- Introduce a one-entry, per-player instruction cache, invalidated by item/definition identity, definition revision, language, preview/active mode and stored fallback instruction. Avoid repeated regex, string construction and redundant UI writes on timer callbacks.
+- Five cache regression cases. No timing benchmark or device profiling performed; the new commit and P1 fixes require CI validation. Broader MVVM, actual lifecycle/WebView device testing remain open.

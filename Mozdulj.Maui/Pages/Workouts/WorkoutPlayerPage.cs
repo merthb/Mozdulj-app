@@ -82,7 +82,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private readonly Button _instructionsToggle=UI.SubtleAction("");
     private readonly ScrollView _instructionsScroll=new(){HeightRequest=128,IsVisible=false};
     private bool _pageActive;
-    private string? _descriptionItem;
+    private readonly WorkoutInstructionCache _instructionCache=new();
     private string? _guideLoadedItem;
     private long _guideNavigationVersion;
     private bool IsCurrentGuide(WebView web,long version)=>ReferenceEquals(_guideWeb,web)&&_guideNavigationVersion==version;
@@ -876,15 +876,13 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(displayed is not null)
         {
             var cueDefinition=displayed.ExerciseId==upcoming.ExerciseId?definition:_state.FindWorkoutExercise(displayed.ExerciseId);
-            var instructions=WorkoutPlaybackText.Instructions(displayed,cueDefinition,transition||preparing);
-            _nextGuideTitle.Text=instructions.Title;
-            _shortInstruction.Text=instructions.ShortInstruction;
-            _shortInstruction.IsVisible=!string.IsNullOrWhiteSpace(instructions.ShortInstruction);
-            _safetyInstruction.Text=instructions.SafetyInstruction;
-            _safetyInstruction.IsVisible=!string.IsNullOrWhiteSpace(instructions.SafetyInstruction);
-            if(_descriptionItem!=displayed.Id)
+            if(_instructionCache.TryRefresh(displayed,cueDefinition,transition||preparing,out var instructions))
             {
-                _descriptionItem=displayed.Id;
+                _nextGuideTitle.Text=instructions.Title;
+                _shortInstruction.Text=instructions.ShortInstruction;
+                _shortInstruction.IsVisible=!string.IsNullOrWhiteSpace(instructions.ShortInstruction);
+                _safetyInstruction.Text=instructions.SafetyInstruction;
+                _safetyInstruction.IsVisible=!string.IsNullOrWhiteSpace(instructions.SafetyInstruction);
                 _nextGuideText.Text=instructions.Description;
             }
         }
