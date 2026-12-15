@@ -9,6 +9,9 @@ public sealed class WorkoutPlaybackLifecycle
     public bool RecoveryInterrupted { get; private set; }
     public bool RequiresExplicitResume { get; private set; }
 
+    /// <summary>Changes on interruption, even if a foreground event clears the background flag.</summary>
+    public long InterruptionVersion { get; private set; }
+
     public bool CanContinue(DateOnly startedOn, DateOnly today) =>
         WorkoutDay.CanContinueOpenSession(startedOn, today, LeftPlayer,
             StandardBackgrounded || RecoveryInterrupted || RequiresExplicitResume);
@@ -22,19 +25,42 @@ public sealed class WorkoutPlaybackLifecycle
 
     public void Disappear(bool canPause)
     {
-        if (canPause) RequiresExplicitResume = true;
+        if (canPause)
+        {
+            RequiresExplicitResume = true;
+            InterruptionVersion++;
+        }
     }
 
     public void BackgroundStandard()
     {
         StandardBackgrounded = true;
         RequiresExplicitResume = true;
+        InterruptionVersion++;
     }
 
     public void ForegroundStandard() => StandardBackgrounded = false;
     public void ResumeExplicitly() => RequiresExplicitResume = false;
-    public void InterruptRecovery() => RecoveryInterrupted = true;
+
+    /// <summary>Do not let a stale asynchronous resume undo a newer interruption.</summary>
+    public bool TryResumeExplicitly(long expectedVersion)
+    {
+        if (expectedVersion != InterruptionVersion || StandardBackgrounded || RecoveryInterrupted || LeftPlayer)
+            return false;
+        ResumeExplicitly();
+        return true;
+    }
+
+    public void InterruptRecovery()
+    {
+        RecoveryInterrupted = true;
+        InterruptionVersion++;
+    }
     public void AcknowledgeRecoveryInterruption() => RecoveryInterrupted = false;
-    public void Leave() => LeftPlayer = true;
+    public void Leave()
+    {
+        LeftPlayer = true;
+        InterruptionVersion++;
+    }
     public void CancelLeave() => LeftPlayer = false;
 }

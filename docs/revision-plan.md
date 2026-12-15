@@ -57,3 +57,10 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Use one shared reward rollback transaction for item completion, workout completion and Pass redemption; preserve live item references and restore the cursor and directional target on failure.
 - Advance expired preparation/transition/directional countdowns within a serialized persistence operation; restore the previous phase, cursor and timer if the save fails. MAUI blocks other user actions while the transition is being persisted.
 - Add six failure/retry/rejection regression cases. CI verification pending; full UI event serialization and lifecycle persistence validation remain open.
+
+## Checkpoint — pause/resume command safety
+
+- Serialize pause/resume UI commands with the existing busy flag; pause before persistence and resume only after successful checkpoint and lifecycle revalidation.
+- Introduce a transient interruption version so a pending resume cannot override a newer background, disappear or exit event, even after foreground return.
+- Handle failed final recovery persistence by restarting the uninterrupted block and observing checkpoint failure; validate live status and item index before resolution.
+- Add six isolated interruption/version tests. Device verification and CI remain pending; broader MVVM and lifecycle concurrency audit remain open.
