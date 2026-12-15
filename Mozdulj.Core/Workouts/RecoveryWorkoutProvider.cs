@@ -13,7 +13,7 @@ public static class RecoveryWorkoutProvider
     public static async Task<Workout> GetAsync(LocalData data, ExerciseCatalog catalog, DateOnly day,
         string? recoverySource, Func<Task> saveAsync)
     {
-        var key=day.ToString("yyyy-MM-dd");
+        var key=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var plan=data.Plans.FirstOrDefault(p=>p.Date==key);
         // Recovery is independent of the ability to compose standard sessions.
         var guided=RelaxationAudioReferences.SessionSource(data.Preferences,data.ApplicationLanguage,recoverySource)==RelaxationAudioReferences.BuiltIn;
