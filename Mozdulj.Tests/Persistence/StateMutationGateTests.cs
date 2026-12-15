@@ -54,4 +54,32 @@ public sealed class StateMutationGateTests
         gate.Dispose();
         await Assert.ThrowsAsync<ObjectDisposedException>(() => gate.RunAsync(() => Task.CompletedTask));
     }
+    [Fact]
+    public async Task ClosingOuterGateAllowsAdmittedTransactionsToUseDependentGate()
+    {
+        using var outer = new StateMutationGate();
+        using var inner = new StateMutationGate();
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var mutation = outer.RunAsync(async () =>
+        {
+            await release.Task;
+            return await inner.RunAsync(() => Task.FromResult(42));
+        });
+        async Task CloseBothAsync()
+        {
+            await outer.CloseAsync();
+            await inner.CloseAsync();
+        }
+        var closing = CloseBothAsync();
+        try
+        {
+            Assert.False(closing.IsCompleted);
+            await Assert.ThrowsAsync<ObjectDisposedException>(() => outer.RunAsync(() => Task.CompletedTask));
+            Assert.Equal(7, await inner.RunAsync(() => Task.FromResult(7)));
+        }
+        finally { release.TrySetResult(true); }
+        Assert.Equal(42, await mutation.WaitAsync(TimeSpan.FromSeconds(5)));
+        await closing.WaitAsync(TimeSpan.FromSeconds(5));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => inner.RunAsync(() => Task.CompletedTask));
+    }
 }
