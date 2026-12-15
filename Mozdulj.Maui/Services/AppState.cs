@@ -589,35 +589,9 @@ public sealed class AppState
         return WorkoutProgressTransaction.RunAsync(Data,workout,null,()=>FinishWorkoutOnDayAsync(workout,day));
     }
 
-    private async Task FinishWorkoutOnDayAsync(Workout workout,DateOnly finishedOn)
+    private async Task FinishWorkoutOnDayAsync(Workout workout, DateOnly finishedOn)
     {
-        if(!WorkoutDay.CanPlay(Data,workout,finishedOn) || workout.Status!="in_progress")
-            throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
-        if (workout.Kind == "recovery")
-        {
-            var today = finishedOn.ToString("yyyy-MM-dd");
-            var saved = Data.Plans.FirstOrDefault(x => x.Date == today)?.RecoveryWorkout;
-            if (saved is null || saved.Id != workout.Id || !RecoveryRoutine.IsValid(workout) ||
-                workout.RemainingSeconds != 0 || workout.Items[0].Status != "completed")
-                throw new InvalidOperationException(AppLocalization.Text("Validation014"));
-        }
-        workout.FinishedLocalDate = finishedOn.ToString("yyyy-MM-dd");
-        workout.Status = (workout.Kind=="recovery" ? workout.Items.All(x=>x.Status=="completed") :
-            PassRewards.IsFullyResolved(Data,workout)) ? "completed"
-            : workout.Items.Any(x => x.Status == "completed") ? "partial" : "cancelled";
-        if (workout.Kind == "recovery" && workout.Status == "completed")
-        {
-            var date = finishedOn.ToString("yyyy-MM-dd");
-            if (!Data.RecoveryDates.Contains(date)) Data.RecoveryDates.Add(date);
-        }
-        else if (workout.Kind != "recovery" && workout.Status is ("completed" or "partial"))
-        {
-            // Commit active-day effects only once the routine is genuinely closed.
-            WeeklyGoalTracker.RecordIfReached(Data, finishedOn);
-            var month = MonthlyChallengePlanner.EnsureMonth(Data, Catalog, finishedOn);
-            MonthlyChallengePlanner.UpdateAwards(Data, Catalog, month);
-        }
-        Rewards.UnlockAchievements(Data, finishedOn);
+        WorkoutCompletion.Finish(Data, Catalog, workout, finishedOn);
         await SaveAsync();
     }
 
