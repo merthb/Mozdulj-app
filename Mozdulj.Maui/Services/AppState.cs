@@ -50,47 +50,8 @@ public sealed class AppState
                 throw new InvalidDataException("Catalog archive does not match active aliases.");
         }
         (Data, readFromBackup) = await LocalUserStore.LoadAsync(UserPath, Data);
-        var needsInitialSave = readFromBackup || !File.Exists(UserPath) || Data.SchemaVersion < LocalDataMigrations.CurrentVersion;
-        var previousLanguage = Data.ApplicationLanguage;
-        var oldFocus = Data.Preferences?.FocusRegions?.ToArray() ?? [];
-        var oldDeferredFocus = Data.DeferredTodayPreferences?.FocusRegions?.ToArray() ?? [];
-        Data = LocalDataMigrations.Upgrade(Data);
-        if (!oldFocus.SequenceEqual(Data.Preferences.FocusRegions) ||
-            !oldDeferredFocus.SequenceEqual(Data.DeferredTodayPreferences?.FocusRegions ?? [])) needsInitialSave = true;
-        if (previousLanguage != Data.ApplicationLanguage) needsInitialSave = true;
-        AppLocalization.Apply(Data.ApplicationLanguage);
-        if(CatalogArchiveMigration.Apply(_baseCatalog,Data,File.Exists(UserPath) || readFromBackup))
-            needsInitialSave=true;
-        if (_baseCatalog.CatalogVersion == bundledVersion &&
-            Data.AppliedBuiltInCatalogVersion < bundledVersion)
-        {
-            // One-time, release-authored reset policy; tracked in USER data, not just
-            // the catalog file, so an interrupted update remains recoverable.
-            if (_baseCatalog.ResetContentOverridesOnUpgrade.Count>0)
-                Data.BuiltInContentOverrides.RemoveAll(x =>
-                    _baseCatalog.ResetContentOverridesOnUpgrade.Contains(x.ExerciseId));
-            Data.AppliedBuiltInCatalogVersion=bundledVersion;
-            needsInitialSave = true;
-        }
-        // v0.9: migrate existing lifetime XP without resetting the player's history.
-        Data.UnlockedBadgeIds ??= [];
-        Data.RewardProgress ??= new RewardProgress();
-        var oldMilestones = Data.UnlockedBadgeIds.Count;
-        Rewards.ApplyXpMilestones(Data);
-        if(Data.UnlockedBadgeIds.Count!=oldMilestones) needsInitialSave=true;
-        if(Data.OnboardingCompleted && Rewards.ProtectMissedDays(Data, Today)>0) needsInitialSave=true;
-        var badgeCount = Data.UnlockedBadgeIds.Count;
-        Rewards.UnlockAchievements(Data, Today);
-        if(Data.UnlockedBadgeIds.Count!=badgeCount) needsInitialSave=true;
-        Catalog = ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog, Data);
-        // Persist this month's targets BEFORE users start adding completions.
-        if(Data.OnboardingCompleted)
-        {
-            var hadMonthly = Data.MonthlyChallenges.Any(x=>x.Year==Today.Year && x.Month==Today.Month);
-            var monthly=MonthlyChallengePlanner.EnsureMonth(Data, Catalog, Today);
-            if(!hadMonthly) needsInitialSave=true;
-            if(MonthlyChallengePlanner.UpdateAwards(Data, Catalog, monthly)) needsInitialSave=true;
-        }
+        (Data, Catalog, var needsInitialSave) = UserStartupMigration.Apply(Data, _baseCatalog, bundledVersion,
+            File.Exists(UserPath), readFromBackup);
         if (needsInitialSave) await SaveAsync(readFromBackup);
 #if ANDROID
         await Microsoft.Maui.ApplicationModel.MainThread.InvokeOnMainThreadAsync(() =>
