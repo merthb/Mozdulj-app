@@ -8,7 +8,7 @@ using System.Diagnostics;
 
 namespace Mozdulj.Maui.Pages;
 
-public sealed class WorkoutPlayerPage : ContentPage
+public sealed class WorkoutPlayerPage : ContentPage, IDisposable
 {
     private readonly AppState _state;
     private readonly Workout _workout;
@@ -81,7 +81,9 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool _instructionsOpen;
     private readonly Button _instructionsToggle=UI.SubtleAction("");
     private readonly ScrollView _instructionsScroll=new(){HeightRequest=128,IsVisible=false};
-    private bool _pageActive;
+    private bool _pageActive, _disposed, _wasParented;
+    private EventHandler<WebNavigatedEventArgs>? _guideNavigated;
+    private readonly StateMutationGate _guideGate=new();
     private readonly WorkoutInstructionCache _instructionCache=new();
     private string? _guideLoadedItem;
     private long _guideNavigationVersion;
@@ -120,7 +122,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         NavigationPage.SetHasNavigationBar(this,false);
         _timer=Dispatcher.CreateTimer();
         _timer.Interval=TimeSpan.FromSeconds(1);
-        _timer.Tick+=async (_,_)=>await SafeTickAsync();
+        _timer.Tick+=OnTimerTick;
         if (workout.Kind == WorkoutKinds.Recovery && workout.Status == WorkoutStatuses.InProgress)
             RecoveryRoutine.Restart(workout);
         _index=Math.Clamp(workout.CurrentIndex,0,Math.Max(0,workout.Items.Count-1));
@@ -216,6 +218,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if(_disposed)return;
         _pageActive=true;
         if (_lifecycleWindow != Window)
         {
@@ -269,7 +272,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                         await RestartRecoveryAsync();
                         await DisplayAlertAsync(AppLocalization.Text("GuidedAudioError"),
                             AppLocalization.Text("GuidedAudioErrorHelp"),AppLocalization.Text("OK"));
-                        await _originNavigation.PopModalAsync();
+                        await PopPlayerAsync();
                         return;
                     }
                 }
@@ -302,6 +305,12 @@ public sealed class WorkoutPlayerPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        SuspendPage();
+    }
+
+    private void SuspendPage()
+    {
+        if(!_pageActive)return;
         if (_lifecycleWindow is not null)
         {
             _lifecycleWindow.Stopped -= OnWindowStopped;
@@ -329,6 +338,7 @@ public sealed class WorkoutPlayerPage : ContentPage
 
     private void OnWindowStopped(object? sender, EventArgs e)
     {
+        if(_disposed||!_pageActive)return;
         // Leaving the app during recovery also interrupts the continuous block.
         // The next entry must start from 10:00, even when Android kept this page alive.
         if(_finished)return;
@@ -354,6 +364,7 @@ public sealed class WorkoutPlayerPage : ContentPage
 
     private async void OnWindowResumed(object? sender, EventArgs e)
     {
+        if(_disposed||!_pageActive)return;
         if(DayExpired && !_finished)
         {
             // If persistence is still running, retry expiry on the next timer tick.
@@ -391,7 +402,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             await DisplayAlertAsync(AppLocalization.Text("WorkoutUi166"),
                 AppLocalization.Text("WorkoutUi167"),
                 AppLocalization.Text("OK"));
-            await _originNavigation.PopModalAsync();
+            await PopPlayerAsync();
         }
         catch(Exception ex)
         {
@@ -470,7 +481,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _paused=true;_timer.Stop();StopSessionAudio();
                 _lifecycle.InterruptRecovery();
                 await RestartRecoveryAsync();
-                await _originNavigation.PopModalAsync();
+                await PopPlayerAsync();
                 return;
             }
             // Standard playback must not count the time spent deciding.
@@ -487,7 +498,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _timer.Stop();StopSessionAudio();
                 await SaveSessionAsync();
                 _lifecycle.Leave();
-                try { await _originNavigation.PopModalAsync(); }
+                try { await PopPlayerAsync(); }
                 catch { _lifecycle.CancelLeave(); throw; }
             }
             else if(choice==close && !DayExpired)
@@ -523,11 +534,12 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         else if(!alreadyFinalized)await _state.FinishWorkoutAsync(_workout,_sessionDay);
         _finished=true;
+        if(_disposed)return;
         RefreshGuide();
         DeviceDisplay.Current.KeepScreenOn=false;
         var result=new WorkoutResultPage(_state,_workout,async ()=>{
             await _originNavigation.PopModalAsync();
-            await _originNavigation.PopModalAsync();
+            await PopPlayerAsync();
             await _originNavigation.PopToRootAsync();
         },_rewardStart,_replay);
         await _originNavigation.PushModalAsync(result,animated:true);
@@ -543,7 +555,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(_workout.Kind==WorkoutKinds.Recovery)await RestartRecoveryAsync();
             else await SaveSessionAsync();
             await DisplayAlertAsync(AppLocalization.Text("WorkoutDayEnded"),AppLocalization.Text("WorkoutDayEndedHint"),AppLocalization.Text("OK"));
-            await _originNavigation.PopModalAsync();
+            await PopPlayerAsync();
         }
         catch(Exception ex)
         {
@@ -553,9 +565,11 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
     }
 
+    private async void OnTimerTick(object? sender,EventArgs e)=>await SafeTickAsync();
+
     private async Task SafeTickAsync()
     {
-        if(_tickRunning)return;
+        if(_disposed||_tickRunning)return;
         _tickRunning=true;
         try { await OnTickAsync(); }
         catch(Exception ex)
@@ -711,18 +725,20 @@ public sealed class WorkoutPlayerPage : ContentPage
     }
     private void ToggleGuide()
     {
+        if(_disposed)return;
         _guideOpen=!_guideOpen;
         Preferences.Default.Set("workout_guide_visible",_guideOpen);
         RefreshGuide();
     }
     private void EnsureGuide()
     {
+        if(_disposed)return;
         if(_guideWeb is null)
         {
             var web=new WebView{HeightRequest=260,HorizontalOptions=LayoutOptions.Fill};
             _guideWeb=web;
             _guideHost.Children.Add(web);
-            web.Navigated+=async (_,e)=>
+            _guideNavigated=async (_,e)=>
             {
                 if(!ReferenceEquals(_guideWeb,web))return;
                 var version=++_guideNavigationVersion;
@@ -730,6 +746,9 @@ public sealed class WorkoutPlayerPage : ContentPage
                 if(e.Result!=WebNavigationResult.Success){GuideFailed();return;}
                 try
                 {
+                    await _guideGate.RunAsync(async ()=>
+                    {
+                    if(!IsCurrentGuide(web,version))return;
                     await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Theme(UI.IsDark,UI.HighContrast));
                     if(!IsCurrentGuide(web,version))return;
                     await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Language(AppLocalization.Language));
@@ -738,20 +757,62 @@ public sealed class WorkoutPlayerPage : ContentPage
                     if(!IsCurrentGuide(web,version))return;
                     if(!WorkoutGuideBridge.IsSuccess(result)){GuideFailed();return;}
                     _guideReady=true;RefreshGuide();
+                    });
                 }
                 catch{if(IsCurrentGuide(web,version))GuideFailed();}
             };
+            web.Navigated+=_guideNavigated;
             web.Source="rig3d/index.html";
         }
     }
     private void GuideFailed()
     {
-        _guideNavigationVersion++;
-        _guideReady=false;_guideOpen=false;_guideLoadedItem=null;
-        if(_guideWeb is not null)_guideHost.Children.Remove(_guideWeb);
-        _guideWeb=null;_guideHost.IsVisible=false;
+        ReleaseGuide();
+        _guideOpen=false;
         _guideToggle.Text=AppLocalization.IsEnglish?"Retry 3D guide":"3D útmutató újrapróbálása";
     }
+    private void ReleaseGuide()
+    {
+        _guideNavigationVersion++;
+        _guideReady=false;_guidePending=false;_guideLoadedItem=null;
+        var web=_guideWeb;
+        _guideWeb=null;_guideHost.IsVisible=false;
+        if(web is null)return;
+        if(_guideNavigated is not null)web.Navigated-=_guideNavigated;
+        _guideNavigated=null;
+        web.IsVisible=false;
+        _=_guideGate.RunAsync(async ()=>
+        {
+            await RigWebViewCleanup.ReleaseAsync(web);
+            _guideHost.Children.Remove(web);
+        });
+    }
+
+    protected override void OnParentSet()
+    {
+        base.OnParentSet();
+        if(Parent is not null){_wasParented=true;return;}
+        if(_wasParented)Dispose();
+    }
+
+    /// <summary>Final removal only. Temporary invisibility retains resumable playback.</summary>
+    public void Dispose()
+    {
+        if(_disposed)return;
+        SuspendPage();
+        _disposed=true;
+        _timer.Stop();_timer.Tick-=OnTimerTick;
+        _audio.Dispose();
+        ReleaseGuide();
+        _guideGate.Dispose();
+    }
+
+    private async Task PopPlayerAsync()
+    {
+        await _originNavigation.PopModalAsync();
+        Dispose();
+    }
+
     private WorkoutGuideTiming? GuideTiming(WorkoutItem? item)
     {
         if(item is null)return null;
@@ -777,6 +838,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     }
     private void RefreshGuide()
     {
+        if(_disposed)return;
         var item=DisplayGuideItem();
         var timing=GuideTiming(item);
         var hasRig=item is not null&&_state.FindWorkoutExercise(item.ExerciseId)?.Pose.Rig3D is not null;
@@ -802,6 +864,8 @@ public sealed class WorkoutPlayerPage : ContentPage
         long version=0;
         try
         {
+            await _guideGate.RunAsync(async ()=>
+            {
             while(_guidePending&&_guideReady&&_guideWeb is { } web)
             {
                 activeWeb=web;version=_guideNavigationVersion;
@@ -831,12 +895,14 @@ public sealed class WorkoutPlayerPage : ContentPage
                 if(!IsCurrentGuide(web,version)||!_guideReady)continue;
                 if(!WorkoutGuideBridge.IsSuccess(applied)){GuideFailed();return;}
             }
+            });
         }
         catch{if(activeWeb is not null&&IsCurrentGuide(activeWeb,version))GuideFailed();}
-        finally{_guideUpdating=false;if(_guidePending&&_guideReady)_=UpdateGuideAsync();}
+        finally{_guideUpdating=false;if(!_disposed&&_guidePending&&_guideReady)_=UpdateGuideAsync();}
     }
     private void Refresh()
     {
+        if(_disposed)return;
         var presentation=WorkoutPlaybackPresentation.Create(_workout,_index);
         if(presentation is null)
         {
