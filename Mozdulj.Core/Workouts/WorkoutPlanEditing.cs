@@ -31,7 +31,7 @@ public static class WorkoutPlanEditing
     public static int Remove(ExerciseCatalog catalog, Workout workout, WorkoutItem item)
     {
         RequirePlanned(workout);
-        if(!workout.Items.Contains(item) || item.Status!="pending")
+        if(!workout.Items.Contains(item) || item.Status!=WorkoutItemStatuses.Pending)
             throw new InvalidOperationException(AppLocalization.Text("Validation075"));
         if(item.IsRequired)
             throw new InvalidOperationException(AppLocalization.Text("Validation076"));
@@ -51,7 +51,7 @@ public static class WorkoutPlanEditing
 
     private static void RequirePlanned(Workout workout)
     {
-        if(workout.Kind=="recovery" || workout.Status!="planned" || workout.Items.Any(x=>x.Status!="pending"))
+        if(workout.Kind==WorkoutKinds.Recovery || workout.Status!=WorkoutStatuses.Planned || workout.Items.Any(x=>x.Status!=WorkoutItemStatuses.Pending))
             throw new InvalidOperationException(AppLocalization.Text("Validation078"));
     }
     private static void ResetTransitions(Workout workout)
