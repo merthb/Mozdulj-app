@@ -60,27 +60,29 @@ public sealed class AppState
 #endif
     }
 
-    public async Task SetNicknameAsync(string? value)
-    {
-        var previous=Data.Preferences.Nickname;
-        Data.Preferences.Nickname=ProfileNickname.Normalize(value);
-        try { await SaveAsync(); }
-        catch { Data.Preferences.Nickname=previous; throw; }
-    }
+    public Task SetNicknameAsync(string? value) =>
+        _mutations.RunAsync(async () =>
+        {
+            var previous=Data.Preferences.Nickname;
+            Data.Preferences.Nickname=ProfileNickname.Normalize(value);
+            try { await SaveAsync(); }
+            catch { Data.Preferences.Nickname=previous; throw; }
+        });
 
-    public async Task SetApplicationLanguageAsync(string language)
-    {
-        if (!AppLanguage.IsSupported(language)) throw new ArgumentOutOfRangeException(nameof(language));
-        if (Data.ApplicationLanguage == language) { AppLocalization.Apply(language); return; }
-        var previous = Data.ApplicationLanguage;
-        Data.ApplicationLanguage = language;
-        try { await SaveAsync(); }
-        catch { Data.ApplicationLanguage = previous; throw; }
-        AppLocalization.Apply(language);
-#if ANDROID
-        Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.RefreshChannelLanguage(language);
-#endif
-    }
+    public Task SetApplicationLanguageAsync(string language) =>
+        _mutations.RunAsync(async () =>
+        {
+            if (!AppLanguage.IsSupported(language)) throw new ArgumentOutOfRangeException(nameof(language));
+            if (Data.ApplicationLanguage == language) { AppLocalization.Apply(language); return; }
+            var previous = Data.ApplicationLanguage;
+            Data.ApplicationLanguage = language;
+            try { await SaveAsync(); }
+            catch { Data.ApplicationLanguage = previous; throw; }
+            AppLocalization.Apply(language);
+    #if ANDROID
+            Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.RefreshChannelLanguage(language);
+    #endif
+        });
 
     private void RequireSetup()
     {
@@ -89,25 +91,28 @@ public sealed class AppState
     }
 
     /// <summary>Only an explicit first-run Save unlocks the daily plan and monthly goals.</summary>
-    public async Task CompleteInitialSetupAsync(UserPreferences chosen)
-    {
-        var previousPreferences = Data.Preferences;
-        Data.Preferences = ProfileSetup.CreatePreferences(Data, Catalog, chosen);
-        Data.OnboardingCompleted = true;
-        try
+    public Task CompleteInitialSetupAsync(UserPreferences chosen) =>
+        _mutations.RunAsync(async () =>
         {
-            await SaveAsync();
-        }
-        catch
-        {
-            Data.Preferences = previousPreferences;
-            Data.OnboardingCompleted = false;
-            throw;
-        }
-        // Only after the successful save may the normal Today/Challenges pages create data.
-    }
+            var previousPreferences = Data.Preferences;
+            Data.Preferences = ProfileSetup.CreatePreferences(Data, Catalog, chosen);
+            Data.OnboardingCompleted = true;
+            try
+            {
+                await SaveAsync();
+            }
+            catch
+            {
+                Data.Preferences = previousPreferences;
+                Data.OnboardingCompleted = false;
+                throw;
+            }
+            // Only after the successful save may the normal Today/Challenges pages create data.
+        });
 
-    public async Task<MonthlyChallengeSet> GetMonthlyChallengesAsync()
+    public Task<MonthlyChallengeSet> GetMonthlyChallengesAsync() => _mutations.RunAsync(GetMonthlyChallengesCoreAsync);
+
+    private async Task<MonthlyChallengeSet> GetMonthlyChallengesCoreAsync()
     {
         RequireSetup();
         var today = Today;
@@ -118,52 +123,55 @@ public sealed class AppState
         return set;
     }
 
-    public async Task<DailyPlan> GetTodayAsync()
-    {
-        RequireSetup();
-        var today = Today;
-        await GetMonthlyChallengesAsync();
-        // Process only *elapsed* missed days; never take XP away.
-        if (Rewards.ProtectMissedDays(Data, today) > 0)
-            await SaveAsync();
-        return await DailyPlanProvider.GetAsync(Data, Catalog, today, _generator, () => SaveAsync());
-    }
+    public Task<DailyPlan> GetTodayAsync() =>
+        _mutations.RunAsync(async () =>
+        {
+            RequireSetup();
+            var today = Today;
+            await GetMonthlyChallengesCoreAsync();
+            // Process only *elapsed* missed days; never take XP away.
+            if (Rewards.ProtectMissedDays(Data, today) > 0)
+                await SaveAsync();
+            return await DailyPlanProvider.GetAsync(Data, Catalog, today, _generator, () => SaveAsync());
+        });
 
 
     /// <summary>
     /// Regenerate today's offers ONLY after an explicit profile confirmation. Already
     /// started/completed workouts and their completion records are never touched.
     /// </summary>
-    public async Task<int> ApplySettingsToUnstartedTodayAsync()
-    {
-        var date=Today;
-        var rebuilt = ProfilePlanRefresh.Rebuild(Data, Catalog, date, _generator);
-        if (rebuilt > 0) await SaveAsync();
-        return rebuilt;
-    }
+    public Task<int> ApplySettingsToUnstartedTodayAsync() =>
+        _mutations.RunAsync(async () =>
+        {
+            var date=Today;
+            var rebuilt = ProfilePlanRefresh.Rebuild(Data, Catalog, date, _generator);
+            if (rebuilt > 0) await SaveAsync();
+            return rebuilt;
+        });
 
     /// <summary>Transactional profile update. Today's unstarted workouts and the
     /// current month's challenge set are changed only if the user opted in.</summary>
-    public async Task<(int RebuiltWorkouts, bool RebuiltMonth)> UpdatePreferencesAsync(
-        UserPreferences chosen, bool? applyToday, bool replaceCurrentMonth)
-    {
-        RequireSetup();
-        ProfileUpdate.Validate(chosen);
-        var oldJson=JsonSerializer.Serialize(Data,CatalogCodec.JsonOptions);
-        var day=Today;
-        int rebuilt=0;
-        try
+    public Task<(int RebuiltWorkouts, bool RebuiltMonth)> UpdatePreferencesAsync(
+        UserPreferences chosen, bool? applyToday, bool replaceCurrentMonth) =>
+        _mutations.RunAsync(async () =>
         {
-            rebuilt = ProfileUpdate.Apply(Data, Catalog, chosen, applyToday, replaceCurrentMonth, day, _generator);
-            await SaveAsync();
-            return (rebuilt,replaceCurrentMonth);
-        }
-        catch
-        {
-            Data=JsonSerializer.Deserialize<LocalData>(oldJson,CatalogCodec.JsonOptions)!;
-            throw;
-        }
-    }
+            RequireSetup();
+            ProfileUpdate.Validate(chosen);
+            var oldJson=JsonSerializer.Serialize(Data,CatalogCodec.JsonOptions);
+            var day=Today;
+            int rebuilt=0;
+            try
+            {
+                rebuilt = ProfileUpdate.Apply(Data, Catalog, chosen, applyToday, replaceCurrentMonth, day, _generator);
+                await SaveAsync();
+                return (rebuilt,replaceCurrentMonth);
+            }
+            catch
+            {
+                Data=JsonSerializer.Deserialize<LocalData>(oldJson,CatalogCodec.JsonOptions)!;
+                throw;
+            }
+        });
 
     /// <summary>Keep today's saved time/difficulty/equipment snapshot when the user
     /// declined applying new profile settings to today's already offered plans.</summary>
@@ -246,13 +254,14 @@ public sealed class AppState
         Data.UserExercises.FirstOrDefault(e=>e.Exercise.Id==id)?.Exercise ??
         _archivedExercises.GetValueOrDefault(id);
 
-    public async Task AcknowledgeCatalogUpgradeAsync()
-    {
-        if(Data.CatalogUpgradeNoticePending!=true) return;
-        Data.CatalogUpgradeNoticePending=null;
-        try { await SaveAsync(); }
-        catch { Data.CatalogUpgradeNoticePending=true; throw; }
-    }
+    public Task AcknowledgeCatalogUpgradeAsync() =>
+        _mutations.RunAsync(async () =>
+        {
+            if(Data.CatalogUpgradeNoticePending!=true) return;
+            Data.CatalogUpgradeNoticePending=null;
+            try { await SaveAsync(); }
+            catch { Data.CatalogUpgradeNoticePending=true; throw; }
+        });
 
     public IReadOnlyList<Exercise> GetReplacementCandidates(Workout workout, WorkoutItem item) =>
         _customization.Alternatives(Catalog, PreferencesForWorkout(workout), workout, item, EffectiveFavoriteIds);
@@ -327,12 +336,13 @@ public sealed class AppState
 
     /// <summary>Creates the day's recovery workout only when requested, then keeps its
     /// progress and timer in the same persisted daily plan as the regular sessions.</summary>
-    public async Task<Workout> GetRecoveryWorkoutAsync(string? recoverySource=null)
-    {
-        RequireSetup();
-        var day = Today;
-        return await RecoveryWorkoutProvider.GetAsync(Data, Catalog, day, recoverySource, () => SaveAsync());
-    }
+    public Task<Workout> GetRecoveryWorkoutAsync(string? recoverySource=null) =>
+        _mutations.RunAsync(async () =>
+        {
+            RequireSetup();
+            var day = Today;
+            return await RecoveryWorkoutProvider.GetAsync(Data, Catalog, day, recoverySource, () => SaveAsync());
+        });
 
     /// <summary>Writes library changes to user-data.json. Built-in definitions remain immutable.</summary>
     private async Task ChangeLibraryAsync(Action action, IReadOnlyCollection<string> affectedIds, bool rebuildPlans=true)
@@ -358,18 +368,20 @@ public sealed class AppState
     /// Saves only the 3D pose, preserving all existing text, metadata and the
     /// current status. Used when editing directly from the catalog 3D viewer.
     /// </summary>
-    public async Task SaveExercisePoseAsync(string exerciseId, MotionPose pose)
-    {
-        if (_baseCatalog.Exercises.Any(x => x.Id == exerciseId) || _archivedExercises.ContainsKey(exerciseId))
-            throw new InvalidOperationException(AppLocalization.IsEnglish ? "Built-in exercises are read-only." : "Az alapgyakorlatok nem szerkeszthetők.");
+    public Task SaveExercisePoseAsync(string exerciseId, MotionPose pose) =>
+        _mutations.RunAsync(async () =>
+        {
+            if (_baseCatalog.Exercises.Any(x => x.Id == exerciseId) || _archivedExercises.ContainsKey(exerciseId))
+                throw new InvalidOperationException(AppLocalization.IsEnglish ? "Built-in exercises are read-only." : "Az alapgyakorlatok nem szerkeszthetők.");
 
-        var existing = Data.UserExercises.FirstOrDefault(x =>
-            x.Exercise.Id == exerciseId && x.Status != LibraryStatuses.Archived)
-            ?? throw new InvalidOperationException(AppLocalization.Text("Validation016"));
-        var draft = ExerciseLibraryRules.Clone(existing.Exercise);
-        draft.Pose = BuiltInContentRules.ClonePose(pose);
-        await SaveCustomExerciseAsync(draft, existing.Status);
-    }
+            var existing = Data.UserExercises.FirstOrDefault(x =>
+                x.Exercise.Id == exerciseId && x.Status != LibraryStatuses.Archived)
+                ?? throw new InvalidOperationException(AppLocalization.Text("Validation016"));
+            var draft = ExerciseLibraryRules.Clone(existing.Exercise);
+            draft.Pose = BuiltInContentRules.ClonePose(pose);
+            CustomExerciseEditing.ValidateDraft(_baseCatalog, draft, existing.Status);
+            await ChangeLibraryAsync(() => CustomExerciseEditing.Save(Data, draft, existing.Status), [draft.Id]);
+        });
 
     /// <summary>Export backup with authenticated progression. The integrity key never leaves the device.</summary>
     public async Task<byte[]> ExportUserBackupAsync() =>
@@ -378,83 +390,89 @@ public sealed class AppState
     // Transient import feedback, intentionally excluded from user-data and backup schemas.
     public AudioRestoreCheck? LastAudioRestoreCheck { get; private set; }
 
-    public async Task RestoreUserBackupAsync(Stream stream, bool recoveryAfterReinstall = false)
-    {
-        var json = await BackupStreamReader.ReadAsync(stream);
-        // Never silently skip the per-installation HMAC. A lost key after an
-        // uninstall requires explicit emergency recovery confirmation in the UI.
-        var restored = recoveryAfterReinstall
-            ? LocalBackupCodec.RecoverAfterReinstall(json, _baseCatalog)
-            : LocalBackupCodec.Import(json, _baseCatalog, await BackupKeyStore.GetAsync());
-        BackupProgressMerge.Apply(restored, Data, recoveryAfterReinstall);
-        // Signature and catalog validation must finish before interpreting filesystem references.
-        // Save the report only after a successful transaction.
-        var audioCheck = RelaxationAudioReferences.Reconcile(
-            restored.Preferences, FileSystem.Current.AppDataDirectory);
-        var previous=Data;
-        if(Data.CatalogUpgradeNoticePending==true) restored.CatalogUpgradeNoticePending=true;
-        try
+    public Task RestoreUserBackupAsync(Stream stream, bool recoveryAfterReinstall = false) =>
+        _mutations.RunAsync(async () =>
         {
-            Data=restored;
-            Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
-            // A restore does not award again for thresholds already processed in the backup.
-            await SaveAsync();
-        }
-        catch
+            var json = await BackupStreamReader.ReadAsync(stream);
+            // Never silently skip the per-installation HMAC. A lost key after an
+            // uninstall requires explicit emergency recovery confirmation in the UI.
+            var restored = recoveryAfterReinstall
+                ? LocalBackupCodec.RecoverAfterReinstall(json, _baseCatalog)
+                : LocalBackupCodec.Import(json, _baseCatalog, await BackupKeyStore.GetAsync());
+            BackupProgressMerge.Apply(restored, Data, recoveryAfterReinstall);
+            // Signature and catalog validation must finish before interpreting filesystem references.
+            // Save the report only after a successful transaction.
+            var audioCheck = RelaxationAudioReferences.Reconcile(
+                restored.Preferences, FileSystem.Current.AppDataDirectory);
+            var previous=Data;
+            if(Data.CatalogUpgradeNoticePending==true) restored.CatalogUpgradeNoticePending=true;
+            try
+            {
+                Data=restored;
+                Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
+                // A restore does not award again for thresholds already processed in the backup.
+                await SaveAsync();
+            }
+            catch
+            {
+                Data=previous;
+                Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
+                throw;
+            }
+
+            // Persistence is the commit boundary. A platform-side failure must not
+            // restore stale in-memory data after the new data has been written.
+            LastAudioRestoreCheck = audioCheck;
+            AppLocalization.Apply(Data.ApplicationLanguage);
+    #if ANDROID
+            Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(Preferences);
+    #endif
+        });
+
+    public Task SetBuiltInEnabledAsync(string id, bool enabled) =>
+        _mutations.RunAsync(() =>
         {
-            Data=previous;
-            Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
-            throw;
-        }
+            ExerciseLibraryStatus.ValidateBuiltIn(_baseCatalog, id);
+            return ChangeLibraryAsync(() => ExerciseLibraryStatus.SetBuiltIn(Data, id, enabled), [id]);
+        });
 
-        // Persistence is the commit boundary. A platform-side failure must not
-        // restore stale in-memory data after the new data has been written.
-        LastAudioRestoreCheck = audioCheck;
-        AppLocalization.Apply(Data.ApplicationLanguage);
-#if ANDROID
-        Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(Preferences);
-#endif
-    }
+    public Task SaveCustomExerciseAsync(Exercise draft, string status) =>
+        _mutations.RunAsync(async () =>
+        {
+            CustomExerciseEditing.ValidateDraft(_baseCatalog, draft, status);
+            await ChangeLibraryAsync(() => CustomExerciseEditing.Save(Data, draft, status), [draft.Id]);
+        });
 
-    public Task SetBuiltInEnabledAsync(string id, bool enabled)
-    {
-        ExerciseLibraryStatus.ValidateBuiltIn(_baseCatalog, id);
-        return ChangeLibraryAsync(() => ExerciseLibraryStatus.SetBuiltIn(Data, id, enabled), [id]);
-    }
+    public Task ArchiveCustomExerciseAsync(string id) =>
+        _mutations.RunAsync(() =>
+        {
+            var record = ExerciseLibraryStatus.FindArchivable(Data, id);
+            return ChangeLibraryAsync(() => ExerciseLibraryStatus.Archive(Data, record, id), [id]);
+        });
 
-    public async Task SaveCustomExerciseAsync(Exercise draft, string status)
-    {
-        CustomExerciseEditing.ValidateDraft(_baseCatalog, draft, status);
-        await ChangeLibraryAsync(() => CustomExerciseEditing.Save(Data, draft, status), [draft.Id]);
-    }
-
-    public Task ArchiveCustomExerciseAsync(string id)
-    {
-        var record = ExerciseLibraryStatus.FindArchivable(Data, id);
-        return ChangeLibraryAsync(() => ExerciseLibraryStatus.Archive(Data, record, id), [id]);
-    }
-
-    public Task SetCustomEnabledAsync(string id, bool enabled)
-    {
-        var record = ExerciseLibraryStatus.FindToggleable(Data, id, enabled);
-        return ChangeLibraryAsync(() => ExerciseLibraryStatus.SetCustom(record, enabled), [id]);
-    }
+    public Task SetCustomEnabledAsync(string id, bool enabled) =>
+        _mutations.RunAsync(() =>
+        {
+            var record = ExerciseLibraryStatus.FindToggleable(Data, id, enabled);
+            return ChangeLibraryAsync(() => ExerciseLibraryStatus.SetCustom(record, enabled), [id]);
+        });
 
     /// <summary>Imports library envelope. append skips conflicts; merge updates own IDs;
     /// replace archives local own items, then imports the new ones. Never replaces built-ins.</summary>
-    public async Task<(int previous,int current)> ImportCatalogAsync(Stream input,string mode="merge")
-    {
-        var (package, discardedLegacyOverrides) = await ExerciseLibraryImport.ReadAsync(input, _baseCatalog, Data, mode);
-        var previous=Catalog.Exercises.Count;
-        var affected=Data.UserExercises.Select(e=>e.Exercise.Id)
-            .Concat(package.UserExercises.Select(x=>x.Exercise.Id))
-            .Concat(Data.DisabledBuiltInIds).Concat(package.DisabledBuiltInIds).ToHashSet(StringComparer.Ordinal);
-        await ChangeLibraryAsync(() =>
+    public Task<(int previous,int current)> ImportCatalogAsync(Stream input,string mode="merge") =>
+        _mutations.RunAsync(async () =>
         {
-            ExerciseLibraryImport.Apply(Data, package, mode, discardedLegacyOverrides);
-        },affected);
-        return(previous,Catalog.Exercises.Count);
-    }
+            var (package, discardedLegacyOverrides) = await ExerciseLibraryImport.ReadAsync(input, _baseCatalog, Data, mode);
+            var previous=Catalog.Exercises.Count;
+            var affected=Data.UserExercises.Select(e=>e.Exercise.Id)
+                .Concat(package.UserExercises.Select(x=>x.Exercise.Id))
+                .Concat(Data.DisabledBuiltInIds).Concat(package.DisabledBuiltInIds).ToHashSet(StringComparer.Ordinal);
+            await ChangeLibraryAsync(() =>
+            {
+                ExerciseLibraryImport.Apply(Data, package, mode, discardedLegacyOverrides);
+            },affected);
+            return(previous,Catalog.Exercises.Count);
+        });
 
     /// <summary>Self-contained one-file export with built-in snapshot, statuses and custom poses.</summary>
     public Task<byte[]> ExportCatalogBytesAsync() =>
