@@ -25,9 +25,9 @@ public static class WorkoutDay
     public static DateOnly Today => FromLocal(TimeProvider.System.GetLocalNow().DateTime);
     public static bool CanPlay(LocalData data,Workout workout,DateOnly day)
     {
-        if(workout.Status is not ("planned" or "in_progress"))return false;
+        if(workout.Status is not (WorkoutStatuses.Planned or WorkoutStatuses.InProgress))return false;
         var key=day.ToString("yyyy-MM-dd");
-        if(workout.Status=="in_progress" && !string.IsNullOrWhiteSpace(workout.StartedLocalDate) &&
+        if(workout.Status==WorkoutStatuses.InProgress && !string.IsNullOrWhiteSpace(workout.StartedLocalDate) &&
             workout.StartedLocalDate!=key)return false;
         return data.Plans.Any(p=>p.Date==key && (p.Workouts.Any(w=>ReferenceEquals(w,workout)) ||
             ReferenceEquals(p.RecoveryWorkout,workout)));
@@ -41,8 +41,8 @@ public static class WorkoutDay
 
     /// <summary>Only the current pending exercise of a live, same-day session may be resolved.</summary>
     public static bool CanResolveItem(LocalData data,Workout workout,WorkoutItem item,DateOnly day) =>
-        CanPlay(data,workout,day) && workout.Status=="in_progress" &&
-        workout.PlaybackPhase=="exercise" && item.Status=="pending" &&
+        CanPlay(data,workout,day) && workout.Status==WorkoutStatuses.InProgress &&
+        workout.PlaybackPhase=="exercise" && item.Status==WorkoutItemStatuses.Pending &&
         workout.CurrentIndex>=0 && workout.CurrentIndex<workout.Items.Count &&
         ReferenceEquals(workout.Items[workout.CurrentIndex],item);
 }
