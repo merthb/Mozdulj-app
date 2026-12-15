@@ -17,31 +17,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check-android:
-    name: Compile Android (no package) + regression
+  core-regression:
+    name: Core and offline 3D regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-
+    timeout-minutes: 30
     steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
       - name: Run offline 3D editor regression tests
         run: node --test Mozdulj.Tests/rig-editor.test.cjs
+      - name: Run recovery regression suite
+        run: dotnet run --project Mozdulj.Tests/Mozdulj.Tests.csproj --configuration Release -- --backup-recovery-only
+      - name: Run full regression suite
+        run: dotnet run --project Mozdulj.Tests/Mozdulj.Tests.csproj --configuration Release
 
-      - name: Set up Java
-        uses: actions/setup-java@v6
+  check-android:
+    name: Compile Android (no package)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-
-      - name: Set up .NET 10
-        uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-
-      - name: Run core regression tests
-        run: dotnet run --project Mozdulj.Tests/Mozdulj.Tests.csproj --configuration Release -- --backup-recovery-only
 
       - name: Install .NET MAUI Android workload
         run: dotnet workload install maui-android
