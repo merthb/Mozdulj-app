@@ -57,7 +57,7 @@ public sealed class WorkoutCustomization
         TargetSeconds=exercise.TargetSeconds,TimeTargets=TimedTargets.Clone(exercise.TimeTargets),EstimatedSeconds=exercise.EstimatedSeconds,
         RepTargets=exercise.RepTargets.Select(x=>new RepTarget
             {Code=x.Code,Label=x.Label,Count=x.Count}).ToList(),
-        Status="pending",IsRequired=false
+        Status=WorkoutItemStatuses.Pending,IsRequired=false
     };
 
     private static List<WorkoutItem>? ProjectedSwap(ExerciseCatalog catalog,Workout workout,
@@ -110,11 +110,11 @@ public sealed class WorkoutCustomization
 
     private static void EnsureEditable(Workout workout, WorkoutItem item)
     {
-        if (workout.Status != "planned")
+        if (workout.Status != WorkoutStatuses.Planned)
             throw new InvalidOperationException(AppLocalization.Text("Validation042"));
         if (item.IsRequired)
             throw new InvalidOperationException(AppLocalization.Text("Validation043"));
-        if (item.Status != "pending" || !workout.Items.Contains(item))
+        if (item.Status != WorkoutItemStatuses.Pending || !workout.Items.Contains(item))
             throw new InvalidOperationException(AppLocalization.Text("Validation044"));
     }
 }
