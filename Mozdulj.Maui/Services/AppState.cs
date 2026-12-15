@@ -430,49 +430,7 @@ public sealed class AppState
     {
         RequireSetup();
         var day = Today;
-        var key=day.ToString("yyyy-MM-dd");
-        var plan=Data.Plans.FirstOrDefault(p=>p.Date==key);
-        // Recovery is independent of the ability to compose standard sessions.
-        var guided=RelaxationAudioReferences.SessionSource(Preferences,Data.ApplicationLanguage,recoverySource)==RelaxationAudioReferences.BuiltIn;
-        if(plan is null)
-        {
-            plan=new DailyPlan {Date=key,CatalogVersion=Catalog.CatalogVersion,
-                RecoveryWorkout=RecoveryRoutine.Create(day,guided)};
-            Data.Plans.Add(plan);
-            try { await SaveAsync(); }
-            catch { Data.Plans.Remove(plan); throw; }
-        }
-        else if (plan.RecoveryWorkout is null)
-        {
-            plan.RecoveryWorkout = RecoveryRoutine.Create(day,guided);
-            try { await SaveAsync(); }
-            catch { plan.RecoveryWorkout=null; throw; }
-        }
-        else if (!RecoveryRoutine.IsValid(plan.RecoveryWorkout))
-        {
-            // A rövid életű v0.8 hatrészes formátumú mentések átvezetése.
-            var migrated = RecoveryRoutine.MigrateLegacy(plan.RecoveryWorkout, day);
-            if (migrated is null)
-                throw new InvalidDataException(AppLocalization.Text("Validation015"));
-            plan.RecoveryWorkout = migrated;
-            await SaveAsync();
-        }
-        // Unfinished sessions follow the currently selected language/audio source.
-        // Completed sessions keep their original duration and earned credit.
-        if(plan.RecoveryWorkout.Status!="completed" && RecoveryRoutine.IsGuided(plan.RecoveryWorkout)!=guided)
-        {
-            var replacement=RecoveryRoutine.Create(day,guided);
-            replacement.Id=plan.RecoveryWorkout.Id;
-            plan.RecoveryWorkout=replacement;
-            await SaveAsync();
-        }
-        // An earlier attempt that was interrupted or killed is never resumable.
-        if (plan.RecoveryWorkout.Status == "in_progress")
-        {
-            RecoveryRoutine.Restart(plan.RecoveryWorkout);
-            await SaveAsync();
-        }
-        return plan.RecoveryWorkout;
+        return await RecoveryWorkoutProvider.GetAsync(Data, Catalog, day, recoverySource, () => SaveAsync());
     }
 
     /// <summary>Writes library changes to user-data.json. Built-in definitions remain immutable.</summary>
