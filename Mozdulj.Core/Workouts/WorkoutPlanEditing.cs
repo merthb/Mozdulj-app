@@ -6,7 +6,7 @@ public static class WorkoutPlanEditing
     /// <summary>Only the current day's live, unstarted standard offer may be edited.
     /// Matching IDs are insufficient after a plan rebuild or profile restore.</summary>
     public static bool CanEdit(LocalData data,Workout workout,DateOnly day) =>
-        IsUnstarted(workout) && data.Plans.Any(p=>p.Date==day.ToString("yyyy-MM-dd") &&
+        IsUnstarted(workout) && data.Plans.Any(p=>p.Date==day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) &&
             p.Workouts.Any(w=>ReferenceEquals(w,workout)));
 
     public static void RequireCurrent(LocalData data,Workout workout,DateOnly day)
