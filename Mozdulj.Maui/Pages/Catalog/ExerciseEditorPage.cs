@@ -45,9 +45,7 @@ public sealed class ExerciseEditorPage : ContentPage
     private readonly string _rigDraftKey, _rigSourceHash;
     private Action<int>? _showStep;
     private Action? _refreshEstimate;
-    private bool _saving;
-    private bool _leaving;
-    private readonly string _initialSignature;
+    private readonly ExerciseEditorSession _session=new();
 
     public ExerciseEditorPage(AppState state, Exercise? current = null, bool open3dImmediately=false)
     {
@@ -96,7 +94,7 @@ public sealed class ExerciseEditorPage : ContentPage
             _englishSafety.Text = en.SafetyNote;
         }
         Fill();
-        _initialSignature=Signature();
+        _session.Initialize(Signature());
         NavigationPage.SetHasNavigationBar(this,false);
     }
 
@@ -121,11 +119,11 @@ public sealed class ExerciseEditorPage : ContentPage
 
     private async Task LeaveAsync()
     {
-        if(_saving||_leaving)return;
-        _leaving=true;
+        if(!_session.TryBeginLeave())return;
         try
         {
-            if(Signature()!=_initialSignature)
+            var discardDraft=false;
+            if(_session.HasChanges(Signature()))
             {
                 var save=AppLocalization.Text("WorkoutUi081");
                 var discard=AppLocalization.Text("EditorDiscardChanges");
@@ -133,23 +131,42 @@ public sealed class ExerciseEditorPage : ContentPage
                     AppLocalization.Text("Cancel"),discard,save);
                 if(choice==save){await Save(LibraryStatuses.Draft,fromLeave:true);return;}
                 if(choice!=discard)return;
-                Rig3DEditorPage.ClearDraft(_rigDraftKey);
+                discardDraft=true;
             }
             await Navigation.PopModalAsync();
+            if(discardDraft)Rig3DEditorPage.ClearDraft(_rigDraftKey);
         }
-        finally{_leaving=false;}
+        catch(Exception ex)
+        {
+            await DisplayAlertAsync(AppLocalization.Text("WorkoutUi174"),ex.Message,AppLocalization.Text("OK"));
+        }
+        finally{_session.EndLeave();}
     }
     protected override void OnAppearing()
     {
         base.OnAppearing();
         if (!_open3dImmediately || _opened3d) return;
         _opened3d=true;
-        Dispatcher.Dispatch(async () => await Navigation.PushAsync(new Rig3DEditorPage(_draft.Pose, pose =>
-        {
-            _draft.Pose=pose;
-            UpdateFigureInfo();
-        },draftKey:_rigDraftKey,sourceHash:_rigSourceHash)));
+        Dispatcher.Dispatch(async () => await OpenRigAsync());
     }
+    private async Task OpenRigAsync()
+    {
+        if(!_session.TryBeginRigNavigation())return;
+        try
+        {
+            await Navigation.PushAsync(new Rig3DEditorPage(_draft.Pose, pose=>
+            {
+                _draft.Pose=pose;
+                UpdateFigureInfo();
+            },draftKey:_rigDraftKey,sourceHash:_rigSourceHash));
+        }
+        catch(Exception ex)
+        {
+            await DisplayAlertAsync(AppLocalization.Text("WorkoutUi174"),ex.Message,AppLocalization.Text("OK"));
+        }
+        finally{_session.EndRigNavigation();}
+    }
+
     private static List<string> Csv(string? text) => (text??"").Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
         .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     private static List<string> Lines(string? text) => (text??"").Split('\n',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).ToList();
@@ -272,16 +289,7 @@ public sealed class ExerciseEditorPage : ContentPage
         _content.Children.Add(UI.Label(AppLocalization.Text("EditorAnimationOptional"),13,color:UI.Muted));
         _content.Children.Add(_figureInfo);
         var draw=UI.Button(AppLocalization.Text("WorkoutUi080"),false);
-        draw.Clicked+=async (_,_)=>{
-            if(_saving || _leaving || !draw.IsEnabled)return;
-            draw.IsEnabled=false;
-            try
-            {
-                await Navigation.PushAsync(new Rig3DEditorPage(_draft.Pose, pose=>
-                { _draft.Pose=pose; UpdateFigureInfo(); },draftKey:_rigDraftKey,sourceHash:_rigSourceHash));
-            }
-            finally{draw.IsEnabled=true;}
-        };
+        draw.Clicked+=async (_,_)=>await OpenRigAsync();
         _content.Children.Add(draw);
         EndSection();
         var saveDraft=UI.Button(AppLocalization.Text("WorkoutUi081"),false);
@@ -328,8 +336,8 @@ public sealed class ExerciseEditorPage : ContentPage
             _=scroll.ScrollToAsync(0,0,false);
         }
         _showStep=ShowStep;
-        previous.Clicked+=(_,_)=>{if(!_saving && !_leaving)ShowStep(step-1);};
-        next.Clicked+=(_,_)=>{if(!_saving && !_leaving)ShowStep(step+1);};
+        previous.Clicked+=(_,_)=>{if(!_session.IsBusy)ShowStep(step-1);};
+        next.Clicked+=(_,_)=>{if(!_session.IsBusy)ShowStep(step+1);};
         ShowStep(_open3dImmediately?3:0);
         UpdateFigureInfo();
     }
@@ -368,7 +376,7 @@ public sealed class ExerciseEditorPage : ContentPage
         var options=TimeDirections;
         var direction=new Picker {Title=AppLocalization.Text("RepDirection")};
         foreach(var option in options)direction.Items.Add(option.DisplayLabel);
-        direction.SelectedIndex=existing is null?0:options.FindIndex(d=>d.Id==existing.Code);
+        direction.SelectedIndex=existing is null?0:options.ToList().FindIndex(d=>d.Id==existing.Code);
         var seconds=new Entry {Keyboard=Keyboard.Numeric,Placeholder=AppLocalization.Text("TimeSeconds"),
             Text=existing?.Seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)??""};
         var remove=UI.Button("×",false);
@@ -451,9 +459,8 @@ public sealed class ExerciseEditorPage : ContentPage
     }
     private async Task Save(string status,bool fromLeave=false)
     {
-        if(_saving || (_leaving && !fromLeave))return;
-        // Hold the guard across validation dialogs, persistence and navigation.
-        _saving=true;
+        if(!_session.TryBeginSave(fromLeave))return;
+        _content.IsEnabled=false;
         try
         {
             if (!TryReadRepTargets(out var targets))
@@ -487,11 +494,23 @@ public sealed class ExerciseEditorPage : ContentPage
                     return;
                 }
             }
-            await _state.SaveCustomExerciseAsync(_draft,status);
+            var signature=Signature();
+            if(!_session.WasCommitted(signature,status))
+            {
+                await _state.SaveCustomExerciseAsync(_draft,status);
+                _session.MarkCommitted(signature,status);
+            }
             Rig3DEditorPage.ClearDraft(_rigDraftKey);
-            await Navigation.PopModalAsync();
+            try { await Navigation.PopModalAsync(); }
+            catch(Exception ex)
+            {
+                var message=AppLocalization.IsEnglish
+                    ? "The exercise was saved, but the editor could not close."
+                    : "A gyakorlat mentése sikerült, de a szerkesztő nem tudott bezárulni.";
+                await DisplayAlertAsync(message,ex.Message,AppLocalization.Text("OK"));
+            }
         }
         catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
-        finally{_saving=false;}
+        finally{_content.IsEnabled=true;_session.EndSave();}
     }
 }
