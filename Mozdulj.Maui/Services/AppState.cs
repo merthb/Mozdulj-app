@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Security.Cryptography;
 using Mozdulj.Core;
 using Microsoft.Maui.Storage;
 
@@ -760,25 +759,9 @@ public sealed class AppState
         await SaveCustomExerciseAsync(draft, existing.Status);
     }
 
-    // The 256-bit key is generated on-device and stored by Android KeyStore-backed
-    // SecureStorage. It is never included in the JSON export.
-    private const string BackupKeyId = "mozdulj-backup-hmac-v19";
-    private static async Task<byte[]> GetBackupKeyAsync()
-    {
-        var saved=await SecureStorage.Default.GetAsync(BackupKeyId);
-        if (!string.IsNullOrEmpty(saved))
-        {
-            var key=Convert.FromBase64String(saved);
-            if(key.Length!=32) throw new InvalidDataException(AppLocalization.Text("Validation017"));
-            return key;
-        }
-        var fresh=RandomNumberGenerator.GetBytes(32);
-        await SecureStorage.Default.SetAsync(BackupKeyId,Convert.ToBase64String(fresh));
-        return fresh;
-    }
     /// <summary>Export backup with authenticated progression. The integrity key never leaves the device.</summary>
     public async Task<byte[]> ExportUserBackupAsync() =>
-        LocalBackupCodec.Export(Data,await GetBackupKeyAsync());
+        LocalBackupCodec.Export(Data,await BackupKeyStore.GetAsync());
 
     // Transient import feedback, intentionally excluded from user-data and backup schemas.
     public AudioRestoreCheck? LastAudioRestoreCheck { get; private set; }
@@ -798,7 +781,7 @@ public sealed class AppState
         // uninstall requires explicit emergency recovery confirmation in the UI.
         var restored = recoveryAfterReinstall
             ? LocalBackupCodec.RecoverAfterReinstall(json, _baseCatalog)
-            : LocalBackupCodec.Import(json, _baseCatalog, await GetBackupKeyAsync());
+            : LocalBackupCodec.Import(json, _baseCatalog, await BackupKeyStore.GetAsync());
         if (!recoveryAfterReinstall && restored.Preferences.UserId != Data.Preferences.UserId)
             throw new InvalidDataException(AppLocalization.Text("Validation018"));
         // A signed older backup cannot undo progress or re-award milestones.
