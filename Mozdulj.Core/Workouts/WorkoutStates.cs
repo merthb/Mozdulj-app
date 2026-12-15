@@ -7,6 +7,7 @@ public static class WorkoutStatuses
     public const string InProgress = "in_progress";
     public const string Completed = "completed";
     public const string Partial = "partial";
+    public const string Cancelled = "cancelled";
 }
 
 /// <summary>Stable persisted workout kind identifiers.</summary>
