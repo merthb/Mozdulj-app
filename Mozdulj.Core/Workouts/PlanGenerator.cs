@@ -39,7 +39,7 @@ public sealed class PlanGenerator
         var usedAreas = new HashSet<string>(StringComparer.Ordinal);
         var recent=Recent(history,today,catalog);
         var preferredAreas=RegionTaxonomy.NormalizeFocus(prefs.FocusRegions);
-        var plan=new DailyPlan { Date=today.ToString("yyyy-MM-dd"),CatalogVersion=catalog.CatalogVersion };
+        var plan=new DailyPlan { Date=today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),CatalogVersion=catalog.CatalogVersion };
         for(var slot=1;slot<=3;slot++)
         {
             // Feasible main areas first; bounded catalog-size preference so date/history
