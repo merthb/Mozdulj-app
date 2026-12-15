@@ -14,7 +14,7 @@ public static class WorkoutDay
         // Moving the cutoff later after today's plan already exists must not
         // reopen yesterday's plan or create a second daily reward period.
         var calendarDay=DateOnly.FromDateTime(localTime);
-        return day<calendarDay && data.Plans.Any(p=>p.Date==calendarDay.ToString("yyyy-MM-dd"))
+        return day<calendarDay && data.Plans.Any(p=>p.Date==calendarDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
             ?calendarDay:day;
     }
     /// <summary>Resolves the exercise day using an injectable clock and its local time zone.</summary>
@@ -26,7 +26,7 @@ public static class WorkoutDay
     public static bool CanPlay(LocalData data,Workout workout,DateOnly day)
     {
         if(workout.Status is not (WorkoutStatuses.Planned or WorkoutStatuses.InProgress))return false;
-        var key=day.ToString("yyyy-MM-dd");
+        var key=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         if(workout.Status==WorkoutStatuses.InProgress && !string.IsNullOrWhiteSpace(workout.StartedLocalDate) &&
             workout.StartedLocalDate!=key)return false;
         return data.Plans.Any(p=>p.Date==key && (p.Workouts.Any(w=>ReferenceEquals(w,workout)) ||
