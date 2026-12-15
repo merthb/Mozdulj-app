@@ -128,7 +128,7 @@ public static class Rewards
 
     public static int ActiveDays(LocalData data, int year, int month) =>
         ActiveDayRules.Dates(data).Count(x =>
-            DateOnly.TryParse(x, out var d) && d.Year == year && d.Month == month);
+            DateOnly.TryParse(x, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) && d.Year == year && d.Month == month);
     public static MonthlyBadgeProgress Monthly(LocalData data, int year, int month)
     {
         var count = ActiveDays(data, year, month);
@@ -141,14 +141,14 @@ public static class Rewards
         var protectedDays = data.RewardProgress?.ProtectedDates?.ToHashSet() ?? [];
         var recovery = data.RecoveryDates.ToHashSet();
         var day = today;
-        if (!activities.Contains(day.ToString("yyyy-MM-dd")) &&
-            !recovery.Contains(day.ToString("yyyy-MM-dd")) &&
-            !protectedDays.Contains(day.ToString("yyyy-MM-dd")))
+        if (!activities.Contains(day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) &&
+            !recovery.Contains(day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) &&
+            !protectedDays.Contains(day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)))
             day = day.AddDays(-1);
         int streak = 0;
         for (int safety = 0; safety < 100000; safety++)
         {
-            var key = day.ToString("yyyy-MM-dd");
+            var key = day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
             if (activities.Contains(key)) streak++;
             else if (!recovery.Contains(key) && !protectedDays.Contains(key)) break;
             if (day == DateOnly.MinValue) break;
@@ -171,7 +171,7 @@ public static class Rewards
         var through = today.AddDays(-1);
         var known = ActiveDayRules.Dates(data)
             .Concat(data.RecoveryDates).Concat(progress.ProtectedDates)
-            .Select(x => DateOnly.TryParse(x, out var d) ? (DateOnly?)d : null)
+            .Select(x => DateOnly.TryParse(x, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? (DateOnly?)d : null)
             .Where(x => x.HasValue && x.Value <= through)
             .Select(x => x!.Value).ToHashSet();
         if (known.Count == 0) return 0;
@@ -186,7 +186,7 @@ public static class Rewards
         // A previously broken streak is not reconstructed retrospectively.
         if (CurrentStreak(data, last) == 0) return 0;
         foreach (var missed in missing)
-            progress.ProtectedDates.Add(missed.ToString("yyyy-MM-dd"));
+            progress.ProtectedDates.Add(missed.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         progress.AvailableFreezes -= missing.Count;
         return missing.Count;
     }
@@ -195,7 +195,7 @@ public static class Rewards
     /// extra sessions on the same day, or spending protection tokens.</summary>
     public static IReadOnlyList<AchievementProgress> AchievementProgresses(LocalData data,DateOnly today)
     {
-        static DateOnly? Parse(string s)=>DateOnly.TryParse(s,out var d)?d:null;
+        static DateOnly? Parse(string s)=>DateOnly.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d)?d:null;
         static DateOnly Week(DateOnly d)=>d.AddDays(-((int)d.DayOfWeek+6)%7);
         var active=ActiveDayRules.Dates(data).Select(Parse).OfType<DateOnly>().Where(d=>d<=today).ToHashSet();
         var rested=data.RecoveryDates.Select(Parse).OfType<DateOnly>().Where(d=>d<=today).ToHashSet();
