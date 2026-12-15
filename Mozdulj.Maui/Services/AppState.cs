@@ -412,6 +412,8 @@ public sealed class AppState
             var restored = recoveryAfterReinstall
                 ? LocalBackupCodec.RecoverAfterReinstall(json, _baseCatalog)
                 : LocalBackupCodec.Import(json, _baseCatalog, await BackupKeyStore.GetAsync());
+            foreach(var entry in restored.UserExercises)
+                RequireEditableExerciseId(entry.Exercise.Id);
             BackupProgressMerge.Apply(restored, Data, recoveryAfterReinstall);
             // Signature and catalog validation must finish before interpreting filesystem references.
             // Save the report only after a successful transaction.
