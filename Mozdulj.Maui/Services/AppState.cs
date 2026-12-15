@@ -402,53 +402,28 @@ public sealed class AppState
         }
     }
 
-    public async Task SetBuiltInEnabledAsync(string id, bool enabled)
+    public Task SetBuiltInEnabledAsync(string id, bool enabled)
     {
-        if (!_baseCatalog.Exercises.Any(e=>e.Id==id))
-            throw new InvalidOperationException(AppLocalization.Text("Validation019"));
-        await ChangeLibraryAsync(() =>
-        {
-            Data.DisabledBuiltInIds.Remove(id);
-            if(!enabled) Data.DisabledBuiltInIds.Add(id);
-        },[id]);
+        ExerciseLibraryStatus.ValidateBuiltIn(_baseCatalog, id);
+        return ChangeLibraryAsync(() => ExerciseLibraryStatus.SetBuiltIn(Data, id, enabled), [id]);
     }
 
     public async Task SaveCustomExerciseAsync(Exercise draft, string status)
     {
         CustomExerciseEditing.ValidateDraft(_baseCatalog, draft, status);
-        await ChangeLibraryAsync(() =>
-        {
-            CustomExerciseEditing.Save(Data, draft, status);
-        },[draft.Id]);
+        await ChangeLibraryAsync(() => CustomExerciseEditing.Save(Data, draft, status), [draft.Id]);
     }
 
     public Task ArchiveCustomExerciseAsync(string id)
     {
-        var record=Data.UserExercises.FirstOrDefault(x=>x.Exercise.Id==id && x.Status!=LibraryStatuses.Archived)
-            ?? throw new InvalidOperationException(AppLocalization.Text("Validation024"));
-        return ChangeLibraryAsync(() =>
-        {
-            record.Status=LibraryStatuses.Archived;
-            record.ModifiedAtUtc=DateTimeOffset.UtcNow;
-            Data.FavoriteIds.Remove(id);
-        },[id]);
+        var record = ExerciseLibraryStatus.FindArchivable(Data, id);
+        return ChangeLibraryAsync(() => ExerciseLibraryStatus.Archive(Data, record, id), [id]);
     }
 
-    public Task SetCustomEnabledAsync(string id,bool enabled)
+    public Task SetCustomEnabledAsync(string id, bool enabled)
     {
-        var record=Data.UserExercises.FirstOrDefault(x=>x.Exercise.Id==id && x.Status is
-            (LibraryStatuses.Active or LibraryStatuses.Disabled))
-            ?? throw new InvalidOperationException(AppLocalization.Text("Validation025"));
-        if(enabled)
-        {
-            var check=ExerciseLibraryRules.ValidateForActivation(record.Exercise);
-            if(!check.IsValid) throw new InvalidOperationException(string.Join("\n",check.Errors));
-        }
-        return ChangeLibraryAsync(() =>
-        {
-            record.Status=enabled?LibraryStatuses.Active:LibraryStatuses.Disabled;
-            record.ModifiedAtUtc=DateTimeOffset.UtcNow;
-        },[id]);
+        var record = ExerciseLibraryStatus.FindToggleable(Data, id, enabled);
+        return ChangeLibraryAsync(() => ExerciseLibraryStatus.SetCustom(record, enabled), [id]);
     }
 
     /// <summary>Imports library envelope. append skips conflicts; merge updates own IDs;
