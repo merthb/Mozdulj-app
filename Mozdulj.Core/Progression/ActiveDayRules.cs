@@ -14,9 +14,9 @@ public static class ActiveDayRules
         foreach (var plan in data.Plans)
         foreach (var workout in plan.Workouts)
         {
-            if (workout.Kind == "recovery" ||
-                workout.Status != "completed" ||
-                !workout.Items.Any(item => item.Status == "completed")) continue;
+            if (workout.Kind == WorkoutKinds.Recovery ||
+                workout.Status != WorkoutStatuses.Completed ||
+                !workout.Items.Any(item => item.Status == WorkoutItemStatuses.Completed)) continue;
 
             // Completed dates are authoritative. Legacy finalized workouts may not
             // contain that property, so fall back without rewriting saved history.
