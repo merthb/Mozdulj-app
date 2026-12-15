@@ -23,7 +23,7 @@ public sealed class WorkoutItem
     // Current timed segment is saved with the workout item; null is the legacy state.
     public int? CurrentTimeTargetIndex { get; set; }
     public int TransitionAfterSeconds { get; set; }
-    public string Status { get; set; } = "pending";
+    public string Status { get; set; } = WorkoutItemStatuses.Pending;
     /// <summary>Unpaused seconds in this exercise, excluding transitions.</summary>
     public int ActiveSeconds { get; set; }
     [JsonIgnore] public string TargetLabel => Measure == "time"
