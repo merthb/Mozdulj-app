@@ -402,41 +402,14 @@ public sealed class AppState
 
     /// <summary>Keep today's saved time/difficulty/equipment snapshot when the user
     /// declined applying new profile settings to today's already offered plans.</summary>
-    public UserPreferences PreferencesForWorkout(Workout workout)
-    {
-        var today=Today.ToString("yyyy-MM-dd");
-        var p=Data.DeferredTodayDate==today && Data.DeferredTodayPreferences is not null
-            ? Data.DeferredTodayPreferences : Preferences;
-        return new UserPreferences
-        {
-            UserId=p.UserId,
-            WorkoutMinutes=workout.TargetMinutes>0?workout.TargetMinutes:p.WorkoutMinutes,
-            MaximumDifficulty=3,
-            TransitionSeconds=workout.TransitionSeconds>0?workout.TransitionSeconds:p.TransitionSeconds,
-            AvailableEquipment=workout.TargetMinutes>0?workout.AvailableEquipmentAtGeneration.ToList():p.AvailableEquipment.ToList(),
-            FocusRegions=p.FocusRegions.ToList(),PreferredCategories=p.PreferredCategories.ToList(),
-            ExcludedExercises=p.ExcludedExercises.ToList(),
-            WeeklyTargetDays=p.WeeklyTargetDays,
-            DayBoundaryMinutes=p.DayBoundaryMinutes,
-            RelaxationAudioFileName=p.RelaxationAudioFileName,
-            RelaxationPlaylist=p.RelaxationPlaylist?.Select(t=>new RelaxationTrack
-                {FileName=t.FileName,DisplayName=t.DisplayName}).ToList() ?? [],
-            RelaxationMusicSource=p.RelaxationMusicSource,
-            RelaxationYouTubeMusicPremiumConfirmed=p.RelaxationYouTubeMusicPremiumConfirmed,
-            RelaxationYouTubeMusicPlaylistUrl=p.RelaxationYouTubeMusicPlaylistUrl
-        };
-    }
-    public int MaximumMandatoryExercisesFor(Workout workout) =>
-        PlanGenerator.MaxRequiredCount(PreferencesForWorkout(workout));
+    public UserPreferences PreferencesForWorkout(Workout workout) =>
+        WorkoutPreferenceSnapshot.Resolve(Data, workout, Today);
 
-    public IReadOnlyList<Exercise> EligibleMandatoryExercises(Workout workout)
-    {
-        var p=PreferencesForWorkout(workout);
-        return Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn" &&
-            !ExerciseConsolidation.IsExcluded(e,p.ExcludedExercises) &&
-            (workout.FocusAreaIds is not { Count: > 0 } focus || WorkoutFocus.Includes(e,focus)) &&
-            e.Equipment.All(p.AvailableEquipment.Contains)).ToList();
-    }
+    public int MaximumMandatoryExercisesFor(Workout workout) =>
+        WorkoutPreferenceSnapshot.MaximumMandatoryExercisesFor(Data, workout, Today);
+
+    public IReadOnlyList<Exercise> EligibleMandatoryExercises(Workout workout) =>
+        WorkoutPreferenceSnapshot.EligibleMandatoryExercises(Data, Catalog, workout, Today);
 
     public Task<IReadOnlyList<string[]>> AvailableWorkoutFocusesAsync(Workout workout)
     {
