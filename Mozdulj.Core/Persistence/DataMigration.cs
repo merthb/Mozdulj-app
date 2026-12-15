@@ -171,6 +171,7 @@ public static class LocalBackupCodec
             throw new InvalidDataException(AppLocalization.Text("Validation069"));
         foreach (var patch in data.BuiltInContentOverrides)
             BuiltInContentRules.Validate(patch, installedBase);
+        ExerciseLibraryRules.ValidateCustomEntries(data.UserExercises,installedBase);
         ExerciseLibraryRules.BuildEffectiveCatalog(installedBase, data);
         return data;
     }
