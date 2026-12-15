@@ -30,5 +30,5 @@ internal static class ExerciseLanguageRegression
         finally { AppLocalization.Apply("hu"); }
         Console.WriteLine("PASS bilingual exercise text, fallback, search and backup");
     }
-    private static void Check(bool ok,string message) { if(!ok) throw new Exception("TEST FAIL: "+message); }
+    private static void Check(bool ok,string message) { if(!ok) throw new Xunit.Sdk.XunitException("TEST FAIL: "+message); }
 }
