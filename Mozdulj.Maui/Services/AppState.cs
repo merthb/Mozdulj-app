@@ -49,37 +49,7 @@ public sealed class AppState
             if(!CatalogArchiveMigration.Aliases(active).Keys.ToHashSet(StringComparer.Ordinal).SetEquals(_archivedExercises.Keys))
                 throw new InvalidDataException("Catalog archive does not match active aliases.");
         }
-        if (File.Exists(UserPath) || File.Exists(UserPath+".bak"))
-        {
-            try
-            {
-                if (!File.Exists(UserPath)) throw new FileNotFoundException(AppLocalization.Text("Validation001"));
-                Data = JsonSerializer.Deserialize<LocalData>(await File.ReadAllTextAsync(UserPath), CatalogCodec.JsonOptions)
-                    ?? throw new InvalidDataException(AppLocalization.Text("Validation002"));
-            }
-            catch (Exception)
-            {
-                // Recovery is safe only if the previous valid backup survives unchanged.
-                try
-                {
-                    Data = JsonSerializer.Deserialize<LocalData>(await File.ReadAllTextAsync(UserPath+".bak"),CatalogCodec.JsonOptions)
-                        ?? throw new InvalidDataException(AppLocalization.Text("Validation003"));
-                    readFromBackup = true;
-                }
-                catch(Exception recoveryException)
-                {
-                    // NEVER overwrite a damaged history with an empty new profile.
-                    throw new InvalidDataException(AppLocalization.Text("Validation004") +
-                        AppLocalization.Text("DataRecoveryInstruction"),recoveryException);
-                }
-            }
-        }
-        // v0.11: preserve a one-time pre-migration copy of ALL user progress in app-private storage.
-        if (Data.SchemaVersion < LocalDataMigrations.CurrentVersion && File.Exists(UserPath))
-        {
-            var migrationBackup=UserPath+".before-v11";
-            if(!File.Exists(migrationBackup)) File.Copy(UserPath,migrationBackup);
-        }
+        (Data, readFromBackup) = await LocalUserStore.LoadAsync(UserPath, Data);
         var needsInitialSave = readFromBackup || !File.Exists(UserPath) || Data.SchemaVersion < LocalDataMigrations.CurrentVersion;
         var previousLanguage = Data.ApplicationLanguage;
         var oldFocus = Data.Preferences?.FocusRegions?.ToArray() ?? [];
