@@ -2,9 +2,9 @@ using Mozdulj.Core;
 
 namespace Mozdulj.Maui.Services;
 
-public sealed class AppState
+public sealed class AppState : IAsyncDisposable
 {
-    private readonly SemaphoreSlim _gate = new(1,1);
+    private readonly StateMutationGate _gate = new();
     private readonly StateMutationGate _mutations = new();
     private readonly PlanGenerator _generator = new();
     private readonly WorkoutCustomization _customization = new();
@@ -37,8 +37,7 @@ public sealed class AppState
 
     public Task InitializeAsync() => _mutations.RunAsync(async () =>
     {
-        await _gate.WaitAsync();
-        try
+        await _gate.RunAsync(async () =>
         {
             var initialized=await AppStateInitialization.LoadAsync(_store,_clock);
             Data=initialized.Data;
@@ -46,8 +45,7 @@ public sealed class AppState
             Catalog=initialized.Catalog;
             _archivedExercises=initialized.ArchivedExercises;
             AppLocalization.Apply(Data.ApplicationLanguage);
-        }
-        finally { _gate.Release(); }
+        });
 #if ANDROID
         await Microsoft.Maui.ApplicationModel.MainThread.InvokeOnMainThreadAsync(() =>
             Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(Preferences));
@@ -388,14 +386,9 @@ public sealed class AppState
             if(Data.CatalogUpgradeNoticePending==true) restored.CatalogUpgradeNoticePending=true;
             // Keep the live profile and effective catalog intact until the candidate
             // has been validated and written. Hold the file gate through publication.
-            await _gate.WaitAsync();
-            try
-            {
-                await BackupRestoreTransaction.RunAsync(restored,_baseCatalog,
-                    candidate=>_store.SaveUserAsync(candidate),
-                    (candidate,catalog)=>{Data=candidate;Catalog=catalog;});
-            }
-            finally { _gate.Release(); }
+            await _gate.RunAsync(() => BackupRestoreTransaction.RunAsync(restored,_baseCatalog,
+                candidate=>_store.SaveUserAsync(candidate),
+                (candidate,catalog)=>{Data=candidate;Catalog=catalog;}));
 
             // Persistence is the commit boundary. A platform-side failure must not
             // restore stale in-memory data after the new data has been written.
@@ -486,13 +479,14 @@ public sealed class AppState
     public Task<bool> AdvancePlaybackCountdownAsync(Workout workout) =>
         _mutations.RunAsync<bool>(() => WorkoutPlayback.AdvanceCountdownAsync(workout, () => SaveAsync()));
 
-    public async Task SaveAsync(bool doNotOverwriteBackup=false)
+    public Task SaveAsync(bool doNotOverwriteBackup=false) =>
+        _gate.RunAsync(()=>_store.SaveUserAsync(Data,doNotOverwriteBackup));
+
+    /// <summary>Drain accepted transactions before closing their dependent file gate.
+    /// The application service owner, not an individual page, owns this lifetime.</summary>
+    public async ValueTask DisposeAsync()
     {
-        await _gate.WaitAsync();
-        try
-        {
-            await _store.SaveUserAsync(Data,doNotOverwriteBackup);
-        }
-        finally { _gate.Release(); }
+        await _mutations.CloseAsync();
+        await _gate.CloseAsync();
     }
 }
