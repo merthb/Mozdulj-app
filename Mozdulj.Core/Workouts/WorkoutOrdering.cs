@@ -10,16 +10,16 @@ public static class WorkoutOrdering
         // The approved Hungarian starting position takes precedence over rig presets:
         // some exercises reuse a rig whose default preset differs from the setup.
         var text=e.StartingPosition.Trim().ToLowerInvariant();
-        if(text.StartsWith("feküdj hanyatt") || text.StartsWith("hanyatt fekve"))return "supine";
-        if(text.StartsWith("feküdj hasra") || text.StartsWith("hason fekve"))return "prone";
-        if(text.StartsWith("feküdj az oldal") || text.StartsWith("feküdj a jobb oldal") ||
-           text.StartsWith("feküdj a bal oldal"))return "side";
-        if(text.StartsWith("állj") || text.StartsWith("állva"))return "standing";
-        if(text.StartsWith("térdelj") || text.StartsWith("ereszkedj négykéz") ||
-           text.StartsWith("helyezkedj négykéz"))return "kneeling";
+        if(text.StartsWith("feküdj hanyatt", StringComparison.Ordinal) || text.StartsWith("hanyatt fekve", StringComparison.Ordinal))return "supine";
+        if(text.StartsWith("feküdj hasra", StringComparison.Ordinal) || text.StartsWith("hason fekve", StringComparison.Ordinal))return "prone";
+        if(text.StartsWith("feküdj az oldal", StringComparison.Ordinal) || text.StartsWith("feküdj a jobb oldal", StringComparison.Ordinal) ||
+           text.StartsWith("feküdj a bal oldal", StringComparison.Ordinal))return "side";
+        if(text.StartsWith("állj", StringComparison.Ordinal) || text.StartsWith("állva", StringComparison.Ordinal))return "standing";
+        if(text.StartsWith("térdelj", StringComparison.Ordinal) || text.StartsWith("ereszkedj négykéz", StringComparison.Ordinal) ||
+           text.StartsWith("helyezkedj négykéz", StringComparison.Ordinal))return "kneeling";
         var first=text.Split('.',2)[0];
-        if(text.StartsWith("ülj") && first.Contains("fitball"))return "ball";
-        if(text.StartsWith("ülj") && (first.Contains("szék") || first.Contains("ülőlap")))return "chair";
+        if(text.StartsWith("ülj", StringComparison.Ordinal) && first.Contains("fitball"))return "ball";
+        if(text.StartsWith("ülj", StringComparison.Ordinal) && (first.Contains("szék") || first.Contains("ülőlap")))return "chair";
         return e.Pose?.Rig3D?.Preset?.ToLowerInvariant() switch
         {
             "stand" or "hinge" or "balance" or "lunge"=>"standing",
