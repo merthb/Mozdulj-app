@@ -78,7 +78,7 @@ public static class PassRewards
             .Concat(current.RewardProgress.PassSpentItemIds??[]).Distinct().ToList();
         restored.RewardProgress.PassSpentItemIds=receipts.Count==0?null:receipts;
         foreach(var award in current.WeeklyGoalAwards)
-            if(!restored.WeeklyGoalAwards.Any(a=>a.WeekMonday==award.WeekMonday))restored.WeeklyGoalAwards.Add(award);
+            if(!restored.WeeklyGoalAwards.Any(a=>a.WeekMonday==award.WeekMonday))restored.WeeklyGoalAwards.Add(BackupProgressMerge.Detach(award));
         WorkoutHistoryMerge.Merge(restored,current);
 
     }
