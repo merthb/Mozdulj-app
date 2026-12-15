@@ -13,7 +13,7 @@ public static class DailyPlanProvider
     public static async Task<DailyPlan> GetAsync(LocalData data, ExerciseCatalog catalog, DateOnly today,
         PlanGenerator generator, Func<Task> saveAsync)
     {
-        var key = today.ToString("yyyy-MM-dd");
+        var key = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var existing = data.Plans.FirstOrDefault(x => x.Date == key);
         if (existing != null)
         {
