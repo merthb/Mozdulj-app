@@ -90,9 +90,11 @@ internal sealed class AndroidTabTextFit
                 if (available <= 0) continue;
                 var text = label.Text ?? "";
                 // Native tab styles may transform text to uppercase.
-                var width = Math.Max(label.Paint.MeasureText(text),
-                    label.Paint.MeasureText(text.ToUpperInvariant())) * original / label.TextSize;
-                if (width <= 0) continue;
+                var paint = label.Paint;
+                if (paint is null) continue;
+                var width = Math.Max(paint.MeasureText(text),
+                    paint.MeasureText(text.ToUpperInvariant())) * original / label.TextSize;
+                if (!float.IsFinite(width) || width <= 0) continue;
                 labels.Add((label, original, Math.Min(1f, available / width)));
             }
             if (labels.Count == 0) continue;
