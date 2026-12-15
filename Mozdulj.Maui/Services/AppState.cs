@@ -207,53 +207,7 @@ public sealed class AppState
         // Process only *elapsed* missed days; never take XP away.
         if (Rewards.ProtectMissedDays(Data, today) > 0)
             await SaveAsync();
-        var key = today.ToString("yyyy-MM-dd");
-        var existing = Data.Plans.FirstOrDefault(x => x.Date == key);
-        if (existing != null)
-        {
-            // Recovery may have been used on a day without any eligible standard workouts.
-            // Generate offers when the library permits them, without replacing recovery.
-            if(existing.Workouts.Count==0)
-            {
-                var prefs=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
-                    ? Data.DeferredTodayPreferences : Preferences;
-                var fresh=_generator.Generate(Catalog,prefs,EffectiveFavoriteIds,Data.Completions,today);
-                existing.Workouts=fresh.Workouts;
-                try { await SaveAsync(); }
-                catch { existing.Workouts=[]; throw; }
-                return existing;
-            }
-            // One-time safety migration of old, never-started v0.4 plans only.
-            // A legacy mismatched warmup must not remain playable after an update.
-            var invalid=existing.Workouts.Where(w=>w.Status=="planned" && w.Items.All(i=>i.Status=="pending") &&
-                (!WorkoutCoherence.IsReadyToStart(Catalog,w) || w.FocusAreaIds is not { Count: > 0 } ||
-                 w.TargetMinutes!=WorkoutFocus.MinutesForSlot(w.Slot))).ToList();
-            if(invalid.Count>0)
-            {
-                var snapshot=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
-                    ? Data.DeferredTodayPreferences : Preferences;
-                var safer=_generator.Generate(Catalog,snapshot,EffectiveFavoriteIds,Data.Completions,today);
-                var previous=existing.Workouts.ToList();
-                foreach(var old in invalid)
-                {
-                    var index=existing.Workouts.IndexOf(old);
-                    var replacement=safer.Workouts.First(x=>x.Slot==old.Slot);
-                    if(!WorkoutCoherence.IsReadyToStart(Catalog,old))
-                        replacement.PlanningNote=(replacement.PlanningNote+" Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").Trim();
-                    existing.Workouts[index]=replacement;
-                }
-                try { await SaveAsync(); }
-                catch { existing.Workouts=previous; throw; }
-            }
-            return existing;
-        }
-        var effective=Data.DeferredTodayDate==key && Data.DeferredTodayPreferences is not null
-            ? Data.DeferredTodayPreferences : Preferences;
-        var plan = _generator.Generate(Catalog, effective, EffectiveFavoriteIds, Data.Completions, today);
-        Data.Plans.Add(plan);
-        try { await SaveAsync(); }
-        catch { Data.Plans.Remove(plan); throw; }
-        return plan;
+        return await DailyPlanProvider.GetAsync(Data, Catalog, today, _generator, () => SaveAsync());
     }
 
 
