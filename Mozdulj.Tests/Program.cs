@@ -98,7 +98,10 @@ Assert(catalog.Exercises.All(x=>x.Pose.Rig3D is {Frames.Count: >= 1}),"269 öná
 Assert(catalog.Exercises.All(x=>x.Pose.Frames.Count==0),"A régi 2D testpontok kikerültek a beépített katalógusból");
 var catalogJson=File.ReadAllText(catalogPath);
 Assert(!catalogJson.Contains("imageBase64",StringComparison.OrdinalIgnoreCase),"Nincs beágyazott képfájl");
-Assert(catalogJson.Length < 2_500_000,"Képek nélküli offline katalógus");
+Assert(!catalogJson.Contains("data:image/",StringComparison.OrdinalIgnoreCase),"Nincs beágyazott kép URI");
+ // The approved 269-exercise catalog contains full 3D keyframes (~3.77 MB).
+ // Keep a separate byte budget to catch unexpected asset growth, not infer image content from size.
+ Assert(new FileInfo(catalogPath).Length <= 4_500_000,"Offline katalógus méretkerete (4,5 MB)");
 var roundtrip=CatalogCodec.Parse(JsonSerializer.Serialize(catalog,CatalogCodec.JsonOptions));
 Assert(roundtrip.Exercises.Count==269,"Katalógus export/import JSON-körút");
 var toeFrames=roundtrip.Exercises.Single(e=>e.Id=="labujjak-szetterpesztese").Pose.Rig3D!.Frames;

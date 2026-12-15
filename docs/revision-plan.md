@@ -31,3 +31,10 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - [ ] Test persistence failure, backup compatibility, migrations and concurrent operations.
 - [ ] Profile startup, catalog search, generation and saving.
 - [ ] Run device regressions and second senior review before release candidate.
+
+## Checkpoint — playback and catalog regression
+
+- Baseline CI at `0df2aca`: Android compilation and offline 3D tests passed; managed regression failed on the historical 2.5 MB catalog size limit (21 passed, 1 failed).
+- Catalog: retain the imageBase64 prohibition, add a data:image/ check and maintain a separate 4.5 MB byte budget against the approved ~3.77 MB asset. No exercise content changed.
+- Playback: add isolated xUnit coverage for startup, uninterrupted recovery timing, directional intervals, transitions, terminal states and invalid indices. Initialize the recovery timer in Core and reject empty starts/invalid transition indices.
+- Pending: verify all CI jobs; continue extracting tick accounting, lifecycle and persistence coordination. Do not mark the overall stage complete yet.
