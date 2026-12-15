@@ -83,14 +83,14 @@ public sealed class WorkoutPlayerPage : ContentPage
     public WorkoutPlayerPage(AppState state,Workout workout,bool replay=false,INavigation? originNavigation=null,string? recoverySource=null)
     {
         _state=state;_workout=workout;
-        _recoverySource=workout.Kind=="recovery"
+        _recoverySource=workout.Kind==WorkoutKinds.Recovery
             ? RelaxationAudioReferences.SessionSource(state.Preferences,state.Data.ApplicationLanguage,recoverySource)
             : RelaxationAudioReferences.None;
-        if(workout.Kind=="recovery" && RecoveryRoutine.IsGuided(workout)!=(_recoverySource==RelaxationAudioReferences.BuiltIn))
+        if(workout.Kind==WorkoutKinds.Recovery && RecoveryRoutine.IsGuided(workout)!=(_recoverySource==RelaxationAudioReferences.BuiltIn))
             throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         _sessionDay=state.Today;
-        if(replay && (workout.Kind!="recovery" || !RecoveryRoutine.IsValid(workout) ||
-            workout.Status!="planned" || state.Data.Plans.Any(x=>x.RecoveryWorkout?.Id==workout.Id)))
+        if(replay && (workout.Kind!=WorkoutKinds.Recovery || !RecoveryRoutine.IsValid(workout) ||
+            workout.Status!=WorkoutStatuses.Planned || state.Data.Plans.Any(x=>x.RecoveryWorkout?.Id==workout.Id)))
             throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         _replay=replay;
         if(!replay && !WorkoutDay.CanPlay(state.Data,workout,_sessionDay))
@@ -104,17 +104,17 @@ public sealed class WorkoutPlayerPage : ContentPage
         _timer=Dispatcher.CreateTimer();
         _timer.Interval=TimeSpan.FromSeconds(1);
         _timer.Tick+=async (_,_)=>await SafeTickAsync();
-        if (workout.Kind == "recovery" && workout.Status == "in_progress")
+        if (workout.Kind == WorkoutKinds.Recovery && workout.Status == WorkoutStatuses.InProgress)
             RecoveryRoutine.Restart(workout);
         _index=Math.Clamp(workout.CurrentIndex,0,Math.Max(0,workout.Items.Count-1));
-        if(workout.Status=="planned")
+        if(workout.Status==WorkoutStatuses.Planned)
         {
-            workout.Status="in_progress";
+            workout.Status=WorkoutStatuses.InProgress;
             workout.StartedLocalDate = _sessionDay.ToString("yyyy-MM-dd");
             // One preparation countdown, only for a newly-started standard session.
             // The single ten-minute recovery block continues uninterrupted.
-            workout.PlaybackPhase=workout.Kind=="recovery"?"exercise":"preparation";
-            workout.RemainingSeconds=workout.Kind=="recovery"?0:5;
+            workout.PlaybackPhase=workout.Kind==WorkoutKinds.Recovery?WorkoutPlaybackPhases.Exercise:WorkoutPlaybackPhases.Preparation;
+            workout.RemainingSeconds=workout.Kind==WorkoutKinds.Recovery?0:5;
         }
         var content=UI.Stack();
         content.VerticalOptions=LayoutOptions.Center;
@@ -122,18 +122,18 @@ public sealed class WorkoutPlayerPage : ContentPage
         _value.HorizontalTextAlignment=TextAlignment.Center;
         _meta.HorizontalTextAlignment=TextAlignment.Center;
         _guidance.HorizontalTextAlignment=TextAlignment.Center;
-        content.Children.Add(UI.Label(workout.Kind=="recovery"
+        content.Children.Add(UI.Label(workout.Kind==WorkoutKinds.Recovery
             ? RecoveryRoutine.DisplayTitle(workout,_state.Preferences,_state.Data.ApplicationLanguage)
             : PresentationText.Known(workout.Title),15,true,color:UI.Muted));
-        if(workout.Kind!="recovery")
+        if(workout.Kind!=WorkoutKinds.Recovery)
         {
             content.Children.Add(_phaseSummary);
             content.Children.Add(_progress);
             content.Children.Add(_passBalance);
         }
-        if(workout.Kind!="recovery")content.Children.Add(_meta);
+        if(workout.Kind!=WorkoutKinds.Recovery)content.Children.Add(_meta);
         content.Children.Add(_headline);
-        if(workout.Kind=="recovery")
+        if(workout.Kind==WorkoutKinds.Recovery)
         {
             _ringView.Drawable=_ring;
             _ringView.InputTransparent=true;
@@ -148,9 +148,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         else content.Children.Add(_value);
         content.Children.Add(_guidance);
-        if(workout.Kind!="recovery")content.Children.Add(_equipmentCue);
+        if(workout.Kind!=WorkoutKinds.Recovery)content.Children.Add(_equipmentCue);
         _guideToggle.Clicked+=(_,_)=>ToggleGuide();
-        if(workout.Kind!="recovery")content.Children.Add(_guideToggle);
+        if(workout.Kind!=WorkoutKinds.Recovery)content.Children.Add(_guideToggle);
         _repGuidePicker.SelectedIndexChanged+=(_,_)=>{
             if(_syncingRepGuide||_repGuidePicker.SelectedIndex<0||_repGuidePicker.SelectedIndex>=_repGuideTargets.Count)return;
             if(_index<0||_index>=_workout.Items.Count||_repGuideItem!=_workout.Items[_index].Id)return;
@@ -161,7 +161,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guideHost.Children.Add(_repGuidePicker);
         _guideHost.Children.Add(_repGuideNote);
         _repGuideNote.IsVisible=false;
-        if(workout.Kind!="recovery")content.Children.Add(_guideHost);
+        if(workout.Kind!=WorkoutKinds.Recovery)content.Children.Add(_guideHost);
         // One compact scrollable instruction panel follows the displayed guide item.
         _instructionsScroll.Content=_nextGuideText;
         _instructionsToggle.Text=AppLocalization.Text("ShowWorkoutInstructions");
@@ -173,7 +173,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         _nextGuideBlock.Content=new VerticalStackLayout{Spacing=5,Children={
             _nextGuideTitle,_ownExerciseNotice,_shortInstruction,_safetyInstruction,_instructionsToggle,_instructionsScroll
         }};
-        if(workout.Kind!="recovery")content.Children.Add(_nextGuideBlock);
+        if(workout.Kind!=WorkoutKinds.Recovery)content.Children.Add(_nextGuideBlock);
         var controls=new VerticalStackLayout{Spacing=6,Padding=new Thickness(16,6,16,12)};
         _action.Clicked+=async (_,_)=>await FinishCurrentAsync(false);
         _pause.Clicked+=async (_,_)=>{
@@ -185,7 +185,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             _audio.SetPaused(_paused);RefreshGuide();await SaveSessionAsync();};
         var skip=UI.Button(AppLocalization.Text("PassSkipAction"),false);
         skip.Clicked+=async (_,_)=>await FinishCurrentAsync(true);
-        var stop=UI.SubtleAction(workout.Kind=="recovery" ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("EndWorkoutAction"));
+        var stop=UI.SubtleAction(workout.Kind==WorkoutKinds.Recovery ? AppLocalization.Text("WorkoutUi160") : AppLocalization.Text("EndWorkoutAction"));
         stop.HorizontalOptions=LayoutOptions.Center;
         stop.MinimumHeightRequest=44;
         stop.Clicked+=async (_,_)=>await LeaveAsync();
@@ -194,7 +194,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         _pause.IsVisible=RecoveryRoutine.CanPause(workout);
         _pause.IsEnabled=RecoveryRoutine.CanPause(workout);
         _skip=skip;
-        skip.IsVisible = workout.Kind != "recovery";
+        skip.IsVisible = workout.Kind != WorkoutKinds.Recovery;
         if(RecoveryRoutine.CanPause(workout))
         {
             var actions=new Grid{ColumnSpacing=8,ColumnDefinitions={
@@ -208,7 +208,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         layout.Add(new ScrollView{Content=content},0,0);
         layout.Add(controls,0,1);
         Content=layout;
-        if(workout.Items.Count>0 && workout.RemainingSeconds<=0 && workout.PlaybackPhase=="exercise" && workout.Items[_index].Measure=="time")
+        if(workout.Items.Count>0 && workout.RemainingSeconds<=0 && workout.PlaybackPhase==WorkoutPlaybackPhases.Exercise && workout.Items[_index].Measure=="time")
             workout.RemainingSeconds=TimedTargets.Seconds(workout.Items[_index]);
         Refresh();
     }
@@ -256,14 +256,14 @@ public sealed class WorkoutPlayerPage : ContentPage
             _paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi156");
             DeviceDisplay.Current.KeepScreenOn=true;
-            if (_workout.Kind == "recovery" && _recoverySource!=RelaxationAudioReferences.None)
+            if (_workout.Kind == WorkoutKinds.Recovery && _recoverySource!=RelaxationAudioReferences.None)
             {
                 var preferences = _state.Preferences;
                 var source = _recoverySource;
                 if (source == RelaxationAudioReferences.BuiltIn)
                 {
                     var started=await _audio.StartRelaxationAsync(useBuiltIn:true);
-                    if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!="in_progress")
+                    if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!=WorkoutStatuses.InProgress)
                     { StopSessionAudio(); return; }
                     if(!started)
                     {
@@ -290,9 +290,9 @@ public sealed class WorkoutPlayerPage : ContentPage
                             AppLocalization.Text("OK"));
                 }
             }
-            if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!="in_progress")
+            if(!_pageActive || _interruptedByBackground || _leaving || _workout.Status!=WorkoutStatuses.InProgress)
             { StopSessionAudio(); return; }
-            if(_workout.Kind=="recovery")
+            if(_workout.Kind==WorkoutKinds.Recovery)
                 _recoveryStartTicks=Stopwatch.GetTimestamp();
             _paused=_resumePaused && RecoveryRoutine.CanPause(_workout);
             _pause.Text=AppLocalization.Text(_paused?"WorkoutUi159":"WorkoutUi156");
@@ -322,7 +322,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         DeviceDisplay.Current.KeepScreenOn=false;
         // Android back navigation or an unexpected page disappearance must not
         // leave an interrupted 10-minute recovery available for continuation.
-        if(!_finished && _workout.Kind=="recovery" && _workout.Status=="in_progress")
+        if(!_finished && _workout.Kind==WorkoutKinds.Recovery && _workout.Status==WorkoutStatuses.InProgress)
         {
             _interruptedByBackground=true;
             RecoveryRoutine.Restart(_workout);
@@ -334,8 +334,8 @@ public sealed class WorkoutPlayerPage : ContentPage
     {
         // Leaving the app during recovery also interrupts the continuous block.
         // The next entry must start from 10:00, even when Android kept this page alive.
-        if(_finished || _workout.Status!="in_progress")return;
-        if(_workout.Kind!="recovery")
+        if(_finished || _workout.Status!=WorkoutStatuses.InProgress)return;
+        if(_workout.Kind!=WorkoutKinds.Recovery)
         {
             _standardBackgrounded=true;
             _resumePaused=true;
@@ -400,7 +400,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     {
         if(_leaving || _finished || _busy)return;
         if(DayExpired){await ExpireAsync();return;}
-        var recovery=_workout.Kind=="recovery";
+        var recovery=_workout.Kind==WorkoutKinds.Recovery;
         var wasPaused=_paused;
         _leaving=true;
         try
@@ -461,9 +461,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         _timer.Stop();StopSessionAudio();
         if(_replay)
         {
-            if(_workout.RemainingSeconds!=0 || _workout.Items[0].Status!="completed")
+            if(_workout.RemainingSeconds!=0 || _workout.Items[0].Status!=WorkoutItemStatuses.Completed)
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
-            _workout.Status="completed";
+            _workout.Status=WorkoutStatuses.Completed;
             _workout.FinishedLocalDate=_sessionDay.ToString("yyyy-MM-dd");
         }
         else if(!alreadyFinalized)await _state.FinishWorkoutAsync(_workout,_sessionDay);
@@ -483,7 +483,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(_expired || _finished || _busy || _leaving || !_pageActive)return;
         _expired=true;_paused=true;_timer.Stop();StopSessionAudio();RefreshGuide();
         DeviceDisplay.Current.KeepScreenOn=false;
-        if(_workout.Kind=="recovery")RecoveryRoutine.Restart(_workout);
+        if(_workout.Kind==WorkoutKinds.Recovery)RecoveryRoutine.Restart(_workout);
         try
         {
             await SaveSessionAsync();
@@ -506,7 +506,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         {
             _paused=true;_timer.Stop();StopSessionAudio();
             _pause.Text=AppLocalization.Text("WorkoutUi159");
-            if(!_finished && _workout.Kind=="recovery")
+            if(!_finished && _workout.Kind==WorkoutKinds.Recovery)
             {
                 _interruptedByBackground=true;
                 RecoveryRoutine.Restart(_workout);
@@ -525,32 +525,32 @@ public sealed class WorkoutPlayerPage : ContentPage
     {
         if(DayExpired && !_finished){await ExpireAsync();return;}
         if(_busy||_paused||_finished||!_pageActive||_standardBackgrounded||_workout.Items.Count==0) return;
-        var preparing=_workout.PlaybackPhase=="preparation";
+        var preparing=_workout.PlaybackPhase==WorkoutPlaybackPhases.Preparation;
         if(!preparing) _workout.ActiveSeconds++;
-        if(!preparing && _workout.PlaybackPhase != "transition") _workout.Items[_index].ActiveSeconds++;
-        if(preparing || _workout.PlaybackPhase=="transition" || _workout.Items[_index].Measure=="time")
+        if(!preparing && _workout.PlaybackPhase != WorkoutPlaybackPhases.Transition) _workout.Items[_index].ActiveSeconds++;
+        if(preparing || _workout.PlaybackPhase==WorkoutPlaybackPhases.Transition || _workout.Items[_index].Measure=="time")
         {
             // The uninterrupted recovery runs for ten actual minutes, even if
             // a UI timer callback arrives a little late.
-            _workout.RemainingSeconds = _workout.Kind == "recovery" && _recoveryStartTicks != 0
+            _workout.RemainingSeconds = _workout.Kind == WorkoutKinds.Recovery && _recoveryStartTicks != 0
                 ? Math.Max(0, (_workout.Items[0].TargetSeconds??RecoveryRoutine.TotalSeconds) -
                     (int)Stopwatch.GetElapsedTime(_recoveryStartTicks).TotalSeconds)
                 : Math.Max(0, _workout.RemainingSeconds - 1);
-            if(_state.Preferences.CountdownSoundsEnabled && _workout.Kind!="recovery")
+            if(_state.Preferences.CountdownSoundsEnabled && _workout.Kind!=WorkoutKinds.Recovery)
                 _audio.Countdown(_workout.RemainingSeconds);
             if(_workout.RemainingSeconds==0)
             {
-                if(_workout.PlaybackPhase=="preparation")
+                if(_workout.PlaybackPhase==WorkoutPlaybackPhases.Preparation)
                 {
-                    _workout.PlaybackPhase="exercise";
+                    _workout.PlaybackPhase=WorkoutPlaybackPhases.Exercise;
                     TimedTargets.Start(_workout,_workout.Items[_index]);
                     await SaveSessionAsync();
                 }
-                else if(_workout.PlaybackPhase=="transition")
+                else if(_workout.PlaybackPhase==WorkoutPlaybackPhases.Transition)
                 {
                     _index++;
                     _workout.CurrentIndex=_index;
-                    _workout.PlaybackPhase="exercise";
+                    _workout.PlaybackPhase=WorkoutPlaybackPhases.Exercise;
                     TimedTargets.Start(_workout,_workout.Items[_index]);
                     await SaveSessionAsync();
                 }
@@ -588,10 +588,10 @@ public sealed class WorkoutPlayerPage : ContentPage
     private async Task FinishCurrentAsync(bool skip)
     {
         if(DayExpired && !_finished){await ExpireAsync();return;}
-        if(_busy||_finished||!_pageActive||_standardBackgrounded||(_leaving && _workout.Kind!="recovery")||_workout.PlaybackPhase is "transition" or "preparation") return;
+        if(_busy||_finished||!_pageActive||_standardBackgrounded||(_leaving && _workout.Kind!=WorkoutKinds.Recovery)||_workout.PlaybackPhase is WorkoutPlaybackPhases.Transition or WorkoutPlaybackPhases.Preparation) return;
         // A regeneráló alkalom egyetlen 600 mp-es blokk. Sem kézi teljesítés,
         // sem feladatkihagyás nem írhatja jóvá a megmaradt időt.
-        if (_workout.Kind == "recovery" && (skip || _workout.RemainingSeconds != 0)) return;
+        if (_workout.Kind == WorkoutKinds.Recovery && (skip || _workout.RemainingSeconds != 0)) return;
         _busy=true;
         var wasPaused=_paused;
         var failed=false;
@@ -617,7 +617,7 @@ public sealed class WorkoutPlayerPage : ContentPage
                 else Refresh();
                 return;
             }
-            else if(_replay)item.Status="completed";
+            else if(_replay)item.Status=WorkoutItemStatuses.Completed;
             else await _state.CompleteItemAsync(_workout,item,finalize:_index+1>=_workout.Items.Count,sessionDay:_sessionDay);
             if(_index+1 >= _workout.Items.Count)
             {
@@ -681,7 +681,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private WorkoutGuideTiming? GuideTiming(WorkoutItem? item)
     {
         if(item is null)return null;
-        if(_workout.PlaybackPhase is "preparation" or "transition")
+        if(_workout.PlaybackPhase is WorkoutPlaybackPhases.Preparation or WorkoutPlaybackPhases.Transition)
             return Rig3DMovement.ForWorkoutPreview(_workout,_index,_paused);
         if(item.Measure!="reps")return Rig3DMovement.ForTimedWorkout(_workout,item,_paused);
         if(_repGuideItem!=item.Id)
@@ -716,7 +716,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             ? (AppLocalization.IsEnglish?"Hide 3D guide":"3D útmutató elrejtése")
             : (AppLocalization.IsEnglish?"Show 3D guide":"3D útmutató megjelenítése");
         _guideHost.IsVisible=available&&_guideOpen;
-        var repetition=_workout.PlaybackPhase=="exercise"&&timing?.Repetitions==true;
+        var repetition=_workout.PlaybackPhase==WorkoutPlaybackPhases.Exercise&&timing?.Repetitions==true;
         _repGuidePicker.IsVisible=repetition;
         _repGuideNote.IsVisible=repetition;
         _repGuideNote.Text=repetition?(AppLocalization.IsEnglish?"Choose the direction manually. The animation does not count completed repetitions.":"Az irányt kézzel válaszd ki. Az animáció nem számolja az elvégzett ismétléseket."):"";
@@ -763,13 +763,13 @@ public sealed class WorkoutPlayerPage : ContentPage
     {
         if(_workout.Items.Count==0) return;
         var item=_workout.Items[_index];
-        var transition=_workout.PlaybackPhase=="transition";
-        var preparing=_workout.PlaybackPhase=="preparation";
-        _meta.Text = _workout.Kind == "recovery" ? AppLocalization.Text("WorkoutUi175")
+        var transition=_workout.PlaybackPhase==WorkoutPlaybackPhases.Transition;
+        var preparing=_workout.PlaybackPhase==WorkoutPlaybackPhases.Preparation;
+        _meta.Text = _workout.Kind == WorkoutKinds.Recovery ? AppLocalization.Text("WorkoutUi175")
             : preparing ? AppLocalization.Text("WorkoutUi176")
             : transition ? AppLocalization.Format("WorkoutUi254", _index+2, _workout.Items.Count)
             : $"{_index+1}/{_workout.Items.Count} · {PresentationText.Known(item.Category)}";
-        _headline.Text = _workout.Kind == "recovery" ? AppLocalization.Text("WorkoutUi177")
+        _headline.Text = _workout.Kind == WorkoutKinds.Recovery ? AppLocalization.Text("WorkoutUi177")
             : preparing ? AppLocalization.Text("WorkoutUi178")+(_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name)
             : transition ? AppLocalization.Text("WorkoutUi179")+(_state.FindWorkoutExercise(_workout.Items[_index+1].ExerciseId)?.DisplayName ?? _workout.Items[_index+1].Name) : (_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name);
         if(!transition && !preparing && item.Measure=="time" && item.TimeTargets is {Count:>0} segments)
@@ -784,15 +784,15 @@ public sealed class WorkoutPlayerPage : ContentPage
         _value.Text=preparing ? _workout.RemainingSeconds.ToString() :
             transition || item.Measure=="time" ? UI.FormatSeconds(_workout.RemainingSeconds) : item.TargetLabel;
         _value.FontSize=preparing||transition||item.Measure=="time"?48:28;
-        _guidance.IsVisible=_workout.Kind=="recovery" && !transition && !preparing;
-        _guidance.Text=_workout.Kind=="recovery" ? AppLocalization.Text("RelaxationCalmPrompt") : item.Instruction;
-        if(_workout.Kind=="recovery")
+        _guidance.IsVisible=_workout.Kind==WorkoutKinds.Recovery && !transition && !preparing;
+        _guidance.Text=_workout.Kind==WorkoutKinds.Recovery ? AppLocalization.Text("RelaxationCalmPrompt") : item.Instruction;
+        if(_workout.Kind==WorkoutKinds.Recovery)
         {
             _ring.Fraction=Math.Clamp(1-_workout.RemainingSeconds/(double)Math.Max(1,_workout.EstimatedSeconds),0,1);
             _ringView.Invalidate();
         }
         var upcoming = transition && _index+1<_workout.Items.Count ? _workout.Items[_index+1] : item;
-        if(_workout.Kind!="recovery")
+        if(_workout.Kind!=WorkoutKinds.Recovery)
         {
             var phaseName=upcoming.Phase switch
             {
@@ -801,12 +801,12 @@ public sealed class WorkoutPlayerPage : ContentPage
                 "cooldown"=>AppLocalization.Text("WorkoutUi142"),
                 _=>""
             };
-            var resolved=_workout.Items.Count(i=>i.Status is "completed" or "skipped");
+            var resolved=_workout.Items.Count(i=>i.Status is WorkoutItemStatuses.Completed or WorkoutItemStatuses.Skipped);
             _progress.Progress=resolved/(double)_workout.Items.Count;
             _phaseSummary.Text=phaseName+" · "+AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count);
             SemanticProperties.SetDescription(_progress,AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count));
         }
-        var requiredEquipment=_workout.Kind=="recovery" ? null : _state.FindWorkoutExercise(upcoming.ExerciseId);
+        var requiredEquipment=_workout.Kind==WorkoutKinds.Recovery ? null : _state.FindWorkoutExercise(upcoming.ExerciseId);
         if(ExerciseDemand.IsDemanding(requiredEquipment))
             _meta.Text+="\n◆ "+ExerciseDemand.Label(requiredEquipment);
         _equipmentCue.Text=requiredEquipment?.Equipment.Count>0
@@ -846,7 +846,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(_skip is not null)
         {
             _passBalance.Text=AppLocalization.Format("PassBalance",PassRewards.Balance(_state.Data));
-            _skip.IsVisible=_workout.Kind!="recovery" && !preparing && !transition;
+            _skip.IsVisible=_workout.Kind!=WorkoutKinds.Recovery && !preparing && !transition;
         }
         _action.Text=AppLocalization.Text("WorkoutDoneAction");
         RefreshGuide();
