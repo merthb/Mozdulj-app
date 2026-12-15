@@ -1185,22 +1185,29 @@ function connect(){try{studio=MozduljRig.shaded3D(canvas);setPreset('stand');}ca
  }));
  canvas.addEventListener('dblclick',()=>{$('focusTarget').click();});canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{e.preventDefault();let c=studio.getCamera();c.distance=Math.max(1.2,Math.min(10,c.distance+Math.sign(e.deltaY)*.22));$('zoom').value=c.distance;show();},{passive:false});
- let resizeRequest=null;const requestResize=()=>{if(resizeRequest!==null)return;resizeRequest=requestAnimationFrame(()=>{resizeRequest=null;show();});};
+ let resizeRequest=null,released=false;
+ const requestResize=()=>{if(released||resizeRequest!==null)return;resizeRequest=requestAnimationFrame(()=>{resizeRequest=null;if(!released)show();});};
  window.addEventListener('resize',requestResize);const observer=new ResizeObserver(requestResize);observer.observe(canvas);
- let released=false;
  const suspend=()=>{stopPreview();stopWorkoutGuide();closeGesture();drag=null;pointers.clear();pinch=null;multiGesture=false;};
- const visibility=()=>{if(document.hidden)suspend();else if(!released)show();};
+ const visibility=()=>{if(released)return;if(document.hidden)suspend();else show();};
  const release=()=>{
    if(released)return;
    released=true;
-   suspend();
-   if(resizeRequest!==null){cancelAnimationFrame(resizeRequest);resizeRequest=null;}
-   observer.disconnect();
-   window.removeEventListener('resize',requestResize);
-   document.removeEventListener('visibilitychange',visibility);
-   window.removeEventListener('pagehide',onPageHide);
-   studio?.release();
-   studio=null;
+   // A failed UI/gesture cleanup must not prevent GPU cleanup.
+   try{suspend();}
+   finally{
+     try{
+       if(resizeRequest!==null){cancelAnimationFrame(resizeRequest);resizeRequest=null;}
+       observer.disconnect();
+       window.removeEventListener('resize',requestResize);
+       document.removeEventListener('visibilitychange',visibility);
+       window.removeEventListener('pagehide',onPageHide);
+     }finally{
+       const renderer=studio;
+       studio=null;
+       renderer?.release();
+     }
+   }
  };
  const onPageHide=e=>{if(e.persisted)suspend();else release();};
  document.addEventListener('visibilitychange',visibility);
