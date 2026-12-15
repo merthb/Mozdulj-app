@@ -596,30 +596,7 @@ public sealed class AppState
             action();
             Data.LibraryRevision++;
             Catalog = ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog, Data);
-            // Only unstarted plans containing changed exercises are rebuilt. Completed
-            // workouts and their completion snapshots are NEVER modified.
-            var key=Today.ToString("yyyy-MM-dd");
-            var today=Data.Plans.FirstOrDefault(p=>p.Date==key);
-            var slots=today?.Workouts.Where(w=>w.Status=="planned" &&
-                w.Items.All(i=>i.Status=="pending") &&
-                w.Items.Any(i=>affectedIds.Contains(i.ExerciseId))).ToList() ?? [];
-            if (rebuildPlans && slots.Count>0)
-            {
-                try
-                {
-                    var fresh = _generator.Generate(Catalog, Preferences, EffectiveFavoriteIds, Data.Completions,Today);
-                    foreach(var old in slots)
-                    {
-                        var index=today!.Workouts.IndexOf(old);
-                        today.Workouts[index]=fresh.Workouts.First(w=>w.Slot==old.Slot);
-                    }
-                }
-                catch(WorkoutUnavailableException)
-                {
-                    // The user's exclusion is more important than a generated offer.
-                    // GetTodayAsync will retry invalid unstarted plans when the library permits.
-                }
-            }
+            LibraryPlanRefresh.RebuildAffected(Data, Catalog, Today, affectedIds, rebuildPlans, _generator);
             await SaveAsync();
         }
         catch
