@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Pin the SDK analyzer ruleset across Core, MAUI and tests.
+         New diagnostics are reviewed before promoting them to errors. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
+  </PropertyGroup>
+</Project>
