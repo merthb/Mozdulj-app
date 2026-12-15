@@ -18,7 +18,7 @@ public sealed class WorkoutResultPage : ContentPage
         UI.Setup(this, AppLocalization.Text("WorkoutUi184"));
         NavigationPage.SetHasNavigationBar(this, false);
         var today = state.Today;
-        var date = today.ToString("yyyy-MM-dd");
+        var date = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var finished = workout.CompletedCount;
         var skipped = workout.Items.Count(x => x.Status == "skipped");
         var total = workout.Items.Count;
