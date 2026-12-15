@@ -192,6 +192,9 @@ var restored=JsonSerializer.Deserialize<Workout>(JsonSerializer.Serialize(revise
 Assert(restored!=null&&restored.Items.Any(i=>i.IsRequired),"A kötelező kijelölés JSON-ban megmarad");
 var local=new LocalData {Completions=Enumerable.Range(1,15)
     .Select(i=>new CompletionRecord{ItemId=$"{i}",LocalDate=new DateOnly(2026,11,i).ToString("yyyy-MM-dd"),Xp=10}).ToList()};
+Assert(Rewards.Monthly(local,2026,11).ReachedTier==0,"Exercise XP alone does not award monthly active-day badges");
+foreach (var completion in local.Completions)
+    AddClosedWorkout(local, completion.LocalDate);
 Assert(Rewards.Monthly(local,2026,11).ReachedTier==3,"Havi háromszintű jelvény");
 
 // v0.7 – protected built-ins, user-generated entries, validation, optional poses and editor math.
