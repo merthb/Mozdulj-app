@@ -42,7 +42,7 @@ internal static class ExerciseConsolidationRegression
         Check(hidden.SetEquals(new[]{right.Id,left.Id}),"old editorial override cannot reactivate original pair");
         Check(!JsonSerializer.Serialize(right,CatalogCodec.JsonOptions).Contains("supersedes"),"legacy serialization unchanged");
         merged.TimeTargets[0].Seconds=20;
-        try { ExerciseConsolidation.Validate(catalog); throw new Exception("TEST FAIL: mismatched timer accepted"); }
+        try { ExerciseConsolidation.Validate(catalog); throw new Xunit.Sdk.XunitException("TEST FAIL: mismatched timer accepted"); }
         catch(InvalidDataException) {}
         // Equivalent complete entries keep one dose and union the focus areas.
         var first=Side("dup-a","First full exercise");
@@ -60,11 +60,11 @@ internal static class ExerciseConsolidationRegression
         Check(ExerciseConsolidation.ProjectIds(duplicateEffective,duplicateLocal.FavoriteIds).Contains(equivalent.Id),"duplicate favorite projected");
         Check(ExerciseConsolidation.IsExcluded(equivalent,[second.Id]),"duplicate exclusion honored");
         equivalent.TargetSeconds=70; equivalent.EstimatedSeconds=70;
-        try { ExerciseConsolidation.Validate(duplicates); throw new Exception("TEST FAIL: summed duplicate dose accepted"); }
+        try { ExerciseConsolidation.Validate(duplicates); throw new Xunit.Sdk.XunitException("TEST FAIL: summed duplicate dose accepted"); }
         catch(InvalidDataException) {}
         equivalent.TargetSeconds=40; equivalent.EstimatedSeconds=40;
         equivalent.Regions=["kar"];
-        try { ExerciseConsolidation.Validate(duplicates); throw new Exception("TEST FAIL: lost duplicate focus area accepted"); }
+        try { ExerciseConsolidation.Validate(duplicates); throw new Xunit.Sdk.XunitException("TEST FAIL: lost duplicate focus area accepted"); }
         catch(InvalidDataException) {}
         equivalent.Regions=["váll","kar"];
         var installedPath=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
@@ -117,5 +117,5 @@ internal static class ExerciseConsolidationRegression
         }
         Console.WriteLine("PASS bilateral and equivalent consolidation, historical IDs, favorites, overrides and directional timers");
     }
-    private static void Check(bool ok,string message){if(!ok)throw new Exception("TEST FAIL: "+message);}
+    private static void Check(bool ok,string message){if(!ok)throw new Xunit.Sdk.XunitException("TEST FAIL: "+message);}
 }
