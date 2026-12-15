@@ -71,9 +71,9 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool _pageActive;
     private string? _descriptionItem;
     private string? _guideLoadedItem;
-    private string? _repGuideItem;
-    private List<RepGuideTarget> _repGuideTargets=[];
-    private int _repGuideIndex,_repGuideStartedAt;
+    private long _guideNavigationVersion;
+    private bool IsCurrentGuide(WebView web,long version)=>ReferenceEquals(_guideWeb,web)&&_guideNavigationVersion==version;
+    private readonly RepetitionGuideSelection _repGuide=new();
     private bool _syncingRepGuide;
     private readonly Picker _repGuidePicker=new(){IsVisible=false,Title=AppLocalization.IsEnglish?"Demonstration direction":"Bemutatás iránya"};
     private readonly Label _repGuideNote=UI.Label("",12,color:UI.Muted);
@@ -148,11 +148,9 @@ public sealed class WorkoutPlayerPage : ContentPage
         _guideToggle.Clicked+=(_,_)=>ToggleGuide();
         if(workout.Kind!=WorkoutKinds.Recovery)content.Children.Add(_guideToggle);
         _repGuidePicker.SelectedIndexChanged+=(_,_)=>{
-            if(_syncingRepGuide||_repGuidePicker.SelectedIndex<0||_repGuidePicker.SelectedIndex>=_repGuideTargets.Count)return;
-            if(_index<0||_index>=_workout.Items.Count||_repGuideItem!=_workout.Items[_index].Id)return;
-            _repGuideIndex=_repGuidePicker.SelectedIndex;
-            _repGuideStartedAt=_workout.Items[_index].ActiveSeconds;
-            RefreshGuide();
+            if(_syncingRepGuide||_workout.PlaybackPhase!=WorkoutPlaybackPhases.Exercise||
+                _index<0||_index>=_workout.Items.Count)return;
+            if(_repGuide.TrySelect(_workout.Items[_index],_repGuidePicker.SelectedIndex))RefreshGuide();
         };
         _guideHost.Children.Add(_repGuidePicker);
         _guideHost.Children.Add(_repGuideNote);
@@ -685,16 +683,22 @@ public sealed class WorkoutPlayerPage : ContentPage
             _guideHost.Children.Add(web);
             web.Navigated+=async (_,e)=>
             {
+                if(!ReferenceEquals(_guideWeb,web))return;
+                var version=++_guideNavigationVersion;
+                _guideReady=false;_guideLoadedItem=null;
                 if(e.Result!=WebNavigationResult.Success){GuideFailed();return;}
                 try
                 {
                     await web.EvaluateJavaScriptAsync("document.documentElement.classList.toggle('dark',"+(UI.IsDark?"true":"false")+");document.documentElement.classList.toggle('high-contrast',"+(UI.HighContrast?"true":"false")+")");
+                    if(!IsCurrentGuide(web,version))return;
                     await web.EvaluateJavaScriptAsync("window.setRigLanguage('"+AppLocalization.Language+"')");
+                    if(!IsCurrentGuide(web,version))return;
                     var result=await web.EvaluateJavaScriptAsync("window.setWorkoutGuideMode()");
+                    if(!IsCurrentGuide(web,version))return;
                     if(!JsTrue(result)){GuideFailed();return;}
-                    _guideReady=true;_guideLoadedItem=null;RefreshGuide();
+                    _guideReady=true;RefreshGuide();
                 }
-                catch{GuideFailed();}
+                catch{if(IsCurrentGuide(web,version))GuideFailed();}
             };
             web.Source="rig3d/index.html";
         }
@@ -702,6 +706,7 @@ public sealed class WorkoutPlayerPage : ContentPage
     private static bool JsTrue(string? value)=>value?.Trim().Trim('"')=="true";
     private void GuideFailed()
     {
+        _guideNavigationVersion++;
         _guideReady=false;_guideOpen=false;_guideLoadedItem=null;
         if(_guideWeb is not null)_guideHost.Children.Remove(_guideWeb);
         _guideWeb=null;_guideHost.IsVisible=false;
@@ -713,21 +718,17 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(_workout.PlaybackPhase is WorkoutPlaybackPhases.Preparation or WorkoutPlaybackPhases.Transition)
             return Rig3DMovement.ForWorkoutPreview(_workout,_index,_paused);
         if(item.Measure!="reps")return Rig3DMovement.ForTimedWorkout(_workout,item,_paused);
-        if(_repGuideItem!=item.Id)
+        if(_repGuide.Synchronize(item))
         {
-            _repGuideItem=item.Id;
-            _repGuideTargets=Rig3DMovement.RepetitionGuideTargets(item);
-            _repGuideIndex=0;_repGuideStartedAt=item.ActiveSeconds;
             _syncingRepGuide=true;
             try
             {
-                _repGuidePicker.ItemsSource=_repGuideTargets.Select(t=>$"{t.Count} {TimedTargets.Direction(t.Direction)}").ToList();
-                _repGuidePicker.SelectedIndex=_repGuideTargets.Count>0?0:-1;
+                _repGuidePicker.ItemsSource=_repGuide.Targets.Select(t=>$"{t.Count} {TimedTargets.Direction(t.Direction)}").ToList();
+                _repGuidePicker.SelectedIndex=_repGuide.SelectedIndex;
             }
             finally{_syncingRepGuide=false;}
         }
-        var target=_repGuideTargets.Count>0?_repGuideTargets[_repGuideIndex]:null;
-        return Rig3DMovement.ForRepetitionWorkout(_workout,item,target,_repGuideStartedAt,_paused);
+        return _repGuide.Timing(_workout,item,_paused);
     }
     private WorkoutItem? DisplayGuideItem()
     {
@@ -757,10 +758,13 @@ public sealed class WorkoutPlayerPage : ContentPage
     private async Task UpdateGuideAsync()
     {
         _guideUpdating=true;
+        WebView? activeWeb=null;
+        long version=0;
         try
         {
             while(_guidePending&&_guideReady&&_guideWeb is { } web)
             {
+                activeWeb=web;version=_guideNavigationVersion;
                 _guidePending=false;
                 var item=DisplayGuideItem();
                 var timing=GuideTiming(item);
@@ -773,19 +777,22 @@ public sealed class WorkoutPlayerPage : ContentPage
                 if(_guideLoadedItem!=item!.Id)
                 {
                     await web.EvaluateJavaScriptAsync("window.clearWorkoutGuide()");
+                    if(!IsCurrentGuide(web,version)||!_guideReady||_guidePending)continue;
                     var encoded=Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(Rig3DMovement.ForDisplay(rig),CatalogCodec.JsonOptions));
-                    if(!JsTrue(await web.EvaluateJavaScriptAsync("window.loadRigBase64('"+encoded+"')")))
-                    {GuideFailed();return;}
+                    var loaded=await web.EvaluateJavaScriptAsync("window.loadRigBase64('"+encoded+"')");
+                    if(!IsCurrentGuide(web,version)||!_guideReady)continue;
+                    if(!JsTrue(loaded)){GuideFailed();return;}
                     _guideLoadedItem=item.Id;
                     // A timer tick or a navigation change during loading supersedes this snapshot.
                     if(_guidePending)continue;
                 }
                 var payload=Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(timing,CatalogCodec.JsonOptions));
-                if(!JsTrue(await web.EvaluateJavaScriptAsync("window.setWorkoutGuideBase64('"+payload+"')")))
-                {GuideFailed();return;}
+                var applied=await web.EvaluateJavaScriptAsync("window.setWorkoutGuideBase64('"+payload+"')");
+                if(!IsCurrentGuide(web,version)||!_guideReady)continue;
+                if(!JsTrue(applied)){GuideFailed();return;}
             }
         }
-        catch{GuideFailed();}
+        catch{if(activeWeb is not null&&IsCurrentGuide(activeWeb,version))GuideFailed();}
         finally{_guideUpdating=false;if(_guidePending&&_guideReady)_=UpdateGuideAsync();}
     }
     private void Refresh()

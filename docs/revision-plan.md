@@ -76,3 +76,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Extract localized headline, metadata, directional countdown labels, equipment cues, phase/progress text and exercise instruction formatting into WorkoutPlaybackText. Reuse the displayed exercise definition and preserve the existing localization and snapshot fallback behavior.
 - Add six regression cases for Hungarian/English transitions, directional labels, instruction deduplication and missing historical definitions. Isolate tests that change process-wide localization from parallel tests.
 - MAUI continues to own layout, timer rendering and WebView integration. CI/device validation and guide selection extraction remain open.
+
+## Checkpoint — repetition guide and WebView ownership
+
+- Extract transient repetition direction selection, validation and animation timing into RepetitionGuideSelection. Keep picker rendering in MAUI and never credit repetitions through animation.
+- Guard asynchronous WebView initialization and rig/timing delivery with navigation version and instance identity; obsolete completions cannot mark a replacement view ready or fail it.
+- Add six direction-selection regression cases. CI/device validation and real WebView navigation tests remain pending.
