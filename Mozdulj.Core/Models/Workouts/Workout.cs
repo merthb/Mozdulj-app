@@ -8,7 +8,7 @@ public sealed class Workout
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public int Slot { get; set; }
     /// <summary>standard / recovery. The recovery session never replaces one of the three daily offers.</summary>
-    public string Kind { get; set; } = "standard";
+    public string Kind { get; set; } = WorkoutKinds.Standard;
     public string Theme { get; set; } = "";
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
@@ -22,7 +22,7 @@ public sealed class Workout
     /// <summary>Count of explicitly removed, optional exercises in a draft session.</summary>
     public int ManuallyRemovedCount { get; set; }
     public List<WorkoutItem> Items { get; set; } = [];
-    public string Status { get; set; } = "planned";
+    public string Status { get; set; } = WorkoutStatuses.Planned;
     public int CurrentIndex { get; set; }
     public int RemainingSeconds { get; set; }
     public string PlaybackPhase { get; set; } = "exercise";
@@ -31,5 +31,5 @@ public sealed class Workout
     public string StartedLocalDate { get; set; } = "";
     public string FinishedLocalDate { get; set; } = "";
     [JsonIgnore] public int EstimatedSeconds => Items.Sum(x => x.EstimatedSeconds + x.TransitionAfterSeconds);
-    [JsonIgnore] public int CompletedCount => Items.Count(x => x.Status == "completed");
+    [JsonIgnore] public int CompletedCount => Items.Count(x => x.Status == WorkoutItemStatuses.Completed);
 }
