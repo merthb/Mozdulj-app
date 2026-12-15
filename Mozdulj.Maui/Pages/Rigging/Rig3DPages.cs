@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using Mozdulj.Core;
 using Microsoft.Maui.Dispatching;
@@ -63,18 +62,15 @@ public sealed class Rig3DEditorPage : ContentPage
             _save.IsEnabled=false;
             try
             {
-                await _browser.EvaluateJavaScriptAsync("document.documentElement.classList.toggle('dark', "+(UI.IsDark ? "true" : "false")+");document.documentElement.classList.toggle('high-contrast', "+(UI.HighContrast ? "true" : "false")+")");
-                await _browser.EvaluateJavaScriptAsync("window.setRigLanguage(\'" + AppLocalization.Language + "\')");
-                var result= _working.Rig3D is not null
-                    ? await _browser.EvaluateJavaScriptAsync("window.loadRigBase64('"+
-                          Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(_working.Rig3D,CatalogCodec.JsonOptions)))+"')")
-                    : await _browser.EvaluateJavaScriptAsync("window.loadRigPreset('"+Rig3DPresetMapper.From(_working.TemplateId,exerciseName)+"')");
-                if(result?.Trim().Trim('"')!="true")throw new InvalidDataException(T("A 3D póz betöltése sikertelen.","Could not load the 3D pose."));
-                await _browser.EvaluateJavaScriptAsync("window.resetRigHistory()");
-                await _browser.EvaluateJavaScriptAsync("window.markRigDraftBaseline()");
-                var health=await _browser.EvaluateJavaScriptAsync("window.getRigHealth()");
-                _loaded=health?.Contains("\\\"webgl\\\":true",StringComparison.OrdinalIgnoreCase)==true
-                      || health?.Contains("\"webgl\":true",StringComparison.OrdinalIgnoreCase)==true;
+                await _browser.EvaluateJavaScriptAsync(WorkoutGuideBridge.Theme(UI.IsDark,UI.HighContrast));
+                await _browser.EvaluateJavaScriptAsync(WorkoutGuideBridge.Language(AppLocalization.Language));
+                var result=await _browser.EvaluateJavaScriptAsync(_working.Rig3D is not null
+                    ? RigEditorBridge.LoadRig(_working.Rig3D)
+                    : RigEditorBridge.LoadPreset(Rig3DPresetMapper.From(_working.TemplateId,exerciseName)));
+                if(!WorkoutGuideBridge.IsSuccess(result))throw new InvalidDataException(T("A 3D póz betöltése sikertelen.","Could not load the 3D pose."));
+                await _browser.EvaluateJavaScriptAsync(RigEditorBridge.ResetHistory);
+                await _browser.EvaluateJavaScriptAsync(RigEditorBridge.MarkBaseline);
+                _loaded=RigEditorBridge.HasWebGl(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.Health));
                 _note.Text=_loaded
                     ? string.Empty
                     : (AppLocalization.IsEnglish ? "WebGL is unavailable. The model cannot be saved without checking the rendering." : "A WebGL nem érhető el. A modell nem menthető a megjelenítés ellenőrzése nélkül.");
@@ -109,9 +105,8 @@ public sealed class Rig3DEditorPage : ContentPage
         await _captureGate.WaitAsync();
         try
         {
-            var encoded=(await _browser.EvaluateJavaScriptAsync("window.captureRigDraftBase64()"))?.Trim().Trim('"')
-                ?? throw new InvalidDataException(T("Nem érkezett piszkozatadat.","No draft data received."));
-            return JsonSerializer.Deserialize<DraftCapture>(Convert.FromBase64String(encoded),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})
+            var bytes=RigEditorBridge.DecodePayload(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.CaptureDraft));
+            return JsonSerializer.Deserialize<DraftCapture>(bytes,new JsonSerializerOptions{PropertyNameCaseInsensitive=true})
                 ?? throw new InvalidDataException(T("Érvénytelen piszkozat.","Invalid draft."));
         }
         finally{_captureGate.Release();}
@@ -168,9 +163,8 @@ public sealed class Rig3DEditorPage : ContentPage
             var rig=JsonSerializer.Deserialize<Rig3DPose>(Convert.FromBase64String(capture.Payload),CatalogCodec.JsonOptions)
                 ?? throw new InvalidDataException(T("Hiányzó 3D modell.","Missing 3D model."));
             Rig3DValidator.Validate(rig);
-            var safePayload=Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(rig,CatalogCodec.JsonOptions)));
-            var restored=await _browser.EvaluateJavaScriptAsync($"window.restoreRigDraftBase64('{safePayload}',{Math.Clamp(capture.FrameIndex,0,rig.Frames.Count-1)})");
-            if(restored?.Trim().Trim('"')!="true")throw new InvalidDataException(T("A piszkozat nem állítható vissza.","Could not restore draft."));
+            var restored=await _browser.EvaluateJavaScriptAsync(RigEditorBridge.RestoreDraft(rig,capture.FrameIndex));
+            if(!WorkoutGuideBridge.IsSuccess(restored))throw new InvalidDataException(T("A piszkozat nem állítható vissza.","Could not restore draft."));
             _lastDraftPayload=capture.Payload;_lastDraftFrame=capture.FrameIndex;
             _note.Text=T("A 3D piszkozat visszaállítva. A gyakorlat még nincs mentve.","3D draft restored. The exercise is not saved yet.");
         }
@@ -266,9 +260,8 @@ public sealed class Rig3DEditorPage : ContentPage
         {
             await PersistDraftAsync();
             // Geometric findings are explicitly reviewed, not clinical approval.
-            var review64=(await _browser.EvaluateJavaScriptAsync("window.reviewRigBase64()"))?.Trim().Trim('"')
-                ?? throw new InvalidDataException(AppLocalization.IsEnglish ? "No geometry review received." : "Nem érkezett geometriai ellenőrzés.");
-            using var review=JsonDocument.Parse(Convert.FromBase64String(review64));
+            using var review=JsonDocument.Parse(RigEditorBridge.DecodePayload(
+                await _browser.EvaluateJavaScriptAsync(RigEditorBridge.Review)));
             var count=review.RootElement.GetProperty("count").GetInt32();
             if(count>0)
             {
@@ -280,10 +273,8 @@ public sealed class Rig3DEditorPage : ContentPage
                 if(!proceed)return;
             }
             // Base64 avoids browser-specific quoting/escaping of JSON responses.
-            var result=(await _browser.EvaluateJavaScriptAsync("window.exportRigBase64()"))?.Trim().Trim('"')
-                ?? throw new InvalidDataException((AppLocalization.IsEnglish ? "No 3D pose data received." : "Nem érkezett 3D pózadat."));
-            var json=Encoding.UTF8.GetString(Convert.FromBase64String(result));
-            var rig=JsonSerializer.Deserialize<Rig3DPose>(json,CatalogCodec.JsonOptions)
+            var bytes=RigEditorBridge.DecodePayload(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.Export));
+            var rig=JsonSerializer.Deserialize<Rig3DPose>(bytes,CatalogCodec.JsonOptions)
                 ?? throw new InvalidDataException((AppLocalization.IsEnglish ? "Missing 3D model." : "Hiányzó 3D modell."));
             Rig3DValidator.Validate(rig);
             _working.Rig3D=rig;
@@ -311,7 +302,6 @@ public sealed class Rig3DViewerPage : ContentPage
     private bool _editing, _wasParented, _closed;
     private readonly bool _isCustom;
     private readonly SemaphoreSlim _reloadGate = new(1,1);
-    private static bool JsTrue(string? value) => value?.Trim().Trim('"') == "true";
 
     /// <param name="edit3d">
     /// Only provided when navigated from the exercise library. All other entry
@@ -424,19 +414,17 @@ public sealed class Rig3DViewerPage : ContentPage
             var pose = _currentPose?.Invoke() ?? _initialPose;
             if (pose.Rig3D is not null)
             {
-                var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(
-                    JsonSerializer.Serialize(Rig3DMovement.ForDisplay(pose.Rig3D), CatalogCodec.JsonOptions)));
-                if(!JsTrue(await _web.EvaluateJavaScriptAsync("window.loadRigBase64('" + b64 + "')")))
+                if(!WorkoutGuideBridge.IsSuccess(await _web.EvaluateJavaScriptAsync(WorkoutGuideBridge.LoadRig(pose.Rig3D))))
                     throw new InvalidDataException(AppLocalization.IsEnglish ? "Invalid 3D model." : "Érvénytelen 3D modell.");
             }
             else
             {
                 var preset = Rig3DPresetMapper.From(pose.TemplateId, _exerciseName);
-                if(!JsTrue(await _web.EvaluateJavaScriptAsync("window.loadRigPreset('"+preset+"')")))
+                if(!WorkoutGuideBridge.IsSuccess(await _web.EvaluateJavaScriptAsync(RigEditorBridge.LoadPreset(preset))))
                     throw new InvalidDataException(AppLocalization.IsEnglish ? "Could not load the substitute pose." : "A helyettesítő póz nem tölthető be.");
             }
             if(!_lifetime.IsCurrent(token))return;
-            if(!JsTrue(await _web.EvaluateJavaScriptAsync("window.setReadOnlyMode()")))
+            if(!WorkoutGuideBridge.IsSuccess(await _web.EvaluateJavaScriptAsync(RigEditorBridge.ReadOnly)))
                 throw new InvalidDataException(AppLocalization.IsEnglish ? "3D rendering unavailable." : "A 3D megjelenítés nem érhető el.");
             if(!_lifetime.IsCurrent(token))return;
             _web.Opacity=1;_web.InputTransparent=false;
@@ -465,7 +453,7 @@ internal static class RigWebViewCleanup
         if(handler is null)return;
         try
         {
-            await web.EvaluateJavaScriptAsync("window.releaseRigView?.()").WaitAsync(TimeSpan.FromSeconds(1));
+            await web.EvaluateJavaScriptAsync(RigEditorBridge.Release).WaitAsync(TimeSpan.FromSeconds(1));
         }
         catch(Exception ex){System.Diagnostics.Debug.WriteLine("Rig release: "+ex.Message);}
         finally
