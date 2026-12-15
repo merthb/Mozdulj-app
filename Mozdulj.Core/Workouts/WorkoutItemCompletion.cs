@@ -26,7 +26,7 @@ public static class WorkoutItemCompletion
             if(workout.Kind!=WorkoutKinds.Recovery && item.Status!=WorkoutItemStatuses.Completed &&
                 !data.Completions.Any(x=>x.ItemId==item.Id))
             {
-                var date=day.ToString("yyyy-MM-dd");
+                var date=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
                 var already=data.Completions.Where(x=>x.LocalDate==date).Sum(x=>x.Xp);
                 xp=Math.Min(10,Math.Max(0,150-already));
                 var definition=findExercise(item.ExerciseId);
