@@ -52,6 +52,8 @@ public sealed class ExerciseEditorPage : ContentPage
     public ExerciseEditorPage(AppState state, Exercise? current = null, bool open3dImmediately=false)
     {
         _state = state; _open3dImmediately=open3dImmediately;
+        if(current is not null && !state.CanEditCustomExercise(current.Id))
+            throw new InvalidOperationException(AppLocalization.Text("WorkoutUi061"));
         _draft = current is null ? new Exercise
         {
             Id = "user-" + Guid.NewGuid().ToString("N"),
@@ -61,8 +63,6 @@ public sealed class ExerciseEditorPage : ContentPage
         ExerciseLibraryRules.Normalize(_draft);
         _rigDraftKey=current is null?"form:new-exercise":"form:"+_draft.Id;
         _rigSourceHash=RigDraftStore.Fingerprint(_draft.Pose);
-        if (state.BuiltInCatalog.Exercises.Any(x=>x.Id==_draft.Id))
-            throw new InvalidOperationException(AppLocalization.Text("WorkoutUi061"));
         UI.Setup(this,current is null ? AppLocalization.Text("WorkoutUi062") : AppLocalization.Text("WorkoutUi063"));
         foreach (var c in ExerciseLibraryRules.Categories) _category.Items.Add(PresentationText.Known(c));
         foreach (var p in new[] { AppLocalization.Text("WorkoutUi064"), AppLocalization.Text("WorkoutUi065"), AppLocalization.Text("WorkoutUi066") }) _phase.Items.Add(p);
@@ -131,7 +131,7 @@ public sealed class ExerciseEditorPage : ContentPage
                 var discard=AppLocalization.Text("EditorDiscardChanges");
                 var choice=await DisplayActionSheetAsync(AppLocalization.Text("EditorUnsavedChanges"),
                     AppLocalization.Text("Cancel"),discard,save);
-                if(choice==save){await Save(LibraryStatuses.Draft);return;}
+                if(choice==save){await Save(LibraryStatuses.Draft,fromLeave:true);return;}
                 if(choice!=discard)return;
                 Rig3DEditorPage.ClearDraft(_rigDraftKey);
             }
@@ -273,8 +273,14 @@ public sealed class ExerciseEditorPage : ContentPage
         _content.Children.Add(_figureInfo);
         var draw=UI.Button(AppLocalization.Text("WorkoutUi080"),false);
         draw.Clicked+=async (_,_)=>{
-            await Navigation.PushAsync(new Rig3DEditorPage(_draft.Pose, pose=>
-            { _draft.Pose=pose; UpdateFigureInfo(); },draftKey:_rigDraftKey,sourceHash:_rigSourceHash));
+            if(_saving || _leaving || !draw.IsEnabled)return;
+            draw.IsEnabled=false;
+            try
+            {
+                await Navigation.PushAsync(new Rig3DEditorPage(_draft.Pose, pose=>
+                { _draft.Pose=pose; UpdateFigureInfo(); },draftKey:_rigDraftKey,sourceHash:_rigSourceHash));
+            }
+            finally{draw.IsEnabled=true;}
         };
         _content.Children.Add(draw);
         EndSection();
@@ -355,8 +361,7 @@ public sealed class ExerciseEditorPage : ContentPage
             RegionTaxonomy.AreaLabels(_details);
     }
 
-    private static List<RepetitionDirection> TimeDirections =>
-        RepetitionDirections.Options.Where(d=>d.Id!="each_side").ToList();
+    private static IReadOnlyList<RepetitionDirection> TimeDirections => ExerciseEditorValidation.TimeDirections;
 
     private void AddTimeRow(TimeTarget? existing=null)
     {
@@ -383,23 +388,9 @@ public sealed class ExerciseEditorPage : ContentPage
         _refreshEstimate?.Invoke();
     }
 
-    private bool TryReadTimeTargets(out List<TimeTarget>? targets)
-    {
-        targets=null;
-        if(_measure.SelectedIndex!=1)return true;
-        if(_timeInputs.Count==0)return true; // an incomplete draft is allowed
-        var options=TimeDirections;
-        var result=new List<TimeTarget>();
-        foreach(var row in _timeInputs)
-        {
-            var index=row.Direction.SelectedIndex;
-            if(index<0||index>=options.Count||!int.TryParse(row.Count.Text,out var seconds)||seconds is <5 or >3600)
-                return false;
-            result.Add(new TimeTarget{Code=options[index].Id,Seconds=seconds});
-        }
-        if(result.Sum(t=>(long)t.Seconds)>3600)return false;
-        targets=result;return true;
-    }
+    private bool TryReadTimeTargets(out List<TimeTarget>? targets) =>
+        ExerciseEditorValidation.TryReadTimeTargets(_measure.SelectedIndex==1,
+            _timeInputs.Select(row=>new EditorTargetInput(row.Direction.SelectedIndex,row.Count.Text)),out targets);
 
     private void AddRepRow(RepTarget? existing = null)
     {
@@ -427,25 +418,15 @@ public sealed class ExerciseEditorPage : ContentPage
         remove.Clicked += (_,_) => { _repInputs.RemoveAll(x=>ReferenceEquals(x.Row,row)); _repRows.Children.Remove(row); };
     }
 
-    private bool TryReadRepTargets(out List<RepTarget> targets)
-    {
-        targets=[];
-        if (_measure.SelectedIndex==1) return true;
-        foreach (var row in _repInputs)
-        {
-            var index=row.Direction.SelectedIndex;
-            if(index<0 || index>=RepetitionDirections.Options.Count ||
-                !int.TryParse(row.Count.Text,out var count) || count is <1 or >200)
-                return false;
-            targets.Add(RepetitionDirections.Create(RepetitionDirections.Options[index].Id,count));
-        }
-        return true;
-    }
+    private bool TryReadRepTargets(out List<RepTarget> targets) =>
+        ExerciseEditorValidation.TryReadRepTargets(_measure.SelectedIndex!=1,
+            _repInputs.Select(row=>new EditorTargetInput(row.Direction.SelectedIndex,row.Count.Text)),out targets);
 
     private void Gather(List<RepTarget> targets,List<TimeTarget>? timeTargets)
     {
         _draft.Name=_name.Text?.Trim()??"";
-        _draft.Category=_category.SelectedIndex>=0 ? ExerciseLibraryRules.Categories[_category.SelectedIndex] : "";
+        _draft.Category=_category.SelectedIndex>=0 && _category.SelectedIndex<ExerciseLibraryRules.Categories.Length
+            ? ExerciseLibraryRules.Categories[_category.SelectedIndex] : "";
         _draft.Regions = _details.ToList();
         _draft.RegionGroups = new(StringComparer.OrdinalIgnoreCase);
         _draft.Phase=(_phase.SelectedIndex>=0 && _phase.SelectedIndex<3)?ExerciseLibraryRules.Phases[_phase.SelectedIndex]:"";
@@ -468,48 +449,44 @@ public sealed class ExerciseEditorPage : ContentPage
             CommonMistakes=Lines(_englishMistakes.Text), SafetyNote=_englishSafety.Text?.Trim()??"" };
         _draft.EnglishText = english.HasAny ? english : null;
     }
-    private async Task Save(string status)
+    private async Task Save(string status,bool fromLeave=false)
     {
-        if(_saving)return;
-        if (!TryReadRepTargets(out var targets))
-        {
-            _showStep?.Invoke(1);
-            await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),AppLocalization.Text("RepInvalid"),AppLocalization.Text("OK"));
-            return;
-        }
-        if(!TryReadTimeTargets(out var timeTargets))
-        {
-            _showStep?.Invoke(1);
-            await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),AppLocalization.Text("TimeTargetsInvalid"),AppLocalization.Text("OK"));
-            return;
-        }
-        Gather(targets,timeTargets);
-        var derived = RegionTaxonomy.AreaIds(_details);
-        if (_areas.Any(id => !derived.Contains(id)) || (_legacyDetails.Count > 0 && _details.Count == 0))
-        {
-            _showStep?.Invoke(0);
-            await DisplayAlertAsync(AppLocalization.IsEnglish ? "Choose detailed body parts" : "Válassz részletes testrészeket",
-                AppLocalization.IsEnglish ? "Select at least one detailed part for every chosen area." :
-                    "Minden kijelölt testtájhoz válassz legalább egy részletes testrészt.", AppLocalization.Text("OK"));
-            return;
-        }
-        if(status==LibraryStatuses.Active)
-        {
-            var validation=ExerciseLibraryRules.ValidateForActivation(_draft);
-            if(!validation.IsValid)
-            {
-                var step=!ExerciseLanguage.HasName(_draft)||!ExerciseLibraryRules.Categories.Contains(_draft.Category)||_draft.Regions.Count==0?0:
-                    !_draft.EstimatedSeconds.Equals(Math.Clamp(_draft.EstimatedSeconds,5,3600)) ||
-                    (_draft.Measure=="reps" && _draft.RepTargets.Count==0) ||
-                    (_draft.Measure=="time"&&!TimedTargets.IsValid(_draft.TargetSeconds,_draft.TimeTargets))?1:
-                    !ExerciseLanguage.HasInstructions(_draft)?2:3;
-                _showStep?.Invoke(step);
-                await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),string.Join("\n",validation.Errors),AppLocalization.Text("OK"));return;
-            }
-        }
+        if(_saving || (_leaving && !fromLeave))return;
+        // Hold the guard across validation dialogs, persistence and navigation.
         _saving=true;
         try
         {
+            if (!TryReadRepTargets(out var targets))
+            {
+                _showStep?.Invoke(1);
+                await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),AppLocalization.Text("RepInvalid"),AppLocalization.Text("OK"));
+                return;
+            }
+            if(!TryReadTimeTargets(out var timeTargets))
+            {
+                _showStep?.Invoke(1);
+                await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),AppLocalization.Text("TimeTargetsInvalid"),AppLocalization.Text("OK"));
+                return;
+            }
+            Gather(targets,timeTargets);
+            if(!ExerciseEditorValidation.HasMatchingDetails(_areas,_details,_legacyDetails.Count>0))
+            {
+                _showStep?.Invoke(0);
+                await DisplayAlertAsync(AppLocalization.IsEnglish ? "Choose detailed body parts" : "Válassz részletes testrészeket",
+                    AppLocalization.IsEnglish ? "Select at least one detailed part for every chosen area." :
+                        "Minden kijelölt testtájhoz válassz legalább egy részletes testrészt.", AppLocalization.Text("OK"));
+                return;
+            }
+            if(status==LibraryStatuses.Active)
+            {
+                var validation=ExerciseLibraryRules.ValidateForActivation(_draft);
+                if(!validation.IsValid)
+                {
+                    _showStep?.Invoke(ExerciseEditorValidation.FirstInvalidStep(_draft));
+                    await DisplayAlertAsync(AppLocalization.Text("WorkoutUi084"),string.Join("\n",validation.Errors),AppLocalization.Text("OK"));
+                    return;
+                }
+            }
             await _state.SaveCustomExerciseAsync(_draft,status);
             Rig3DEditorPage.ClearDraft(_rigDraftKey);
             await Navigation.PopModalAsync();

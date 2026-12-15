@@ -112,3 +112,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Validate protected canonical IDs and superseded IDs before target normalization; prepare custom drafts on detached copies. MAUI mutation entry points reject archived bundled IDs as well as approved IDs (including IDs with user- prefix).
 - Detail editing eligibility uses the same protected-ID policy and excludes archived user entries. Catalog query snapshots now invalidate on replacement of LocalData even if its revision number is unchanged (rollback or restore).
 - Add six protection regressions. Canonical and effective read models still expose mutable Exercise references internally; full type-level immutability is not claimed. CI and device checks pending. No bundled content changes.
+
+## Checkpoint — custom exercise editor validation
+
+- Extract raw target parsing, total time limits, region selection checks and activation error section selection to ExerciseEditorValidation. Preserve incomplete drafts and hidden-mode inputs; failed parsing returns no partial targets.
+- Hold the save guard before validation dialogs through persistence/navigation; reject competing save and leave requests. Gate 3D editor navigation during save and reject non-editable existing definitions before cloning.
+- Add 14 regression cases. Combined CI for d905524 passed; latest commits require CI. Full editor binding migration, persistence failure/device tests and type-level catalog immutability remain open.
