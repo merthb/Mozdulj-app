@@ -118,3 +118,10 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Extract raw target parsing, total time limits, region selection checks and activation error section selection to ExerciseEditorValidation. Preserve incomplete drafts and hidden-mode inputs; failed parsing returns no partial targets.
 - Hold the save guard before validation dialogs through persistence/navigation; reject competing save and leave requests. Gate 3D editor navigation during save and reject non-editable existing definitions before cloning.
 - Add 14 regression cases. Combined CI for d905524 passed; latest commits require CI. Full editor binding migration, persistence failure/device tests and type-level catalog immutability remain open.
+
+## Checkpoint — editor session and library transaction rollback
+
+- Combined CI for 3c79d70: Android compile passed, managed 163/163 and offline 3D 124/124 (run 49589510092). Editor session changes are now committed, including the IReadOnlyList FindIndex compilation fix.
+- Introduce LibraryChangeTransaction to restore original entry definitions, statuses, timestamps, exclusion/favorite/override lists, revision and today's workout references after mutation or persistence failure, without replacing LocalData or unrelated live workout objects.
+- Validate imported custom IDs against canonical and archived bundled definitions before applying changes. Preserve existing append/merge/replace semantics.
+- Add four rollback/retry regression cases. Transaction scope assumes commands replace definitions rather than mutate existing definitions in place; full backup restoration, import validation and device-level concurrency remain open. New CI pending.
