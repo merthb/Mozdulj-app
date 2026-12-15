@@ -20,7 +20,7 @@ public static class ProfileUpdate
     public static int Apply(LocalData data, ExerciseCatalog catalog, UserPreferences chosen,
         bool? applyToday, bool replaceCurrentMonth, DateOnly day, PlanGenerator generator)
     {
-        var date = day.ToString("yyyy-MM-dd");
+        var date = day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         int rebuilt = 0;
         var previous=JsonSerializer.Deserialize<UserPreferences>(
             JsonSerializer.Serialize(data.Preferences,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
