@@ -107,15 +107,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         if (workout.Kind == WorkoutKinds.Recovery && workout.Status == WorkoutStatuses.InProgress)
             RecoveryRoutine.Restart(workout);
         _index=Math.Clamp(workout.CurrentIndex,0,Math.Max(0,workout.Items.Count-1));
-        if(workout.Status==WorkoutStatuses.Planned)
-        {
-            workout.Status=WorkoutStatuses.InProgress;
-            workout.StartedLocalDate = _sessionDay.ToString("yyyy-MM-dd");
-            // One preparation countdown, only for a newly-started standard session.
-            // The single ten-minute recovery block continues uninterrupted.
-            workout.PlaybackPhase=workout.Kind==WorkoutKinds.Recovery?WorkoutPlaybackPhases.Exercise:WorkoutPlaybackPhases.Preparation;
-            workout.RemainingSeconds=workout.Kind==WorkoutKinds.Recovery?0:5;
-        }
+        WorkoutPlayback.TryStart(workout,_sessionDay);
         var content=UI.Stack();
         content.VerticalOptions=LayoutOptions.Center;
         _headline.HorizontalTextAlignment=TextAlignment.Center;
@@ -540,18 +532,9 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _audio.Countdown(_workout.RemainingSeconds);
             if(_workout.RemainingSeconds==0)
             {
-                if(_workout.PlaybackPhase==WorkoutPlaybackPhases.Preparation)
+                if(WorkoutPlayback.TryEnterExercise(_workout))
                 {
-                    _workout.PlaybackPhase=WorkoutPlaybackPhases.Exercise;
-                    TimedTargets.Start(_workout,_workout.Items[_index]);
-                    await SaveSessionAsync();
-                }
-                else if(_workout.PlaybackPhase==WorkoutPlaybackPhases.Transition)
-                {
-                    _index++;
-                    _workout.CurrentIndex=_index;
-                    _workout.PlaybackPhase=WorkoutPlaybackPhases.Exercise;
-                    TimedTargets.Start(_workout,_workout.Items[_index]);
+                    _index=_workout.CurrentIndex;
                     await SaveSessionAsync();
                 }
                 else if(TimedTargets.TryAdvance(_workout,_workout.Items[_index]))
