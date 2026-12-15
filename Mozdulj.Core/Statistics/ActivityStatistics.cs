@@ -15,20 +15,20 @@ public static class ActivityStatistics
     {
         if (first > last) return [];
         var completions = data.Completions
-            .Where(c => DateOnly.TryParse(c.LocalDate, out var day) && day >= first && day <= last)
+            .Where(c => DateOnly.TryParse(c.LocalDate, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day) && day >= first && day <= last)
             .GroupBy(c => c.LocalDate).ToDictionary(g => g.Key, g => g.ToList());
         var sessions = data.Plans
             .SelectMany(p => p.Workouts.Concat(p.RecoveryWorkout is null ? Enumerable.Empty<Workout>() : new[] { p.RecoveryWorkout })
                 .Select(w => (Date: string.IsNullOrWhiteSpace(w.FinishedLocalDate)
                                 ? !string.IsNullOrWhiteSpace(w.StartedLocalDate) ? w.StartedLocalDate : p.Date
                                 : w.FinishedLocalDate, Workout: w)))
-            .Where(s => DateOnly.TryParse(s.Date, out var day) && day >= first && day <= last)
+            .Where(s => DateOnly.TryParse(s.Date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day) && day >= first && day <= last)
             .GroupBy(s => s.Date).ToDictionary(g => g.Key, g => g.Select(x => x.Workout).DistinctBy(w => w.Id).ToList());
         var recovery = data.RecoveryDates.ToHashSet();
         var result = new List<DayActivity>();
         for(var day = first; day <= last; day = day.AddDays(1))
         {
-            var key = day.ToString("yyyy-MM-dd");
+            var key = day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
             completions.TryGetValue(key, out var records);
             sessions.TryGetValue(key, out var workouts);
             records ??= [];
