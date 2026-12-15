@@ -407,15 +407,7 @@ public sealed class AppState
 
     public async Task RestoreUserBackupAsync(Stream stream, bool recoveryAfterReinstall = false)
     {
-        using var mem=new MemoryStream();
-        var bytes=new byte[81920];int n;
-        while((n=await stream.ReadAsync(bytes.AsMemory()))>0)
-        {
-            if(mem.Length+n>LocalBackupCodec.MaxBackupBytes)
-                throw new InvalidDataException(AppLocalization.Text("SettingsUi071"));
-            await mem.WriteAsync(bytes.AsMemory(0,n));
-        }
-        var json = System.Text.Encoding.UTF8.GetString(mem.ToArray());
+        var json = await BackupStreamReader.ReadAsync(stream);
         // Never silently skip the per-installation HMAC. A lost key after an
         // uninstall requires explicit emergency recovery confirmation in the UI.
         var restored = recoveryAfterReinstall
