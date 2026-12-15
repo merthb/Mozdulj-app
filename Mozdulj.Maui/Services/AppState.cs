@@ -195,26 +195,22 @@ public sealed class AppState
             throw new InvalidOperationException(AppLocalization.Text("Validation011"));
         var revised=_generator.RecomposeWithFocus(Catalog,PreferencesForWorkout(workout),workout,focus,
             EffectiveFavoriteIds,Data.Completions,day);
-        var index=plan.Workouts.IndexOf(workout);
-        // Keep identity for preview and history; roll back the saved list on a failed write.
-        revised.Id=workout.Id;
-        plan.Workouts[index]=revised;
-        try { await SaveAsync(); }
-        catch { plan.Workouts[index]=workout; throw; }
-        workout.Items=revised.Items;
-        workout.FocusAreaIds=revised.FocusAreaIds;
-        workout.Title=revised.Title;
-        workout.Description=revised.Description;
-        workout.Theme=revised.Theme;
-        workout.PlanningNote=revised.PlanningNote;
-        workout.TargetMinutes=revised.TargetMinutes;
-        workout.TransitionSeconds=revised.TransitionSeconds;
-        workout.MaximumDifficulty=revised.MaximumDifficulty;
-        workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
-        workout.ManuallyRemovedCount=0;
-        workout.CurrentIndex=0;
-        workout.RemainingSeconds=0;
-        plan.Workouts[index]=workout;
+        await WorkoutEditTransaction.RunAsync(workout, () =>
+        {
+            workout.Items=revised.Items;
+            workout.FocusAreaIds=revised.FocusAreaIds;
+            workout.Title=revised.Title;
+            workout.Description=revised.Description;
+            workout.Theme=revised.Theme;
+            workout.PlanningNote=revised.PlanningNote;
+            workout.TargetMinutes=revised.TargetMinutes;
+            workout.TransitionSeconds=revised.TransitionSeconds;
+            workout.MaximumDifficulty=revised.MaximumDifficulty;
+            workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
+            workout.ManuallyRemovedCount=0;
+            workout.CurrentIndex=0;
+            workout.RemainingSeconds=0;
+        }, () => SaveAsync());
     }
 
     public async Task RecomposeWorkoutWithRequiredAsync(Workout workout, IReadOnlyCollection<string> ids)
