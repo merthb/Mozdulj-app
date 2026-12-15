@@ -40,15 +40,15 @@ public static class PassRewards
     }
     public static long TotalEarned(LocalData data)=>GetBreakdown(data).Earned;
     public static long Balance(LocalData data)=>GetBreakdown(data).Balance;
-    public static bool IsPaidSkip(LocalData data,WorkoutItem item)=>item.Status=="skipped" &&
+    public static bool IsPaidSkip(LocalData data,WorkoutItem item)=>item.Status==WorkoutItemStatuses.Skipped &&
         (data.RewardProgress?.PassSpentItemIds?.Contains(item.Id)??false);
-    public static bool IsFullyResolved(LocalData data,Workout workout)=>workout.Kind=="standard" &&
-        workout.Items.Any(i=>i.Status=="completed") &&
-        workout.Items.All(i=>i.Status=="completed" || IsPaidSkip(data,i));
+    public static bool IsFullyResolved(LocalData data,Workout workout)=>workout.Kind==WorkoutKinds.Standard &&
+        workout.Items.Any(i=>i.Status==WorkoutItemStatuses.Completed) &&
+        workout.Items.All(i=>i.Status==WorkoutItemStatuses.Completed || IsPaidSkip(data,i));
     public static bool TrySpend(LocalData data,Workout workout,WorkoutItem item)
     {
-        if(workout.Kind!="standard" || workout.Status!="in_progress" ||
-            workout.PlaybackPhase!="exercise" || item.Status!="pending" ||
+        if(workout.Kind!=WorkoutKinds.Standard || workout.Status!=WorkoutStatuses.InProgress ||
+            workout.PlaybackPhase!="exercise" || item.Status!=WorkoutItemStatuses.Pending ||
             workout.CurrentIndex<0 || workout.CurrentIndex>=workout.Items.Count ||
             !ReferenceEquals(workout.Items[workout.CurrentIndex],item) ||
             string.IsNullOrWhiteSpace(item.Id) || Balance(data)<=0)return false;
@@ -56,7 +56,7 @@ public static class PassRewards
         var receipts=data.RewardProgress.PassSpentItemIds??= [];
         if(receipts.Contains(item.Id))return false;
         receipts.Add(item.Id);
-        item.Status="skipped";
+        item.Status=WorkoutItemStatuses.Skipped;
         return true;
     }
     /// <summary>One durable transaction includes the receipt, resolved item, cursor
