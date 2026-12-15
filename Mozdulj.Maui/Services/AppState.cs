@@ -387,19 +387,21 @@ public sealed class AppState
             Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
             // A restore does not award again for thresholds already processed in the backup.
             await SaveAsync();
-            AppLocalization.Apply(Data.ApplicationLanguage);
-#if ANDROID
-            Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(Preferences);
-#endif
-            LastAudioRestoreCheck = audioCheck;
         }
         catch
         {
             Data=previous;
-            AppLocalization.Apply(Data.ApplicationLanguage);
             Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
             throw;
         }
+
+        // Persistence is the commit boundary. A platform-side failure must not
+        // restore stale in-memory data after the new data has been written.
+        LastAudioRestoreCheck = audioCheck;
+        AppLocalization.Apply(Data.ApplicationLanguage);
+#if ANDROID
+        Mozdulj.Maui.Platforms.Android.StreakReminderScheduler.Schedule(Preferences);
+#endif
     }
 
     public Task SetBuiltInEnabledAsync(string id, bool enabled)
