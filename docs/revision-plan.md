@@ -51,3 +51,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Serialize standalone player checkpoint saves through AppState's mutation gate, keeping internal transaction saves on the existing file gate to avoid recursive lock acquisition.
 - Observe lifecycle checkpoint failures through tracing instead of unobserved fire-and-forget faults. Foreground saves still surface errors through the existing UI paths.
 - Add six lifecycle regression cases; CI/device verification pending. Full transactional rollback of player transitions remains open.
+
+## Checkpoint — playback transaction rollback
+
+- Use one shared reward rollback transaction for item completion, workout completion and Pass redemption; preserve live item references and restore the cursor and directional target on failure.
+- Advance expired preparation/transition/directional countdowns within a serialized persistence operation; restore the previous phase, cursor and timer if the save fails. MAUI blocks other user actions while the transition is being persisted.
+- Add six failure/retry/rejection regression cases. CI verification pending; full UI event serialization and lifecycle persistence validation remain open.

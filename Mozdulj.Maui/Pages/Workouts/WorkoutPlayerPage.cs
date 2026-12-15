@@ -530,19 +530,18 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _audio.Countdown(_workout.RemainingSeconds);
             if(_workout.RemainingSeconds==0)
             {
-                if(WorkoutPlayback.TryEnterExercise(_workout))
+                // The cursor and timer must not advance if the checkpoint cannot be saved.
+                bool advanced;
+                _busy=true;
+                try
                 {
+                    advanced=_replay
+                        ? await WorkoutPlayback.AdvanceCountdownAsync(_workout,()=>Task.CompletedTask)
+                        : await _state.AdvancePlaybackCountdownAsync(_workout);
                     _index=_workout.CurrentIndex;
-                    await SaveSessionAsync();
                 }
-                else if(TimedTargets.TryAdvance(_workout,_workout.Items[_index]))
-                {
-                    // Persist the new segment and its full timer before the next tick.
-                    _busy=true;
-                    try { await SaveSessionAsync(); }
-                    finally { _busy=false; }
-                }
-                else await FinishCurrentAsync(false);
+                finally { _busy=false; }
+                if(!advanced)await FinishCurrentAsync(false);
             }
             Refresh();
         }

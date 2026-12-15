@@ -491,6 +491,10 @@ public sealed class AppState
     /// Domain operations already inside the mutation gate must use SaveAsync directly.</summary>
     public Task SavePlaybackCheckpointAsync() => _mutations.RunAsync(() => SaveAsync());
 
+    /// <summary>Persist countdown transitions within the same gate as rewards and other mutations.</summary>
+    public Task<bool> AdvancePlaybackCountdownAsync(Workout workout) =>
+        _mutations.RunAsync<bool>(() => WorkoutPlayback.AdvanceCountdownAsync(workout, () => SaveAsync()));
+
     public async Task SaveAsync(bool doNotOverwriteBackup=false)
     {
         await _gate.WaitAsync();

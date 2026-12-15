@@ -64,4 +64,39 @@ public static class WorkoutPlayback
         TimedTargets.Start(workout, workout.Items[index]);
         return true;
     }
+    /// <summary>Advance an expired countdown and persist its new cursor atomically.
+    /// Restore the previous phase, timer and affected item's directional cursor on failure.
+    /// The caller serializes this operation against other mutations.</summary>
+    public static async Task<bool> AdvanceCountdownAsync(Workout workout, Func<Task> persist)
+    {
+        if (workout.Status != WorkoutStatuses.InProgress || workout.RemainingSeconds != 0 ||
+            workout.CurrentIndex < 0 || workout.CurrentIndex >= workout.Items.Count)
+            return false;
+
+        var index = workout.CurrentIndex;
+        var phase = workout.PlaybackPhase;
+        var next = phase == WorkoutPlaybackPhases.Transition ? index + 1 : index;
+        if (next >= workout.Items.Count) return false;
+        var item = workout.Items[next];
+        var targetIndex = item.CurrentTimeTargetIndex;
+        var remaining = workout.RemainingSeconds;
+
+        if (!TryEnterExercise(workout) &&
+            !(phase == WorkoutPlaybackPhases.Exercise && TimedTargets.TryAdvance(workout,item)))
+            return false;
+
+        try
+        {
+            await persist();
+            return true;
+        }
+        catch
+        {
+            workout.CurrentIndex = index;
+            workout.PlaybackPhase = phase;
+            workout.RemainingSeconds = remaining;
+            item.CurrentTimeTargetIndex = targetIndex;
+            throw;
+        }
+    }
 }

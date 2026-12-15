@@ -10,7 +10,10 @@ public static class WorkoutProgressTransaction
         workout.RemainingSeconds=Math.Clamp(item.TransitionAfterSeconds,5,10);
     }
 
-    public static async Task RunAsync(LocalData data,Workout workout,WorkoutItem? item,Func<Task> operation)
+    public static Task RunAsync(LocalData data,Workout workout,WorkoutItem? item,Func<Task> operation) =>
+        RunAsync<bool>(data,workout,item,async () => { await operation(); return true; });
+
+    public static async Task<T> RunAsync<T>(LocalData data,Workout workout,WorkoutItem? item,Func<Task<T>> operation)
     {
         var progress=Copy(data.RewardProgress);
         var completions=data.Completions.ToList();
@@ -23,8 +26,11 @@ public static class WorkoutProgressTransaction
         var phase=workout.PlaybackPhase;
         var remaining=workout.RemainingSeconds;
         var finished=workout.FinishedLocalDate;
+        var index=workout.CurrentIndex;
+        var started=workout.StartedLocalDate;
         var itemStatus=item?.Status;
-        try { await operation(); }
+        var targetIndex=item?.CurrentTimeTargetIndex;
+        try { return await operation(); }
         catch
         {
             data.RewardProgress=progress;
@@ -38,7 +44,13 @@ public static class WorkoutProgressTransaction
             workout.PlaybackPhase=phase;
             workout.RemainingSeconds=remaining;
             workout.FinishedLocalDate=finished;
-            if(item is not null && itemStatus is not null)item.Status=itemStatus;
+            workout.CurrentIndex=index;
+            workout.StartedLocalDate=started;
+            if(item is not null && itemStatus is not null)
+            {
+                item.Status=itemStatus;
+                item.CurrentTimeTargetIndex=targetIndex;
+            }
             throw;
         }
     }
