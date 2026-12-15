@@ -397,8 +397,12 @@ public sealed class AppState
         });
 
     /// <summary>Export backup with authenticated progression. The integrity key never leaves the device.</summary>
-    public async Task<byte[]> ExportUserBackupAsync() =>
-        LocalBackupCodec.Export(Data,await BackupKeyStore.GetAsync());
+    public Task<byte[]> ExportUserBackupAsync() =>
+        _mutations.RunAsync(async () =>
+        {
+            var key=await BackupKeyStore.GetAsync();
+            return LocalBackupCodec.Export(Data,key);
+        });
 
     // Transient import feedback, intentionally excluded from user-data and backup schemas.
     public AudioRestoreCheck? LastAudioRestoreCheck { get; private set; }
@@ -508,7 +512,7 @@ public sealed class AppState
 
     /// <summary>Self-contained one-file export with built-in snapshot, statuses and custom poses.</summary>
     public Task<byte[]> ExportCatalogBytesAsync() =>
-        Task.FromResult(ExerciseLibraryProjection.Export(_baseCatalog, Data));
+        _mutations.RunAsync(() => Task.FromResult(ExerciseLibraryProjection.Export(_baseCatalog,Data)));
 
     /// <summary>Serialize player checkpoints with domain mutations, not only file writes.
     /// Domain operations already inside the mutation gate must use SaveAsync directly.</summary>
