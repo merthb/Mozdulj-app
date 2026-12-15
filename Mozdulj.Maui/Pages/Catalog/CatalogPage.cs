@@ -24,16 +24,19 @@ public sealed class CatalogPage : ContentPage
     private readonly Picker _origin = new() { Title = AppLocalization.Text("WorkoutUi003") };
     private readonly Switch _favoritesOnly = new();
     private readonly Switch _availableOnly = new();
-    private readonly ObservableCollection<LibraryRow> _visible = [];
+    private readonly ObservableCollection<CatalogLibraryRow> _visible = [];
     private readonly CollectionView _items;
     private readonly Label _counter = UI.Label(AppLocalization.Text("WorkoutUi004"), 13, color:UI.Muted);
-    private List<LibraryRow> _matches = [];
-    private List<LibraryRow> _librarySnapshot = [];
+    private List<CatalogLibraryRow> _matches = [];
+    private CatalogQueryIndex? _queryIndex;
+    private List<CatalogLibraryRow> _librarySnapshot = [];
     private bool _refreshing;
     private bool _loading;
     private CancellationTokenSource? _searchDelay;
     private int _snapshotRevision = -1;
     private bool _snapshotReady;
+    private string? _snapshotLanguage;
+    private string? _snapshotCulture;
     private bool _presented;
     private bool _isAppearing;
     private string _lastAppliedQuery = "";
@@ -71,7 +74,7 @@ public sealed class CatalogPage : ContentPage
                 var host = new ContentView { Padding = new Thickness(14, 0) };
                 host.BindingContextChanged += (_,_) =>
                 {
-                    if (host.BindingContext is LibraryRow row)
+                    if (host.BindingContext is CatalogLibraryRow row)
                         host.Content = BuildCard(row);
                 };
                 return host;
@@ -147,6 +150,7 @@ public sealed class CatalogPage : ContentPage
             {
                 _category.SelectedIndex=0;_region.SelectedIndex=0;_detailRegion.SelectedIndex=0;
                 _origin.SelectedIndex=0;_favoritesOnly.IsToggled=false;_availableOnly.IsToggled=false;
+                _search.Text="";
             }
             finally{_refreshing=false;}
             RefreshMatches();
@@ -173,13 +177,13 @@ public sealed class CatalogPage : ContentPage
             if(_availableOnly.IsToggled)active.Add(AppLocalization.Text("WorkoutUi020"));
             summary.Text=string.Join(" · ",active);
             summary.IsVisible=active.Count>0;
-            clear.IsEnabled=active.Count>0||_origin.SelectedIndex>0||_favoritesOnly.IsToggled;
+            clear.IsEnabled=active.Count>0||_origin.SelectedIndex>0||_favoritesOnly.IsToggled||!string.IsNullOrWhiteSpace(_search.Text);
             SyncToggle();
         }
         foreach(var picker in new[]{_category,_region,_detailRegion,_origin})picker.SelectedIndexChanged+=(_,_)=>SyncSummary();
         _favoritesOnly.Toggled+=(_,_)=>SyncSummary();
         _availableOnly.Toggled+=(_,_)=>SyncSummary();
-        _search.TextChanged+=(_,_)=>SyncToggle();
+        _search.TextChanged+=(_,_)=>SyncSummary();
         SyncSummary();
         var filterGrid = new Grid { ColumnSpacing=8,RowSpacing=3,
             ColumnDefinitions={new ColumnDefinition {Width=GridLength.Star},
@@ -301,12 +305,16 @@ public sealed class CatalogPage : ContentPage
     {
         // AppState increments LibraryRevision for edits, imports, enable/disable,
         // and archiving. Favorite changes are tracked separately below.
-        if (_snapshotReady && _snapshotRevision == _state.Data.LibraryRevision)
+        if (_snapshotReady && _snapshotRevision == _state.Data.LibraryRevision &&
+            _snapshotLanguage==AppLocalization.Language && _snapshotCulture==System.Globalization.CultureInfo.CurrentCulture.Name)
             return false;
 
         _librarySnapshot = _state.LibraryItems
-            .Select(x => new LibraryRow(x.Exercise, x.BuiltIn, x.Status)).ToList();
+            .Select(x => new CatalogLibraryRow(x.Exercise, x.BuiltIn, x.Status)).ToList();
+        _queryIndex=new CatalogQueryIndex(_librarySnapshot);
         _snapshotRevision = _state.Data.LibraryRevision;
+        _snapshotLanguage=AppLocalization.Language;
+        _snapshotCulture=System.Globalization.CultureInfo.CurrentCulture.Name;
         _snapshotReady = true;
 
         // Preserve the selected filters and avoid needlessly resetting pickers
@@ -373,27 +381,15 @@ public sealed class CatalogPage : ContentPage
             _items.RemainingItemsThreshold = -1;
             var query = _search.Text?.Trim() ?? "";
             var category = _category.SelectedIndex > 0 && _category.SelectedIndex <= _categoryKeys.Count ? _categoryKeys[_category.SelectedIndex-1] : null;
-            var region = _region.SelectedIndex > 0 ? RegionTaxonomy.Areas[_region.SelectedIndex-1].Id : null;
-            var detail = _detailRegion.SelectedIndex > 0 ? RegionTaxonomy.Details[_detailRegion.SelectedIndex-1].Key : null;
+            var region = _region.SelectedIndex > 0 && _region.SelectedIndex <= RegionTaxonomy.Areas.Count ? RegionTaxonomy.Areas[_region.SelectedIndex-1].Id : null;
+            var detail = _detailRegion.SelectedIndex > 0 && _detailRegion.SelectedIndex <= RegionTaxonomy.Details.Count ? RegionTaxonomy.Details[_detailRegion.SelectedIndex-1].Key : null;
             var source = Math.Max(0,_origin.SelectedIndex);
             var favorites = _state.EffectiveFavoriteIds.ToHashSet(StringComparer.Ordinal);
             var changedFavorites = new HashSet<string>(_lastFavorites, StringComparer.Ordinal);
             changedFavorites.SymmetricExceptWith(favorites);
             var equipment = _state.Preferences.AvailableEquipment.ToHashSet(StringComparer.Ordinal);
-            _matches = _librarySnapshot.Where(x =>
-                (category is null || x.Exercise.Category == category) &&
-                (region is null || RegionTaxonomy.Matches(x.Exercise,region)) &&
-                (detail is null || RegionTaxonomy.Matches(x.Exercise,detail)) &&
-                CatalogSearch.MatchesText(x.Exercise, query) &&
-                (!_favoritesOnly.IsToggled || favorites.Contains(x.Exercise.Id)) &&
-                (!_availableOnly.IsToggled || x.Exercise.Equipment.All(equipment.Contains)) &&
-                (source == 0 ||
-                    (source == 1 && x.BuiltIn) ||
-                    (source == 2 && !x.BuiltIn) ||
-                    (source == 3 && x.Status == LibraryStatuses.Draft) ||
-                    (source == 4 && x.Status == LibraryStatuses.Disabled)))
-                .OrderBy(x => x.Exercise.Category).ThenBy(x => x.Exercise.DisplayName)
-                .ToList();
+            _matches = _queryIndex?.Find(new CatalogQuery(query,category,region,detail,
+                (CatalogSource)source,_favoritesOnly.IsToggled,_availableOnly.IsToggled),favorites,equipment) ?? [];
 
             // A deliberate filter/search starts with one batch; returning from
             // details or changing a card retains the already loaded prefix.
@@ -435,7 +431,7 @@ public sealed class CatalogPage : ContentPage
         finally { _loading=false; }
     }
 
-    private View BuildCard(LibraryRow row)
+    private View BuildCard(CatalogLibraryRow row)
     {
         var exercise = row.Exercise;
         var layout = new VerticalStackLayout { Spacing=7 };
@@ -557,5 +553,4 @@ public sealed class CatalogPage : ContentPage
         LibraryStatuses.Draft=>AppLocalization.Text("WorkoutUi040"),_=>AppLocalization.Text("WorkoutUi041")
     };
 
-    private sealed record LibraryRow(Exercise Exercise,bool BuiltIn,string Status);
 }

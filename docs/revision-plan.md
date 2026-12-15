@@ -100,3 +100,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Confirmed combined CI for `a8541bc`: Android compilation successful, offline 3D 124/124, managed tests 112/112 (run 49582879459).
 - Introduce a one-entry, per-player instruction cache, invalidated by item/definition identity, definition revision, language, preview/active mode and stored fallback instruction. Avoid repeated regex, string construction and redundant UI writes on timer callbacks.
 - Five cache regression cases. No timing benchmark or device profiling performed; the new commit and P1 fixes require CI validation. Broader MVVM, actual lifecycle/WebView device testing remain open.
+
+## Checkpoint — catalog query projection
+
+- Extract source, category, area/detail, text, favorite and equipment filters into a platform-independent catalog query index. Sort and build searchable metadata once per library revision/language/culture; keep live favorite and equipment checks and the existing virtualized prefix reconciliation.
+- Clear search text with the other filters; guard picker bounds. Add 13 query regression cases covering existing matching semantics and combinations.
+- No changes to the approved built-in catalog or its permissions. Device performance measurement, editor/domain protection audit and current CI validation remain open.
