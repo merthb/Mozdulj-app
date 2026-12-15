@@ -29,3 +29,15 @@ Preserve the 269 approved exercises, historical IDs, archive mappings, backup si
 ## Documentation lifecycle
 
 Keep current architecture, build instructions and compatibility contracts. Remove obsolete editorial reports only after checking references and retaining relevant limitations. Treat schemas as compatibility contracts until their consumers and supported formats are verified.
+
+## Current layout
+
+Core models are grouped under Models by feature. MAUI pages are grouped by feature, with shared controls and navigation flows in separate directories. Regression tests follow the same feature boundaries. Namespaces remain stable during physical moves; namespace migration is a separate change.
+
+## Localization invariants
+
+The explicit hu/en preference belongs to LocalData, independent of OS language and workout preference snapshots. Null is omitted for legacy signed backups; migration follows signature verification. Existing choices persist. Use AppLocalization.Text/Format and paired AppStrings resources. Translate display values, never persisted IDs or business-rule date formats.
+
+## 3D illustration limitations
+
+Sampled geometry checks do not prove continuous collision freedom, exact contact, balance or anatomical accuracy. Models are illustrative. Device review of support contacts and close-up foot views remains necessary; clinical accuracy is not established.
