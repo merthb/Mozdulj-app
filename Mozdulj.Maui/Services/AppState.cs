@@ -37,21 +37,8 @@ public sealed class AppState
         // packaged copy unless this is a fresh install or a catalog upgrade.
         using var packageDoc = JsonDocument.Parse(bundledJson);
         var bundledVersion = packageDoc.RootElement.GetProperty("catalogVersion").GetInt32();
-        ExerciseCatalog? active = null;
+        var active = await LocalCatalogStore.LoadAsync(CatalogPath, bundledJson, bundledVersion);
         bool readFromBackup = false;
-        try
-        {
-            if (File.Exists(CatalogPath))
-                active = CatalogCodec.Parse(await File.ReadAllTextAsync(CatalogPath));
-        }
-        catch (Exception) { /* Hibás aktív fájlnál a beépített verzióra állunk vissza. */ }
-        if (active == null || bundledVersion > active.CatalogVersion ||
-            (bundledVersion >= CatalogArchiveMigration.ReadOnlyVersion &&
-             active.CatalogVersion != bundledVersion))
-        {
-            active = CatalogCodec.Parse(bundledJson);
-            await AtomicFileStore.WriteAsync(CatalogPath, bundledJson);
-        }
         _baseCatalog = active;
         if(active.CatalogVersion>=CatalogArchiveMigration.Version)
         {
