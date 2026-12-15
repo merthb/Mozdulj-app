@@ -487,6 +487,10 @@ public sealed class AppState
     public Task<byte[]> ExportCatalogBytesAsync() =>
         Task.FromResult(ExerciseLibraryProjection.Export(_baseCatalog, Data));
 
+    /// <summary>Serialize player checkpoints with domain mutations, not only file writes.
+    /// Domain operations already inside the mutation gate must use SaveAsync directly.</summary>
+    public Task SavePlaybackCheckpointAsync() => _mutations.RunAsync(() => SaveAsync());
+
     public async Task SaveAsync(bool doNotOverwriteBackup=false)
     {
         await _gate.WaitAsync();

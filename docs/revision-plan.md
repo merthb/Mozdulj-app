@@ -44,3 +44,10 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Extract active-time accounting and countdown calculation to Core; keep audio, lifecycle, persistence and visual refresh in MAUI.
 - Preserve callback-based standard timing and monotonic recovery countdown, including guided duration. Ignore invalid index/status/phase without mutating state.
 - Add 16 isolated tick test cases. CI verification pending; no claim of stage completion.
+
+## Checkpoint — playback lifecycle and checkpoint serialization
+
+- Extract transient foreground/background, explicit-resume, recovery interruption and exit flags into Core's WorkoutPlaybackLifecycle; retain existing exercise-day policy and MAUI audio/navigation ownership.
+- Serialize standalone player checkpoint saves through AppState's mutation gate, keeping internal transaction saves on the existing file gate to avoid recursive lock acquisition.
+- Observe lifecycle checkpoint failures through tracing instead of unobserved fire-and-forget faults. Foreground saves still surface errors through the existing UI paths.
+- Add six lifecycle regression cases; CI/device verification pending. Full transactional rollback of player transitions remains open.
