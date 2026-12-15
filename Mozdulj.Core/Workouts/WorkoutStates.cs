@@ -24,3 +24,11 @@ public static class WorkoutItemStatuses
     public const string Completed = "completed";
     public const string Skipped = "skipped";
 }
+
+/// <summary>Stable persisted playback phase identifiers.</summary>
+public static class WorkoutPlaybackPhases
+{
+    public const string Preparation = "preparation";
+    public const string Exercise = "exercise";
+    public const string Transition = "transition";
+}
