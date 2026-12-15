@@ -37,8 +37,10 @@ public static class RecoveryWorkoutProvider
             var migrated = RecoveryRoutine.MigrateLegacy(plan.RecoveryWorkout, day);
             if (migrated is null)
                 throw new InvalidDataException(AppLocalization.Text("Validation015"));
+            var previous=plan.RecoveryWorkout;
             plan.RecoveryWorkout = migrated;
-            await saveAsync();
+            try { await saveAsync(); }
+            catch { plan.RecoveryWorkout=previous; throw; }
         }
         // Unfinished sessions follow the currently selected language/audio source.
         // Completed sessions keep their original duration and earned credit.
@@ -46,14 +48,15 @@ public static class RecoveryWorkoutProvider
         {
             var replacement=RecoveryRoutine.Create(day,guided);
             replacement.Id=plan.RecoveryWorkout.Id;
+            var previous=plan.RecoveryWorkout;
             plan.RecoveryWorkout=replacement;
-            await saveAsync();
+            try { await saveAsync(); }
+            catch { plan.RecoveryWorkout=previous; throw; }
         }
         // An earlier attempt that was interrupted or killed is never resumable.
         if (plan.RecoveryWorkout.Status == "in_progress")
         {
-            RecoveryRoutine.Restart(plan.RecoveryWorkout);
-            await saveAsync();
+            await RecoveryRoutine.RestartAndSaveAsync(plan.RecoveryWorkout,saveAsync);
         }
         return plan.RecoveryWorkout;
     }
