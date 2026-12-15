@@ -94,6 +94,15 @@ public static class RecoveryRoutine
         }
     }
 
+    /// <summary>Restart under the caller's mutation gate. Completed sessions stay intact.
+    /// On write failure retain the reset in memory: an interruption cannot be undone.</summary>
+    public static async Task RestartAndSaveAsync(Workout workout,Func<Task> persist)
+    {
+        if(workout.Kind!=WorkoutKinds.Recovery || workout.Status==WorkoutStatuses.Completed)return;
+        Restart(workout);
+        await persist();
+    }
+
     public static bool IsValid(Workout? workout)
     {
         if (workout is null || workout.Kind != "recovery" || workout.Items.Count != 1 ||

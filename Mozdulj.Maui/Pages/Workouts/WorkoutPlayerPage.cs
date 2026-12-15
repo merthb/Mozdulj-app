@@ -21,6 +21,20 @@ public sealed class WorkoutPlayerPage : ContentPage
     private bool DayExpired=>!_lifecycle.CanContinue(_sessionDay,_state.Today);
     private readonly INavigation _originNavigation;
     private Task SaveSessionAsync()=>_replay?Task.CompletedTask:_state.SavePlaybackCheckpointAsync();
+    private Task RestartRecoveryAsync()=>_replay
+        ? RecoveryRoutine.RestartAndSaveAsync(_workout,()=>Task.CompletedTask)
+        : _state.RestartRecoveryAsync(_workout);
+
+    private async Task SaveInterruptedRecoveryAsync()
+    {
+        try { await RestartRecoveryAsync(); }
+        catch(Exception ex) { Trace.TraceError("Recovery interruption checkpoint failed: {0}",ex); }
+    }
+
+    private void KeepCutoffTimer()
+    {
+        if(_pageActive && !_finished && !_lifecycle.StandardBackgrounded)_timer.Start();
+    }
 
     // Platform lifecycle callbacks cannot be awaited. Observe persistence failures
     // without opening dialogs while the app is hidden. Foreground entry retries the save.
@@ -251,9 +265,8 @@ public sealed class WorkoutPlayerPage : ContentPage
                     { StopSessionAudio(); return; }
                     if(!started)
                     {
-                        RecoveryRoutine.Restart(_workout);
                         DeviceDisplay.Current.KeepScreenOn=false;
-                        await SaveSessionAsync();
+                        await RestartRecoveryAsync();
                         await DisplayAlertAsync(AppLocalization.Text("GuidedAudioError"),
                             AppLocalization.Text("GuidedAudioErrorHelp"),AppLocalization.Text("OK"));
                         await _originNavigation.PopModalAsync();
@@ -306,21 +319,22 @@ public sealed class WorkoutPlayerPage : ContentPage
         DeviceDisplay.Current.KeepScreenOn=false;
         // Android back navigation or an unexpected page disappearance must not
         // leave an interrupted 10-minute recovery available for continuation.
-        if(!_finished && _workout.Kind==WorkoutKinds.Recovery && _workout.Status==WorkoutStatuses.InProgress)
+        if(!_finished && _workout.Kind==WorkoutKinds.Recovery)
         {
             _lifecycle.InterruptRecovery();
-            RecoveryRoutine.Restart(_workout);
+            _=SaveInterruptedRecoveryAsync();
         }
-        if(!_finished) _= SaveLifecycleCheckpointAsync();
+        else if(!_finished) _= SaveLifecycleCheckpointAsync();
     }
 
     private void OnWindowStopped(object? sender, EventArgs e)
     {
         // Leaving the app during recovery also interrupts the continuous block.
         // The next entry must start from 10:00, even when Android kept this page alive.
-        if(_finished || _workout.Status!=WorkoutStatuses.InProgress)return;
+        if(_finished)return;
         if(_workout.Kind!=WorkoutKinds.Recovery)
         {
+            if(_workout.Status!=WorkoutStatuses.InProgress)return;
             _lifecycle.BackgroundStandard();
             _paused=true;
             _pause.Text=AppLocalization.Text("WorkoutUi159");
@@ -335,8 +349,7 @@ public sealed class WorkoutPlayerPage : ContentPage
         StopSessionAudio();
         _recoveryStartTicks = 0;
         DeviceDisplay.Current.KeepScreenOn = false;
-        RecoveryRoutine.Restart(_workout);
-        _ = SaveLifecycleCheckpointAsync();
+        _ = SaveInterruptedRecoveryAsync();
     }
 
     private async void OnWindowResumed(object? sender, EventArgs e)
@@ -360,17 +373,36 @@ public sealed class WorkoutPlayerPage : ContentPage
             }
             return;
         }
-        if (!_lifecycle.RecoveryInterrupted || _leaving) return;
-        _lifecycle.AcknowledgeRecoveryInterruption();
+        if (!_lifecycle.RecoveryInterrupted || _leaving || _finished) return;
+        if(_busy){KeepCutoffTimer();return;}
         _leaving = true;
         try
         {
+            // Wait behind any completion transaction, then retry an interrupted write.
+            await RestartRecoveryAsync();
+            if(_finished || _workout.Status==WorkoutStatuses.Completed)
+            {
+                _lifecycle.AcknowledgeRecoveryInterruption();
+                _leaving=false;
+                return;
+            }
+            if(!_pageActive){_leaving=false;return;}
+            _lifecycle.AcknowledgeRecoveryInterruption();
             await DisplayAlertAsync(AppLocalization.Text("WorkoutUi166"),
                 AppLocalization.Text("WorkoutUi167"),
                 AppLocalization.Text("OK"));
             await _originNavigation.PopModalAsync();
         }
-        catch { _leaving = false; }
+        catch(Exception ex)
+        {
+            _leaving=false;
+            _lifecycle.InterruptRecovery();
+            if(_pageActive)
+            {
+                await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
+                KeepCutoffTimer();
+            }
+        }
     }
 
     // Pause before a write, and resume only after the checkpoint succeeds.
@@ -436,8 +468,8 @@ public sealed class WorkoutPlayerPage : ContentPage
                     AppLocalization.Text("WorkoutUi173"));
                 if(!confirmed || _finished || !_pageActive || _lifecycle.RecoveryInterrupted)return;
                 _paused=true;_timer.Stop();StopSessionAudio();
-                RecoveryRoutine.Restart(_workout);
-                await SaveSessionAsync();
+                _lifecycle.InterruptRecovery();
+                await RestartRecoveryAsync();
                 await _originNavigation.PopModalAsync();
                 return;
             }
@@ -506,17 +538,18 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(_expired || _finished || _busy || _leaving || !_pageActive)return;
         _expired=true;_paused=true;_timer.Stop();StopSessionAudio();RefreshGuide();
         DeviceDisplay.Current.KeepScreenOn=false;
-        if(_workout.Kind==WorkoutKinds.Recovery)RecoveryRoutine.Restart(_workout);
         try
         {
-            await SaveSessionAsync();
+            if(_workout.Kind==WorkoutKinds.Recovery)await RestartRecoveryAsync();
+            else await SaveSessionAsync();
             await DisplayAlertAsync(AppLocalization.Text("WorkoutDayEnded"),AppLocalization.Text("WorkoutDayEndedHint"),AppLocalization.Text("OK"));
             await _originNavigation.PopModalAsync();
         }
         catch(Exception ex)
         {
-            _expired=false;
             await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
+            _expired=false;
+            KeepCutoffTimer();
         }
     }
 
@@ -532,8 +565,9 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(!_finished && _workout.Kind==WorkoutKinds.Recovery)
             {
                 _lifecycle.InterruptRecovery();
-                RecoveryRoutine.Restart(_workout);
+                await SaveInterruptedRecoveryAsync();
             }
+            KeepCutoffTimer();
             RefreshGuide();
             if(_pageActive && !_lifecycle.StandardBackgrounded)
             {
@@ -547,6 +581,8 @@ public sealed class WorkoutPlayerPage : ContentPage
     private async Task OnTickAsync()
     {
         if(DayExpired && !_finished){await ExpireAsync();return;}
+        if(_lifecycle.RecoveryInterrupted && !_busy && !_leaving && _pageActive && !_finished)
+        {OnWindowResumed(this,EventArgs.Empty);return;}
         if(_busy||_paused||_finished||!_pageActive||_lifecycle.StandardBackgrounded||_workout.Items.Count==0) return;
         var preparing=_workout.PlaybackPhase==WorkoutPlaybackPhases.Preparation;
         // The uninterrupted recovery uses monotonic elapsed time even if a UI callback is late.
@@ -588,7 +624,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             try { await SaveSessionAsync(); }
             catch(Exception ex)
             {
-                _paused=true;_timer.Stop();_audio.SetPaused(true);
+                _paused=true;_audio.SetPaused(true);KeepCutoffTimer();
                 _pause.Text=AppLocalization.Text("WorkoutUi159");RefreshGuide();
                 if(_pageActive && !_lifecycle.StandardBackgrounded)
                     await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
@@ -631,7 +667,14 @@ public sealed class WorkoutPlayerPage : ContentPage
                 return;
             }
             else if(_replay)item.Status=WorkoutItemStatuses.Completed;
-            else await _state.CompleteItemAsync(_workout,item,finalize:_index+1>=_workout.Items.Count,sessionDay:_sessionDay);
+            else
+            {
+                var version=_lifecycle.InterruptionVersion;
+                await _state.CompleteItemAsync(_workout,item,finalize:_index+1>=_workout.Items.Count,sessionDay:_sessionDay,
+                    canCommit:_workout.Kind==WorkoutKinds.Recovery
+                        ? () => !_lifecycle.RecoveryInterrupted && _lifecycle.InterruptionVersion==version && _pageActive
+                        : null);
+            }
             if(_index+1 >= _workout.Items.Count)
             {
                 await CompleteSessionAsync(alreadyFinalized:!_replay);
@@ -649,14 +692,13 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(!_finished && _workout.Kind==WorkoutKinds.Recovery)
             {
                 _lifecycle.InterruptRecovery();
-                RecoveryRoutine.Restart(_workout);
                 _timer.Stop();StopSessionAudio();_recoveryStartTicks=0;
-                await SaveLifecycleCheckpointAsync();
+                await SaveInterruptedRecoveryAsync();
             }
+            KeepCutoffTimer();
             if(_pageActive && !_lifecycle.StandardBackgrounded)
             {
                 await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));
-                if(_lifecycle.RecoveryInterrupted)OnWindowResumed(this,EventArgs.Empty);
             }
         }
         finally

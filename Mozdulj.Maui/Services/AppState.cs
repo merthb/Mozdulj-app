@@ -313,9 +313,11 @@ public sealed class AppState
             catch { Data.FavoriteIds = previous; throw; }
         });
 
-    public Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false, DateOnly? sessionDay=null) =>
+    public Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false, DateOnly? sessionDay=null,
+        Func<bool>? canCommit=null) =>
         _mutations.RunAsync(async () =>
         {
+            if(canCommit is not null && !canCommit())throw new OperationCanceledException();
             // An open player passes its original exercise day, even after midnight.
             var day=sessionDay??Today;
             return await WorkoutItemCompletion.CompleteAsync(Data, Catalog, workout, item, finalize, day,
@@ -490,6 +492,9 @@ public sealed class AppState
     /// <summary>Serialize player checkpoints with domain mutations, not only file writes.
     /// Domain operations already inside the mutation gate must use SaveAsync directly.</summary>
     public Task SavePlaybackCheckpointAsync() => _mutations.RunAsync(() => SaveAsync());
+
+    public Task RestartRecoveryAsync(Workout workout) =>
+        _mutations.RunAsync(() => RecoveryRoutine.RestartAndSaveAsync(workout, () => SaveAsync()));
 
     /// <summary>Persist countdown transitions within the same gate as rewards and other mutations.</summary>
     public Task<bool> AdvancePlaybackCountdownAsync(Workout workout) =>

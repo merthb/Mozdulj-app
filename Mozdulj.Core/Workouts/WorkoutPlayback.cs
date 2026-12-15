@@ -37,6 +37,12 @@ public static class WorkoutPlayback
             return PlaybackTickKind.Ignored;
 
         var item = workout.Items[itemIndex];
+        // An expired countdown may be retried after a failed write without awarding more activity.
+        if ((phase != WorkoutPlaybackPhases.Exercise || item.Measure == "time") && workout.RemainingSeconds <= 0)
+        {
+            workout.RemainingSeconds = 0;
+            return PlaybackTickKind.Countdown;
+        }
         if (phase != WorkoutPlaybackPhases.Preparation) workout.ActiveSeconds++;
         if (phase == WorkoutPlaybackPhases.Exercise) item.ActiveSeconds++;
 

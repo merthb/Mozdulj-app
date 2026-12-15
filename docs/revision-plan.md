@@ -88,3 +88,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Extract JavaScript command construction, language normalization, UTF-8/Base64 payload encoding and success response parsing into WorkoutGuideBridge. Keep the existing offline JavaScript API and WebView ownership intact.
 - Allow rig loading to finish if a new timing refresh arrives during clear, preventing repeated refreshes from starving the initial load; retain stale WebView checks and suppress superseded timing delivery.
 - Add 13 wire-contract regression cases. CI and device integration verification are still pending.
+
+## Checkpoint — P1 review fixes
+
+- Zero-second countdown retries no longer add active seconds; repetition timing remains unchanged.
+- Serialize recovery reset and persistence behind completion/rollback, preserving successfully committed completion and rejecting queued completion after interruption. Interrupted reset remains in memory on write failure and is retried on foreground entry.
+- Keep cutoff checking alive while progress is paused after persistence errors; retry failed expiry after its error dialog. Add six Core regression cases. Actual device lifecycle integration and CI remain pending.
