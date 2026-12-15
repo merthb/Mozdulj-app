@@ -685,8 +685,9 @@ var copiedPose=JsonSerializer.Deserialize<MotionPose>(asJson,CatalogCodec.JsonOp
 Assert(copiedPose.Rig3D?.Frames.Count==1 && copiedPose.Rig3D.Preset=="bridge",
     "3D póz a régi JSON adatok elvesztése nélkül menthető");
 PoseValidator.Validate(copiedPose,"3d-test");
-copiedPose.Rig3D.Frames[0].Feet["left"]=[float.NaN,0,0];
-try { Rig3DValidator.Validate(copiedPose.Rig3D); throw new Exception("TEST FAIL: invalid 3D vector"); }
+var copiedRig = copiedPose.Rig3D ?? throw new InvalidDataException("Missing round-tripped rig");
+copiedRig.Frames[0].Feet["left"]=[float.NaN,0,0];
+try { Rig3DValidator.Validate(copiedRig); throw new Exception("TEST FAIL: invalid 3D vector"); }
 catch(InvalidDataException) {Console.WriteLine("PASS invalid 3D point rejected");}
 
 // v0.21 – reminder decision, weekly active-day count, and explicit monthly regeneration.
