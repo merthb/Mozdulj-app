@@ -173,9 +173,7 @@ public sealed class AppState
         _mutations.RunAsync(async () =>
         {
             var day=Today;
-            var plan=Data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
-            if(plan is null || !plan.Workouts.Contains(workout))
-                throw new InvalidOperationException(AppLocalization.Text("Validation011"));
+            WorkoutPlanEditing.RequireCurrent(Data,workout,day);
             var revised=_generator.RecomposeWithFocus(Catalog,PreferencesForWorkout(workout),workout,focus,
                 EffectiveFavoriteIds,Data.Completions,day);
             await WorkoutEditTransaction.RunAsync(workout, () =>
@@ -200,9 +198,7 @@ public sealed class AppState
         _mutations.RunAsync(async () =>
         {
             var today=Today;
-            var plan=Data.Plans.FirstOrDefault(p=>p.Date==today.ToString("yyyy-MM-dd"));
-            if(plan is null || !plan.Workouts.Contains(workout))
-                throw new InvalidOperationException(AppLocalization.Text("Validation011"));
+            WorkoutPlanEditing.RequireCurrent(Data,workout,today);
             var revised=_generator.RecomposeWithRequired(Catalog, PreferencesForWorkout(workout), workout, ids,
                 EffectiveFavoriteIds, Data.Completions,today);
             await WorkoutEditTransaction.RunAsync(workout, () =>
@@ -242,6 +238,7 @@ public sealed class AppState
     public Task ReplaceWorkoutItemAsync(Workout workout, WorkoutItem item, string newExerciseId) =>
         _mutations.RunAsync(async () =>
         {
+            WorkoutPlanEditing.RequireCurrent(Data,workout,Today);
             var replacement = FindExercise(newExerciseId)
                 ?? throw new InvalidOperationException(AppLocalization.Text("Validation012"));
             await WorkoutEditTransaction.RunAsync(workout, () =>
@@ -252,6 +249,7 @@ public sealed class AppState
     public Task MoveWorkoutItemAsync(Workout workout, string itemId, string beforeId) =>
         _mutations.RunAsync(async () =>
         {
+            WorkoutPlanEditing.RequireCurrent(Data,workout,Today);
             await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.MoveBefore(Catalog,workout,itemId,beforeId),
                 () => SaveAsync());
         });
@@ -259,6 +257,7 @@ public sealed class AppState
     public Task<int> RemoveWorkoutItemAsync(Workout workout,WorkoutItem item) =>
         _mutations.RunAsync(async () =>
         {
+            WorkoutPlanEditing.RequireCurrent(Data,workout,Today);
             return await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.Remove(Catalog,workout,item),
                 () => SaveAsync());
         });
