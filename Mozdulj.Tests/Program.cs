@@ -582,12 +582,20 @@ Assert(earlierInstall.OnboardingCompleted && earlierInstall.Plans.Count==1 &&
     earlierInstall.MonthlyChallenges.Count==1, "Régi verzió frissítése nem kezd új onboardingot");
 var pelvicExercise=catalog.Exercises.Single(x=>x.Id=="medencebillentes-hanyatt");
 var pelvicFrames=pelvicExercise.Pose.Rig3D!.Frames;
-Assert(pelvicFrames.Count==2 && pelvicFrames[0].Root.SequenceEqual(pelvicFrames[1].Root) &&
-    pelvicFrames[0].Euler.SequenceEqual(pelvicFrames[1].Euler) &&
-    pelvicFrames[0].Hands["left"].SequenceEqual(pelvicFrames[1].Hands["left"]) &&
-    pelvicFrames[0].Hands["right"].SequenceEqual(pelvicFrames[1].Hands["right"]) &&
-    pelvicFrames[0].PelvicTilt==0 && pelvicFrames[1].PelvicTilt>.08f,
-    "Medencebillentés: a karok statikusak, csak a medence finoman változik");
+Assert(pelvicFrames.Count==3 &&
+    pelvicFrames.All(frame => frame.Root.SequenceEqual(pelvicFrames[0].Root) &&
+        frame.Euler.SequenceEqual(pelvicFrames[0].Euler) &&
+        frame.Hands["left"].SequenceEqual(pelvicFrames[0].Hands["left"]) &&
+        frame.Hands["right"].SequenceEqual(pelvicFrames[0].Hands["right"]) &&
+        frame.Feet["left"].SequenceEqual(pelvicFrames[0].Feet["left"]) &&
+        frame.Feet["right"].SequenceEqual(pelvicFrames[0].Feet["right"])),
+    "Medencebillentés: három fázis, stabil törzshelyzet és végtagok");
+Assert(pelvicFrames[1].PelvisPitch > .08f &&
+    pelvicFrames[1].LumbarBend < -.04f &&
+    pelvicFrames[0].PelvisPitch == pelvicFrames[2].PelvisPitch &&
+    pelvicFrames[0].LumbarBend == pelvicFrames[2].LumbarBend &&
+    pelvicFrames[0].SpineBend == pelvicFrames[2].SpineBend,
+    "Medencebillentés: medence és derék mozgása, visszatérés a kiinduló pózba");
 
 // v0.12: confirmed activity snapshots and exact-time persistence for new sessions.
 var statDate = new DateOnly(2026, 11, 9);
