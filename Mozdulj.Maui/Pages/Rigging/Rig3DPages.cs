@@ -17,7 +17,8 @@ public sealed class Rig3DEditorPage : ContentPage
     private readonly WebView _browser;
     private readonly Button _save = UI.Button((AppLocalization.IsEnglish ? "Save 3D illustration" : "3D ábra mentése"));
     private readonly Label _note = UI.Label((AppLocalization.IsEnglish ? "Loading rotatable 3D view…" : "A forgatható 3D nézet betöltése…"),12,color:UI.Muted);
-    private bool _loaded;
+    private bool _loaded, _initializing;
+    private EventHandler<WebNavigatedEventArgs>? _navigated;
     private bool _saving;
     private bool _leaving, _allowExit;
     private readonly RigDraftPolling _draftPolling=new();
@@ -53,10 +54,13 @@ public sealed class Rig3DEditorPage : ContentPage
         UI.Setup(this,(AppLocalization.IsEnglish ? "Edit 3D illustration" : "3D ábra szerkesztése"));
         _browser = new WebView {Source="rig3d/index.html",HorizontalOptions=LayoutOptions.Fill,
             VerticalOptions=LayoutOptions.Fill};
-        _browser.Navigated += async (_, e) =>
+        _navigated = async (_, e) =>
         {
+            if(_draftPolling.IsClosed||_initializing||_loaded)return;
             if(e.Result!=WebNavigationResult.Success)
             { _note.Text=(AppLocalization.IsEnglish ? "Could not load the local 3D viewer." : "A helyi 3D megjelenítő nem tölthető be."); return; }
+            _initializing=true;
+            _save.IsEnabled=false;
             try
             {
                 await _browser.EvaluateJavaScriptAsync("document.documentElement.classList.toggle('dark', "+(UI.IsDark ? "true" : "false")+");document.documentElement.classList.toggle('high-contrast', "+(UI.HighContrast ? "true" : "false")+")");
@@ -74,11 +78,18 @@ public sealed class Rig3DEditorPage : ContentPage
                 _note.Text=_loaded
                     ? string.Empty
                     : (AppLocalization.IsEnglish ? "WebGL is unavailable. The model cannot be saved without checking the rendering." : "A WebGL nem érhető el. A modell nem menthető a megjelenítés ellenőrzése nélkül.");
-                if(_loaded){_initialCapture=await CaptureAsync();await RecoverDraftAsync();StartDraftTimer();}
+                if(_loaded){_initialCapture=await CaptureAsync();if(!_draftPolling.IsClosed)await RecoverDraftAsync();}
+                if(_draftPolling.IsClosed)return;
                 _save.IsEnabled=_loaded;
             }
-            catch(Exception ex){_note.Text=(AppLocalization.IsEnglish ? "3D loading error: " : "3D betöltési hiba: ")+ex.Message;_save.IsEnabled=false;}
+            catch(Exception ex)
+            {
+                _loaded=false;
+                if(!_draftPolling.IsClosed){_note.Text=T("3D betöltési hiba: ","3D loading error: ")+ex.Message;_save.IsEnabled=false;}
+            }
+            finally{_initializing=false;StartDraftTimer();}
         };
+        _browser.Navigated+=_navigated;
         _note.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Label.Text)) _note.IsVisible = !string.IsNullOrWhiteSpace(_note.Text); };
         _save.IsEnabled=false;
         _save.Clicked+=async (_,_)=>await SaveAsync();
@@ -167,7 +178,7 @@ public sealed class Rig3DEditorPage : ContentPage
     }
     private void StartDraftTimer()
     {
-        if(!_loaded||_draftKey is null||_allowExit||!_draftPolling.CanPoll||_saving||_leaving)return;
+        if(!_loaded||_initializing||_draftKey is null||_allowExit||!_draftPolling.CanPoll||_saving||_leaving)return;
         if(_draftTimer is null)
         {
             _draftTimer=Dispatcher.CreateTimer();_draftTimer.Interval=TimeSpan.FromSeconds(1);
@@ -197,6 +208,7 @@ public sealed class Rig3DEditorPage : ContentPage
     private void CloseDraftPolling()
     {
         _draftPolling.Close();
+        if(_navigated is not null){_browser.Navigated-=_navigated;_navigated=null;}
         if(_draftTimer is not null)
         {
             _draftTimer.Stop();_draftTimer.Tick-=OnDraftTick;_draftTimer=null;
@@ -209,7 +221,7 @@ public sealed class Rig3DEditorPage : ContentPage
     }
     private async Task RequestExitAsync()
     {
-        if(_saving||_leaving)return;
+        if(_saving||_leaving||_initializing||_draftPolling.IsClosed)return;
         _leaving=true;_draftPolling.Invalidate();_draftTimer?.Stop();
         try
         {
@@ -240,7 +252,7 @@ public sealed class Rig3DEditorPage : ContentPage
     private DraftCapture? _initialCapture;
     private async Task SaveAsync()
     {
-        if(!_loaded||_saving||_draftPolling.IsClosed)return;
+        if(!_loaded||_initializing||_saving||_draftPolling.IsClosed)return;
         _saving=true;_draftPolling.Invalidate();_save.IsEnabled=false;_draftTimer?.Stop();
         try
         {
@@ -287,7 +299,8 @@ public sealed class Rig3DViewerPage : ContentPage
     private readonly string? _exerciseName;
     private readonly WebView _web;
     private readonly Label _info;
-    private bool _webReady;
+    private readonly RigViewLifetime _lifetime=new();
+    private bool _editing;
     private readonly bool _isCustom;
     private readonly SemaphoreSlim _reloadGate = new(1,1);
     private static bool JsTrue(string? value) => value?.Trim().Trim('"') == "true";
@@ -310,20 +323,8 @@ public sealed class Rig3DViewerPage : ContentPage
 
         _web = new WebView { Source = "rig3d/index.html", Opacity=0, InputTransparent=true };
         _info = UI.Label("", 12, color: UI.Muted);
-        _web.Navigated += async (_, e) =>
-        {
-            if (e.Result != WebNavigationResult.Success)
-            {
-                _webReady=false;_web.Opacity=0;_web.InputTransparent=true;
-                _info.Text = (AppLocalization.IsEnglish ? "Could not load the local 3D viewer." : "A helyi 3D megjelenítő nem tölthető be.");
-                return;
-            }
-
-            _webReady = true;
-            await _web.EvaluateJavaScriptAsync("document.documentElement.classList.toggle('dark', "+(UI.IsDark ? "true" : "false")+");document.documentElement.classList.toggle('high-contrast', "+(UI.HighContrast ? "true" : "false")+")");
-            await _web.EvaluateJavaScriptAsync("window.setRigLanguage(\'" + AppLocalization.Language + "\')");
-            await ReloadPoseAsync();
-        };
+        _web.Navigated += OnWebNavigated;
+        _web.Navigating += OnWebNavigating;
 
         var footer = new VerticalStackLayout
         {
@@ -337,7 +338,14 @@ public sealed class Rig3DViewerPage : ContentPage
         if (edit3d is not null)
         {
             var edit = UI.Button((AppLocalization.IsEnglish ? "✎ Edit" : "✎ Szerkesztés"), false);
-            edit.Clicked += async (_, _) => await edit3d();
+            edit.Clicked += async (_, _) =>
+            {
+                if(_editing)return;
+                _editing=true;edit.IsEnabled=false;
+                try{await edit3d();}
+                catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
+                finally{_editing=false;edit.IsEnabled=true;}
+            };
             footer.Children.Add(edit);
         }
 
@@ -354,21 +362,44 @@ public sealed class Rig3DViewerPage : ContentPage
         Content = layout;
     }
 
+    private void OnWebNavigating(object? sender,WebNavigatingEventArgs e)
+    {
+        _lifetime.DocumentChanged(false);
+        _web.Opacity=0;_web.InputTransparent=true;
+    }
+    private async void OnWebNavigated(object? sender,WebNavigatedEventArgs e)
+    {
+        _lifetime.DocumentChanged(e.Result==WebNavigationResult.Success);
+        if(e.Result!=WebNavigationResult.Success)
+        {
+            _info.Text=AppLocalization.IsEnglish?"Could not load the local 3D viewer.":"A helyi 3D megjelenítő nem tölthető be.";
+            return;
+        }
+        await ReloadPoseAsync();
+    }
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        // The editor saves into AppState, not the original Pose object.
-        // Refresh after the editor closes so the viewer cannot show a stale pose.
-        if (_webReady && _currentPose is not null)
-            _ = ReloadPoseAsync();
+        _lifetime.Appear();
+        _=ReloadPoseAsync();
+    }
+    protected override void OnDisappearing()
+    {
+        _lifetime.Disappear();
+        base.OnDisappearing();
     }
 
     private async Task ReloadPoseAsync()
     {
-        if (!_webReady) return;
+        if(!_lifetime.TryRequest(out var token))return;
         await _reloadGate.WaitAsync();
         try
         {
+            if(!_lifetime.IsCurrent(token))return;
+            await _web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Theme(UI.IsDark,UI.HighContrast));
+            if(!_lifetime.IsCurrent(token))return;
+            await _web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Language(AppLocalization.Language));
+            if(!_lifetime.IsCurrent(token))return;
             _web.Opacity=0;_web.InputTransparent=true;
             var pose = _currentPose?.Invoke() ?? _initialPose;
             if (pose.Rig3D is not null)
@@ -384,8 +415,10 @@ public sealed class Rig3DViewerPage : ContentPage
                 if(!JsTrue(await _web.EvaluateJavaScriptAsync("window.loadRigPreset('"+preset+"')")))
                     throw new InvalidDataException(AppLocalization.IsEnglish ? "Could not load the substitute pose." : "A helyettesítő póz nem tölthető be.");
             }
+            if(!_lifetime.IsCurrent(token))return;
             if(!JsTrue(await _web.EvaluateJavaScriptAsync("window.setReadOnlyMode()")))
                 throw new InvalidDataException(AppLocalization.IsEnglish ? "3D rendering unavailable." : "A 3D megjelenítés nem érhető el.");
+            if(!_lifetime.IsCurrent(token))return;
             _web.Opacity=1;_web.InputTransparent=false;
             _info.Text = pose.Rig3D is null
                 ? (AppLocalization.IsEnglish ? "Substitute starting pose only; not an authored exercise demonstration." : "Csak helyettesítő kiinduló póz, nem a gyakorlat elkészített bemutatása.")
@@ -395,6 +428,7 @@ public sealed class Rig3DViewerPage : ContentPage
         }
         catch (Exception ex)
         {
+            if(!_lifetime.IsCurrent(token))return;
             _web.Opacity=0;_web.InputTransparent=true;
             _info.Text = (AppLocalization.IsEnglish ? "Could not refresh the 3D illustration: " : "A 3D ábra frissítése sikertelen: ") + ex.Message;
         }
