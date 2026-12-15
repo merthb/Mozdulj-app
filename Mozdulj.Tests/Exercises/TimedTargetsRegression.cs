@@ -57,5 +57,5 @@ internal static class TimedTargetsRegression
         finally { AppLocalization.Apply("hu"); }
         Console.WriteLine("PASS directional timers, resume, completion and legacy compatibility");
     }
-    private static void Check(bool ok,string message){if(!ok)throw new Exception("TEST FAIL: "+message);}
+    private static void Check(bool ok,string message){if(!ok)throw new Xunit.Sdk.XunitException("TEST FAIL: "+message);}
 }
