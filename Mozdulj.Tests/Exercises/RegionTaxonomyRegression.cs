@@ -28,6 +28,6 @@ internal static class RegionTaxonomyRegression
     }
     private static void Check(bool ok,string message)
     {
-        if (!ok) throw new Exception("TEST FAIL: region taxonomy: " + message);
+        if (!ok) throw new Xunit.Sdk.XunitException("TEST FAIL: region taxonomy: " + message);
     }
 }
