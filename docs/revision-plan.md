@@ -125,3 +125,17 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Introduce LibraryChangeTransaction to restore original entry definitions, statuses, timestamps, exclusion/favorite/override lists, revision and today's workout references after mutation or persistence failure, without replacing LocalData or unrelated live workout objects.
 - Validate imported custom IDs against canonical and archived bundled definitions before applying changes. Preserve existing append/merge/replace semantics.
 - Add four rollback/retry regression cases. Transaction scope assumes commands replace definitions rather than mutate existing definitions in place; full backup restoration, import validation and device-level concurrency remain open. New CI pending.
+
+## Checkpoint — import, backup and persistence safety
+
+- Shared custom entry validation protects canonical and superseded IDs, inactive entries and backup restores. MAUI also checks bundled archive IDs. Append/merge/replace semantics preserved.
+- Detach completion, award, challenge and workout history during backup merge. Restore validates and writes the candidate before publication; preserve valid freeze inventory on pristine reinstall recovery. Serialize exports with the mutation gate.
+- Stage recovery copies before replacement and clean temporary files on failure. Verified combined CI bbc69dc: 189/189 managed, 124/124 offline 3D, Android compilation successful (49613396808). Later atomic-write tests require combined CI.
+
+## Checkpoint — standalone rig editor/viewer lifecycle
+
+- Introduce RigDraftPolling and RigViewLifetime to invalidate stale draft captures and viewer requests. Serialize viewer loads and prevent competing editor initialization/navigation commands.
+- Centralize editor bridge encoding, response decoding, health validation and command construction, preserving authored phases on editor load and display-specific phases on viewer load.
+- Stop animation loops, disconnect resize observer and remove document listeners on final release. Request native WebView cleanup on final page removal, not temporary disappearance. Ensure renderer cleanup is attempted even when gesture cleanup fails.
+- Add 24 managed regression cases for draft polling, viewer generations and editor bridge. Latest combined CI not yet verified. Actual Android/iOS handler lifetime, WebGL teardown and memory measurements remain open; no measured performance gain claimed.
+- Pending: verify latest CI before further large batches; device navigation/restore scenarios, broader MVVM, catalog immutability, dependency boundaries, analyzers and documentation remain open.
