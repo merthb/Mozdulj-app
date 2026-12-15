@@ -9,6 +9,7 @@ public static class MauiProgram
     {
         var builder = Microsoft.Maui.Hosting.MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
+        builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
         builder.Services.AddSingleton<AppState>();
         return builder.Build();
     }
