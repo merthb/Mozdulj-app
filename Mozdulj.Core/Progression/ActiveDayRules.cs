@@ -24,12 +24,12 @@ public static class ActiveDayRules
                 ? workout.FinishedLocalDate
                 : !string.IsNullOrWhiteSpace(workout.StartedLocalDate)
                     ? workout.StartedLocalDate : plan.Date;
-            if (DateOnly.TryParse(date, out var parsed))
-                active.Add(parsed.ToString("yyyy-MM-dd"));
+            if (DateOnly.TryParse(date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed))
+                active.Add(parsed.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
         return active;
     }
 
     public static bool IsActive(LocalData data, DateOnly day) =>
-        Dates(data).Contains(day.ToString("yyyy-MM-dd"));
+        Dates(data).Contains(day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
 }
