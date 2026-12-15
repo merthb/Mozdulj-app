@@ -17,8 +17,12 @@ public static class WorkoutDay
         return day<calendarDay && data.Plans.Any(p=>p.Date==calendarDay.ToString("yyyy-MM-dd"))
             ?calendarDay:day;
     }
-    public static DateOnly For(LocalData data)=>For(data,DateTime.Now);
-    public static DateOnly Today => FromLocal(DateTime.Now);
+    /// <summary>Resolves the exercise day using an injectable clock and its local time zone.</summary>
+    public static DateOnly For(LocalData data, TimeProvider clock) =>
+        For(data, clock.GetLocalNow().DateTime);
+
+    public static DateOnly For(LocalData data) => For(data, TimeProvider.System);
+    public static DateOnly Today => FromLocal(TimeProvider.System.GetLocalNow().DateTime);
     public static bool CanPlay(LocalData data,Workout workout,DateOnly day)
     {
         if(workout.Status is not ("planned" or "in_progress"))return false;
