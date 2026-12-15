@@ -11,19 +11,19 @@ public static class WorkoutCompletion
             throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
         if (workout.Kind == WorkoutKinds.Recovery)
         {
-            var today = finishedOn.ToString("yyyy-MM-dd");
+            var today = finishedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
             var saved = data.Plans.FirstOrDefault(x => x.Date == today)?.RecoveryWorkout;
             if (saved is null || saved.Id != workout.Id || !RecoveryRoutine.IsValid(workout) ||
                 workout.RemainingSeconds != 0 || workout.Items[0].Status != WorkoutItemStatuses.Completed)
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
         }
-        workout.FinishedLocalDate = finishedOn.ToString("yyyy-MM-dd");
+        workout.FinishedLocalDate = finishedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         workout.Status = (workout.Kind==WorkoutKinds.Recovery ? workout.Items.All(x=>x.Status==WorkoutItemStatuses.Completed) :
             PassRewards.IsFullyResolved(data,workout)) ? WorkoutStatuses.Completed
             : workout.Items.Any(x => x.Status == WorkoutItemStatuses.Completed) ? WorkoutStatuses.Partial : WorkoutStatuses.Cancelled;
         if (workout.Kind == WorkoutKinds.Recovery && workout.Status == WorkoutStatuses.Completed)
         {
-            var date = finishedOn.ToString("yyyy-MM-dd");
+            var date = finishedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
             if (!data.RecoveryDates.Contains(date)) data.RecoveryDates.Add(date);
         }
         else if (workout.Kind != WorkoutKinds.Recovery && workout.Status == WorkoutStatuses.Completed)
