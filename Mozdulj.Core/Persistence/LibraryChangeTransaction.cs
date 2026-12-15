@@ -17,7 +17,7 @@ public static class LibraryChangeTransaction
         var favoriteValues=favorites.ToArray();
         var overrides=data.BuiltInContentOverrides;
         var overrideValues=overrides.ToArray();
-        var today=data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
+        var today=data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         var workouts=today?.Workouts;
         var workoutValues=workouts?.ToArray();
         try
