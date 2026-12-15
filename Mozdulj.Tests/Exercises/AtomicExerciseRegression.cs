@@ -32,5 +32,5 @@ internal static class AtomicExerciseRegression
     private static WorkoutItem Item(Exercise e)=>new(){ExerciseId=e.Id,Name=e.Name,Phase=e.Phase,
         Category=e.Category,Measure=e.Measure,TargetSeconds=e.TargetSeconds,EstimatedSeconds=e.EstimatedSeconds,
         TimeTargets=TimedTargets.Clone(e.TimeTargets),Status="pending"};
-    private static void Check(bool ok,string message){if(!ok)throw new Exception("TEST FAIL: "+message);}
+    private static void Check(bool ok,string message){if(!ok)throw new Xunit.Sdk.XunitException("TEST FAIL: "+message);}
 }
