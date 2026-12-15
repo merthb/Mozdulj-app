@@ -82,3 +82,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Extract transient repetition direction selection, validation and animation timing into RepetitionGuideSelection. Keep picker rendering in MAUI and never credit repetitions through animation.
 - Guard asynchronous WebView initialization and rig/timing delivery with navigation version and instance identity; obsolete completions cannot mark a replacement view ready or fail it.
 - Add six direction-selection regression cases. CI/device validation and real WebView navigation tests remain pending.
+
+## Checkpoint — workout guide wire contract
+
+- Extract JavaScript command construction, language normalization, UTF-8/Base64 payload encoding and success response parsing into WorkoutGuideBridge. Keep the existing offline JavaScript API and WebView ownership intact.
+- Allow rig loading to finish if a new timing refresh arrives during clear, preventing repeated refreshes from starving the initial load; retain stale WebView checks and suppress superseded timing delivery.
+- Add 13 wire-contract regression cases. CI and device integration verification are still pending.

@@ -5,7 +5,6 @@ using Microsoft.Maui.Dispatching;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Storage;
 using System.Diagnostics;
-using System.Text.Json;
 
 namespace Mozdulj.Maui.Pages;
 
@@ -689,13 +688,13 @@ public sealed class WorkoutPlayerPage : ContentPage
                 if(e.Result!=WebNavigationResult.Success){GuideFailed();return;}
                 try
                 {
-                    await web.EvaluateJavaScriptAsync("document.documentElement.classList.toggle('dark',"+(UI.IsDark?"true":"false")+");document.documentElement.classList.toggle('high-contrast',"+(UI.HighContrast?"true":"false")+")");
+                    await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Theme(UI.IsDark,UI.HighContrast));
                     if(!IsCurrentGuide(web,version))return;
-                    await web.EvaluateJavaScriptAsync("window.setRigLanguage('"+AppLocalization.Language+"')");
+                    await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Language(AppLocalization.Language));
                     if(!IsCurrentGuide(web,version))return;
-                    var result=await web.EvaluateJavaScriptAsync("window.setWorkoutGuideMode()");
+                    var result=await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.EnterMode);
                     if(!IsCurrentGuide(web,version))return;
-                    if(!JsTrue(result)){GuideFailed();return;}
+                    if(!WorkoutGuideBridge.IsSuccess(result)){GuideFailed();return;}
                     _guideReady=true;RefreshGuide();
                 }
                 catch{if(IsCurrentGuide(web,version))GuideFailed();}
@@ -703,7 +702,6 @@ public sealed class WorkoutPlayerPage : ContentPage
             web.Source="rig3d/index.html";
         }
     }
-    private static bool JsTrue(string? value)=>value?.Trim().Trim('"')=="true";
     private void GuideFailed()
     {
         _guideNavigationVersion++;
@@ -771,25 +769,25 @@ public sealed class WorkoutPlayerPage : ContentPage
                 var rig=item is null?null:_state.FindWorkoutExercise(item.ExerciseId)?.Pose.Rig3D;
                 if(!_pageActive||!_guideOpen||_finished||timing is null||rig is null)
                 {
-                    await web.EvaluateJavaScriptAsync("window.clearWorkoutGuide()");
+                    await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Clear);
                     continue;
                 }
                 if(_guideLoadedItem!=item!.Id)
                 {
-                    await web.EvaluateJavaScriptAsync("window.clearWorkoutGuide()");
-                    if(!IsCurrentGuide(web,version)||!_guideReady||_guidePending)continue;
-                    var encoded=Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(Rig3DMovement.ForDisplay(rig),CatalogCodec.JsonOptions));
-                    var loaded=await web.EvaluateJavaScriptAsync("window.loadRigBase64('"+encoded+"')");
+                    await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Clear);
                     if(!IsCurrentGuide(web,version)||!_guideReady)continue;
-                    if(!JsTrue(loaded)){GuideFailed();return;}
+                    // Finish loading even when a newer timing update arrived during clear.
+                    // Otherwise slow WebViews can indefinitely defer the first rig load.
+                    var loaded=await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.LoadRig(rig));
+                    if(!IsCurrentGuide(web,version)||!_guideReady)continue;
+                    if(!WorkoutGuideBridge.IsSuccess(loaded)){GuideFailed();return;}
                     _guideLoadedItem=item.Id;
                     // A timer tick or a navigation change during loading supersedes this snapshot.
                     if(_guidePending)continue;
                 }
-                var payload=Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(timing,CatalogCodec.JsonOptions));
-                var applied=await web.EvaluateJavaScriptAsync("window.setWorkoutGuideBase64('"+payload+"')");
+                var applied=await web.EvaluateJavaScriptAsync(WorkoutGuideBridge.SetTiming(timing));
                 if(!IsCurrentGuide(web,version)||!_guideReady)continue;
-                if(!JsTrue(applied)){GuideFailed();return;}
+                if(!WorkoutGuideBridge.IsSuccess(applied)){GuideFailed();return;}
             }
         }
         catch{if(activeWeb is not null&&IsCurrentGuide(activeWeb,version))GuideFailed();}
