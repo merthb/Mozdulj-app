@@ -70,3 +70,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Introduce a read-only, platform-independent WorkoutPlaybackPresentation for display cursor, countdown mode, resolution controls, progress and recovery ring fraction. The MAUI page still owns localization, layout and guide rendering.
 - Reject invalid cursors, unknown phases and impossible final transitions without indexing outside the workout. Hide resolution controls for already resolved items.
 - Add 13 projection test cases (including no mutation, recovery, progress and invalid cursors). This is an incremental MVVM step, not a complete binding migration. CI/device validation pending.
+
+## Checkpoint — localized player presentation
+
+- Extract localized headline, metadata, directional countdown labels, equipment cues, phase/progress text and exercise instruction formatting into WorkoutPlaybackText. Reuse the displayed exercise definition and preserve the existing localization and snapshot fallback behavior.
+- Add six regression cases for Hungarian/English transitions, directional labels, instruction deduplication and missing historical definitions. Isolate tests that change process-wide localization from parallel tests.
+- MAUI continues to own layout, timer rendering and WebView integration. CI/device validation and guide selection extraction remain open.

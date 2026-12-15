@@ -801,27 +801,15 @@ public sealed class WorkoutPlayerPage : ContentPage
         var upcoming=_workout.Items[presentation.DisplayIndex];
         var transition=presentation.IsTransition;
         var preparing=presentation.IsPreparation;
-        _meta.Text = _workout.Kind == WorkoutKinds.Recovery ? AppLocalization.Text("WorkoutUi175")
-            : preparing ? AppLocalization.Text("WorkoutUi176")
-            : transition ? AppLocalization.Format("WorkoutUi254", _index+2, _workout.Items.Count)
-            : $"{_index+1}/{_workout.Items.Count} · {PresentationText.Known(item.Category)}";
-        _headline.Text = _workout.Kind == WorkoutKinds.Recovery ? AppLocalization.Text("WorkoutUi177")
-            : preparing ? AppLocalization.Text("WorkoutUi178")+(_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name)
-            : transition ? AppLocalization.Text("WorkoutUi179")+(_state.FindWorkoutExercise(upcoming.ExerciseId)?.DisplayName ?? upcoming.Name) : (_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name);
-        if(!transition && !preparing && item.Measure=="time" && item.TimeTargets is {Count:>0} segments)
-        {
-            int index=TimedTargets.Index(item);
-            var current=segments[index];
-            _meta.Text += " · "+AppLocalization.Format("TimeSegment",index+1,segments.Count);
-            if(current.Code!="all")_headline.Text+="\n"+TimedTargets.Direction(current.Code);
-            if(index+1<segments.Count)
-                _meta.Text+="\n"+AppLocalization.Format("TimeNext",TimedTargets.Direction(segments[index+1].Code),segments[index+1].Seconds);
-        }
+        var definition=_workout.Kind==WorkoutKinds.Recovery?null:_state.FindWorkoutExercise(upcoming.ExerciseId);
+        var labels=WorkoutPlaybackText.Create(_workout,presentation,definition);
+        _meta.Text=labels.Meta;
+        _headline.Text=labels.Headline;
         _value.Text=preparing ? _workout.RemainingSeconds.ToString() :
             presentation.ShowsCountdown ? UI.FormatSeconds(_workout.RemainingSeconds) : item.TargetLabel;
         _value.FontSize=presentation.ShowsCountdown?48:28;
         _guidance.IsVisible=presentation.ShowsRecoveryGuidance;
-        _guidance.Text=_workout.Kind==WorkoutKinds.Recovery ? AppLocalization.Text("RelaxationCalmPrompt") : item.Instruction;
+        _guidance.Text=labels.Guidance;
         if(_workout.Kind==WorkoutKinds.Recovery)
         {
             _ring.Fraction=presentation.RecoveryFraction;
@@ -829,52 +817,28 @@ public sealed class WorkoutPlayerPage : ContentPage
         }
         if(_workout.Kind!=WorkoutKinds.Recovery)
         {
-            var phaseName=upcoming.Phase switch
-            {
-                "warmup"=>AppLocalization.Text("WorkoutUi140"),
-                "main"=>AppLocalization.Text("WorkoutUi141"),
-                "cooldown"=>AppLocalization.Text("WorkoutUi142"),
-                _=>""
-            };
-            var resolved=presentation.ResolvedCount;
             _progress.Progress=presentation.Progress;
-            _phaseSummary.Text=phaseName+" · "+AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count);
-            SemanticProperties.SetDescription(_progress,AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count));
+            _phaseSummary.Text=labels.PhaseSummary;
+            SemanticProperties.SetDescription(_progress,labels.ProgressDescription);
         }
-        var requiredEquipment=_workout.Kind==WorkoutKinds.Recovery ? null : _state.FindWorkoutExercise(upcoming.ExerciseId);
-        if(ExerciseDemand.IsDemanding(requiredEquipment))
-            _meta.Text+="\n◆ "+ExerciseDemand.Label(requiredEquipment);
-        _equipmentCue.Text=requiredEquipment?.Equipment.Count>0
-            ? AppLocalization.Text("WorkoutUi180") + requiredEquipment.EquipmentLabel : "";
+        _equipmentCue.Text=labels.EquipmentCue;
         _equipmentCue.IsVisible=!string.IsNullOrWhiteSpace(_equipmentCue.Text) && (transition||preparing||!_paused);
         var displayed=DisplayGuideItem();
         _nextGuideBlock.IsVisible=displayed is not null&&!_finished;
         _ownExerciseNotice.IsVisible=displayed is not null&&_state.CustomExercises.Any(x=>x.Exercise.Id==displayed.ExerciseId);
         if(displayed is not null)
         {
-            _nextGuideTitle.Text=transition||preparing
-                ? AppLocalization.Text("WorkoutUi181")
-                : (AppLocalization.IsEnglish?"Exercise instructions":"Gyakorlat leírása");
-            var cueDefinition=_state.FindWorkoutExercise(displayed.ExerciseId);
-            _shortInstruction.Text=cueDefinition is null?displayed.Instruction:
-                (transition||preparing?cueDefinition.DisplayText.StartingPosition:cueDefinition.DisplayText.Summary);
-            _shortInstruction.IsVisible=!string.IsNullOrWhiteSpace(_shortInstruction.Text);
-            var safety=cueDefinition?.DisplayText.SafetyNote;
-            _safetyInstruction.IsVisible=!string.IsNullOrWhiteSpace(safety);
-            _safetyInstruction.Text=_safetyInstruction.IsVisible?AppLocalization.Text("PlayerSafetyCue")+safety:"";
+            var cueDefinition=displayed.ExerciseId==upcoming.ExerciseId?definition:_state.FindWorkoutExercise(displayed.ExerciseId);
+            var instructions=WorkoutPlaybackText.Instructions(displayed,cueDefinition,transition||preparing);
+            _nextGuideTitle.Text=instructions.Title;
+            _shortInstruction.Text=instructions.ShortInstruction;
+            _shortInstruction.IsVisible=!string.IsNullOrWhiteSpace(instructions.ShortInstruction);
+            _safetyInstruction.Text=instructions.SafetyInstruction;
+            _safetyInstruction.IsVisible=!string.IsNullOrWhiteSpace(instructions.SafetyInstruction);
             if(_descriptionItem!=displayed.Id)
             {
                 _descriptionItem=displayed.Id;
-                var definition=_state.FindWorkoutExercise(displayed.ExerciseId);
-                if(definition is null) _nextGuideText.Text=displayed.Instruction;
-                else
-                {
-                    var steps=ExerciseText.DeduplicateStartingPosition(definition.DisplayText.StartingPosition,definition.DisplayText.Steps);
-                    var description=(string.IsNullOrWhiteSpace(definition.DisplayText.StartingPosition)?"":
-                        AppLocalization.Text("WorkoutUi182")+definition.DisplayText.StartingPosition+"\n\n") +
-                        string.Join("\n",steps.Select((step,i)=>$"{i+1}. {step}"));
-                    _nextGuideText.Text=string.IsNullOrWhiteSpace(description)?displayed.Instruction:description;
-                }
+                _nextGuideText.Text=instructions.Description;
             }
         }
         _action.IsVisible=presentation.ShowsCompletion;
