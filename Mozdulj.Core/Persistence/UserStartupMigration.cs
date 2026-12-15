@@ -5,7 +5,7 @@ public static class UserStartupMigration
 {
     /// <summary>Returns upgraded user data, its effective catalog and whether persistence is required.</summary>
     public static (LocalData Data, ExerciseCatalog Catalog, bool NeedsSave) Apply(LocalData data,
-        ExerciseCatalog baseCatalog, int bundledVersion, bool hasUserFile, bool readFromBackup)
+        ExerciseCatalog baseCatalog, int bundledVersion, bool hasUserFile, bool readFromBackup, TimeProvider? clock=null, bool applyLanguage=true)
     {
         var needsInitialSave = readFromBackup || !hasUserFile || data.SchemaVersion < LocalDataMigrations.CurrentVersion;
         var previousLanguage = data.ApplicationLanguage;
@@ -15,7 +15,8 @@ public static class UserStartupMigration
         if (!oldFocus.SequenceEqual(data.Preferences.FocusRegions) ||
             !oldDeferredFocus.SequenceEqual(data.DeferredTodayPreferences?.FocusRegions ?? [])) needsInitialSave = true;
         if (previousLanguage != data.ApplicationLanguage) needsInitialSave = true;
-        AppLocalization.Apply(data.ApplicationLanguage);
+        if(applyLanguage)AppLocalization.Apply(data.ApplicationLanguage);
+        var today=WorkoutDay.For(data,clock??TimeProvider.System);
         if(CatalogArchiveMigration.Apply(baseCatalog,data,hasUserFile || readFromBackup))
             needsInitialSave=true;
         if (baseCatalog.CatalogVersion == bundledVersion &&
@@ -35,16 +36,16 @@ public static class UserStartupMigration
         var oldMilestones = data.UnlockedBadgeIds.Count;
         Rewards.ApplyXpMilestones(data);
         if(data.UnlockedBadgeIds.Count!=oldMilestones) needsInitialSave=true;
-        if(data.OnboardingCompleted && Rewards.ProtectMissedDays(data, WorkoutDay.For(data))>0) needsInitialSave=true;
+        if(data.OnboardingCompleted && Rewards.ProtectMissedDays(data, today)>0) needsInitialSave=true;
         var badgeCount = data.UnlockedBadgeIds.Count;
-        Rewards.UnlockAchievements(data, WorkoutDay.For(data));
+        Rewards.UnlockAchievements(data, today);
         if(data.UnlockedBadgeIds.Count!=badgeCount) needsInitialSave=true;
         var catalog = ExerciseLibraryRules.BuildEffectiveCatalog(baseCatalog, data);
         // Persist this month's targets BEFORE users start adding completions.
         if(data.OnboardingCompleted)
         {
-            var hadMonthly = data.MonthlyChallenges.Any(x=>x.Year==WorkoutDay.For(data).Year && x.Month==WorkoutDay.For(data).Month);
-            var monthly=MonthlyChallengePlanner.EnsureMonth(data, catalog, WorkoutDay.For(data));
+            var hadMonthly = data.MonthlyChallenges.Any(x=>x.Year==today.Year && x.Month==today.Month);
+            var monthly=MonthlyChallengePlanner.EnsureMonth(data, catalog, today);
             if(!hadMonthly) needsInitialSave=true;
             if(MonthlyChallengePlanner.UpdateAwards(data, catalog, monthly)) needsInitialSave=true;
         }
