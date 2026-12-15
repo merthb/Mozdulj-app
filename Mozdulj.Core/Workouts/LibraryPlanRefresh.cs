@@ -9,7 +9,7 @@ public static class LibraryPlanRefresh
     {
         // Only unstarted plans containing changed exercises are rebuilt. Completed
         // workouts and their completion snapshots are NEVER modified.
-        var key=day.ToString("yyyy-MM-dd");
+        var key=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var today=data.Plans.FirstOrDefault(p=>p.Date==key);
         var slots=today?.Workouts.Where(w=>w.Status=="planned" &&
             w.Items.All(i=>i.Status=="pending") &&
