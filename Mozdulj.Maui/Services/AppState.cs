@@ -21,7 +21,16 @@ public sealed class AppState
         ExerciseLibraryProjection.Items(_baseCatalog, Data);
     public LocalData Data { get; private set; } = new();
     public UserPreferences Preferences => Data.Preferences;
-    public DateOnly Today => WorkoutDay.For(Data);
+    private readonly TimeProvider _clock;
+
+    public AppState() : this(TimeProvider.System) { }
+
+    public AppState(TimeProvider clock)
+    {
+        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+    }
+
+    public DateOnly Today => WorkoutDay.For(Data, _clock);
     public bool NeedsInitialSetup => !Data.OnboardingCompleted;
     public IReadOnlyList<Exercise> Exercises => Catalog.Exercises.Where(e=>e.ReviewStatus!="withdrawn").ToList();
     public IReadOnlyCollection<string> EffectiveFavoriteIds => ExerciseConsolidation.ProjectIds(Catalog,Data.FavoriteIds);
