@@ -119,31 +119,19 @@ public sealed class AppState
             // Only after the successful save may the normal Today/Challenges pages create data.
         });
 
-    public Task<MonthlyChallengeSet> GetMonthlyChallengesAsync() => _mutations.RunAsync(GetMonthlyChallengesCoreAsync);
-
-    private async Task<MonthlyChallengeSet> GetMonthlyChallengesCoreAsync()
-    {
-        RequireSetup();
-        var today = Today;
-        bool already = Data.MonthlyChallenges.Any(x => x.Year==today.Year && x.Month==today.Month);
-        var set = MonthlyChallengePlanner.EnsureMonth(Data,Catalog,today);
-        bool awarded = MonthlyChallengePlanner.UpdateAwards(Data,Catalog,set);
-        if (!already || awarded) await SaveAsync();
-        return set;
-    }
-
-    public Task<DailyPlan> GetTodayAsync() =>
-        _mutations.RunAsync(async () =>
+    public Task<MonthlyChallengeSet> GetMonthlyChallengesAsync() =>
+        _mutations.RunAsync(() =>
         {
             RequireSetup();
-            var today = Today;
-            await GetMonthlyChallengesCoreAsync();
-            // Process only *elapsed* missed days; never take XP away.
-            if (Rewards.ProtectMissedDays(Data, today) > 0)
-                await SaveAsync();
-            return await DailyPlanProvider.GetAsync(Data, Catalog, today, _generator, () => SaveAsync());
+            return DailyProgressProvider.GetMonthAsync(Data,Catalog,Today,()=>SaveAsync());
         });
 
+    public Task<DailyPlan> GetTodayAsync() =>
+        _mutations.RunAsync(() =>
+        {
+            RequireSetup();
+            return DailyProgressProvider.GetTodayAsync(Data,Catalog,Today,_generator,()=>SaveAsync());
+        });
 
     /// <summary>
     /// Regenerate today's offers ONLY after an explicit profile confirmation. Already
