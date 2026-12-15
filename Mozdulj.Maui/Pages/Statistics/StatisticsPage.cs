@@ -52,7 +52,7 @@ public sealed class StatisticsPage : ContentPage
         var tracked = values.Where(x => x.Date <= _state.Today).ToArray();
         var activeDates=ActiveDayRules.Dates(_state.Data);
         var protectedDates=(_state.Data.RewardProgress?.ProtectedDates??[]).ToHashSet();
-        var activeDays=tracked.Count(x=>activeDates.Contains(x.Date.ToString("yyyy-MM-dd")));
+        var activeDays=tracked.Count(x=>activeDates.Contains(x.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
         int xp = tracked.Sum(x=>x.Xp);
         int tasks = tracked.Sum(x=>x.CompletedExercises);
         int workouts = tracked.Sum(x=>x.CompletedWorkouts);
@@ -81,9 +81,9 @@ public sealed class StatisticsPage : ContentPage
         foreach(var day in values)
         {
             var index=offset+day.Date.Day-1;
-            var active=activeDates.Contains(day.Date.ToString("yyyy-MM-dd"));
+            var active=activeDates.Contains(day.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
             var recovery=day.RecoveryCompleted;
-            var protection=protectedDates.Contains(day.Date.ToString("yyyy-MM-dd"));
+            var protection=protectedDates.Contains(day.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
             var future=day.Date>_state.Today;
             var selected=day.Date==_selected;
             var button=UI.Button(day.Date.Day.ToString(),active);
@@ -123,13 +123,13 @@ public sealed class StatisticsPage : ContentPage
                 item.RecoveryCompleted ? UI.Label(AppLocalization.Text("SettingsUi065"),13,color:UI.Teal)
                     : UI.Label("",1),
                 new Label{Text="◇ "+AppLocalization.Text("JournalProtected"),TextColor=UI.Purple,FontSize=13,
-                    IsVisible=protectedDates.Contains(item.Date.ToString("yyyy-MM-dd"))}));
+                    IsVisible=protectedDates.Contains(item.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))}));
             DrawSessions(item.Date);
         }
     }
     private void DrawSessions(DateOnly day)
     {
-        var key=day.ToString("yyyy-MM-dd");
+        var key=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var data=_state.Data;
         var sessions=data.Plans.SelectMany(p=>p.Workouts.Concat(p.RecoveryWorkout is null?
             Enumerable.Empty<Workout>():new[]{p.RecoveryWorkout}).Select(w=>(Plan:p.Date,Workout:w)))
