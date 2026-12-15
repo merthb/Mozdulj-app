@@ -9,7 +9,7 @@ namespace Mozdulj.Maui.Pages;
 /// native Save button is pressed. Legacy 2D landmark data may still exist in the
 /// catalog for compatibility, but Rig3D is the primary illustration source.
 /// </summary>
-public sealed class Rig3DEditorPage : ContentPage
+public sealed class Rig3DEditorPage : ContentPage, IDisposable
 {
     private readonly MotionPose _working;
     private readonly Func<MotionPose, Task> _onSavedAsync;
@@ -27,7 +27,7 @@ public sealed class Rig3DEditorPage : ContentPage
     private readonly bool _deferCommit;
     private string? _lastDraftPayload;
     private int _lastDraftFrame = -1;
-    private readonly SemaphoreSlim _captureGate = new(1,1);
+    private readonly StateMutationGate _captureGate = new();
     private static RigDraftStore Drafts => new(Path.Combine(FileSystem.Current.AppDataDirectory,"rig-drafts"));
     internal static void ClearDraft(string key) { try { Drafts.Delete(key); } catch(IOException) { } catch(UnauthorizedAccessException) { } }
     private static string T(string hu,string en)=>AppLocalization.IsEnglish?en:hu;
@@ -63,14 +63,20 @@ public sealed class Rig3DEditorPage : ContentPage
             try
             {
                 await _browser.EvaluateJavaScriptAsync(WorkoutGuideBridge.Theme(UI.IsDark,UI.HighContrast));
+                if(_draftPolling.IsClosed)return;
                 await _browser.EvaluateJavaScriptAsync(WorkoutGuideBridge.Language(AppLocalization.Language));
+                if(_draftPolling.IsClosed)return;
                 var result=await _browser.EvaluateJavaScriptAsync(_working.Rig3D is not null
                     ? RigEditorBridge.LoadRig(_working.Rig3D)
                     : RigEditorBridge.LoadPreset(Rig3DPresetMapper.From(_working.TemplateId,exerciseName)));
+                if(_draftPolling.IsClosed)return;
                 if(!WorkoutGuideBridge.IsSuccess(result))throw new InvalidDataException(T("A 3D póz betöltése sikertelen.","Could not load the 3D pose."));
                 await _browser.EvaluateJavaScriptAsync(RigEditorBridge.ResetHistory);
+                if(_draftPolling.IsClosed)return;
                 await _browser.EvaluateJavaScriptAsync(RigEditorBridge.MarkBaseline);
+                if(_draftPolling.IsClosed)return;
                 _loaded=RigEditorBridge.HasWebGl(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.Health));
+                if(_draftPolling.IsClosed)return;
                 _note.Text=_loaded
                     ? string.Empty
                     : (AppLocalization.IsEnglish ? "WebGL is unavailable. The model cannot be saved without checking the rendering." : "A WebGL nem érhető el. A modell nem menthető a megjelenítés ellenőrzése nélkül.");
@@ -100,22 +106,19 @@ public sealed class Rig3DEditorPage : ContentPage
         layout.Add(_browser,0,0);layout.Add(footer,0,1);Content=layout;
     }
 
-    private async Task<DraftCapture> CaptureAsync()
+    private Task<DraftCapture> CaptureAsync() => _captureGate.RunAsync(async () =>
     {
-        await _captureGate.WaitAsync();
-        try
-        {
-            var bytes=RigEditorBridge.DecodePayload(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.CaptureDraft));
-            return JsonSerializer.Deserialize<DraftCapture>(bytes,new JsonSerializerOptions{PropertyNameCaseInsensitive=true})
-                ?? throw new InvalidDataException(T("Érvénytelen piszkozat.","Invalid draft."));
-        }
-        finally{_captureGate.Release();}
-    }
+        ObjectDisposedException.ThrowIf(_draftPolling.IsClosed,this);
+        var bytes=RigEditorBridge.DecodePayload(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.CaptureDraft));
+        ObjectDisposedException.ThrowIf(_draftPolling.IsClosed,this);
+        return JsonSerializer.Deserialize<DraftCapture>(bytes,new JsonSerializerOptions{PropertyNameCaseInsensitive=true})
+            ?? throw new InvalidDataException(T("Érvénytelen piszkozat.","Invalid draft."));
+    });
     private async Task PersistDraftAsync(bool force=false,long? pollToken=null)
     {
         if(!_loaded||_draftKey is null)return;
         var capture=await CaptureAsync();
-        if(pollToken.HasValue&&!_draftPolling.IsCurrent(pollToken.Value))return;
+        if(_draftPolling.IsClosed || (pollToken.HasValue&&!_draftPolling.IsCurrent(pollToken.Value)))return;
         if(!capture.Dirty && !force)
         {
             // A clean state after Undo must not recover discarded edits later.
@@ -147,6 +150,7 @@ public sealed class Rig3DEditorPage : ContentPage
             var capture=JsonSerializer.Deserialize<DraftCapture>(draft.Payload)
                 ?? throw new InvalidDataException(T("Érvénytelen piszkozat.","Invalid draft."));
             var current=await CaptureAsync();
+            if(_draftPolling.IsClosed)return;
             if(current.Payload==capture.Payload)
             {
                 if(_deferCommit&&_initialCapture is not null)_initialCapture=_initialCapture with {Dirty=true};
@@ -157,6 +161,7 @@ public sealed class Rig3DEditorPage : ContentPage
                 changed?T("A mentett gyakorlat azóta megváltozott. Korábbi 3D piszkozat található.","The saved exercise has changed. An older 3D draft was found."):
                         T("Megszakított 3D szerkesztés található.","An interrupted 3D edit was found."),
                 T("Később","Later"),null,T("Visszaállítás","Restore"),T("Piszkozat elvetése","Discard draft"));
+            if(_draftPolling.IsClosed)return;
             if(choice==T("Piszkozat elvetése","Discard draft")){Drafts.Delete(_draftKey);return;}
             if(choice!=T("Visszaállítás","Restore")){_note.Text=T("A korábbi piszkozat megmaradt; az új szerkesztés felülírhatja.","The older draft is retained; new edits may replace it.");return;}
             // Validate before sending the local draft through the WebView bridge.
@@ -164,11 +169,12 @@ public sealed class Rig3DEditorPage : ContentPage
                 ?? throw new InvalidDataException(T("Hiányzó 3D modell.","Missing 3D model."));
             Rig3DValidator.Validate(rig);
             var restored=await _browser.EvaluateJavaScriptAsync(RigEditorBridge.RestoreDraft(rig,capture.FrameIndex));
+            if(_draftPolling.IsClosed)return;
             if(!WorkoutGuideBridge.IsSuccess(restored))throw new InvalidDataException(T("A piszkozat nem állítható vissza.","Could not restore draft."));
             _lastDraftPayload=capture.Payload;_lastDraftFrame=capture.FrameIndex;
             _note.Text=T("A 3D piszkozat visszaállítva. A gyakorlat még nincs mentve.","3D draft restored. The exercise is not saved yet.");
         }
-        catch(Exception ex){_note.Text=T("Piszkozat visszaállítási hiba: ","Draft recovery error: ")+ex.Message;}
+        catch(Exception ex){if(!_draftPolling.IsClosed)_note.Text=T("Piszkozat visszaállítási hiba: ","Draft recovery error: ")+ex.Message;}
     }
     private void StartDraftTimer()
     {
@@ -214,8 +220,12 @@ public sealed class Rig3DEditorPage : ContentPage
         {
             _draftTimer.Stop();_draftTimer.Tick-=OnDraftTick;_draftTimer=null;
         }
-        _=RigWebViewCleanup.ReleaseAsync(_browser);
+        // Queue renderer teardown after admitted captures; closed captures skip further JavaScript.
+        _=_captureGate.RunAsync(()=>RigWebViewCleanup.ReleaseAsync(_browser));
+        _captureGate.Dispose();
     }
+    /// <summary>Final UI-thread removal only, not temporary invisibility.</summary>
+    public void Dispose()=>CloseDraftPolling();
     protected override bool OnBackButtonPressed()
     {
         if(_allowExit)return base.OnBackButtonPressed();
@@ -259,9 +269,11 @@ public sealed class Rig3DEditorPage : ContentPage
         try
         {
             await PersistDraftAsync();
+            if(_draftPolling.IsClosed)return;
             // Geometric findings are explicitly reviewed, not clinical approval.
             using var review=JsonDocument.Parse(RigEditorBridge.DecodePayload(
                 await _browser.EvaluateJavaScriptAsync(RigEditorBridge.Review)));
+            if(_draftPolling.IsClosed)return;
             var count=review.RootElement.GetProperty("count").GetInt32();
             if(count>0)
             {
@@ -270,10 +282,11 @@ public sealed class Rig3DEditorPage : ContentPage
                     AppLocalization.IsEnglish ? $"{count} findings require review. The editor lists the affected phases. Save as an illustrative model anyway?" : $"{count} ellenőrizendő eltérés található. Az érintett fázisokat a szerkesztő listázza. Mented így is szemléltető ábraként?",
                     AppLocalization.IsEnglish ? "Save anyway" : "Mentés így is",
                     AppLocalization.IsEnglish ? "Review" : "Átnézem");
-                if(!proceed)return;
+                if(!proceed||_draftPolling.IsClosed)return;
             }
             // Base64 avoids browser-specific quoting/escaping of JSON responses.
             var bytes=RigEditorBridge.DecodePayload(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.Export));
+            if(_draftPolling.IsClosed)return;
             var rig=JsonSerializer.Deserialize<Rig3DPose>(bytes,CatalogCodec.JsonOptions)
                 ?? throw new InvalidDataException((AppLocalization.IsEnglish ? "Missing 3D model." : "Hiányzó 3D modell."));
             Rig3DValidator.Validate(rig);
@@ -282,7 +295,9 @@ public sealed class Rig3DEditorPage : ContentPage
             // Stay in the editor if saving fails. On success return exactly
             // one page: the viewer OR the invoking full exercise editor.
             if(_deferCommit)await PersistDraftAsync(true);
+            if(_draftPolling.IsClosed)return;
             await _onSavedAsync(_working);
+            if(_draftPolling.IsClosed)return;
             if(!_deferCommit&&_draftKey is not null)ClearDraft(_draftKey);
             _allowExit=true;await Navigation.PopAsync();CloseDraftPolling();
         }
@@ -291,7 +306,7 @@ public sealed class Rig3DEditorPage : ContentPage
     }
 }
 
-public sealed class Rig3DViewerPage : ContentPage
+public sealed class Rig3DViewerPage : ContentPage, IDisposable
 {
     private readonly MotionPose _initialPose;
     private readonly Func<MotionPose>? _currentPose;
@@ -301,7 +316,7 @@ public sealed class Rig3DViewerPage : ContentPage
     private readonly RigViewLifetime _lifetime=new();
     private bool _editing, _wasParented, _closed;
     private readonly bool _isCustom;
-    private readonly SemaphoreSlim _reloadGate = new(1,1);
+    private readonly StateMutationGate _reloadGate = new();
 
     /// <param name="edit3d">
     /// Only provided when navigated from the exercise library. All other entry
@@ -338,7 +353,7 @@ public sealed class Rig3DViewerPage : ContentPage
             var edit = UI.Button((AppLocalization.IsEnglish ? "✎ Edit" : "✎ Szerkesztés"), false);
             edit.Clicked += async (_, _) =>
             {
-                if(_editing)return;
+                if(_editing||_closed)return;
                 _editing=true;edit.IsEnabled=false;
                 try{await edit3d();}
                 catch(Exception ex){await DisplayAlertAsync(AppLocalization.Text("SaveError"),ex.Message,AppLocalization.Text("OK"));}
@@ -362,11 +377,13 @@ public sealed class Rig3DViewerPage : ContentPage
 
     private void OnWebNavigating(object? sender,WebNavigatingEventArgs e)
     {
+        if(_closed)return;
         _lifetime.DocumentChanged(false);
         _web.Opacity=0;_web.InputTransparent=true;
     }
     private async void OnWebNavigated(object? sender,WebNavigatedEventArgs e)
     {
+        if(_closed)return;
         _lifetime.DocumentChanged(e.Result==WebNavigationResult.Success);
         if(e.Result!=WebNavigationResult.Success)
         {
@@ -391,20 +408,28 @@ public sealed class Rig3DViewerPage : ContentPage
     {
         base.OnParentSet();
         if(Parent is not null){_wasParented=true;return;}
-        if(!_wasParented||_closed||_web is null)return;
+        if(_wasParented&&_web is not null)Dispose();
+    }
+
+    /// <summary>Final UI-thread removal only, after invalidating all queued reloads.</summary>
+    public void Dispose()
+    {
+        if(_closed)return;
         _closed=true;
         _lifetime.Close();
         _web.Navigating-=OnWebNavigating;
         _web.Navigated-=OnWebNavigated;
-        _=RigWebViewCleanup.ReleaseAsync(_web);
+        _=_reloadGate.RunAsync(()=>RigWebViewCleanup.ReleaseAsync(_web));
+        _reloadGate.Dispose();
     }
 
     private async Task ReloadPoseAsync()
     {
         if(!_lifetime.TryRequest(out var token))return;
-        await _reloadGate.WaitAsync();
         try
         {
+            await _reloadGate.RunAsync(async () =>
+            {
             if(!_lifetime.IsCurrent(token))return;
             await _web.EvaluateJavaScriptAsync(WorkoutGuideBridge.Theme(UI.IsDark,UI.HighContrast));
             if(!_lifetime.IsCurrent(token))return;
@@ -433,6 +458,7 @@ public sealed class Rig3DViewerPage : ContentPage
                 : pose.Rig3D?.RequiresFineJoints == true
                 ? (AppLocalization.IsEnglish ? "The 3D model cannot yet accurately show fine hand or foot movements. Follow the written instructions." : "A finom kéz- vagy lábmozdulatot a 3D modell még nem tudja pontosan megmutatni. A leírást kövesd.")
                 : (AppLocalization.IsEnglish ? "The 3D movement illustration is illustrative and requires professional review." : "A 3D mozgásábra szemléltető jellegű, szakmai ellenőrzést igényel.");
+            });
         }
         catch (Exception ex)
         {
@@ -440,7 +466,6 @@ public sealed class Rig3DViewerPage : ContentPage
             _web.Opacity=0;_web.InputTransparent=true;
             _info.Text = (AppLocalization.IsEnglish ? "Could not refresh the 3D illustration: " : "A 3D ábra frissítése sikertelen: ") + ex.Message;
         }
-        finally { _reloadGate.Release(); }
     }
 }
 
