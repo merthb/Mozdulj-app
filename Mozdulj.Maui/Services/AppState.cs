@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Mozdulj.Core;
-using Microsoft.Maui.Storage;
 
 namespace Mozdulj.Maui.Services;
 
@@ -10,8 +9,7 @@ public sealed class AppState
     private readonly StateMutationGate _mutations = new();
     private readonly PlanGenerator _generator = new();
     private readonly WorkoutCustomization _customization = new();
-    private string CatalogPath => Path.Combine(FileSystem.Current.AppDataDirectory, "exercises.catalog.json");
-    private string UserPath => Path.Combine(FileSystem.Current.AppDataDirectory, "user-data.json");
+    private readonly IAppStateStore _store;
     private ExerciseCatalog _baseCatalog = new();
     private Dictionary<string,Exercise> _archivedExercises = new(StringComparer.Ordinal);
     public ExerciseCatalog BuiltInCatalog => _baseCatalog;
@@ -25,9 +23,12 @@ public sealed class AppState
 
     public AppState() : this(TimeProvider.System) { }
 
-    public AppState(TimeProvider clock)
+    public AppState(TimeProvider clock) : this(clock,new MauiAppStateStore()) { }
+
+    public AppState(TimeProvider clock,IAppStateStore store)
     {
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _store = store ?? throw new ArgumentNullException(nameof(store));
     }
 
     public DateOnly Today => WorkoutDay.For(Data, _clock);
@@ -38,30 +39,26 @@ public sealed class AppState
     public async Task InitializeAsync()
     {
         // A csomagolt fájl mindig rendelkezésre áll internet nélkül is.
-        using var packageStream = await FileSystem.Current.OpenAppPackageFileAsync("exercises.catalog.json");
-        using var reader = new StreamReader(packageStream);
-        var bundledJson = await reader.ReadToEndAsync();
+        var bundledJson = await _store.ReadBundledCatalogAsync();
         // Read only the version marker from the embedded catalog on warm launches.
         // The installed catalog has already been validated when it was saved;
         // revalidate it on each launch, but avoid also deserializing the entire
         // packaged copy unless this is a fresh install or a catalog upgrade.
         using var packageDoc = JsonDocument.Parse(bundledJson);
         var bundledVersion = packageDoc.RootElement.GetProperty("catalogVersion").GetInt32();
-        var active = await LocalCatalogStore.LoadAsync(CatalogPath, bundledJson, bundledVersion);
+        var active = await _store.LoadCatalogAsync(bundledJson,bundledVersion);
         bool readFromBackup = false;
         _baseCatalog = active;
         if(active.CatalogVersion>=CatalogArchiveMigration.Version)
         {
-            using var archiveStream=await FileSystem.Current.OpenAppPackageFileAsync("exercises.archive.json");
-            using var archiveReader=new StreamReader(archiveStream);
-            var archive=CatalogCodec.Parse(await archiveReader.ReadToEndAsync());
+            var archive=CatalogCodec.Parse(await _store.ReadBundledArchiveAsync());
             _archivedExercises=archive.Exercises.ToDictionary(e=>e.Id,StringComparer.Ordinal);
             if(!CatalogArchiveMigration.Aliases(active).Keys.ToHashSet(StringComparer.Ordinal).SetEquals(_archivedExercises.Keys))
                 throw new InvalidDataException("Catalog archive does not match active aliases.");
         }
-        (Data, readFromBackup) = await LocalUserStore.LoadAsync(UserPath, Data);
+        (Data, readFromBackup) = await _store.LoadUserAsync(Data);
         (Data, Catalog, var needsInitialSave) = UserStartupMigration.Apply(Data, _baseCatalog, bundledVersion,
-            File.Exists(UserPath), readFromBackup);
+            _store.UserFileExists, readFromBackup);
         if (needsInitialSave) await SaveAsync(readFromBackup);
 #if ANDROID
         await Microsoft.Maui.ApplicationModel.MainThread.InvokeOnMainThreadAsync(() =>
@@ -379,7 +376,7 @@ public sealed class AppState
     public Task<byte[]> ExportUserBackupAsync() =>
         _mutations.RunAsync(async () =>
         {
-            var key=await BackupKeyStore.GetAsync();
+            var key=await _store.GetBackupKeyAsync();
             return LocalBackupCodec.Export(Data,key);
         });
 
@@ -394,14 +391,13 @@ public sealed class AppState
             // uninstall requires explicit emergency recovery confirmation in the UI.
             var restored = recoveryAfterReinstall
                 ? LocalBackupCodec.RecoverAfterReinstall(json, _baseCatalog)
-                : LocalBackupCodec.Import(json, _baseCatalog, await BackupKeyStore.GetAsync());
+                : LocalBackupCodec.Import(json, _baseCatalog, await _store.GetBackupKeyAsync());
             foreach(var entry in restored.UserExercises)
                 RequireEditableExerciseId(entry.Exercise.Id);
             BackupProgressMerge.Apply(restored, Data, recoveryAfterReinstall);
             // Signature and catalog validation must finish before interpreting filesystem references.
             // Save the report only after a successful transaction.
-            var audioCheck = RelaxationAudioReferences.Reconcile(
-                restored.Preferences, FileSystem.Current.AppDataDirectory);
+            var audioCheck = _store.ReconcileAudio(restored.Preferences);
             if(Data.CatalogUpgradeNoticePending==true) restored.CatalogUpgradeNoticePending=true;
             // Keep the live profile and effective catalog intact until the candidate
             // has been validated and written. Hold the file gate through publication.
@@ -409,8 +405,7 @@ public sealed class AppState
             try
             {
                 await BackupRestoreTransaction.RunAsync(restored,_baseCatalog,
-                    candidate=>AtomicFileStore.WriteAsync(UserPath,
-                        JsonSerializer.Serialize(candidate,CatalogCodec.JsonOptions)),
+                    candidate=>_store.SaveUserAsync(candidate),
                     (candidate,catalog)=>{Data=candidate;Catalog=catalog;});
             }
             finally { _gate.Release(); }
@@ -509,8 +504,7 @@ public sealed class AppState
         await _gate.WaitAsync();
         try
         {
-            var json = JsonSerializer.Serialize(Data, CatalogCodec.JsonOptions);
-            await AtomicFileStore.WriteAsync(UserPath, json, !doNotOverwriteBackup);
+            await _store.SaveUserAsync(Data,doNotOverwriteBackup);
         }
         finally { _gate.Release(); }
     }
