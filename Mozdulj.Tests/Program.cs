@@ -724,6 +724,10 @@ reminderData.Completions=[new CompletionRecord { ItemId="w1",LocalDate="2026-11-
     new CompletionRecord { ItemId="w3",LocalDate="2026-11-10" }];
 AddClosedWorkout(reminderData,"2026-11-09");
 AddClosedWorkout(reminderData,"2026-11-10","completed");
+AddClosedWorkout(reminderData,"2026-11-10","completed");
+AddClosedWorkout(reminderData,"2026-11-11","partial");
+Assert(!ActiveDayRules.IsActive(reminderData,new DateOnly(2026,11,11)),
+    "A partial-only day is excluded even when other days contain completed workouts");
 Assert(WeeklyGoalTracker.Evaluate(reminderData,testingDate).ActiveDays==2,
     "Heti napok számítása egy napon belül deduplikált");
 var awardsBefore=reminderData.MonthlyGoalAwards.Count;
