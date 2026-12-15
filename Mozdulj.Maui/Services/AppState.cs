@@ -153,9 +153,9 @@ public sealed class AppState
         _mutations.RunAsync(async () =>
         {
             var date=Today;
-            var rebuilt = ProfilePlanRefresh.Rebuild(Data, Catalog, date, _generator);
-            if (rebuilt > 0) await SaveAsync();
-            return rebuilt;
+            return await ProfileChangeTransaction.RunAsync(Data,date,
+                ()=>ProfilePlanRefresh.Rebuild(Data,Catalog,date,_generator),
+                count=>count>0?SaveAsync():Task.CompletedTask);
         });
 
     /// <summary>Transactional profile update. Today's unstarted workouts and the
@@ -166,20 +166,11 @@ public sealed class AppState
         {
             RequireSetup();
             ProfileUpdate.Validate(chosen);
-            var oldJson=JsonSerializer.Serialize(Data,CatalogCodec.JsonOptions);
             var day=Today;
-            int rebuilt=0;
-            try
-            {
-                rebuilt = ProfileUpdate.Apply(Data, Catalog, chosen, applyToday, replaceCurrentMonth, day, _generator);
-                await SaveAsync();
-                return (rebuilt,replaceCurrentMonth);
-            }
-            catch
-            {
-                Data=JsonSerializer.Deserialize<LocalData>(oldJson,CatalogCodec.JsonOptions)!;
-                throw;
-            }
+            var rebuilt=await ProfileChangeTransaction.RunAsync(Data,day,
+                ()=>ProfileUpdate.Apply(Data,Catalog,chosen,applyToday,replaceCurrentMonth,day,_generator),
+                _=>SaveAsync());
+            return (rebuilt,replaceCurrentMonth);
         });
 
     /// <summary>Keep today's saved time/difficulty/equipment snapshot when the user
