@@ -7,7 +7,7 @@ internal static class ApprovedCatalogRegression
     {
         void Check(bool ok,string message)
         {
-            if(!ok) throw new Exception("TEST FAIL: approved catalog: "+message);
+            if(!ok) throw new Xunit.Sdk.XunitException("TEST FAIL: approved catalog: "+message);
         }
         Check(catalog.CatalogVersion>=66 && catalog.Exercises.Count==269,"approved release");
         Check(catalog.Exercises.All(e=>e.ReviewStatus=="reviewed" &&
