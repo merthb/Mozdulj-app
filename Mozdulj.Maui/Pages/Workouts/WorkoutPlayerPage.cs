@@ -242,7 +242,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(_lifecycle.RecoveryInterrupted){OnWindowResumed(this,EventArgs.Empty);return;}
             _lifecycle.Appear(RecoveryRoutine.CanPause(_workout));
             if (string.IsNullOrWhiteSpace(_workout.StartedLocalDate))
-                _workout.StartedLocalDate = _sessionDay.ToString("yyyy-MM-dd");
+                _workout.StartedLocalDate = _sessionDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
             try { await SaveSessionAsync(); }
             catch (Exception ex)
             {
@@ -519,7 +519,7 @@ public sealed class WorkoutPlayerPage : ContentPage
             if(_workout.RemainingSeconds!=0 || _workout.Items[0].Status!=WorkoutItemStatuses.Completed)
                 throw new InvalidOperationException(AppLocalization.Text("Validation014"));
             _workout.Status=WorkoutStatuses.Completed;
-            _workout.FinishedLocalDate=_sessionDay.ToString("yyyy-MM-dd");
+            _workout.FinishedLocalDate=_sessionDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         }
         else if(!alreadyFinalized)await _state.FinishWorkoutAsync(_workout,_sessionDay);
         _finished=true;
