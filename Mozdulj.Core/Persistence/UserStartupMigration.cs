@@ -33,9 +33,15 @@ public static class UserStartupMigration
         // v0.9: migrate existing lifetime XP without resetting the player's history.
         data.UnlockedBadgeIds ??= [];
         data.RewardProgress ??= new RewardProgress();
-        var oldMilestones = data.UnlockedBadgeIds.Count;
+        var progress=data.RewardProgress;
+        var previousXp=progress.LifetimeXp;
+        var previousFreezes=progress.AvailableFreezes;
+        var previousMilestones=progress.ProcessedFreezeMilestones;
+        var missingProtectedDates=progress.ProtectedDates is null;
         Rewards.ApplyXpMilestones(data);
-        if(data.UnlockedBadgeIds.Count!=oldMilestones) needsInitialSave=true;
+        if(progress.LifetimeXp!=previousXp || progress.AvailableFreezes!=previousFreezes ||
+            progress.ProcessedFreezeMilestones!=previousMilestones || missingProtectedDates)
+            needsInitialSave=true;
         if(data.OnboardingCompleted && Rewards.ProtectMissedDays(data, today)>0) needsInitialSave=true;
         var badgeCount = data.UnlockedBadgeIds.Count;
         Rewards.UnlockAchievements(data, today);
