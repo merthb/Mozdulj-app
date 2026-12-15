@@ -9,7 +9,7 @@ public static class ProfileChangeTransaction
         var preferences=data.Preferences;
         var deferredDate=data.DeferredTodayDate;
         var deferredPreferences=data.DeferredTodayPreferences;
-        var plan=data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd"));
+        var plan=data.Plans.FirstOrDefault(p=>p.Date==day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         var workouts=plan?.Workouts;
         var previousWorkouts=workouts?.ToArray();
         var challenges=data.MonthlyChallenges;
