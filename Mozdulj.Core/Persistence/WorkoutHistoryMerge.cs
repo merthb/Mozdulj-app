@@ -7,9 +7,9 @@ public static class WorkoutHistoryMerge
 {
     private static int Rank(Workout w)=>w.Status switch
     {
-        "completed"=>4,"partial"=>3,"cancelled"=>2,"in_progress"=>1,_=>0
+        WorkoutStatuses.Completed=>4,WorkoutStatuses.Partial=>3,WorkoutStatuses.Cancelled=>2,WorkoutStatuses.InProgress=>1,_=>0
     };
-    private static int Resolved(Workout w)=>w.Items.Count(i=>i.Status is "completed" or "skipped");
+    private static int Resolved(Workout w)=>w.Items.Count(i=>i.Status is WorkoutItemStatuses.Completed or WorkoutItemStatuses.Skipped);
     private static Workout Prefer(Workout restored,Workout current)
     {
         // Finalization is irreversible. Otherwise prefer the more advanced cursor.
@@ -46,8 +46,8 @@ public static class WorkoutHistoryMerge
                     foreach(var item in chosen.Items)
                     {
                         var old=other.Items.FirstOrDefault(i=>i.Id==item.Id);
-                        if(completed.Contains(item.Id) || old?.Status=="completed")item.Status="completed";
-                        else if(paid.Contains(item.Id))item.Status="skipped";
+                        if(completed.Contains(item.Id) || old?.Status==WorkoutItemStatuses.Completed)item.Status=WorkoutItemStatuses.Completed;
+                        else if(paid.Contains(item.Id))item.Status=WorkoutItemStatuses.Skipped;
                         if(old is not null)item.ActiveSeconds=Math.Max(item.ActiveSeconds,old.ActiveSeconds);
                     }
                     chosen.ActiveSeconds=Math.Max(earlier.ActiveSeconds,workout.ActiveSeconds);
