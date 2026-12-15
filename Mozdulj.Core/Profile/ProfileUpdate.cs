@@ -25,9 +25,10 @@ public static class ProfileUpdate
         var previous=JsonSerializer.Deserialize<UserPreferences>(
             JsonSerializer.Serialize(data.Preferences,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
         // Do not permit user identity to be changed from a preferences screen.
-        chosen.UserId=previous.UserId;
-        data.Preferences=JsonSerializer.Deserialize<UserPreferences>(
+        var prepared=JsonSerializer.Deserialize<UserPreferences>(
             JsonSerializer.Serialize(chosen,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
+        prepared.UserId=previous.UserId;
+        data.Preferences=prepared;
         if(applyToday.HasValue)
         {
             if(applyToday.Value)
