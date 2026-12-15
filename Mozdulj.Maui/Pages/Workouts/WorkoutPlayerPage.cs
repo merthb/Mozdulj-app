@@ -518,16 +518,14 @@ public sealed class WorkoutPlayerPage : ContentPage
         if(DayExpired && !_finished){await ExpireAsync();return;}
         if(_busy||_paused||_finished||!_pageActive||_standardBackgrounded||_workout.Items.Count==0) return;
         var preparing=_workout.PlaybackPhase==WorkoutPlaybackPhases.Preparation;
-        if(!preparing) _workout.ActiveSeconds++;
-        if(!preparing && _workout.PlaybackPhase != WorkoutPlaybackPhases.Transition) _workout.Items[_index].ActiveSeconds++;
-        if(preparing || _workout.PlaybackPhase==WorkoutPlaybackPhases.Transition || _workout.Items[_index].Measure=="time")
+        // The uninterrupted recovery uses monotonic elapsed time even if a UI callback is late.
+        int? recoveryElapsed=_workout.Kind==WorkoutKinds.Recovery && _recoveryStartTicks!=0
+            ? (int)Stopwatch.GetElapsedTime(_recoveryStartTicks).TotalSeconds
+            : null;
+        var tick=WorkoutPlayback.Tick(_workout,_index,recoveryElapsed);
+        if(tick==PlaybackTickKind.Ignored)return;
+        if(tick==PlaybackTickKind.Countdown)
         {
-            // The uninterrupted recovery runs for ten actual minutes, even if
-            // a UI timer callback arrives a little late.
-            _workout.RemainingSeconds = _workout.Kind == WorkoutKinds.Recovery && _recoveryStartTicks != 0
-                ? Math.Max(0, (_workout.Items[0].TargetSeconds??RecoveryRoutine.TotalSeconds) -
-                    (int)Stopwatch.GetElapsedTime(_recoveryStartTicks).TotalSeconds)
-                : Math.Max(0, _workout.RemainingSeconds - 1);
             if(_state.Preferences.CountdownSoundsEnabled && _workout.Kind!=WorkoutKinds.Recovery)
                 _audio.Countdown(_workout.RemainingSeconds);
             if(_workout.RemainingSeconds==0)

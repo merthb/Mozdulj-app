@@ -38,3 +38,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Catalog: retain the imageBase64 prohibition, add a data:image/ check and maintain a separate 4.5 MB byte budget against the approved ~3.77 MB asset. No exercise content changed.
 - Playback: add isolated xUnit coverage for startup, uninterrupted recovery timing, directional intervals, transitions, terminal states and invalid indices. Initialize the recovery timer in Core and reject empty starts/invalid transition indices.
 - Pending: verify all CI jobs; continue extracting tick accounting, lifecycle and persistence coordination. Do not mark the overall stage complete yet.
+
+## Checkpoint — playback tick accounting
+
+- Extract active-time accounting and countdown calculation to Core; keep audio, lifecycle, persistence and visual refresh in MAUI.
+- Preserve callback-based standard timing and monotonic recovery countdown, including guided duration. Ignore invalid index/status/phase without mutating state.
+- Add 16 isolated tick test cases. CI verification pending; no claim of stage completion.

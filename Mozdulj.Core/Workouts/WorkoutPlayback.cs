@@ -1,6 +1,13 @@
 namespace Mozdulj.Core;
 
 /// <summary>Platform-independent playback transitions. Persistence and audio remain caller responsibilities.</summary>
+public enum PlaybackTickKind
+{
+    Ignored,
+    Repetitions,
+    Countdown
+}
+
 public static class WorkoutPlayback
 {
     /// <summary>Initialize a planned session without resetting an already started session.</summary>
@@ -16,6 +23,30 @@ public static class WorkoutPlayback
         else
             workout.RemainingSeconds = 5;
         return true;
+    }
+
+    /// <summary>Account for one active callback. Lifecycle and pause checks belong to the caller.
+    /// Recovery uses a monotonic elapsed time when supplied, rather than counting delayed callbacks.</summary>
+    public static PlaybackTickKind Tick(Workout workout, int itemIndex, int? recoveryElapsedSeconds = null)
+    {
+        if (workout.Status != WorkoutStatuses.InProgress || itemIndex < 0 || itemIndex >= workout.Items.Count)
+            return PlaybackTickKind.Ignored;
+
+        var phase = workout.PlaybackPhase;
+        if (phase is not (WorkoutPlaybackPhases.Preparation or WorkoutPlaybackPhases.Transition or WorkoutPlaybackPhases.Exercise))
+            return PlaybackTickKind.Ignored;
+
+        var item = workout.Items[itemIndex];
+        if (phase != WorkoutPlaybackPhases.Preparation) workout.ActiveSeconds++;
+        if (phase == WorkoutPlaybackPhases.Exercise) item.ActiveSeconds++;
+
+        if (phase == WorkoutPlaybackPhases.Exercise && item.Measure != "time")
+            return PlaybackTickKind.Repetitions;
+
+        workout.RemainingSeconds = workout.Kind == WorkoutKinds.Recovery && recoveryElapsedSeconds.HasValue
+            ? Math.Max(0, (workout.Items[0].TargetSeconds ?? RecoveryRoutine.TotalSeconds) - Math.Max(0, recoveryElapsedSeconds.Value))
+            : Math.Max(0, workout.RemainingSeconds - 1);
+        return PlaybackTickKind.Countdown;
     }
 
     /// <summary>Advance an expired preparation or transition timer to its exercise.</summary>
