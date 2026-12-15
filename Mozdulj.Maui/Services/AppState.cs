@@ -358,19 +358,22 @@ public sealed class AppState
     /// <summary>Writes library changes to user-data.json. Built-in definitions remain immutable.</summary>
     private async Task ChangeLibraryAsync(Action action, IReadOnlyCollection<string> affectedIds, bool rebuildPlans=true)
     {
-        var backup = JsonSerializer.Serialize(Data, CatalogCodec.JsonOptions);
+        var previousCatalog=Catalog;
+        var day=Today;
         try
         {
-            action();
-            Data.LibraryRevision++;
-            Catalog = ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog, Data);
-            LibraryPlanRefresh.RebuildAffected(Data, Catalog, Today, affectedIds, rebuildPlans, _generator);
-            await SaveAsync();
+            await LibraryChangeTransaction.RunAsync(Data,day,() =>
+            {
+                action();
+                Data.LibraryRevision++;
+                Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
+                LibraryPlanRefresh.RebuildAffected(Data,Catalog,day,affectedIds,rebuildPlans,_generator);
+                return true;
+            },()=>SaveAsync());
         }
         catch
         {
-            Data=JsonSerializer.Deserialize<LocalData>(backup,CatalogCodec.JsonOptions) ?? new LocalData();
-            Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
+            Catalog=previousCatalog;
             throw;
         }
     }
@@ -491,6 +494,8 @@ public sealed class AppState
         _mutations.RunAsync(async () =>
         {
             var (package, discardedLegacyOverrides) = await ExerciseLibraryImport.ReadAsync(input, _baseCatalog, Data, mode);
+            foreach(var entry in package.UserExercises)
+                RequireEditableExerciseId(entry.Exercise.Id);
             var previous=Catalog.Exercises.Count;
             var affected=Data.UserExercises.Select(e=>e.Exercise.Id)
                 .Concat(package.UserExercises.Select(x=>x.Exercise.Id))
