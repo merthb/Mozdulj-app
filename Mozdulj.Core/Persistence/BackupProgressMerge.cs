@@ -20,8 +20,16 @@ public static class BackupProgressMerge
         restored.RecoveryDates=restored.RecoveryDates.Concat(current.RecoveryDates).Distinct().ToList();
         restored.RewardProgress.ProtectedDates=restored.RewardProgress.ProtectedDates
             .Concat(current.RewardProgress.ProtectedDates).Distinct().ToList();
-        restored.RewardProgress.AvailableFreezes=Math.Min(current.RewardProgress.AvailableFreezes,
-            restored.RewardProgress.AvailableFreezes);
+        // A pristine installation has no inventory history to reconcile.
+        // Do not mistake its zero balance for evidence of spent tokens.
+        var pristineRecovery=recoveryAfterReinstall && !current.OnboardingCompleted &&
+            current.Completions.Count==0 && current.Plans.Count==0 &&
+            current.RecoveryDates.Count==0 && current.RewardProgress.LifetimeXp==0 &&
+            current.RewardProgress.ProcessedFreezeMilestones==0 &&
+            current.RewardProgress.ProtectedDates.Count==0;
+        restored.RewardProgress.AvailableFreezes=pristineRecovery
+            ? Rewards.FreezeInventory(restored)
+            : Math.Min(Rewards.FreezeInventory(current),Rewards.FreezeInventory(restored));
         restored.UnlockedBadgeIds=restored.UnlockedBadgeIds.Concat(current.UnlockedBadgeIds).Distinct().ToList();
         foreach(var award in current.MonthlyGoalAwards)
         {
