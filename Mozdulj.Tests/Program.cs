@@ -26,6 +26,7 @@ if (args.Contains("--backup-recovery-only", StringComparer.Ordinal))
     var installedPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
         "..", "..", "..", "..", "Mozdulj.Maui", "Resources", "Raw", "exercises.catalog.json"));
     var installed = CatalogCodec.Parse(File.ReadAllText(installedPath));
+    ApprovedCatalogRegression.Run(installed);
     AudioRestoreRegression.Run(installed);
     DailyWorkoutRegression.Run(installed);
     OptionalWeeklyGoalRegression.Run(installed);
@@ -86,8 +87,9 @@ var catalogPath=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
     "..","..","..","..","Mozdulj.Maui","Resources","Raw","exercises.catalog.json"));
 if(!File.Exists(catalogPath)) throw new FileNotFoundException(catalogPath);
 var catalog=CatalogCodec.Parse(File.ReadAllText(catalogPath));
+ApprovedCatalogRegression.Run(catalog);
 Assert(catalog.Exercises.Count==269,"A 269 aktív alapgyakorlat elérhető");
-Assert(catalog.SchemaVersion==3 && catalog.CatalogVersion>=49,"v3 katalógusséma, v49+ tartalom");
+Assert(catalog.SchemaVersion==3 && catalog.CatalogVersion>=66,"v3 katalógusséma, v66+ jóváhagyott tartalom");
 Assert(catalog.Exercises.All(x=>x.Pose.Rig3D is {Frames.Count: >= 1}),"269 önálló WebGL Rig3D póz");
 Assert(catalog.Exercises.All(x=>x.Pose.Frames.Count==0),"A régi 2D testpontok kikerültek a beépített katalógusból");
 var catalogJson=File.ReadAllText(catalogPath);
@@ -212,10 +214,10 @@ library.DisabledBuiltInIds.Add(catalog.Exercises[0].Id);
 library.UserExercises.Add(new UserExerciseEntry
     {Exercise=ExerciseLibraryRules.Clone(userExercise),Status=LibraryStatuses.Draft});
 var effective=ExerciseLibraryRules.BuildEffectiveCatalog(catalog,library);
-Assert(effective.Exercises.Count==157,"Kikapcsolt alapgyakorlat nem kerül aktív katalógusba");
+Assert(effective.Exercises.Count==catalog.Exercises.Count-1,"Kikapcsolt alapgyakorlat nem kerül aktív katalógusba");
 library.UserExercises[0].Status=LibraryStatuses.Active;
 effective=ExerciseLibraryRules.BuildEffectiveCatalog(catalog,library);
-Assert(effective.Exercises.Count==158,"Aktív saját gyakorlat belép a tervezhető katalógusba");
+Assert(effective.Exercises.Count==catalog.Exercises.Count,"Aktív saját gyakorlat belép a tervezhető katalógusba");
 Assert(!effective.Exercises.Any(x=>x.Id==catalog.Exercises[0].Id),"A kikapcsolt alapgyakorlat nem tér vissza");
 library.UserExercises[0].Status=LibraryStatuses.Archived;
 effective=ExerciseLibraryRules.BuildEffectiveCatalog(catalog,library);
