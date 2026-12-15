@@ -1,7 +1,7 @@
-namespace Mozdulj.Maui.Services;
+namespace Mozdulj.Core;
 
 /// <summary>Writes local files through a temporary file while retaining the previous version when requested.</summary>
-internal static class AtomicFileStore
+public static class AtomicFileStore
 {
     /// <summary>Replaces the destination after writing its complete contents to a temporary file.</summary>
     /// <param name="path">Destination file path.</param>

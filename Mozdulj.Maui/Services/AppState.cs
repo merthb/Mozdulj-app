@@ -526,54 +526,8 @@ public sealed class AppState
     {
         // An open player passes its original exercise day, even after midnight.
         var day=sessionDay??Today;
-        if (!WorkoutDay.CanPlay(Data,workout,day) || workout.Status!="in_progress")
-            throw new InvalidOperationException(AppLocalization.Text("WorkoutDayEndedHint"));
-        if(workout.PlaybackPhase!="exercise" || workout.CurrentIndex<0 ||
-            workout.CurrentIndex>=workout.Items.Count || !ReferenceEquals(workout.Items[workout.CurrentIndex],item) ||
-            item.Status is not ("pending" or "completed") || finalize!=(workout.CurrentIndex==workout.Items.Count-1))
-            throw new InvalidOperationException(AppLocalization.Text("Validation013"));
-        if (!TimedTargets.CanComplete(workout,item) || (item.Measure=="time" && workout.RemainingSeconds!=0))
-            throw new InvalidOperationException(AppLocalization.Text("TimeCompleteAll"));
-        if(workout.Kind=="recovery" && (!RecoveryRoutine.IsValid(workout) || !finalize))
-            throw new InvalidOperationException(AppLocalization.Text("Validation013"));
-
-        int xp=0;
-        await WorkoutProgressTransaction.RunAsync(Data,workout,item,async ()=>
-        {
-            // Recover an already recorded legacy item without granting it XP twice.
-            if(workout.Kind!="recovery" && item.Status!="completed" &&
-                !Data.Completions.Any(x=>x.ItemId==item.Id))
-            {
-                var date=day.ToString("yyyy-MM-dd");
-                var already=Data.Completions.Where(x=>x.LocalDate==date).Sum(x=>x.Xp);
-                xp=Math.Min(10,Math.Max(0,150-already));
-                var definition=FindWorkoutExercise(item.ExerciseId);
-                Data.Completions.Add(new CompletionRecord
-                {
-                    ItemId=item.Id,WorkoutId=workout.Id,ExerciseId=item.ExerciseId,
-                    LocalDate=date,Xp=xp,ActiveSeconds=item.ActiveSeconds,
-                    Regions=definition?.Regions.ToList()??[],
-                    Equipment=definition?.Equipment.ToList()??[],
-                    Category=definition?.Category??item.Category
-                });
-            }
-            item.Status="completed";
-            if(workout.Kind!="recovery")
-            {
-                Rewards.ApplyXpMilestones(Data);
-                Rewards.UnlockAchievements(Data,day);
-                var monthly=MonthlyChallengePlanner.EnsureMonth(Data,Catalog,day);
-                MonthlyChallengePlanner.UpdateAwards(Data,Catalog,monthly);
-            }
-            if(finalize)await FinishWorkoutOnDayAsync(workout,day);
-            else
-            {
-                // Commit the resolved item, reward and next phase in the same file write.
-                WorkoutProgressTransaction.BeginTransition(workout,item);
-                await SaveAsync();
-            }
-        });
-        return xp;
+        return await WorkoutItemCompletion.CompleteAsync(Data, Catalog, workout, item, finalize, day,
+            FindWorkoutExercise, () => SaveAsync());
     }
 
     public Task<bool> SkipWorkoutItemAsync(Workout workout,WorkoutItem item,DateOnly? sessionDay=null)
