@@ -8,7 +8,7 @@ public static class AtomicFileStore
     /// <param name="content">Complete replacement text.</param>
     /// <param name="backupExisting">Whether to retain the previous destination as a backup.</param>
     /// <returns>A task representing the file write and replacement.</returns>
-    internal static async Task WriteAsync(string path, string content, bool backupExisting=true)
+    public static async Task WriteAsync(string path, string content, bool backupExisting=true)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temp = path + ".tmp";
