@@ -51,7 +51,7 @@ if (args.Contains("--backup-recovery-only", StringComparer.Ordinal))
     try
     {
         LocalBackupCodec.Import(backup, installed, newKey);
-        throw new Exception("TEST FAIL: normal import accepted an unrelated key");
+        throw new Xunit.Sdk.XunitException("TEST FAIL: normal import accepted an unrelated key");
     }
     catch (BackupSignatureMismatchException) { Console.WriteLine("PASS signature mismatch is offered for explicit confirmation"); }
     var recovered = LocalBackupCodec.RecoverAfterReinstall(backup, installed);
@@ -59,17 +59,17 @@ if (args.Contains("--backup-recovery-only", StringComparer.Ordinal))
         recovered.Completions.Single().ItemId != "recovery-check" ||
         recovered.RewardProgress.LifetimeXp != 160 ||
         !recovered.FavoriteIds.SequenceEqual(sample.FavoriteIds))
-        throw new Exception("TEST FAIL: recovery did not retain progression");
+        throw new Xunit.Sdk.XunitException("TEST FAIL: recovery did not retain progression");
     var newBackup = System.Text.Encoding.UTF8.GetString(LocalBackupCodec.Export(recovered, newKey));
     var verifiedAgain = LocalBackupCodec.Import(newBackup, installed, newKey);
     if (verifiedAgain.RewardProgress.LifetimeXp != 160)
-        throw new Exception("TEST FAIL: restored data cannot be re-signed on new installation");
+        throw new Xunit.Sdk.XunitException("TEST FAIL: restored data cannot be re-signed on new installation");
     try
     {
         LocalBackupCodec.RecoverAfterReinstall(
             JsonSerializer.Serialize(new FullBackup { Data = sample }, CatalogCodec.JsonOptions),
             installed);
-        throw new Exception("TEST FAIL: unsigned backup accepted");
+        throw new Xunit.Sdk.XunitException("TEST FAIL: unsigned backup accepted");
     }
     catch (InvalidDataException) { Console.WriteLine("PASS unsigned backup rejected"); }
     try
@@ -80,7 +80,7 @@ if (args.Contains("--backup-recovery-only", StringComparer.Ordinal))
                 IntegrityAlgorithm = BackupIntegrity.Algorithm,
                 Integrity = Convert.ToBase64String(new byte[32])
             }, CatalogCodec.JsonOptions), installed);
-        throw new Exception("TEST FAIL: invalid schema accepted");
+        throw new Xunit.Sdk.XunitException("TEST FAIL: invalid schema accepted");
     }
     catch (InvalidDataException) { Console.WriteLine("PASS malformed data rejected"); }
     Console.WriteLine("PASS cross-install recovery and re-signing tests");
@@ -112,7 +112,7 @@ Assert(roundtrip.Exercises.Single(e=>e.Id=="puha-labda-gorditese-talp-alatt").Po
     "A masszázslabda külön eszköz marad");
 var broken=JsonSerializer.Deserialize<ExerciseCatalog>(JsonSerializer.Serialize(catalog,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions)!;
 broken.Exercises[0].Pose.Rig3D!.Frames[0].Hands.Remove("left");
-try { CatalogCodec.Validate(broken);throw new Exception("TEST FAIL: hiányzó 3D csontcélpont elfogadva"); }
+try { CatalogCodec.Validate(broken);throw new Xunit.Sdk.XunitException("TEST FAIL: hiányzó 3D csontcélpont elfogadva"); }
 catch(InvalidDataException) { Console.WriteLine("PASS hiányzó 3D kézcélpont visszautasítása"); }
 Assert(catalog.Exercises.All(x=>x.Category is not ("jóga" or "Jóga és teljes test")),"A jóga nem gyakorlatkategória");
 var a=new Exercise{Regions=["nyak","váll"]};
@@ -198,7 +198,7 @@ ExpectFailure(()=>custom.Replace(catalog,prefs15,revised,revised.Items.First(),c
 var restored=JsonSerializer.Deserialize<Workout>(JsonSerializer.Serialize(revised,CatalogCodec.JsonOptions),CatalogCodec.JsonOptions);
 Assert(restored!=null&&restored.Items.Any(i=>i.IsRequired),"A kötelező kijelölés JSON-ban megmarad");
 var local=new LocalData {Completions=Enumerable.Range(1,15)
-    .Select(i=>new CompletionRecord{ItemId=$"{i}",LocalDate=new DateOnly(2026,11,i).ToString("yyyy-MM-dd"),Xp=10}).ToList()};
+    .Select(i=>new CompletionRecord{ItemId=$"{i}",LocalDate=new DateOnly(2026,11,i).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),Xp=10}).ToList()};
 Assert(Rewards.Monthly(local,2026,11).ReachedTier==0,"Exercise XP alone does not award monthly active-day badges");
 foreach (var completion in local.Completions)
     AddClosedWorkout(local, completion.LocalDate);
@@ -241,7 +241,7 @@ var packet=new ExerciseLibraryPackage
 ExerciseLibraryRules.ValidateLibraryPackage(packet,catalog);
 packet.UserExercises[0].Exercise.Id=catalog.Exercises[0].Id;
 try { ExerciseLibraryRules.ValidateLibraryPackage(packet,catalog);
-    throw new Exception("TEST FAIL: alapgyakorlat nem írható felül"); }
+    throw new Xunit.Sdk.XunitException("TEST FAIL: alapgyakorlat nem írható felül"); }
 catch(InvalidDataException) { Console.WriteLine("PASS alapgyakorlat nem írható felül"); }
 var pose=PoseFactory.Neutral();
 PoseValidator.Validate(pose,"saját");
@@ -287,10 +287,10 @@ var recoveryData = new LocalData();
 Assert(Rewards.TotalXp(recoveryData) == 0 && Rewards.CurrentStreak(recoveryData, today) == 0,
     "Az indítás még nem ad XP-t vagy streaket");
 recoveryData.Completions.Add(new CompletionRecord {
-    ItemId = "p", LocalDate = today.AddDays(-1).ToString("yyyy-MM-dd"), Xp = 10 });
-AddClosedWorkout(recoveryData, today.AddDays(-1).ToString("yyyy-MM-dd"));
+    ItemId = "p", LocalDate = today.AddDays(-1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), Xp = 10 });
+AddClosedWorkout(recoveryData, today.AddDays(-1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
 Assert(Rewards.CurrentStreak(recoveryData, today) == 1, "A tegnapi mozgás 1 napos streak");
-recoveryData.RecoveryDates.Add(today.ToString("yyyy-MM-dd"));
+recoveryData.RecoveryDates.Add(today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
 Assert(Rewards.CurrentStreak(recoveryData, today) == 1 &&
     Rewards.ActiveDays(recoveryData, today.Year, today.Month) == 1 &&
     Rewards.TotalXp(recoveryData) == 10,
@@ -317,7 +317,7 @@ interruptedRelaxation.Status = "in_progress";
 interruptedRelaxation.RemainingSeconds = 177;
 interruptedRelaxation.ActiveSeconds = 423;
 interruptedRelaxation.Items[0].ActiveSeconds = 423;
-interruptedRelaxation.StartedLocalDate = today.ToString("yyyy-MM-dd");
+interruptedRelaxation.StartedLocalDate = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 RecoveryRoutine.Restart(interruptedRelaxation);
 Assert(interruptedRelaxation.Status == "planned" &&
     interruptedRelaxation.RemainingSeconds == RecoveryRoutine.TotalSeconds &&
@@ -512,14 +512,14 @@ var forged=System.Text.Encoding.UTF8.GetString(completeBackup).Replace("\"lifeti
 Assert(forged!=System.Text.Encoding.UTF8.GetString(completeBackup),
     "A teszt szándékosan módosított pontszámot tartalmaz");
 try { LocalBackupCodec.Import(forged,catalog,signingKey);
-    throw new Exception("TEST FAIL: hamisított mentést elfogadott"); }
+    throw new Xunit.Sdk.XunitException("TEST FAIL: hamisított mentést elfogadott"); }
 catch(BackupSignatureMismatchException) {Console.WriteLine("PASS szerkesztett backup elutasítva");}
 try { LocalBackupCodec.Import(System.Text.Encoding.UTF8.GetString(completeBackup),catalog,changedKey);
-    throw new Exception("TEST FAIL: másik telepítés kulcsát elfogadta"); }
+    throw new Xunit.Sdk.XunitException("TEST FAIL: másik telepítés kulcsát elfogadta"); }
 catch(BackupSignatureMismatchException) {Console.WriteLine("PASS idegen kulcs elutasítva");}
 var unsigned=System.Text.Json.JsonSerializer.Serialize(new FullBackup{Data=legacyData},CatalogCodec.JsonOptions);
 try { LocalBackupCodec.Import(unsigned,catalog,signingKey);
-    throw new Exception("TEST FAIL: aláíratlan backup haladást növelt"); }
+    throw new Xunit.Sdk.XunitException("TEST FAIL: aláíratlan backup haladást növelt"); }
 catch(InvalidDataException) {Console.WriteLine("PASS aláíratlan haladás elutasítva");}
 // Disaster-recovery path is explicit: the old secure key is irrecoverable
 // after uninstall, but a well-formed signed-envelope backup can be recovered.
@@ -538,7 +538,7 @@ Assert(newlyVerified.Preferences.UserId==reinstalled.Preferences.UserId &&
        newlyVerified.RewardProgress.LifetimeXp==1000,
     "A helyreállított adatok az új telepítés kulcsával újra hitelesíthetők");
 try { LocalBackupCodec.RecoverAfterReinstall(unsigned,catalog);
-    throw new Exception("TEST FAIL: aláíratlan backupot helyreállított"); }
+    throw new Xunit.Sdk.XunitException("TEST FAIL: aláíratlan backupot helyreállított"); }
 catch(InvalidDataException) {Console.WriteLine("PASS aláíratlan mentés vészhelyzetben is elutasítva");}
 var invalidEnvelope=new FullBackup {
     Data=new LocalData {SchemaVersion=99},
@@ -548,7 +548,7 @@ var invalidEnvelope=new FullBackup {
 try {
     LocalBackupCodec.RecoverAfterReinstall(
         System.Text.Json.JsonSerializer.Serialize(invalidEnvelope,CatalogCodec.JsonOptions),catalog);
-    throw new Exception("TEST FAIL: nem támogatott adatmodellt elfogadott"); }
+    throw new Xunit.Sdk.XunitException("TEST FAIL: nem támogatott adatmodellt elfogadott"); }
 catch(InvalidDataException) {Console.WriteLine("PASS ismeretlen adatséma elutasítva");}
 
 Assert(catalog.Exercises.Count(x=>x.Id is "achilles-vadli-nyujtott" or "achilles-soleus-hajlitott")==2,
@@ -561,7 +561,7 @@ testLeg.Frames[0].LegAngles["right"]=new Rig3DLegControl{Flexion=1.8f,Abduction=
 Rig3DValidator.Validate(testLeg);
 Assert(true,"90 fok feletti csípőhajlítás modellezhető rögzített csontszegmensekkel");
 testLeg.Frames[0].FootPitch["right"]=2f;
-try { Rig3DValidator.Validate(testLeg); throw new Exception("TEST FAIL: irreális lábfejállást engedett"); }
+try { Rig3DValidator.Validate(testLeg); throw new Xunit.Sdk.XunitException("TEST FAIL: irreális lábfejállást engedett"); }
 catch(InvalidDataException) {Console.WriteLine("PASS túlzott lábfejdőlés elutasítva");}
 Assert(catalog.ResetContentOverridesOnUpgrade.Count==0,
     "A jóváhagyott katalógus állandó írásvédelme nem egyedi reset-listát használ");
@@ -663,7 +663,7 @@ Assert(Math.Abs(Math.Sqrt(Math.Pow(movedWrist.X-movedElbow.X,2)+Math.Pow(movedWr
     "Végtag együttmozgatáskor megmarad az alkar hossza");
 var invalidPropPose=PoseTemplates.Create("standing");
 invalidPropPose.Props.Add(new PoseProp{Kind="kézisúlyzó",FrameIndex=0,Scale=15});
-try { PoseValidator.Validate(invalidPropPose,"hiba"); throw new Exception("TEST FAIL: torzult eszköz elfogadva"); }
+try { PoseValidator.Validate(invalidPropPose,"hiba"); throw new Xunit.Sdk.XunitException("TEST FAIL: torzult eszköz elfogadva"); }
 catch(InvalidDataException) {Console.WriteLine("PASS torzult eszköz blokkolva");}
 var eqPose=PoseTemplates.Create("standing");
 for(var frameIndex=0;frameIndex<eqPose.Frames.Count;frameIndex++)
@@ -690,7 +690,7 @@ Assert(copiedPose.Rig3D?.Frames.Count==1 && copiedPose.Rig3D.Preset=="bridge",
 PoseValidator.Validate(copiedPose,"3d-test");
 var copiedRig = copiedPose.Rig3D ?? throw new InvalidDataException("Missing round-tripped rig");
 copiedRig.Frames[0].Feet["left"]=[float.NaN,0,0];
-try { Rig3DValidator.Validate(copiedRig); throw new Exception("TEST FAIL: invalid 3D vector"); }
+try { Rig3DValidator.Validate(copiedRig); throw new Xunit.Sdk.XunitException("TEST FAIL: invalid 3D vector"); }
 catch(InvalidDataException) {Console.WriteLine("PASS invalid 3D point rejected");}
 
 // v0.21 – reminder decision, weekly active-day count, and explicit monthly regeneration.
@@ -758,12 +758,12 @@ Console.WriteLine("OK – Mozdulj! v0.21: emlékeztetőszabály, heti cél és h
 Console.WriteLine("OK – Mozdulj! 0.14: offline térbeli csontlánc, JSON-adatmegőrzés és tesztek.");
 static void Assert(bool ok,string label)
 {
-    if(!ok)throw new Exception("TEST FAIL: "+label);
+    if(!ok)throw new Xunit.Sdk.XunitException("TEST FAIL: "+label);
     Console.WriteLine("PASS "+label);
 }
 static void ExpectFailure(Action action,string label)
 {
-    try { action();throw new Exception("TEST FAIL: "+label); }
+    try { action();throw new Xunit.Sdk.XunitException("TEST FAIL: "+label); }
     catch(InvalidOperationException) {Console.WriteLine("PASS "+label);}
 }
 
