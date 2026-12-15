@@ -35,6 +35,7 @@ public sealed class CatalogPage : ContentPage
     private CancellationTokenSource? _searchDelay;
     private int _snapshotRevision = -1;
     private bool _snapshotReady;
+    private LocalData? _snapshotData;
     private string? _snapshotLanguage;
     private string? _snapshotCulture;
     private bool _presented;
@@ -305,13 +306,14 @@ public sealed class CatalogPage : ContentPage
     {
         // AppState increments LibraryRevision for edits, imports, enable/disable,
         // and archiving. Favorite changes are tracked separately below.
-        if (_snapshotReady && _snapshotRevision == _state.Data.LibraryRevision &&
+        if (_snapshotReady && ReferenceEquals(_snapshotData,_state.Data) && _snapshotRevision == _state.Data.LibraryRevision &&
             _snapshotLanguage==AppLocalization.Language && _snapshotCulture==System.Globalization.CultureInfo.CurrentCulture.Name)
             return false;
 
         _librarySnapshot = _state.LibraryItems
             .Select(x => new CatalogLibraryRow(x.Exercise, x.BuiltIn, x.Status)).ToList();
         _queryIndex=new CatalogQueryIndex(_librarySnapshot);
+        _snapshotData = _state.Data;
         _snapshotRevision = _state.Data.LibraryRevision;
         _snapshotLanguage=AppLocalization.Language;
         _snapshotCulture=System.Globalization.CultureInfo.CurrentCulture.Name;

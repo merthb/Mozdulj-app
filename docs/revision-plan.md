@@ -106,3 +106,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Extract source, category, area/detail, text, favorite and equipment filters into a platform-independent catalog query index. Sort and build searchable metadata once per library revision/language/culture; keep live favorite and equipment checks and the existing virtualized prefix reconciliation.
 - Clear search text with the other filters; guard picker bounds. Add 13 query regression cases covering existing matching semantics and combinations.
 - No changes to the approved built-in catalog or its permissions. Device performance measurement, editor/domain protection audit and current CI validation remain open.
+
+## Checkpoint — custom editing protection and catalog snapshot identity
+
+- Validate protected canonical IDs and superseded IDs before target normalization; prepare custom drafts on detached copies. MAUI mutation entry points reject archived bundled IDs as well as approved IDs (including IDs with user- prefix).
+- Detail editing eligibility uses the same protected-ID policy and excludes archived user entries. Catalog query snapshots now invalidate on replacement of LocalData even if its revision number is unchanged (rollback or restore).
+- Add six protection regressions. Canonical and effective read models still expose mutable Exercise references internally; full type-level immutability is not claimed. CI and device checks pending. No bundled content changes.

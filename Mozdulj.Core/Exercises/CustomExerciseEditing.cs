@@ -3,9 +3,28 @@ namespace Mozdulj.Core;
 /// <summary>Validates and applies changes to user-created exercise definitions.</summary>
 public static class CustomExerciseEditing
 {
+    /// <summary>Reject protected IDs before performing any mutation or normalization.</summary>
+    public static void RequireCustomId(ExerciseCatalog baseCatalog,string id)
+    {
+        if(baseCatalog.Exercises.Any(e=>e.Id==id || (e.Supersedes?.Contains(id)??false)))
+            throw new InvalidOperationException(AppLocalization.Text("Validation022"));
+        if(!id.StartsWith("user-",StringComparison.Ordinal))
+            throw new InvalidOperationException(AppLocalization.Text("Validation021"));
+    }
+
+    /// <summary>Validate a detached draft, without changing any object owned by the caller.</summary>
+    public static Exercise PrepareDraft(ExerciseCatalog baseCatalog,Exercise draft,string status)
+    {
+        RequireCustomId(baseCatalog,draft.Id);
+        var copy=ExerciseLibraryRules.Clone(draft);
+        ValidateDraft(baseCatalog,copy,status);
+        return copy;
+    }
+
     /// <summary>Canonicalizes repetition targets and validates a draft against library rules.</summary>
     public static void ValidateDraft(ExerciseCatalog baseCatalog, Exercise draft, string status)
     {
+        RequireCustomId(baseCatalog,draft.Id);
         if (!RepetitionDirections.TryCanonicalize(draft.RepTargets ?? [],out var canonicalTargets))
             throw new InvalidOperationException(AppLocalization.Text("RepInvalid"));
         draft.RepTargets=canonicalTargets;
@@ -20,10 +39,6 @@ public static class CustomExerciseEditing
             var result=ExerciseLibraryRules.ValidateForActivation(draft);
             if(!result.IsValid) throw new InvalidOperationException(string.Join("\n",result.Errors));
         }
-        if (!draft.Id.StartsWith("user-",StringComparison.Ordinal))
-            throw new InvalidOperationException(AppLocalization.Text("Validation021"));
-        if (baseCatalog.Exercises.Any(e=>e.Id==draft.Id))
-            throw new InvalidOperationException(AppLocalization.Text("Validation022"));
     }
 
     /// <summary>Stores a validated custom exercise as a new revision without modifying built-in definitions.</summary>

@@ -382,8 +382,7 @@ public sealed class AppState
     public Task SaveExercisePoseAsync(string exerciseId, MotionPose pose) =>
         _mutations.RunAsync(async () =>
         {
-            if (_baseCatalog.Exercises.Any(x => x.Id == exerciseId) || _archivedExercises.ContainsKey(exerciseId))
-                throw new InvalidOperationException(AppLocalization.IsEnglish ? "Built-in exercises are read-only." : "Az alapgyakorlatok nem szerkeszthetők.");
+            RequireEditableExerciseId(exerciseId);
 
             var existing = Data.UserExercises.FirstOrDefault(x =>
                 x.Exercise.Id == exerciseId && x.Status != LibraryStatuses.Archived)
@@ -450,13 +449,30 @@ public sealed class AppState
     public Task SaveCustomExerciseAsync(Exercise draft, string status) =>
         _mutations.RunAsync(async () =>
         {
-            CustomExerciseEditing.ValidateDraft(_baseCatalog, draft, status);
-            await ChangeLibraryAsync(() => CustomExerciseEditing.Save(Data, draft, status), [draft.Id]);
+            RequireEditableExerciseId(draft.Id);
+            var prepared=CustomExerciseEditing.PrepareDraft(_baseCatalog,draft,status);
+            await ChangeLibraryAsync(() => CustomExerciseEditing.Save(Data, prepared, status), [prepared.Id]);
         });
+
+    // Archived bundled IDs may also have a user- prefix. Never use the prefix
+    // alone as proof that an exercise belongs to the editable user library.
+    private void RequireEditableExerciseId(string id)
+    {
+        if(_archivedExercises.ContainsKey(id))
+            throw new InvalidOperationException(AppLocalization.IsEnglish ? "Built-in exercises are read-only." : "Az alapgyakorlatok nem szerkeszthetők.");
+        CustomExerciseEditing.RequireCustomId(_baseCatalog,id);
+    }
+
+    public bool CanEditCustomExercise(string id) =>
+        !_archivedExercises.ContainsKey(id) &&
+        !_baseCatalog.Exercises.Any(e=>e.Id==id || (e.Supersedes?.Contains(id)??false)) &&
+        id.StartsWith("user-",StringComparison.Ordinal) &&
+        Data.UserExercises.Any(x=>x.Exercise.Id==id && x.Status!=LibraryStatuses.Archived);
 
     public Task ArchiveCustomExerciseAsync(string id) =>
         _mutations.RunAsync(() =>
         {
+            RequireEditableExerciseId(id);
             var record = ExerciseLibraryStatus.FindArchivable(Data, id);
             return ChangeLibraryAsync(() => ExerciseLibraryStatus.Archive(Data, record, id), [id]);
         });
@@ -464,6 +480,7 @@ public sealed class AppState
     public Task SetCustomEnabledAsync(string id, bool enabled) =>
         _mutations.RunAsync(() =>
         {
+            RequireEditableExerciseId(id);
             var record = ExerciseLibraryStatus.FindToggleable(Data, id, enabled);
             return ChangeLibraryAsync(() => ExerciseLibraryStatus.SetCustom(record, enabled), [id]);
         });

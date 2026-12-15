@@ -20,7 +20,7 @@ public sealed class ExerciseDetailPage : ContentPage
         _content.Children.Clear();
         var e=_state.FindExercise(_exercise.Id) ?? _exercise;
         var localized = e.DisplayText;
-        var isCustom = _state.CustomExercises.Any(x => x.Exercise.Id == e.Id);
+        var isCustom = _state.CanEditCustomExercise(e.Id);
         var heading=new Grid{ColumnSpacing=6,ColumnDefinitions={
             new ColumnDefinition{Width=GridLength.Star},new ColumnDefinition{Width=GridLength.Auto}}};
         heading.Add(UI.Label(e.DisplayName,24,true),0,0);
