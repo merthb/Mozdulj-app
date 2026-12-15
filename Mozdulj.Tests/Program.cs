@@ -693,13 +693,22 @@ Assert(Rewards.ActiveDays(reminderData,2026,11)==0 &&
        "Folytatható sor: az XP megvan, de nincs aktív nap, streak vagy heti/havi kredit");
 openDay.Workouts[0].Status="partial";
 openDay.Workouts[0].FinishedLocalDate="2026-11-10";
+Assert(Rewards.ActiveDays(reminderData,2026,11)==0 &&
+       WeeklyGoalTracker.Evaluate(reminderData,testingDate).ActiveDays==0 &&
+       Rewards.CurrentStreak(reminderData,testingDate)==0 &&
+       ReminderRules.ShouldNotify(reminderData,testingDate) &&
+       MonthlyChallengePlanner.Progress(reminderData,catalog,
+           new MonthlyGoal {Kind=MonthlyChallengeKinds.ActiveDays},2026,11)==0 &&
+       reminderData.Completions.Single().Xp==10,
+       "Partial workout retains XP but does not credit an active day");
+openDay.Workouts[0].Status="completed";
 Assert(Rewards.ActiveDays(reminderData,2026,11)==1 &&
        WeeklyGoalTracker.Evaluate(reminderData,testingDate).ActiveDays==1 &&
        Rewards.CurrentStreak(reminderData,testingDate)==1 &&
        !ReminderRules.ShouldNotify(reminderData,testingDate) &&
        MonthlyChallengePlanner.Progress(reminderData,catalog,
            new MonthlyGoal {Kind=MonthlyChallengeKinds.ActiveDays},2026,11)==1,
-       "Lezárt részleges sor: aktív nap, streak, heti/havi cél és emlékeztető frissül");
+       "Completed workout credits an active day");
 reminderData.Plans.Clear();
 reminderData.Completions.Clear();reminderData.RecoveryDates.Add("2026-11-10");
 Assert(!ReminderRules.ShouldNotify(reminderData,testingDate),"Teljes regeneráció után nincs emlékeztető");
@@ -711,7 +720,7 @@ reminderData.Completions=[new CompletionRecord { ItemId="w1",LocalDate="2026-11-
     new CompletionRecord { ItemId="w2",LocalDate="2026-11-10" },
     new CompletionRecord { ItemId="w3",LocalDate="2026-11-10" }];
 AddClosedWorkout(reminderData,"2026-11-09");
-AddClosedWorkout(reminderData,"2026-11-10","partial");
+AddClosedWorkout(reminderData,"2026-11-10","completed");
 Assert(WeeklyGoalTracker.Evaluate(reminderData,testingDate).ActiveDays==2,
     "Heti napok számítása egy napon belül deduplikált");
 var awardsBefore=reminderData.MonthlyGoalAwards.Count;

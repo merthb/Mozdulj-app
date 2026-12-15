@@ -26,7 +26,7 @@ public static class WorkoutCompletion
             var date = finishedOn.ToString("yyyy-MM-dd");
             if (!data.RecoveryDates.Contains(date)) data.RecoveryDates.Add(date);
         }
-        else if (workout.Kind != "recovery" && workout.Status is ("completed" or "partial"))
+        else if (workout.Kind != "recovery" && workout.Status == "completed")
         {
             // Commit active-day effects only once the routine is genuinely closed.
             WeeklyGoalTracker.RecordIfReached(data, finishedOn);

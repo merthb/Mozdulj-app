@@ -1,7 +1,7 @@
 namespace Mozdulj.Core;
 
 /// <summary>
-/// An active day is credited only by a finalized standard workout that completed
+/// An active day is credited only by a fully resolved standard workout that completed
 /// at least one exercise. A resumable (in_progress) workout never credits the day,
 /// even if individual exercises already have completion records and XP.
 /// Recovery sessions protect the streak separately without becoming active days.
@@ -15,7 +15,7 @@ public static class ActiveDayRules
         foreach (var workout in plan.Workouts)
         {
             if (workout.Kind == "recovery" ||
-                workout.Status is not ("completed" or "partial") ||
+                workout.Status != "completed" ||
                 !workout.Items.Any(item => item.Status == "completed")) continue;
 
             // Completed dates are authoritative. Legacy finalized workouts may not
