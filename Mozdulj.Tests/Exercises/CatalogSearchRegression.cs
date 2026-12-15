@@ -58,6 +58,6 @@ internal static class CatalogSearchRegression
 
     private static void Check(bool condition, string message)
     {
-        if (!condition) throw new Exception("TEST FAIL: catalog search: " + message);
+        if (!condition) throw new Xunit.Sdk.XunitException("TEST FAIL: catalog search: " + message);
     }
 }
