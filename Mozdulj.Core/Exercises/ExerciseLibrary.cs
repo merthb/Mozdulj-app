@@ -115,6 +115,24 @@ public static class ExerciseLibraryRules
         };
     }
 
+    /// <summary>Validate identities and statuses of every custom entry, including inactive and archived ones.
+    /// No normalization or mutation; safe before applying a library or authenticated backup.</summary>
+    public static void ValidateCustomEntries(IEnumerable<UserExerciseEntry> entries,ExerciseCatalog installedBase)
+    {
+        var protectedIds=installedBase.Exercises.Select(e=>e.Id)
+            .Concat(installedBase.Exercises.SelectMany(e=>e.Supersedes??[]))
+            .ToHashSet(StringComparer.Ordinal);
+        var ids=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var entry in entries)
+        {
+            if(entry?.Exercise is not { } exercise || string.IsNullOrWhiteSpace(exercise.Id) ||
+                !exercise.Id.StartsWith("user-",StringComparison.Ordinal) ||
+                protectedIds.Contains(exercise.Id) || !ids.Add(exercise.Id) ||
+                !LibraryStatuses.IsValid(entry.Status) || exercise.Supersedes is not null)
+                throw new InvalidDataException(AppLocalization.Text("Validation070"));
+        }
+    }
+
     public static void ValidateLibraryPackage(ExerciseLibraryPackage p, ExerciseCatalog installedBase)
     {
         if (!((p.Format == "mozdulj.library.v1" && p.SchemaVersion == 1) ||
@@ -140,13 +158,9 @@ public static class ExerciseLibraryRules
                 throw new InvalidDataException(AppLocalization.Text("Validation069"));
             BuiltInContentRules.Validate(patch,installedBase);
         }
-        var ids = new HashSet<string>(StringComparer.Ordinal);
+        ValidateCustomEntries(p.UserExercises,installedBase);
         foreach (var r in p.UserExercises)
         {
-            if (r.Exercise is null || !r.Exercise.Id.StartsWith("user-", StringComparison.Ordinal) ||
-                builtIds.Contains(r.Exercise.Id) || !ids.Add(r.Exercise.Id) ||
-                !LibraryStatuses.IsValid(r.Status))
-                throw new InvalidDataException(AppLocalization.Text("Validation070"));
             Normalize(r.Exercise);
             if (r.Status == LibraryStatuses.Active)
             {
