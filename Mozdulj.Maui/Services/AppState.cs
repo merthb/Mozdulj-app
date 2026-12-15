@@ -16,21 +16,8 @@ public sealed class AppState
     public ExerciseCatalog BuiltInCatalog => _baseCatalog;
     public ExerciseCatalog Catalog { get; private set; } = new();
     public IReadOnlyList<UserExerciseEntry> CustomExercises => Data.UserExercises;
-    public IEnumerable<(Exercise Exercise, bool BuiltIn, string Status)> LibraryItems
-    {
-        get
-        {
-            var disabled = Data.DisabledBuiltInIds.ToHashSet(StringComparer.Ordinal);
-            var hidden = ExerciseConsolidation.HiddenIds(_baseCatalog,Data);
-            foreach(var exercise in _baseCatalog.Exercises.Where(e=>!hidden.Contains(e.Id)))
-            {
-                yield return (exercise,true,
-                    disabled.Contains(exercise.Id) ? LibraryStatuses.Disabled : LibraryStatuses.Active);
-            }
-            foreach(var entry in Data.UserExercises.Where(x=>x.Status!=LibraryStatuses.Archived))
-                yield return (entry.Exercise,false,entry.Status);
-        }
-    }
+    public IEnumerable<(Exercise Exercise, bool BuiltIn, string Status)> LibraryItems =>
+        ExerciseLibraryProjection.Items(_baseCatalog, Data);
     public LocalData Data { get; private set; } = new();
     public UserPreferences Preferences => Data.Preferences;
     public DateOnly Today => WorkoutDay.For(Data);
@@ -909,24 +896,8 @@ public sealed class AppState
     }
 
     /// <summary>Self-contained one-file export with built-in snapshot, statuses and custom poses.</summary>
-    public Task<byte[]> ExportCatalogBytesAsync()
-    {
-        var package=new ExerciseLibraryPackage
-        {
-            BuiltInCatalogVersion=_baseCatalog.CatalogVersion,
-            BuiltInSnapshot=_baseCatalog.Exercises,
-            DisabledBuiltInIds=Data.DisabledBuiltInIds.ToList(),
-            BuiltInContentOverrides=[],
-            UserExercises=Data.UserExercises.Select(x=>new UserExerciseEntry
-            {
-                Exercise=ExerciseLibraryRules.Clone(x.Exercise),Status=x.Status,
-                CreatedAtUtc=x.CreatedAtUtc,ModifiedAtUtc=x.ModifiedAtUtc
-            }).ToList()
-        };
-        ExerciseLibraryRules.ValidateLibraryPackage(package,_baseCatalog);
-        var json=JsonSerializer.Serialize(package,CatalogCodec.JsonOptions);
-        return Task.FromResult(System.Text.Encoding.UTF8.GetBytes(json));
-    }
+    public Task<byte[]> ExportCatalogBytesAsync() =>
+        Task.FromResult(ExerciseLibraryProjection.Export(_baseCatalog, Data));
 
     public async Task SaveAsync(bool doNotOverwriteBackup=false)
     {
