@@ -7,6 +7,7 @@ public sealed class StateMutationGate : IDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly object lifetime = new();
+    private readonly TaskCompletionSource drained = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int admitted;
     private bool closed;
 
@@ -31,7 +32,7 @@ public sealed class StateMutationGate : IDisposable
             lock (lifetime)
             {
                 admitted--;
-                if (closed && admitted == 0) gate.Dispose();
+                if (closed && admitted == 0) CompleteDrain();
             }
         }
     }
@@ -44,13 +45,26 @@ public sealed class StateMutationGate : IDisposable
     }
 
     /// <summary>Rejects new operations without interrupting admitted work or blocking the caller.</summary>
-    public void Dispose()
+    public void Dispose() => _ = CloseAsync();
+
+    /// <summary>Closes admission and completes when every admitted operation has finished.
+    /// Owners of dependent resources can await this before closing those resources.</summary>
+    public Task CloseAsync()
     {
         lock (lifetime)
         {
-            if (closed) return;
-            closed = true;
-            if (admitted == 0) gate.Dispose();
+            if (!closed)
+            {
+                closed = true;
+                if (admitted == 0) CompleteDrain();
+            }
+            return drained.Task;
         }
+    }
+
+    private void CompleteDrain()
+    {
+        gate.Dispose();
+        drained.TrySetResult();
     }
 }
