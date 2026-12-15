@@ -143,7 +143,7 @@ public static class MonthlyChallengePlanner
     /// </summary>
     public static int Progress(LocalData data, ExerciseCatalog catalog, MonthlyGoal goal, int year, int month)
     {
-        var records = data.Completions.Where(x => DateOnly.TryParse(x.LocalDate, out var date) &&
+        var records = data.Completions.Where(x => DateOnly.TryParse(x.LocalDate, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date) &&
             date.Year == year && date.Month == month).ToList();
         if (goal.Kind == MonthlyChallengeKinds.ActiveDays)
             return Rewards.ActiveDays(data,year,month);
@@ -180,7 +180,7 @@ public static class MonthlyChallengePlanner
             var amount = Progress(data, catalog, goal, set.Year, set.Month);
             var earned = goal.TierThresholds.Count(t => amount >= t);
             var saved = data.MonthlyGoalAwards?.FirstOrDefault(x => x.GoalId == goal.Id &&
-                x.EarnedMonth == $"{set.Year:D4}-{set.Month:D2}")?.HighestTier ?? 0;
+                x.EarnedMonth == FormattableString.Invariant($"{set.Year:D4}-{set.Month:D2}"))?.HighestTier ?? 0;
             return new MonthlyGoalProgress(goal, amount, Math.Max(earned, saved));
         }).ToArray();
 
@@ -190,7 +190,7 @@ public static class MonthlyChallengePlanner
         bool changed = false;
         foreach (var entry in Evaluate(data, catalog, set).Where(x => x.EarnedTier > 0))
         {
-            var month = $"{set.Year:D4}-{set.Month:D2}";
+            var month = FormattableString.Invariant($"{set.Year:D4}-{set.Month:D2}");
             var existing = data.MonthlyGoalAwards.FirstOrDefault(x => x.GoalId == entry.Goal.Id && x.EarnedMonth == month);
             if (existing is null)
             {
