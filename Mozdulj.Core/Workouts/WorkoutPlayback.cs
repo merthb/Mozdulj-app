@@ -15,7 +15,7 @@ public static class WorkoutPlayback
     {
         if (workout.Status != WorkoutStatuses.Planned || workout.Items.Count == 0) return false;
         workout.Status = WorkoutStatuses.InProgress;
-        workout.StartedLocalDate = sessionDay.ToString("yyyy-MM-dd");
+        workout.StartedLocalDate = sessionDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var recovery = workout.Kind == WorkoutKinds.Recovery;
         workout.PlaybackPhase = recovery ? WorkoutPlaybackPhases.Exercise : WorkoutPlaybackPhases.Preparation;
         if (recovery)
