@@ -161,16 +161,19 @@ public sealed class WorkoutAudio : IDisposable
         _audioGeneration++;
         _musicRunning = false;
         try { _music?.Stop(); } catch { }
-        _music?.Release(); _music?.Dispose(); _music=null;
+        var music=_music;
+        _music=null;
+        var beeper=_beeper;
+        _beeper=null;
         _musicFiles.Clear();
         _musicIndex = 0;
+        // Each native resource must be released even if another release fails.
+        try { music?.Release(); } catch { }
+        try { music?.Dispose(); } catch { }
+        try { beeper?.StopTone(); } catch { }
+        try { beeper?.Release(); } catch { }
+        try { beeper?.Dispose(); } catch { }
 #endif
     }
-    public void Dispose()
-    {
-        Stop();
-#if ANDROID
-        _beeper?.Release(); _beeper?.Dispose(); _beeper=null;
-#endif
-    }
+    public void Dispose() => Stop();
 }
