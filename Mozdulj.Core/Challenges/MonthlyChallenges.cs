@@ -13,32 +13,6 @@ public static class MonthlyChallengeKinds
     public const string CategoryDays = "category-days";
 }
 
-public sealed class MonthlyChallengeSet
-{
-    public int Year { get; set; }
-    public int Month { get; set; }
-    public List<MonthlyGoal> Goals { get; set; } = [];
-}
-public sealed class MonthlyGoal
-{
-    public string Id { get; set; } = "";
-    public string Kind { get; set; } = "";
-    public string TargetKey { get; set; } = "";
-    public string Icon { get; set; } = "🌱";
-    public string Title { get; set; } = "";
-    public string Unit { get; set; } = "";
-    /// <summary>The highest (haladó) tier; smaller tiers derived from it.</summary>
-    public int Target { get; set; }
-    public List<int> TierThresholds { get; set; } = [];
-}
-public sealed class MonthlyGoalAward
-{
-    public string GoalId { get; set; } = "";
-    public int HighestTier { get; set; }
-    public string EarnedMonth { get; set; } = "";
-}
-public sealed record MonthlyGoalProgress(MonthlyGoal Goal, int Current, int EarnedTier);
-
 /// <summary>
 /// The active-days goal is present every month and adapts +/-1 based on last month's
 /// actual performance (10 successful days -> 11 next month, or 9 if unsuccessful).

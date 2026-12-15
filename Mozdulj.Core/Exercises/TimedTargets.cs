@@ -1,11 +1,5 @@
 namespace Mozdulj.Core;
 
-public sealed class TimeTarget
-{
-    public string Code { get; set; } = "all";
-    public int Seconds { get; set; }
-}
-
 /// <summary>Directional timers share the repetition vocabulary. The aggregate
 /// TargetSeconds remains the sum for compatibility with existing planners.</summary>
 public static class TimedTargets

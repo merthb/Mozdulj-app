@@ -1,8 +1,5 @@
 namespace Mozdulj.Core;
 
-public sealed record Achievement(string Id, string Icon, string Title, string Description);
-public sealed record AchievementProgress(Achievement Badge,string Group,int Current,int Target,bool Earned);
-
 /// <summary>
 /// XP is a lifetime, monotonically increasing score. Only consumable freeze *tokens*
 /// are used when protecting a missed day; XP and level NEVER decrease.

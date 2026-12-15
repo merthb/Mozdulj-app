@@ -1,18 +1,5 @@
 namespace Mozdulj.Core;
 
-public sealed record WeeklyGoalStatus(DateOnly Monday, int TargetDays, int ActiveDays,
-    int DaysRemaining, bool Met, string Message)
-{
-    public bool Enabled => TargetDays>0;
-}
-
-public sealed class WeeklyGoalAward
-{
-    public string WeekMonday { get; set; } = "";
-    public string ReachedDate { get; set; } = "";
-    public int TargetDays { get; set; }
-}
-
 public static class WeeklyGoalTracker
 {
     /// <summary>Called after a real activity record, not merely when a page is displayed.

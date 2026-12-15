@@ -12,32 +12,6 @@ public static class LibraryStatuses
     public static bool IsValid(string status) => status is Draft or Active or Disabled or Archived;
 }
 
-public sealed class UserExerciseEntry
-{
-    public Exercise Exercise { get; set; } = new();
-    public string Status { get; set; } = LibraryStatuses.Draft;
-    public DateTimeOffset CreatedAtUtc { get; set; } = DateTimeOffset.UtcNow;
-    public DateTimeOffset ModifiedAtUtc { get; set; } = DateTimeOffset.UtcNow;
-}
-
-/// <summary>Export envelope. BuiltInSnapshot is informative ONLY; imports never replace built-in definitions.</summary>
-public sealed class ExerciseLibraryPackage
-{
-    public string Format { get; set; } = "mozdulj.library.v2";
-    public int SchemaVersion { get; set; } = 2;
-    public DateTimeOffset ExportedAtUtc { get; set; } = DateTimeOffset.UtcNow;
-    public int BuiltInCatalogVersion { get; set; }
-    public List<Exercise> BuiltInSnapshot { get; set; } = [];
-    public List<string> DisabledBuiltInIds { get; set; } = [];
-    public List<BuiltInContentOverride> BuiltInContentOverrides { get; set; } = [];
-    public List<UserExerciseEntry> UserExercises { get; set; } = [];
-}
-
-public sealed record LibraryValidationResult(IReadOnlyList<string> Errors)
-{
-    public bool IsValid => Errors.Count == 0;
-}
-
 public static class ExerciseLibraryRules
 {
     public static readonly string[] Categories = ["mobilizálás", "erősítés", "nyújtás", "egyensúly", "relaxáció", "átmozgatás", "légzőgyakorlat"];
