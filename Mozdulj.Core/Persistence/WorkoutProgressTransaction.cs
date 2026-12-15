@@ -6,7 +6,7 @@ public static class WorkoutProgressTransaction
 {
     public static void BeginTransition(Workout workout,WorkoutItem item)
     {
-        workout.PlaybackPhase="transition";
+        workout.PlaybackPhase=WorkoutPlaybackPhases.Transition;
         workout.RemainingSeconds=Math.Clamp(item.TransitionAfterSeconds,5,10);
     }
 
