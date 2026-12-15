@@ -419,21 +419,18 @@ public sealed class AppState
             // Save the report only after a successful transaction.
             var audioCheck = RelaxationAudioReferences.Reconcile(
                 restored.Preferences, FileSystem.Current.AppDataDirectory);
-            var previous=Data;
             if(Data.CatalogUpgradeNoticePending==true) restored.CatalogUpgradeNoticePending=true;
+            // Keep the live profile and effective catalog intact until the candidate
+            // has been validated and written. Hold the file gate through publication.
+            await _gate.WaitAsync();
             try
             {
-                Data=restored;
-                Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
-                // A restore does not award again for thresholds already processed in the backup.
-                await SaveAsync();
+                await BackupRestoreTransaction.RunAsync(restored,_baseCatalog,
+                    candidate=>AtomicFileStore.WriteAsync(UserPath,
+                        JsonSerializer.Serialize(candidate,CatalogCodec.JsonOptions)),
+                    (candidate,catalog)=>{Data=candidate;Catalog=catalog;});
             }
-            catch
-            {
-                Data=previous;
-                Catalog=ExerciseLibraryRules.BuildEffectiveCatalog(_baseCatalog,Data);
-                throw;
-            }
+            finally { _gate.Release(); }
 
             // Persistence is the commit boundary. A platform-side failure must not
             // restore stale in-memory data after the new data has been written.
