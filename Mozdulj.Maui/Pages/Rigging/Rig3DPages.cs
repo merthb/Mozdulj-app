@@ -19,7 +19,8 @@ public sealed class Rig3DEditorPage : ContentPage
     private readonly Label _note = UI.Label((AppLocalization.IsEnglish ? "Loading rotatable 3D view…" : "A forgatható 3D nézet betöltése…"),12,color:UI.Muted);
     private bool _loaded;
     private bool _saving;
-    private bool _leaving, _polling, _allowExit;
+    private bool _leaving, _allowExit;
+    private readonly RigDraftPolling _draftPolling=new();
     private IDispatcherTimer? _draftTimer;
     private readonly string? _draftKey;
     private readonly string _sourceHash;
@@ -104,10 +105,11 @@ public sealed class Rig3DEditorPage : ContentPage
         }
         finally{_captureGate.Release();}
     }
-    private async Task PersistDraftAsync(bool force=false)
+    private async Task PersistDraftAsync(bool force=false,long? pollToken=null)
     {
         if(!_loaded||_draftKey is null)return;
         var capture=await CaptureAsync();
+        if(pollToken.HasValue&&!_draftPolling.IsCurrent(pollToken.Value))return;
         if(!capture.Dirty && !force)
         {
             // A clean state after Undo must not recover discarded edits later.
@@ -165,22 +167,41 @@ public sealed class Rig3DEditorPage : ContentPage
     }
     private void StartDraftTimer()
     {
-        if(!_loaded||_draftKey is null||_allowExit)return;
+        if(!_loaded||_draftKey is null||_allowExit||!_draftPolling.CanPoll||_saving||_leaving)return;
         if(_draftTimer is null)
         {
             _draftTimer=Dispatcher.CreateTimer();_draftTimer.Interval=TimeSpan.FromSeconds(1);
-            _draftTimer.Tick+=async (_,_)=>{
-                if(_polling||_saving||_leaving)return;
-                _polling=true;
-                try{await PersistDraftAsync();}
-                catch(Exception ex){_note.Text=T("Piszkozatmentési hiba: ","Draft save error: ")+ex.Message;}
-                finally{_polling=false;}
-            };
+            _draftTimer.Tick+=OnDraftTick;
         }
         _draftTimer.Start();
     }
-    protected override void OnAppearing(){base.OnAppearing();StartDraftTimer();}
-    protected override void OnDisappearing(){_draftTimer?.Stop();base.OnDisappearing();}
+    private async void OnDraftTick(object? sender,EventArgs e)
+    {
+        if(_saving||_leaving||!_draftPolling.TryBegin(out var token))return;
+        try{await PersistDraftAsync(pollToken:token);}
+        catch(Exception ex)
+        {
+            if(_draftPolling.IsCurrent(token))
+                _note.Text=T("Piszkozatmentési hiba: ","Draft save error: ")+ex.Message;
+        }
+        finally{_draftPolling.End();}
+    }
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();_draftPolling.Appear();StartDraftTimer();
+    }
+    protected override void OnDisappearing()
+    {
+        _draftPolling.Disappear();_draftTimer?.Stop();base.OnDisappearing();
+    }
+    private void CloseDraftPolling()
+    {
+        _draftPolling.Close();
+        if(_draftTimer is not null)
+        {
+            _draftTimer.Stop();_draftTimer.Tick-=OnDraftTick;_draftTimer=null;
+        }
+    }
     protected override bool OnBackButtonPressed()
     {
         if(_allowExit)return base.OnBackButtonPressed();
@@ -189,7 +210,7 @@ public sealed class Rig3DEditorPage : ContentPage
     private async Task RequestExitAsync()
     {
         if(_saving||_leaving)return;
-        _leaving=true;_draftTimer?.Stop();
+        _leaving=true;_draftPolling.Invalidate();_draftTimer?.Stop();
         try
         {
             var dirty=_loaded&&(await CaptureAsync()).Dirty;
@@ -211,7 +232,7 @@ public sealed class Rig3DEditorPage : ContentPage
                 }
                 else return;
             }
-            _allowExit=true;await Navigation.PopAsync();
+            _allowExit=true;await Navigation.PopAsync();CloseDraftPolling();
         }
         catch(Exception ex){_allowExit=false;await DisplayAlertAsync(T("Kilépés sikertelen","Could not exit"),ex.Message,AppLocalization.Text("OK"));}
         finally{_leaving=false;if(!_allowExit)StartDraftTimer();}
@@ -219,8 +240,8 @@ public sealed class Rig3DEditorPage : ContentPage
     private DraftCapture? _initialCapture;
     private async Task SaveAsync()
     {
-        if(!_loaded||_saving)return;
-        _saving=true;_save.IsEnabled=false;_draftTimer?.Stop();
+        if(!_loaded||_saving||_draftPolling.IsClosed)return;
+        _saving=true;_draftPolling.Invalidate();_save.IsEnabled=false;_draftTimer?.Stop();
         try
         {
             await PersistDraftAsync();
@@ -252,7 +273,7 @@ public sealed class Rig3DEditorPage : ContentPage
             if(_deferCommit)await PersistDraftAsync(true);
             await _onSavedAsync(_working);
             if(!_deferCommit&&_draftKey is not null)ClearDraft(_draftKey);
-            _allowExit=true;await Navigation.PopAsync();
+            _allowExit=true;await Navigation.PopAsync();CloseDraftPolling();
         }
         catch(Exception e){_allowExit=false;await DisplayAlertAsync((AppLocalization.IsEnglish ? "Save failed" : "Mentés sikertelen"),e.Message,(AppLocalization.IsEnglish ? "OK" : "Rendben"));}
         finally{_saving=false;_save.IsEnabled=_loaded;if(!_allowExit&&!_leaving)StartDraftTimer();}
