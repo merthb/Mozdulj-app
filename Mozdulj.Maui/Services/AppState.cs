@@ -64,7 +64,7 @@ public sealed class AppState
              active.CatalogVersion != bundledVersion))
         {
             active = CatalogCodec.Parse(bundledJson);
-            await AtomicWriteAsync(CatalogPath, bundledJson);
+            await AtomicFileStore.WriteAsync(CatalogPath, bundledJson);
         }
         _baseCatalog = active;
         if(active.CatalogVersion>=CatalogArchiveMigration.Version)
@@ -1050,17 +1050,8 @@ public sealed class AppState
         try
         {
             var json = JsonSerializer.Serialize(Data, CatalogCodec.JsonOptions);
-            await AtomicWriteAsync(UserPath, json, !doNotOverwriteBackup);
+            await AtomicFileStore.WriteAsync(UserPath, json, !doNotOverwriteBackup);
         }
         finally { _gate.Release(); }
-    }
-
-    private static async Task AtomicWriteAsync(string path, string content, bool backupExisting=true)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temp = path + ".tmp";
-        await File.WriteAllTextAsync(temp, content);
-        if (backupExisting && File.Exists(path)) File.Copy(path, path + ".bak", overwrite:true);
-        File.Move(temp, path, overwrite:true);
     }
 }
