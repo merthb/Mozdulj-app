@@ -64,3 +64,9 @@ Baseline: 920fcce. Preserve existing behavior, signed backups, approved catalog 
 - Introduce a transient interruption version so a pending resume cannot override a newer background, disappear or exit event, even after foreground return.
 - Handle failed final recovery persistence by restarting the uninterrupted block and observing checkpoint failure; validate live status and item index before resolution.
 - Add six isolated interruption/version tests. Device verification and CI remain pending; broader MVVM and lifecycle concurrency audit remain open.
+
+## Checkpoint — playback presentation projection
+
+- Introduce a read-only, platform-independent WorkoutPlaybackPresentation for display cursor, countdown mode, resolution controls, progress and recovery ring fraction. The MAUI page still owns localization, layout and guide rendering.
+- Reject invalid cursors, unknown phases and impossible final transitions without indexing outside the workout. Hide resolution controls for already resolved items.
+- Add 13 projection test cases (including no mutation, recovery, progress and invalid cursors). This is an incremental MVVM step, not a complete binding migration. CI/device validation pending.

@@ -790,17 +790,24 @@ public sealed class WorkoutPlayerPage : ContentPage
     }
     private void Refresh()
     {
-        if(_workout.Items.Count==0) return;
-        var item=_workout.Items[_index];
-        var transition=_workout.PlaybackPhase==WorkoutPlaybackPhases.Transition;
-        var preparing=_workout.PlaybackPhase==WorkoutPlaybackPhases.Preparation;
+        var presentation=WorkoutPlaybackPresentation.Create(_workout,_index);
+        if(presentation is null)
+        {
+            _action.IsVisible=false;
+            if(_skip is not null)_skip.IsVisible=false;
+            return;
+        }
+        var item=_workout.Items[presentation.CurrentIndex];
+        var upcoming=_workout.Items[presentation.DisplayIndex];
+        var transition=presentation.IsTransition;
+        var preparing=presentation.IsPreparation;
         _meta.Text = _workout.Kind == WorkoutKinds.Recovery ? AppLocalization.Text("WorkoutUi175")
             : preparing ? AppLocalization.Text("WorkoutUi176")
             : transition ? AppLocalization.Format("WorkoutUi254", _index+2, _workout.Items.Count)
             : $"{_index+1}/{_workout.Items.Count} · {PresentationText.Known(item.Category)}";
         _headline.Text = _workout.Kind == WorkoutKinds.Recovery ? AppLocalization.Text("WorkoutUi177")
             : preparing ? AppLocalization.Text("WorkoutUi178")+(_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name)
-            : transition ? AppLocalization.Text("WorkoutUi179")+(_state.FindWorkoutExercise(_workout.Items[_index+1].ExerciseId)?.DisplayName ?? _workout.Items[_index+1].Name) : (_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name);
+            : transition ? AppLocalization.Text("WorkoutUi179")+(_state.FindWorkoutExercise(upcoming.ExerciseId)?.DisplayName ?? upcoming.Name) : (_state.FindWorkoutExercise(item.ExerciseId)?.DisplayName ?? item.Name);
         if(!transition && !preparing && item.Measure=="time" && item.TimeTargets is {Count:>0} segments)
         {
             int index=TimedTargets.Index(item);
@@ -811,16 +818,15 @@ public sealed class WorkoutPlayerPage : ContentPage
                 _meta.Text+="\n"+AppLocalization.Format("TimeNext",TimedTargets.Direction(segments[index+1].Code),segments[index+1].Seconds);
         }
         _value.Text=preparing ? _workout.RemainingSeconds.ToString() :
-            transition || item.Measure=="time" ? UI.FormatSeconds(_workout.RemainingSeconds) : item.TargetLabel;
-        _value.FontSize=preparing||transition||item.Measure=="time"?48:28;
-        _guidance.IsVisible=_workout.Kind==WorkoutKinds.Recovery && !transition && !preparing;
+            presentation.ShowsCountdown ? UI.FormatSeconds(_workout.RemainingSeconds) : item.TargetLabel;
+        _value.FontSize=presentation.ShowsCountdown?48:28;
+        _guidance.IsVisible=presentation.ShowsRecoveryGuidance;
         _guidance.Text=_workout.Kind==WorkoutKinds.Recovery ? AppLocalization.Text("RelaxationCalmPrompt") : item.Instruction;
         if(_workout.Kind==WorkoutKinds.Recovery)
         {
-            _ring.Fraction=Math.Clamp(1-_workout.RemainingSeconds/(double)Math.Max(1,_workout.EstimatedSeconds),0,1);
+            _ring.Fraction=presentation.RecoveryFraction;
             _ringView.Invalidate();
         }
-        var upcoming = transition && _index+1<_workout.Items.Count ? _workout.Items[_index+1] : item;
         if(_workout.Kind!=WorkoutKinds.Recovery)
         {
             var phaseName=upcoming.Phase switch
@@ -830,8 +836,8 @@ public sealed class WorkoutPlayerPage : ContentPage
                 "cooldown"=>AppLocalization.Text("WorkoutUi142"),
                 _=>""
             };
-            var resolved=_workout.Items.Count(i=>i.Status is WorkoutItemStatuses.Completed or WorkoutItemStatuses.Skipped);
-            _progress.Progress=resolved/(double)_workout.Items.Count;
+            var resolved=presentation.ResolvedCount;
+            _progress.Progress=presentation.Progress;
             _phaseSummary.Text=phaseName+" · "+AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count);
             SemanticProperties.SetDescription(_progress,AppLocalization.Format("WorkoutProgressCount",resolved,_workout.Items.Count));
         }
@@ -871,11 +877,11 @@ public sealed class WorkoutPlayerPage : ContentPage
                 }
             }
         }
-        _action.IsVisible=!transition && !preparing && item.Measure=="reps";
+        _action.IsVisible=presentation.ShowsCompletion;
         if(_skip is not null)
         {
             _passBalance.Text=AppLocalization.Format("PassBalance",PassRewards.Balance(_state.Data));
-            _skip.IsVisible=_workout.Kind!=WorkoutKinds.Recovery && !preparing && !transition;
+            _skip.IsVisible=presentation.ShowsSkip;
         }
         _action.Text=AppLocalization.Text("WorkoutDoneAction");
         RefreshGuide();
