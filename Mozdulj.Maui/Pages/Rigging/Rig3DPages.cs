@@ -20,7 +20,7 @@ public sealed class Rig3DEditorPage : ContentPage
     private bool _loaded, _initializing;
     private EventHandler<WebNavigatedEventArgs>? _navigated;
     private bool _saving;
-    private bool _leaving, _allowExit;
+    private bool _leaving, _allowExit, _wasParented;
     private readonly RigDraftPolling _draftPolling=new();
     private IDispatcherTimer? _draftTimer;
     private readonly string? _draftKey;
@@ -205,14 +205,22 @@ public sealed class Rig3DEditorPage : ContentPage
     {
         _draftPolling.Disappear();_draftTimer?.Stop();base.OnDisappearing();
     }
+    protected override void OnParentSet()
+    {
+        base.OnParentSet();
+        if(Parent is not null){_wasParented=true;return;}
+        if(_wasParented&&_browser is not null)CloseDraftPolling();
+    }
     private void CloseDraftPolling()
     {
+        if(_draftPolling.IsClosed)return;
         _draftPolling.Close();
         if(_navigated is not null){_browser.Navigated-=_navigated;_navigated=null;}
         if(_draftTimer is not null)
         {
             _draftTimer.Stop();_draftTimer.Tick-=OnDraftTick;_draftTimer=null;
         }
+        _=RigWebViewCleanup.ReleaseAsync(_browser);
     }
     protected override bool OnBackButtonPressed()
     {
@@ -300,7 +308,7 @@ public sealed class Rig3DViewerPage : ContentPage
     private readonly WebView _web;
     private readonly Label _info;
     private readonly RigViewLifetime _lifetime=new();
-    private bool _editing;
+    private bool _editing, _wasParented, _closed;
     private readonly bool _isCustom;
     private readonly SemaphoreSlim _reloadGate = new(1,1);
     private static bool JsTrue(string? value) => value?.Trim().Trim('"') == "true";
@@ -389,6 +397,18 @@ public sealed class Rig3DViewerPage : ContentPage
         base.OnDisappearing();
     }
 
+    protected override void OnParentSet()
+    {
+        base.OnParentSet();
+        if(Parent is not null){_wasParented=true;return;}
+        if(!_wasParented||_closed||_web is null)return;
+        _closed=true;
+        _lifetime.Close();
+        _web.Navigating-=OnWebNavigating;
+        _web.Navigated-=OnWebNavigated;
+        _=RigWebViewCleanup.ReleaseAsync(_web);
+    }
+
     private async Task ReloadPoseAsync()
     {
         if(!_lifetime.TryRequest(out var token))return;
@@ -433,6 +453,29 @@ public sealed class Rig3DViewerPage : ContentPage
             _info.Text = (AppLocalization.IsEnglish ? "Could not refresh the 3D illustration: " : "A 3D ábra frissítése sikertelen: ") + ex.Message;
         }
         finally { _reloadGate.Release(); }
+    }
+}
+
+/// <summary>Final page removal only; hiding a page for another navigation does not release its renderer.</summary>
+internal static class RigWebViewCleanup
+{
+    internal static async Task ReleaseAsync(WebView web)
+    {
+        var handler=web.Handler;
+        if(handler is null)return;
+        try
+        {
+            await web.EvaluateJavaScriptAsync("window.releaseRigView?.()").WaitAsync(TimeSpan.FromSeconds(1));
+        }
+        catch(Exception ex){System.Diagnostics.Debug.WriteLine("Rig release: "+ex.Message);}
+        finally
+        {
+            try
+            {
+                if(ReferenceEquals(web.Handler,handler))handler.DisconnectHandler();
+            }
+            catch(Exception ex){System.Diagnostics.Debug.WriteLine("Rig disconnect: "+ex.Message);}
+        }
     }
 }
 
