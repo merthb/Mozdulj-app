@@ -49,7 +49,7 @@ public sealed class TodayPage : ContentPage
         {
             var plan=await _state.GetTodayAsync();
             if(!_visible)return;
-            if(plan.Date!=_state.Today.ToString("yyyy-MM-dd"))return;
+            if(plan.Date!=_state.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))return;
             Draw(plan);
         }
         catch (WorkoutUnavailableException ex)
@@ -71,7 +71,7 @@ public sealed class TodayPage : ContentPage
                 if(Parent is NavigationPage navigation && navigation.Parent is RootTabs tabs)tabs.CurrentPage=tabs.Children[1];
             };
             _content.Children.Add(library);
-            var existing=_state.Data.Plans.FirstOrDefault(p=>p.Date==_state.Today.ToString("yyyy-MM-dd"));
+            var existing=_state.Data.Plans.FirstOrDefault(p=>p.Date==_state.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
             // An unavailable new offer must not hide sessions that are already started or completed.
             var retained=existing?.Workouts.Where(w=>w.Status!="planned" ||
                 WorkoutCoherence.IsReadyToStart(_state.Catalog,w)).ToList() ?? [];
