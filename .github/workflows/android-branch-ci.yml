@@ -28,10 +28,15 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Run offline 3D editor regression tests
         run: node --test Mozdulj.Tests/rig-editor.test.cjs
-      - name: Run recovery regression suite
-        run: dotnet run --project Mozdulj.Tests/Mozdulj.Tests.csproj --configuration Release -- --backup-recovery-only
-      - name: Run full regression suite
-        run: dotnet run --project Mozdulj.Tests/Mozdulj.Tests.csproj --configuration Release
+      - name: Run managed regression tests and collect coverage
+        run: dotnet test Mozdulj.Tests/Mozdulj.Tests.csproj --configuration Release --logger trx --collect "XPlat Code Coverage" --results-directory TestResults
+      - name: Upload managed test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-results
+          path: TestResults
+          if-no-files-found: warn
 
   check-android:
     name: Compile Android (no package)

@@ -1,6 +1,10 @@
 using Mozdulj.Core;
 using System.Text.Json;
 
+internal static class LegacyRegressionRunner
+{
+public static void Main(string[] args)
+{
 if (args.Contains("--consolidation-only", StringComparer.Ordinal))
 {
     ExerciseConsolidationRegression.Run();
@@ -759,4 +763,7 @@ static void AddClosedWorkout(LocalData data, string date, string status="complet
     plan.Workouts.Add(new Workout {Id=workoutId??Guid.NewGuid().ToString("N"),
         Status=status, Kind="standard", FinishedLocalDate=date,
         Items=[new WorkoutItem {Status="completed",ExerciseId="test"}]});
+}
+ 
+}
 }
