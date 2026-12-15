@@ -225,17 +225,18 @@ public sealed class AppState
             throw new InvalidOperationException(AppLocalization.Text("Validation011"));
         var revised=_generator.RecomposeWithRequired(Catalog, PreferencesForWorkout(workout), workout, ids,
             EffectiveFavoriteIds, Data.Completions,today);
-        // Keep reference identity, because the preview currently holds this Workout.
-        workout.Items=revised.Items;
-        workout.PlanningNote=revised.PlanningNote;
-        workout.TargetMinutes=revised.TargetMinutes;
-        workout.MaximumDifficulty=revised.MaximumDifficulty;
-        workout.TransitionSeconds=revised.TransitionSeconds;
-        workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
-        workout.CurrentIndex=0;
-        workout.RemainingSeconds=0;
-        workout.ManuallyRemovedCount=0;
-        await SaveAsync();
+        await WorkoutEditTransaction.RunAsync(workout, () =>
+        {
+            workout.Items=revised.Items;
+            workout.PlanningNote=revised.PlanningNote;
+            workout.TargetMinutes=revised.TargetMinutes;
+            workout.MaximumDifficulty=revised.MaximumDifficulty;
+            workout.TransitionSeconds=revised.TransitionSeconds;
+            workout.AvailableEquipmentAtGeneration=revised.AvailableEquipmentAtGeneration;
+            workout.CurrentIndex=0;
+            workout.RemainingSeconds=0;
+            workout.ManuallyRemovedCount=0;
+        }, () => SaveAsync());
     }
 
     public Exercise? FindExercise(string id) => Catalog.Exercises.FirstOrDefault(e => e.Id == id);
@@ -261,29 +262,34 @@ public sealed class AppState
     {
         var replacement = FindExercise(newExerciseId)
             ?? throw new InvalidOperationException(AppLocalization.Text("Validation012"));
-        _customization.Replace(Catalog, PreferencesForWorkout(workout), workout, item, replacement, EffectiveFavoriteIds);
-        await SaveAsync();
+        await WorkoutEditTransaction.RunAsync(workout, () =>
+            _customization.Replace(Catalog, PreferencesForWorkout(workout), workout, item, replacement, EffectiveFavoriteIds),
+            () => SaveAsync());
     }
 
     public async Task MoveWorkoutItemAsync(Workout workout, string itemId, string beforeId)
     {
-        WorkoutPlanEditing.MoveBefore(Catalog,workout,itemId,beforeId);
-        await SaveAsync();
+        await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.MoveBefore(Catalog,workout,itemId,beforeId),
+            () => SaveAsync());
     }
 
     public async Task<int> RemoveWorkoutItemAsync(Workout workout,WorkoutItem item)
     {
-        var removed=WorkoutPlanEditing.Remove(Catalog,workout,item);
-        await SaveAsync();
-        return removed;
+        return await WorkoutEditTransaction.RunAsync(workout, () => WorkoutPlanEditing.Remove(Catalog,workout,item),
+            () => SaveAsync());
     }
 
     public bool IsFavorite(string id) => EffectiveFavoriteIds.Contains(id);
 
     public async Task ToggleFavoriteAsync(string id)
     {
-        ExerciseConsolidation.ToggleFavorite(Catalog,Data.FavoriteIds,id);
-        await SaveAsync();
+        var previous = Data.FavoriteIds.ToList();
+        try
+        {
+            ExerciseConsolidation.ToggleFavorite(Catalog,Data.FavoriteIds,id);
+            await SaveAsync();
+        }
+        catch { Data.FavoriteIds = previous; throw; }
     }
 
     public async Task<int> CompleteItemAsync(Workout workout, WorkoutItem item, bool finalize=false, DateOnly? sessionDay=null)
