@@ -6,7 +6,7 @@ public static class WorkoutPreferenceSnapshot
     /// <summary>Resolves the saved workout settings against the applicable daily preferences.</summary>
     public static UserPreferences Resolve(LocalData data, Workout workout, DateOnly day)
     {
-        var today=day.ToString("yyyy-MM-dd");
+        var today=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var p=data.DeferredTodayDate==today && data.DeferredTodayPreferences is not null
             ? data.DeferredTodayPreferences : data.Preferences;
         return new UserPreferences
