@@ -45,7 +45,7 @@ internal static class LocalizationRegression
             Check(PresentationText.Known("masszázslabda") == "Massage ball", "massage ball equipment");
             Check(PresentationText.EquipmentStorageValue("Massage ball")=="masszázslabda", "English equipment input retains stable storage");
             Check(PresentationText.EquipmentStorageValue("My own equipment")=="My own equipment", "custom equipment unchanged");
-            Check(PresentationText.Known("Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").StartsWith("Safety update"), "legacy planning note translated");
+            Check(PresentationText.Known("Régi, testtájilag nem illeszkedő terv biztonsági frissítése.").StartsWith("Safety update", StringComparison.Ordinal), "legacy planning note translated");
             Check(AppLocalization.TextFor("en","MusicUnknownTrack")=="Unknown track", "Android media fallback translated");
             Check(PresentationText.Known("saját eszköz") == "saját eszköz", "custom equipment unchanged");
             Check(AppLocalization.Format("Minutes", 10) == "10 min", "English formatting");
@@ -90,6 +90,6 @@ internal static class LocalizationRegression
 
     private static void Check(bool condition, string message)
     {
-        if (!condition) throw new Exception("TEST FAIL: localization: " + message);
+        if (!condition) throw new Xunit.Sdk.XunitException("TEST FAIL: localization: " + message);
     }
 }
