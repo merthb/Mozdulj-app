@@ -32,8 +32,8 @@ public sealed class PlanGenerator
         IReadOnlyCollection<string> favorites, IReadOnlyCollection<CompletionRecord> history, DateOnly today)
     {
         var eligible = Eligible(catalog, prefs);
-        if (eligible.Count(x=>x.Phase=="main")<1 ||
-            eligible.Count(x=>x.Phase=="warmup")<1 || eligible.Count(x=>x.Phase=="cooldown")<1)
+        if (!eligible.Any(x=>x.Phase=="main") ||
+            !eligible.Any(x=>x.Phase=="warmup") || !eligible.Any(x=>x.Phase=="cooldown"))
             throw new WorkoutUnavailableException(AppLocalization.Text("Validation029"));
         var usedToday = new HashSet<string>(StringComparer.Ordinal);
         var usedAreas = new HashSet<string>(StringComparer.Ordinal);
