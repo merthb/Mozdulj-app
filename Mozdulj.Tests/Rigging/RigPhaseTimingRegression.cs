@@ -80,6 +80,6 @@ internal static class RigPhaseTimingRegression
         frame.LeftWristPitch=2;Reject(pose);
         Console.WriteLine("PASS 3D timing, equipment, bands, articulation, hand and support compatibility");
     }
-    private static void Reject(Rig3DPose p){try{Rig3DValidator.Validate(p);}catch(InvalidDataException){return;}throw new Exception("TEST FAIL: invalid 3D phase timing accepted");}
-    private static void Check(bool ok,string label){if(!ok)throw new Exception("TEST FAIL: "+label);}
+    private static void Reject(Rig3DPose p){try{Rig3DValidator.Validate(p);}catch(InvalidDataException){return;}throw new Xunit.Sdk.XunitException("TEST FAIL: invalid 3D phase timing accepted");}
+    private static void Check(bool ok,string label){if(!ok)throw new Xunit.Sdk.XunitException("TEST FAIL: "+label);}
 }
