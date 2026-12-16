@@ -32,6 +32,7 @@ public sealed class Rig3DEditorPage : ContentPage, IDisposable
     internal static void ClearDraft(string key) { try { Drafts.Delete(key); } catch(IOException) { } catch(UnauthorizedAccessException) { } }
     private static string T(string hu,string en)=>AppLocalization.IsEnglish?en:hu;
     private sealed record DraftCapture(bool Dirty,string Payload,int FrameIndex);
+    private static readonly JsonSerializerOptions DraftCaptureJsonOptions = new() { PropertyNameCaseInsensitive=true };
 
     // Retain the draft-only workflow for 3D editors opened from a full
     // exercise editor. The caller owns final persistence in that case.
@@ -111,7 +112,7 @@ public sealed class Rig3DEditorPage : ContentPage, IDisposable
         ObjectDisposedException.ThrowIf(_draftPolling.IsClosed,this);
         var bytes=RigEditorBridge.DecodePayload(await _browser.EvaluateJavaScriptAsync(RigEditorBridge.CaptureDraft));
         ObjectDisposedException.ThrowIf(_draftPolling.IsClosed,this);
-        return JsonSerializer.Deserialize<DraftCapture>(bytes,new JsonSerializerOptions{PropertyNameCaseInsensitive=true})
+        return JsonSerializer.Deserialize<DraftCapture>(bytes,DraftCaptureJsonOptions)
             ?? throw new InvalidDataException(T("Érvénytelen piszkozat.","Invalid draft."));
     });
     private async Task PersistDraftAsync(bool force=false,long? pollToken=null)
