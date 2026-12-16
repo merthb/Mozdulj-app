@@ -6,7 +6,7 @@ internal static class OptionalWeeklyGoalRegression
     public static void Run(ExerciseCatalog catalog)
     {
         var day=new DateOnly(2026,12,14);
-        var key=day.ToString("yyyy-MM-dd");
+        var key=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var data=new LocalData{OnboardingCompleted=true};
         Require(data.Preferences.WeeklyTargetDays==0,"New profiles default to no weekly goal.");
         data.Plans.Add(new DailyPlan{Date=key,Workouts=[new Workout
