@@ -25,5 +25,5 @@ internal static class RigDraftRegression
         }
         finally{if(Directory.Exists(directory))Directory.Delete(directory,true);}
     }
-    private static void Check(bool ok,string message){if(!ok)throw new Exception("TEST FAIL: "+message);}
+    private static void Check(bool ok,string message){if(!ok)throw new Xunit.Sdk.XunitException("TEST FAIL: "+message);}
 }
