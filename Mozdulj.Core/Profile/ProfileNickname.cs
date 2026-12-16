@@ -14,6 +14,6 @@ public static class ProfileNickname
 
     public static string Reminder(string? language,string? nickname)
         => Normalize(nickname) is { } name
-            ? string.Format(AppLocalization.TextFor(language,"ReminderNickname"),name)
+            ? string.Format(System.Globalization.CultureInfo.CurrentCulture,AppLocalization.TextFor(language,"ReminderNickname"),name)
             : AppLocalization.TextFor(language,"SettingsUi101");
 }
