@@ -38,5 +38,5 @@ internal static class RepetitionDirectionsRegression
         finally { AppLocalization.Apply("hu"); }
         Console.WriteLine("PASS fixed bilingual repetition directions and historical compatibility");
     }
-    private static void Check(bool ok,string message) { if(!ok) throw new Exception("TEST FAIL: "+message); }
+    private static void Check(bool ok,string message) { if(!ok) throw new Xunit.Sdk.XunitException("TEST FAIL: "+message); }
 }
