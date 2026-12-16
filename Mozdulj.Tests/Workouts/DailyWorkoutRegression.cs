@@ -160,7 +160,7 @@ internal static class DailyWorkoutRegression
                 Require(rejected,"Started workouts cannot change focus.");
             }
             completed.AddRange(plan.Workouts[0].Items.Select(i=>new CompletionRecord
-            {ExerciseId=i.ExerciseId,LocalDate=day.ToString("yyyy-MM-dd")}));
+            {ExerciseId=i.ExerciseId,LocalDate=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}));
         }
         Console.WriteLine($"PASS daily workout invariants: 12 profiles/days, 36 generated sessions, {compared} valid replacement candidates.");
     }
