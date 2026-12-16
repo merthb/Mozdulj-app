@@ -13,7 +13,7 @@ public sealed class WorkoutItem
     public string Instruction { get; set; } = "";
     public string Category { get; set; } = "";
     public string Phase { get; set; } = ""; // warmup/main/cooldown, stable snapshot
-    public bool IsRequired { get; set; } = false; // user-selected non-negotiable exercise
+    public bool IsRequired { get; set; } // user-selected non-negotiable exercise
     public string Measure { get; set; } = "";
     public int? TargetSeconds { get; set; }
     // Optional for compatibility with single-timer exercises and legacy signed backups.
