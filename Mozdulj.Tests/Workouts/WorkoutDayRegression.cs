@@ -69,7 +69,7 @@ internal static class WorkoutDayRegression
             var cutoff=new DateTime(2027,1,1).AddMinutes(boundary);
             var startedOn=WorkoutDay.For(data,cutoff.AddSeconds(-1));
             var item=new WorkoutItem{Id="crossing",Status="pending"};
-            var workout=new Workout{Status="in_progress",StartedLocalDate=startedOn.ToString("yyyy-MM-dd"),
+            var workout=new Workout{Status="in_progress",StartedLocalDate=startedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 PlaybackPhase="exercise",CurrentIndex=0,Items=[item]};
             data.Plans.Add(new DailyPlan{Date=workout.StartedLocalDate,Workouts=[workout]});
             var today=WorkoutDay.For(data,cutoff.AddMinutes(15));
