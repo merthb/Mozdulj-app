@@ -9,8 +9,8 @@ internal static class AchievementRegression
         var d=new LocalData();
         void Add(DateOnly day,int minutes,string status)
         {
-            d.Plans.Add(new DailyPlan{Date=day.ToString("yyyy-MM-dd"),Workouts=[new Workout{
-                TargetMinutes=minutes,Status=status,FinishedLocalDate=day.ToString("yyyy-MM-dd"),
+            d.Plans.Add(new DailyPlan{Date=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),Workouts=[new Workout{
+                TargetMinutes=minutes,Status=status,FinishedLocalDate=day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 Items=[new WorkoutItem{Status="completed"}]}]});
         }
         int Current(string id)=>Rewards.AchievementProgresses(d,today).Single(x=>x.Badge.Id==id).Current;
@@ -23,10 +23,10 @@ internal static class AchievementRegression
         Require(Current("ten-workout-days")==1 && Current("all-durations")==2,"Distinct full days and duration targets.");
         Add(today.AddDays(-7),20,"completed");
         Require(Current("all-durations")==3 && Current("weeks-4")==2,"Duration and calendar-week credit.");
-        d.RecoveryDates.Add(today.ToString("yyyy-MM-dd"));
+        d.RecoveryDates.Add(today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         Require(Current("balanced-weeks-5")==0,"Same-day rest alone is not a balanced week.");
-        d.RecoveryDates.Add(today.AddDays(-6).ToString("yyyy-MM-dd"));
-        d.RecoveryDates.Add(today.AddDays(-6).ToString("yyyy-MM-dd"));
+        d.RecoveryDates.Add(today.AddDays(-6).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        d.RecoveryDates.Add(today.AddDays(-6).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         Require(Current("balanced-weeks-5")==1 && Current("recovery-15")==2,"Separate rest days; duplicates do not inflate progress.");
         var earned=Rewards.UnlockAchievements(d,today);
         Require(earned.Any(b=>b.Id=="all-durations") && earned.Any(b=>b.Id=="first-workout"),"Historical achievements unlock.");
